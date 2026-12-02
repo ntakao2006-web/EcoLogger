@@ -1415,6 +1415,8 @@ python tools/lap_video/incidents.py build tools/lap_video/incidents_sugo_2026110
 - journalの`audio:`の行の後ろに、どれを選んだか（`(USB microphone)`・`(camera microphone)`・`(fixed in …/audio)`）が出る
 - PCのWSLで、偽のカメラ・マイクを作って確かめた：カメラだけ→カメラ（−15dB）、USBマイクも→USBマイク（音量は触らない）、`ext_mic_volume`を書く→その値、`$hud/audio`に書く→そのまま。USBでないカード（本体の中の音の口）は選ばない
 - **残り（本体で）**：`arecord -l`でドックのマイクがどのカードに出るか、ドック自体が音の入力を持っていないか（持っていると、マイクが無くてもドックの口を選んでしまう）を見てから入れる（`install-video.sh`。録画が一度切れる）。入れたらjournalの`audio:`の行と、録った音を聞いて確かめる。割れていれば`ext_mic_volume`を書く
+- **2026-12-02 夜、本体へ入れた（USBのadb）**：`/opt/ecologger-video/run-video.sh`だけを差し替えて`ecologger-video`を再起動（録画プログラムは変えていないので`install-video.sh`は使わず）。前の版は`run-video.sh.pre-usbmic-20261202`（リポジトリの1つ前の版と同じSHA-256）。入れた版はPCとSHA-256が一致。
+  このときはPCとUSBでつないでいてドックが外れていたので、カメラもマイクも見えず（本体の音のカードは中の`ArduinoImolaHPH`だけ。USBでないので選ばない）、録画はカメラ待ち。**ドックをつないだら`journalctl -u ecologger-video | grep audio:`に`(USB microphone)`が出るか、録った音を聞いて確かめる**
 
 ## 6. V-4：GPUのOpenGL ESが有効か（ダッシュGUI描画用）
 
