@@ -529,6 +529,15 @@ async def save_podium(request:Request):
     return podium_config()
 
 
+@app.post('/api/podium/drop')
+def drop_podium():
+    # Ends the running relay session once, as a dead link would, to try the reconnect without
+    # driving to a cell change (2026-12-03). Only while streaming; nothing is stored.
+    if runtime.podium.state.get('state')!='streaming':raise HTTPException(409,'送信中だけ使えます。')
+    runtime.podium.drop_requested=True
+    return {'drop_requested':True,'link':runtime.podium.active_link}
+
+
 @app.post('/api/podium/check')
 async def check_podium(watchdog:bool=False):
     if runtime.podium_checking or runtime.podium.store.config.enabled or runtime.sd.status.get('active'):
