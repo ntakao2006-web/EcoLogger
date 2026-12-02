@@ -9,7 +9,7 @@
   終わったら /tmp の一式を消す。画像と結果は outputs/dash_check_<日時>/ へ。
 --sound warn     : モニターをつないだ状態で、HDMIから警告音（高い「ピピピ…」を6回、約10秒）を1回鳴らす（--volume 既定0.3）。鳴らす前に3秒数える
 --install        : 本体へ入れて、今と次の電源ONからDASHにする（rootが要るので、EcoCaptureのDockerイメージから
-                   nsenterで install-dash.sh を流す）。戻すのは Show-RaceCapture.cmd --boot
+                   nsenterで install-dash.sh を流す）。公式アプリへ戻す Show-RaceCapture.cmd は2026-12-02に外した
 
 つなぎ方は sugo_setup.py と同じ: USB → テザリング（ssh unoq）の順に自分で探す。--adb はUSBだけ。
   python dash_check.py
@@ -153,12 +153,11 @@ def install(dev):
     code, out = dev.run(AS_ROOT + shlex.quote('sh /home/arduino/RaceCapture-UNOQ/install-dash.sh'), timeout=300)
     print(out[-1500:])
     if code:
-        print('★入れられませんでした。RaceCaptureアプリのままです（必要なら Show-RaceCapture.cmd --boot）')
+        print('★入れられませんでした。画面は前のままです')
         return 1
     time.sleep(8)
     _, status = dev.run('systemctl is-active ecocapture-dash.service; journalctl -u ecocapture-dash -n 5 --no-pager 2>/dev/null | tail -5')
     print(f'DASHのサービス: {status}')
-    print('戻すとき: tools/sugo_setup/Show-RaceCapture.cmd --boot')
     return 0 if status.startswith('active') else 1
 
 

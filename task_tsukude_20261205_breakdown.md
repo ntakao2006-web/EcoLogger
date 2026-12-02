@@ -147,7 +147,7 @@
 
 ## TS-4 実走で確かめること（SUGOの持ち越し）
 
-- [ ] TS-4-1 `task_sugo_20261108_breakdown.md`冒頭の表の「次にNCECで走るとき」：SG-2-6の残り（シフトの回転をギアごとに決め直す・ベスト比・前周比・「PIT」・`pit_offset_m`・`Show-RaceCapture.cmd`と`Show-Dash.cmd`の行き来）、SG-2-5の残り、SG-4-3の残り
+- [ ] TS-4-1 `task_sugo_20261108_breakdown.md`冒頭の表の「次にNCECで走るとき」：SG-2-6の残り（シフトの回転をギアごとに決め直す・ベスト比・前周比・「PIT」・`pit_offset_m`（`Show-RaceCapture.cmd`との行き来は12/2に道具ごと外したので要らない））、SG-2-5の残り、SG-4-3の残り
 - [ ] TS-4-2 `ncec_next_session_checklist.md`の残り（D・B-2・F）。**実車につなぐ前に必ず開く**
 
 ## TS-5 当日の運用

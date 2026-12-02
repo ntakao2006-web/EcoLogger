@@ -336,9 +336,9 @@ class Menu:
         ops = ttk.LabelFrame(left, text='画面・ラップ', padding=8)
         ops.pack(fill='x', pady=(0, 8))
         ttk.Button(ops, text='HDMIをDASHにする', width=26, command=lambda: self.switch_screen('dash')).grid(row=0, column=0, sticky='w', pady=1)
-        ttk.Button(ops, text='HDMIをRaceCaptureにする', width=26, command=lambda: self.switch_screen('racecapture')).grid(row=1, column=0, sticky='w', pady=1)
+        # 「HDMIをRaceCaptureにする」は2026-12-02に外した（公式アプリは使わない。SPEC.md 9-1の7・9。本体からはSP-9-6で外す）
         self.boot = tk.BooleanVar(value=False)
-        ttk.Checkbutton(ops, text='電源を入れたときも\nこの画面にする', variable=self.boot).grid(row=0, column=1, rowspan=2, sticky='w', padx=8)
+        ttk.Checkbutton(ops, text='電源を入れたときも\nこの画面にする', variable=self.boot).grid(row=0, column=1, sticky='w', padx=8)
         ttk.Button(ops, text='ラップを0周に戻す…', width=26, command=self.reset_laps).grid(row=2, column=0, sticky='w', pady=(6, 1))
         ttk.Label(ops, text='予選のあと決勝の前に。\nラインはそのまま', foreground='#666').grid(row=2, column=1, sticky='w', padx=8)
         ttk.Button(ops, text='回収したものを開く', width=26, command=lambda: self.open_path(REPO / 'drive_logs')).grid(row=3, column=0, sticky='w', pady=(6, 1))
@@ -486,7 +486,7 @@ class Menu:
     # -- 本体を操作
     def switch_screen(self, which):
         args = which + (' --boot' if self.boot.get() else '')
-        name = 'EcoCapture DASH' if which == 'dash' else 'RaceCaptureアプリ'
+        name = 'EcoCapture DASH'
         self.add_log(f'HDMIの画面を{name}にします' + ('（電源を入れたときも）' if self.boot.get() else '') + '…')
 
         def done(out, error):
