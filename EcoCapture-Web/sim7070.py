@@ -14,6 +14,24 @@ import time
 # the link dropped every ~20 s. The MCU's LTE receive ring is 4096 bytes.
 CARECV_MAX=1460
 CARECV_DRAIN=4
+# Operations whose modem reply may be kept for status/events when the modem says ERROR
+# (2026-12-03: AT+CASEND was refused mid-stream and on every reconnect for ~7 min, and
+# nothing showed why). Commands carrying the APN, user or password are not in this list.
+REPLY_SAFE={'AT+CASEND','AT+CASTATE','AT+CARECV','AT+CAOPEN','AT+CAACK','AT+CPSI','AT+CSQ',
+            'AT+CNACT','AT+CGATT','AT+CPIN','AT+CFUN','AT+CPSMS','AT+CEDRXS','AT+CSSLCFG','AT+CASSLCFG'}
+REPLY_MAX=160
+# AT+CASEND=<cid>,<datalen>[,<inputtime>]: the data must arrive within <inputtime> ms of the '>',
+# 5000 ms by default (SIM7080 Series AT Command Manual V1.02, 12.2.5; same CA* commands as the
+# SIM7070). Through the MCU the data goes in 18-byte RPCs, about 90-110 ms each on 2026-12-03
+# (129 bytes took 0.7-0.9 s), so a 1024-byte part took about 6 s and the modem said ERROR: the
+# mid-stream drops and the refusals on reconnect (meta is over 1 kB). Parts are now smaller and
+# the window longer, where the modem takes it (this SIM7070G refuses <inputtime>: it keeps 5 s).
+# 512-byte parts still took up to 3.9 s with EcoCapture busy (7.6 ms a byte), so 320 (about 2.4 s).
+CASEND_PART=320
+CASEND_INPUT_MS=30000
+# 18-byte LTE writes per hold of the bridge lock. 4 holds the collect loop's logger.take back by a few
+# RPCs (~72 bytes); the MCU queues keep about 0.5 s of IMU rows and CAN frames.
+LTE_WRITE_BURST=4
 
 class LTEUART:
     def __init__(self,bridge):self.bridge=bridge;self.overflow=None
@@ -30,15 +48,28 @@ class LTEUART:
         if status['overflows']!=self.overflow:raise OSError('LTE receive overflow')
         return bytes.fromhex(status['rx'])
     async def write(self,data):
-        for at in range(0,len(data),18):
-            chunk=data[at:at+18].hex();until=time.monotonic()+5
-            while True:
-                rc=await self.bridge.call('logger.ltex',[chunk])
-                if rc==0:break
+        chunks=[data[at:at+18].hex() for at in range(0,len(data),18)]
+        many=getattr(self.bridge,'call_many',None)
+        i=0;until=time.monotonic()+5
+        while i<len(chunks):
+            # Up to LTE_WRITE_BURST chunks per hold of the bridge lock (telemetry_bridge.call_many).
+            group=chunks[i:i+LTE_WRITE_BURST]
+            if many:rcs=await many('logger.ltex',[[c] for c in group],stop=lambda rc:rc!=0)
+            else:rcs=[await self.bridge.call('logger.ltex',[group[0]])]
+            ok=0
+            for rc in rcs:
+                if rc!=0:break
+                ok+=1
+            i+=ok
+            if ok:until=time.monotonic()+5
+            if ok<len(rcs):
+                rc=rcs[ok]
+                # -1: the MCU's 512-byte transmit ring is full; wait for the modem UART to drain it.
                 if rc!=-1 or time.monotonic()>until:raise OSError('LTE UART transmit rejected')
                 await asyncio.sleep(.005)
 
 class SIM7070:
+    inputtime_refused=False  # remembered for the process: the same modem refuses it on every connection
     def __init__(self,bridge=None,uart=None):
         self.uart=uart or LTEUART(bridge);self.buffer=bytearray();self.stream=bytearray();self.sent=0
         # Seconds spent in each connect phase, and the modem's network-mode settings
@@ -48,6 +79,12 @@ class SIM7070:
         self.radio={}
         self.phase='idle'
         self.operation='idle'
+        # Where the time of a send goes (seconds summed over sends; 2026-12-03, to speed up the stream)
+        # and the modem's reply the last time it said ERROR (REPLY_SAFE operations only).
+        self.stats={'sends':0,'casends':0,'bytes':0,'prompt_s':0.0,'write_s':0.0,'ok_s':0.0,'recv_n':0,'recv_s':0.0}
+        self.last_error_reply=None
+        self.inputtime=None if SIM7070.inputtime_refused else CASEND_INPUT_MS
+        self.progress_at=0.0
     @property
     def phase(self):return self._phase
     @phase.setter
@@ -65,9 +102,20 @@ class SIM7070:
         until=time.monotonic()+timeout
         while True:
             if marker in self.buffer:return bytes(self.buffer)
-            if b'\r\nERROR\r\n' in self.buffer or b'+CME ERROR:' in self.buffer:raise OSError('Modem rejected operation')
-            if time.monotonic()>=until:raise TimeoutError('Modem response timeout')
+            if b'\r\nERROR\r\n' in self.buffer or b'+CME ERROR:' in self.buffer:
+                if self.operation in REPLY_SAFE:
+                    # Read the rest of the error line (the code after '+CME ERROR:') before keeping it.
+                    for _ in range(10):
+                        if self.buffer.endswith(b'\r\n'):break
+                        await self.pump();await asyncio.sleep(.01)
+                self.keep_reply();raise OSError('Modem rejected operation')
+            if time.monotonic()>=until:self.keep_reply();raise TimeoutError('Modem response timeout')
             await self.pump();await asyncio.sleep(.01)
+    def keep_reply(self):
+        if self.operation not in REPLY_SAFE:return
+        text=bytes(self.buffer[-REPLY_MAX:]).decode('ascii','replace')
+        self.last_error_reply={'operation':self.operation,'phase':self.phase,'at':round(time.time(),3),
+                               'reply':''.join(c if 32<=ord(c)<127 else '|' for c in text)}
     async def command(self,text,timeout=5):
         self.operation=text.split('=')[0].split('?')[0]
         self.buffer.clear()
@@ -163,16 +211,35 @@ class SIM7070:
             await self.pump();response=bytes(self.buffer);await asyncio.sleep(.01)
         if not re.search(rb'\+CAOPEN:\s*0,0\r\n',response):raise OSError('Socket open failed')
         self.phase='relay_handshake' if endpoint else 'podium_authentication'
+    def casend(self,n):
+        return (f'AT+CASEND=0,{n}'+(f',{self.inputtime}' if self.inputtime else '')+'\r').encode('ascii')
     async def send(self,data):
         # One TCP stream message can span multiple CASENDs, including large meta.
-        for at in range(0,len(data),1024):
+        st=self.stats
+        for at in range(0,len(data),CASEND_PART):
             self.operation='AT+CASEND'
-            part=data[at:at+1024]
+            part=data[at:at+CASEND_PART]
             self.buffer.clear()
-            await self.uart.write(f'AT+CASEND=0,{len(part)}\r'.encode('ascii'))
-            await self.wait(b'>',10)
+            t0=time.monotonic()
+            await self.uart.write(self.casend(len(part)))
+            try:await self.wait(b'>',10)
+            except OSError:
+                # A modem that does not take <inputtime> refuses the command itself (no '>'):
+                # fall back to the default 5 s for the rest of this connection.
+                if not self.inputtime or b'>' in self.buffer:raise
+                self.inputtime=None;st['inputtime_refused']=1;SIM7070.inputtime_refused=True;self.last_error_reply=None
+                self.buffer.clear();await self.uart.write(self.casend(len(part)))
+                await self.wait(b'>',10)
+            t1=time.monotonic()
             self.buffer.clear();await self.uart.write(part)
+            t2=time.monotonic()
             await self.wait(b'\r\nOK\r\n',15)
+            t3=time.monotonic()
+            st['casends']+=1;st['bytes']+=len(part)
+            st['prompt_s']+=t1-t0;st['write_s']+=t2-t1;st['ok_s']+=t3-t2
+            st['write_max_s']=max(st.get('write_max_s',0.0),t2-t1)
+            self.progress_at=t3  # bytes are flowing (the sending light, podium.py status)
+        st['sends']+=1
         self.sent+=1
         if self.sent%100==0:
             state=await self.command('AT+CASTATE?')
@@ -196,7 +263,9 @@ class SIM7070:
             if csq:radio['csq']=int(csq[1])
         self.radio=radio
     async def receive(self,until):
-        response=await self.command(f'AT+CARECV=0,{CARECV_MAX}')
+        t0=time.monotonic()
+        try:response=await self.command(f'AT+CARECV=0,{CARECV_MAX}')
+        finally:self.stats['recv_n']+=1;self.stats['recv_s']+=time.monotonic()-t0
         # SIMCom V1.03 uses +CARECV: <length>,<raw payload>, not a line string.
         match=re.search(rb'\+CARECV:\s*(\d+),',response)
         if not match:return b''

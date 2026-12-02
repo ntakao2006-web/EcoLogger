@@ -22,6 +22,19 @@ class TelemetryBridge:
     async def read(self):
         return await self.call("ecologger.read")
 
+    async def call_many(self, method, arglists, stop=None):
+        """Several calls of one method under one hold of the lock, in order. Stops after a result for
+        which stop(result) is true. For the LTE writes (sim7070.py): one 18-byte call per turn of the
+        lock gave one call per collect loop (~70 ms with vehicle CAN flowing, 2026-12-03)."""
+        out = []
+        async with self.lock:
+            for args in arglists:
+                result = await self._call(method, args)
+                out.append(result)
+                if stop and stop(result):
+                    break
+        return out
+
     async def call(self, method, args=None):
         async with self.lock:
             return await self._call(method, args or [])
