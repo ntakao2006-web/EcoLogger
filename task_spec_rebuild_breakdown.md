@@ -205,6 +205,7 @@
     - **2026-12-02 本体の分（EcoCapture）を入れた**
   - [ ] SP-9-5 ロガーから自宅のサーバーへ送る値の形（いまはPodiumの行の形）を自前の形にするかを決める。受け側はチームの`ecorun-logger-server`なので、Maruo.Sさんへの相談が要る。先に、自宅のサーバーが受けた値を公式のPodiumへ転送する設定になっていないかを確かめる（読むだけ）
   - [ ] SP-9-6 公式アプリとRCPを本体から外す＝SP-7-3（RCPは残さないと決まった。止める・取り除くものは`docs/design/unoq_software_inventory.md` 4章の6つ）
+    - 2026-12-02（ユーザー「このボタンは消しちゃってもいい」）：PCの操作メニューの「HDMIをRaceCaptureにする」と`tools/sugo_setup/Show-RaceCapture.cmd`を外した（`dash_check.py`の戻し方の案内も）。本体には公式アプリ（`/opt/racecapture`、`racecapture-app`は無効）と`dash_switch.sh racecapture`がまだ残っている。外すのは本体の作業でこの項目
   - [ ] SP-9-7 名前を外す（リポジトリの中）：`RaceCapture-UNOQ/`のフォルダー名、`racecapture-display`などのサービス名、`rcp_mock_device.py`など直下のVer.1の道具、資料の題。本体のサービス名は本体に触れるときに合わせる。4章の過去の記述は書き換えない
   - [x] SP-9-8 GitHubのリポジトリ名を変える（2026-11-13済み、ユーザー決定）：`ntakao2006-web/RaceCapture` → `ntakao2006-web/EcoLogger`。古いURLは新しい方へ転送される（同じ名前のリポジトリを作り直さない限り）。このPCのリモートのURLと、引き継ぎ資料`server_deploy_grafana_x86.md`の取り寄せ方を直した。過去のメモ・`ARCHITECTURE.md` 4章にある古いURLは記録なのでそのまま。リポジトリを渡してある人への連絡はユーザーから
   - [x] SP-9-9 このPCのフォルダー名を`ClaudeCode/RaceCapture`から`ClaudeCode/EcoLogger`へ変えた（2026-11-13済み、実行はユーザー）。手順と結果は`docs/manual/rename_local_folder.md`。古い名前は通り道として残してある。記憶46件は新しい置き場へ写し、ショートカットは新しいパス、作業用の写しの登録も直した。**残り：通り道を外す（数週間使って困らなければ。手順書7章）**、`emc-engine-crankcase/ARCHITECTURE.md`の記述を直す（そのリポジトリの会話で）
