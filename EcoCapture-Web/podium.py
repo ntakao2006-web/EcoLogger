@@ -345,6 +345,13 @@ RELAY_POLL_S={'lte':2.0,'wifi':.2}
 # dead and the next relay is tried. LTE polls rarely, so its limits are longer.
 RELAY_PING_S={'lte':5.0,'wifi':3.0}
 RELAY_SILENT_S={'lte':15.0,'wifi':8.0}
+# Failures after which the LTE modem is left on and only the socket is reopened (sim7070.py
+# reopen_socket): the network was up (WARM_PHASES) and the reason points at the socket or the relay,
+# not at the UART to the modem. A modem that stopped answering is caught by the reopen and restarted.
+WARM_REASONS={'Relay not responding','Cellular connection closed','Modem rejected operation','Modem response timeout',
+              'Socket no longer connected','Socket open failed','Relay handshake timeout','Relay refused WebSocket',
+              'Relay closed WebSocket','Drop requested'}
+WARM_PHASES={'relay_connect','relay_handshake','relay_streaming'}
 # Voice from the relay: the server's logger mix (8 kHz mono Opus, one packet per 120 ms).
 VOICE_FORMAT={'sample_rate':8000,'channels':1,'frame_ms':120}
 # While voice is arriving the relay is polled this often (on LTE each poll is an
@@ -455,6 +462,8 @@ class PodiumSender:
         self.sent_at=0
         self.active_link=None;self.watch_wifi=False;self.wifi_checked=0;self.wifi_skip_until=0;self.wifi_unknown=0
         self.session_frames=0
+        # POST /api/podium/drop: end the running session once, as a dead link would (to try the reconnect).
+        self.drop_requested=False
         # Relay failover: position in targets() and failures in a row without a frame sent.
         self.target_index=0;self.target_failures=0;self.active_target=None
         # Link changes and first/last frames with wall-clock times, to measure
@@ -508,8 +517,14 @@ class PodiumSender:
             out['lte_send']={'sends':n,'bytes_per_send':round(stats['bytes']/n),
                              'prompt_ms':round(stats['prompt_s']/c*1000),'write_ms':round(stats['write_s']/c*1000),
                              'ok_ms':round(stats['ok_s']/c*1000),'write_max_ms':round(stats.get('write_max_s',0)*1000),
-                             'inputtime_refused':bool(stats.get('inputtime_refused')),'recv_n':stats['recv_n'],
-                             'recv_ms':round(stats['recv_s']/max(1,stats['recv_n'])*1000)}
+                             'inputtime_refused':bool(stats.get('inputtime_refused') or getattr(type(transport),'inputtime_refused',False)),
+                             'recv_n':stats['recv_n'],'recv_ms':round(stats['recv_s']/max(1,stats['recv_n'])*1000)}
+            uart=getattr(transport,'uart',None)
+            if isinstance(getattr(uart,'full_n',None),int):
+                # Waits for the MCU's full transmit ring (the modem not taking bytes), per CASEND part.
+                out['lte_send'].update(ring_waits=uart.full_n,ring_wait_ms=round(uart.full_s/c*1000))
+        reopen=getattr(transport,'reopen',None)
+        if isinstance(reopen,dict):out['reopen']=dict(reopen)
         reply=getattr(transport,'last_error_reply',None)
         if isinstance(reply,dict):out['modem_error']=dict(reply)
         return out
@@ -602,6 +617,8 @@ class PodiumSender:
                 if ws.binary:
                     voice_heard=time.monotonic();self.voice_received(ws.binary,guard.on);ws.binary=[]
                 if time.monotonic()-ws.heard_at>RELAY_SILENT_S[config.link]:raise ConnectionError('Relay not responding')
+            if self.drop_requested:
+                self.drop_requested=False;raise ConnectionError('Drop requested')
             deadline=max(deadline+.1,time.monotonic())
             await asyncio.sleep(max(0,deadline-time.monotonic()))
 
@@ -688,6 +705,10 @@ class PodiumSender:
             label=RELAY_STATE.get(state,str(state))
             self.set_state('streaming' if state=='streaming' else 'relay_'+str(state),f'中継サーバー経由：{label}'+(f'（Podium受信 {event["lt"]} 件目）' if isinstance(event.get('lt'),int) else ''))
 
+    async def forget_modem(self):
+        from sim7070 import SIM7070
+        with __import__('contextlib').suppress(Exception):await SIM7070.forget(getattr(self.runtime,'bridge',None))
+
     async def run(self):
         from sim7070 import SIM7070
         retry=0;seen_revision=-1
@@ -696,21 +717,24 @@ class PodiumSender:
             if revision!=seen_revision:retry=0;seen_revision=revision;self.target_index=0;self.target_failures=0
             targets=self.targets(config)
             if not config.enabled or not targets:
+                await self.forget_modem()
                 # store.error says why a saved setting is off (unreadable, or it was the removed direct path).
                 self.set_state('off',self.store.error or 'Podium送信OFF');await asyncio.sleep(.5);continue
             if not self.runtime.bridge or not self.runtime.status()['connected'] or self.sd_busy(config):
+                await self.forget_modem()
                 self.set_state('waiting','MCU通信またはSD操作完了を待っています');await asyncio.sleep(.5);continue
             auto=config.link=='auto'
             link=await self.choose_link(config)
+            if link!='lte':await self.forget_modem()
             self.active_link=link;self.watch_wifi=auto and link=='wifi';self.wifi_checked=time.monotonic();self.wifi_unknown=0
-            self.session_frames=0;self.event('session_start',link=link,mode=config.link,destination=config.destination)
+            self.session_frames=0;self.drop_requested=False;self.event('session_start',link=link,mode=config.link,destination=config.destination)
             url=targets[self.target_index%len(targets)]
             self.active_target={'kind':'server','host':parse_server_url(url)[1],
                                 'index':self.target_index%len(targets),'count':len(targets)}
             session_config=config.model_copy(update={'link':link,'server_url':url})
             transport=(SIM7070(self.runtime.bridge) if link=='lte' else
                        SocketTransport(AUTO_WIFI_CONNECT_S,AUTO_WIFI_USER_TIMEOUT_MS) if auto else SocketTransport())
-            self.transport=transport
+            self.transport=transport;keep=False
             try:
                 await self.relay_session(transport,session_config,revision)
                 retry=0
@@ -728,10 +752,14 @@ class PodiumSender:
                     'SD operation',
                     'Relay handshake timeout','Relay refused WebSocket','Relay closed WebSocket',
                     'Relay has no Podium key','Relay frame too large','Wi-Fi lost','Wi-Fi state unknown',
-                    'Relay not responding'}
+                    'Relay not responding','Drop requested'}
                 self.state['last_failure_reason']=str(exc) if str(exc) in safe_reasons else 'Transport error'
+                # Keep the modem on and reopen only the socket next time (sim7070.py WARM_MAX_S), when the
+                # socket died after the network was up; once only, unless the reopened link carried frames.
+                keep=(link=='lte' and self.state['last_failure_reason'] in WARM_REASONS and transport.phase in WARM_PHASES
+                      and (self.session_frames>0 or not (getattr(transport,'reopen',None) or {}).get('reopen')))
                 self.event('session_end',link=link,target=self.active_target['host'],reason=self.state['last_failure_reason'],frames=self.session_frames,
-                           last_sent_age_s=round(time.monotonic()-self.sent_at,3) if self.sent_at else None,**self.transport_timings())
+                           last_sent_age_s=round(time.monotonic()-self.sent_at,3) if self.sent_at else None,keep_modem=keep,**self.transport_timings())
                 if auto and link=='wifi':
                     # Straight over to LTE, no back-off: the stream must not pause on track.
                     self.wifi_skip_until=time.monotonic()+WIFI_SKIP_S
@@ -745,10 +773,14 @@ class PodiumSender:
                     else:
                         self.target_failures=0
                         self.set_state('retry',f'{LINK_LABEL[link]}または中継サーバーへの接続に失敗。再接続を待っています。')
-                        retry=min(5,retry+1)
+                        # A link that was carrying frames is reconnected at once (2026-12-03: a drop on the
+                        # road); the back-off is for links that keep failing before the first frame.
+                        retry=0 if self.session_frames else min(5,retry+1)
             finally:
                 self.state.update(voice='off',voice_talking=False)
-                with __import__('contextlib').suppress(Exception):await transport.close()
+                with __import__('contextlib').suppress(Exception):
+                    if keep:transport.release(session_config)
+                    else:await transport.close()
             if retry:
                 until=time.monotonic()+min(30,2**retry)
                 while self.store.revision==revision and time.monotonic()<until:await asyncio.sleep(.2)

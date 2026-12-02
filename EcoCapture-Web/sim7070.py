@@ -4,6 +4,8 @@ No PPP or Linux internet route. 18-byte RPC chunks fit the MCU's 64-byte RX ring
 AT text and Podium keys are never logged or exposed in status.
 """
 import asyncio
+import contextlib
+import hashlib
 import json
 import re
 import time
@@ -32,9 +34,24 @@ CASEND_INPUT_MS=30000
 # 18-byte LTE writes per hold of the bridge lock. 4 holds the collect loop's logger.take back by a few
 # RPCs (~72 bytes); the MCU queues keep about 0.5 s of IMU rows and CAN frames.
 LTE_WRITE_BURST=4
+# Reconnect without restarting the modem (2026-12-03). A drop on the road (the cell changed, the
+# relay went silent) cost about 50 s: power off, power on, CFUN=0/1 and a fresh network registration
+# (4-16 s), PDP, TLS, then the relay. The radio link was fine, only the TCP socket was dead, so the
+# next connect closes the socket and opens it again (AT+CACLOSE, AT+CNACT?, AT+CAOPEN; SIM7070/SIM7080
+# TCP/UDP Application Note V1.03 5.1.1). Anything unexpected on the way falls back to the full start.
+# The MCU powers the modem off after 20 s without any LTE call (firmware lte_uart.h, lteSeen), so a
+# modem left longer than this is restarted. podium.py reconnects at once after a link that carried frames.
+WARM_MAX_S=15
+REOPEN_SYNC_S=8      # a send cut off after '>' keeps the modem taking data for up to 5 s (CASEND)
+REOPEN_ATTACH_S=20   # still registered? (AT+CGATT?) otherwise the full start
+REOPEN_PDP_S=20
+
+def config_key(config):
+    # Which bearer settings the warm modem was set up with (not kept in clear text).
+    return hashlib.sha256(json.dumps([config.apn,config.username,config.password]).encode()).hexdigest()
 
 class LTEUART:
-    def __init__(self,bridge):self.bridge=bridge;self.overflow=None
+    def __init__(self,bridge):self.bridge=bridge;self.overflow=None;self.full_n=0;self.full_s=0.0;self.power_state=None
     async def power(self,on):
         if await self.bridge.call('logger.ltex',['P1' if on else 'P0'])!=0:raise OSError('LTE power command rejected')
         if not on:
@@ -44,6 +61,7 @@ class LTEUART:
                 await asyncio.sleep(.01)
     async def read(self):
         status=json.loads(await self.bridge.call('logger.lter'))
+        self.power_state=status.get('power')  # 3 = on (lte_uart.h)
         if self.overflow is None:self.overflow=status['overflows']
         if status['overflows']!=self.overflow:raise OSError('LTE receive overflow')
         return bytes.fromhex(status['rx'])
@@ -66,10 +84,14 @@ class LTEUART:
                 rc=rcs[ok]
                 # -1: the MCU's 512-byte transmit ring is full; wait for the modem UART to drain it.
                 if rc!=-1 or time.monotonic()>until:raise OSError('LTE UART transmit rejected')
-                await asyncio.sleep(.005)
+                # Counted to see whether slow sends wait on the modem (its CTS) or on the bridge lock.
+                t=time.monotonic();await asyncio.sleep(.005);self.full_n+=1;self.full_s+=time.monotonic()-t
 
 class SIM7070:
     inputtime_refused=False  # remembered for the process: the same modem refuses it on every connection
+    # Set by release(): the modem was left on and registered after the socket failed
+    # ({'key': config_key, 'at': monotonic}). The next connect reopens the socket only.
+    warm=None
     def __init__(self,bridge=None,uart=None):
         self.uart=uart or LTEUART(bridge);self.buffer=bytearray();self.stream=bytearray();self.sent=0
         # Seconds spent in each connect phase, and the modem's network-mode settings
@@ -85,6 +107,11 @@ class SIM7070:
         self.last_error_reply=None
         self.inputtime=None if SIM7070.inputtime_refused else CASEND_INPUT_MS
         self.progress_at=0.0
+        # How this connection was made: {'reopen': True} when the socket was reopened on a warm modem,
+        # with the unacknowledged bytes of the dead socket; {'reopen': False, 'fallback': why} when the
+        # reopen failed and the modem was restarted.
+        self.reopen=None
+        self.quiet=False  # while reopening: the old socket's closing URCs are expected
     @property
     def phase(self):return self._phase
     @phase.setter
@@ -96,7 +123,7 @@ class SIM7070:
         self.buffer.extend(await self.uart.read())
         if len(self.buffer)>16384:raise OSError('Modem response too large')
         # An unsolicited socket/PDP closure is fatal even during another command.
-        if b'+CASTATE: 0,0' in self.buffer or b'+APP PDP: 0,DEACTIVE' in self.buffer:
+        if not self.quiet and (b'+CASTATE: 0,0' in self.buffer or b'+APP PDP: 0,DEACTIVE' in self.buffer):
             raise ConnectionError('Cellular connection closed')
     async def wait(self,marker,timeout=5):
         until=time.monotonic()+timeout
@@ -126,6 +153,24 @@ class SIM7070:
         # so there is no default any more.
         if not endpoint:raise ValueError('No relay endpoint')
         host,port,tls=endpoint
+        warm,SIM7070.warm=SIM7070.warm,None
+        if warm:
+            fresh=warm.get('key')==config_key(config) and time.monotonic()-warm.get('at',0)<WARM_MAX_S
+            if fresh:
+                try:
+                    await self.reopen_socket(host,port,tls);return
+                except asyncio.CancelledError:raise
+                except Exception as exc:
+                    # Exception text may carry modem output: keep only the safe, fixed reasons.
+                    reason=str(exc) if str(exc) in ('Modem rejected operation','Modem response timeout',
+                        'Network registration timeout','PDP activation timeout','Socket open failed',
+                        'Socket open response timeout','Cellular connection closed','LTE receive overflow',
+                        'LTE UART transmit rejected','Modem was switched off') else type(exc).__name__
+                    self.reopen={**(self.reopen or {}),'reopen':False,'fallback':reason,'failed_in':self.phase}
+            else:self.reopen={'reopen':False,'fallback':'stale' if warm.get('key')==config_key(config) else 'settings changed'}
+            # The modem is still on (P1 does nothing then): switch it off so the full start begins clean.
+            self.quiet=False;self.buffer.clear()
+            await self.uart.power(False)
         self.phase='modem_initialization'
         await self.uart.power(True)
         await asyncio.sleep(3)
@@ -183,13 +228,48 @@ class SIM7070:
         cnc=f'AT+CNCFG=0,1,"{config.apn}"'
         if config.username or config.password:cnc+=f',"{config.username}","{config.password}",1'
         await self.command(cnc)
+        await self.activate_pdp(30)
+        await self.open_socket(host,port,tls)
+    async def activate_pdp(self,limit):
         await self.command('AT+CNACT=0,1',30)
-        until=time.monotonic()+30
+        until=time.monotonic()+limit
         while True:
-            pdp=await self.command('AT+CNACT?')
-            if re.search(rb'\+CNACT:\s*0,1,"(?!0\.0\.0\.0)[^"]+"',pdp):break
+            if await self.pdp_active():break
             if time.monotonic()>until:raise TimeoutError('PDP activation timeout')
             await asyncio.sleep(1)
+    async def pdp_active(self):
+        return bool(re.search(rb'\+CNACT:\s*0,1,"(?!0\.0\.0\.0)[^"]+"',await self.command('AT+CNACT?')))
+    async def reopen_socket(self,host,port,tls):
+        """The modem is on and was registered when the last socket failed: close that socket and open
+        a new one, without restarting the modem (WARM_MAX_S)."""
+        self.phase='relay_reopen';self.reopen={'reopen':True};self.quiet=True
+        try:
+            await self.pump()
+            if getattr(self.uart,'power_state',3)!=3:raise OSError('Modem was switched off')
+            # Get the modem back to commands: a send cut off after '>' takes data until its window ends.
+            until=time.monotonic()+REOPEN_SYNC_S
+            while True:
+                try:await self.command('AT',1.5);break
+                except (OSError,TimeoutError):
+                    if time.monotonic()>until:raise
+            with contextlib.suppress(OSError,TimeoutError):
+                # Bytes the server never acknowledged: was the old link dead (cell change) or just slow?
+                ack=re.search(rb'\+CAACK:\s*(\d+),(\d+)',await self.command('AT+CAACK=0'))
+                if ack:self.reopen['unacked']=int(ack[2])
+            # The socket may already be closed by the network (then ERROR): either way it is free after this.
+            with contextlib.suppress(OSError,TimeoutError):await self.command('AT+CACLOSE=0',10)
+            until=time.monotonic()+REOPEN_ATTACH_S
+            while not re.search(rb'\+CGATT:\s*1\b',await self.command('AT+CGATT?')):
+                if time.monotonic()>until:raise TimeoutError('Network registration timeout')
+                await asyncio.sleep(1)
+            if not await self.pdp_active():
+                self.reopen['pdp']='reactivated'
+                await self.activate_pdp(REOPEN_PDP_S)
+            self.buffer.clear()
+        finally:self.quiet=False
+        await self.read_radio()
+        await self.open_socket(host,port,tls)
+    async def open_socket(self,host,port,tls):
         if tls:
             # TLS runs inside the modem. These settings are the ones the team's
             # ecorun-talk uses against Tailscale Funnel (TLS 1.2, ECDHE-ECDSA-
@@ -201,7 +281,7 @@ class SIM7070:
             await self.command('AT+CASSLCFG=0,"SSL",1')
             await self.command('AT+CASSLCFG=0,"CRINDEX",0')
         else:await self.command('AT+CASSLCFG=0,"SSL",0')
-        self.phase='relay_connect' if endpoint else 'podium_tcp_connect'
+        self.phase='relay_connect'
         await self.command(f'AT+CAOPEN=0,0,"TCP","{host}",{port}',30)
         response=await self.wait(b'+CAOPEN:',30)
         # URC may follow the final OK or be fragmented across UART reads.
@@ -210,7 +290,7 @@ class SIM7070:
             if time.monotonic()>until:raise TimeoutError('Socket open response timeout')
             await self.pump();response=bytes(self.buffer);await asyncio.sleep(.01)
         if not re.search(rb'\+CAOPEN:\s*0,0\r\n',response):raise OSError('Socket open failed')
-        self.phase='relay_handshake' if endpoint else 'podium_authentication'
+        self.phase='relay_handshake'
     def casend(self,n):
         return (f'AT+CASEND=0,{n}'+(f',{self.inputtime}' if self.inputtime else '')+'\r').encode('ascii')
     async def send(self,data):
@@ -297,4 +377,15 @@ class SIM7070:
         result=bytes(self.stream[:end]);del self.stream[:end];return result
     async def close(self):
         # Also clears partial CASEND input and power-key state after cancellation.
+        SIM7070.warm=None
         await self.uart.power(False)
+    def release(self,config):
+        """Leave the modem on for the next connect to reopen only the socket (podium.py decides when).
+        The modem must have been registered: the socket was being opened or was open."""
+        SIM7070.warm={'key':config_key(config),'at':time.monotonic()}
+    @staticmethod
+    async def forget(bridge):
+        """Power off a modem left on by release() when no LTE connect follows (sending off, SD busy, Wi-Fi)."""
+        if SIM7070.warm is None:return
+        SIM7070.warm=None
+        await LTEUART(bridge).power(False)

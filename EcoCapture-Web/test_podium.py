@@ -154,6 +154,7 @@ class FakeUART:
                 n=min(asked if cap is None else cap,len(self.network));payload=bytes(self.network[:n]);del self.network[:n]
                 self.outgoing.extend(f'\r\n+CARECV: {n},'.encode()+payload+b'\r\nOK\r\n');continue
             if command=='AT+CASTATE?':response='+CASTATE: 0,1\r\n'
+            if command=='AT+CAACK=0':response='+CAACK: 5000,340\r\n'
             if command=='AT+CPSI?':response='+CPSI: LTE CAT-M1,Online,440-10,0x1A2B,12345678,123,EUTRAN-BAND19,6150,3,3,-11,-97,-68,7\r\n'
             if command=='AT+CSQ':response='+CSQ: 17,99\r\n'
             self.outgoing.extend(('\r\n'+response+'OK\r\n').encode())
@@ -305,6 +306,21 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(sender.state['relay_error'],'podium_not_configured');self.assertIn('Podiumには出ません',sender.state['message'])
                 self.assertGreaterEqual(sender.state['frames'],15)
                 sender.store.revision+=1;await asyncio.wait_for(task,2)
+    async def test_drop_request_ends_the_session_once(self):
+        log=[]
+        server=await asyncio.start_server(lambda r,w:fake_relay(r,w,log,[]),'127.0.0.1',0);port=server.sockets[0].getsockname()[1]
+        class Runtime:
+            config=Configuration();sample=None;received_at=0
+            class sd:status={'active':False}
+        with tempfile.TemporaryDirectory() as root:
+            sender=PodiumSender(root,Runtime())
+            config=PodiumConfig(link='wifi',server_url=f'ws://127.0.0.1:{port}/ws/audio/main')
+            async with server:
+                task=asyncio.create_task(sender.relay_session(SocketTransport(),config,0))
+                await asyncio.sleep(.3);self.assertFalse(task.done())
+                sender.drop_requested=True
+                with self.assertRaisesRegex(ConnectionError,'Drop requested'):await asyncio.wait_for(task,2)
+                self.assertFalse(sender.drop_requested)
     async def test_lte_relay_enables_modem_tls_with_sni(self):
         uart=FakeUART();modem=SIM7070(uart=uart)
         config=PodiumConfig(apn='test.apn',hardware_ready=True)
@@ -432,6 +448,124 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(bytes.fromhex(''.join(bridge.requests[1:])),bytes(range(50)))
         self.assertEqual(await uart.read(),b'A');bridge.over=1
         with self.assertRaises(OSError):await uart.read()
+    async def test_warm_modem_reopens_only_the_socket(self):
+        # 2026-12-03: a drop on the road took ~50 s, most of it restarting a modem that was still
+        # registered. A released modem is kept on and the next connect closes and reopens the socket.
+        self.addCleanup(setattr,SIM7070,'warm',None)
+        uart=FakeUART();config=PodiumConfig(apn='test.apn',hardware_ready=True)
+        await SIM7070(uart=uart).connect(config,('car.example.ts.net',443,True))
+        SIM7070(uart=uart).release(config)
+        uart.commands.clear();uart.outgoing.extend(b'\r\n+CASTATE: 0,0\r\n')   # the old socket's closing URC
+        powers=[];orig=uart.power
+        async def power(on):powers.append(on);await orig(on)
+        uart.power=power
+        modem=SIM7070(uart=uart);await modem.connect(config,('car.example.ts.net',443,True))
+        self.assertEqual(powers,[]);self.assertIsNone(SIM7070.warm)
+        self.assertNotIn('AT+CFUN=0',uart.commands);self.assertNotIn('AT+CNACT=0,1',uart.commands)
+        self.assertLess(uart.commands.index('AT+CACLOSE=0'),uart.commands.index('AT+CAOPEN=0,0,"TCP","car.example.ts.net",443'))
+        self.assertIn('AT+CSSLCFG="SNI",0,"car.example.ts.net"',uart.commands)
+        self.assertEqual(modem.reopen,{'reopen':True,'unacked':340});self.assertIn('relay_reopen',modem.timings)
+        self.assertEqual(PodiumSender.transport_timings(type('S',(),{'transport':modem})())['reopen']['unacked'],340)
+        uart.network.extend(b'abc');self.assertEqual(await modem.read_some(),b'abc')
+        await modem.close();self.assertIsNone(SIM7070.warm);self.assertFalse(uart.powered)
+
+    async def test_reopen_reactivates_a_dropped_pdp(self):
+        self.addCleanup(setattr,SIM7070,'warm',None)
+        class UART(FakeUART):
+            pdp_down=True
+            async def write(self,data):
+                if data==b'AT+CNACT?\r' and self.pdp_down:
+                    self.commands.append('AT+CNACT?');self.outgoing.extend(b'\r\n+CNACT: 0,0,"0.0.0.0"\r\nOK\r\n');return
+                if data==b'AT+CNACT=0,1\r':self.pdp_down=False
+                await super().write(data)
+        uart=UART();uart.attach=5;config=PodiumConfig(apn='test.apn',hardware_ready=True)
+        SIM7070(uart=uart).release(config)
+        modem=SIM7070(uart=uart);await modem.connect(config,('car.example.ts.net',443,False))
+        self.assertEqual(modem.reopen.get('pdp'),'reactivated');self.assertNotIn('AT+CFUN=0',uart.commands)
+        self.assertLess(uart.commands.index('AT+CNACT=0,1'),uart.commands.index('AT+CAOPEN=0,0,"TCP","car.example.ts.net",443'))
+
+    async def test_failed_reopen_restarts_the_modem(self):
+        self.addCleanup(setattr,SIM7070,'warm',None)
+        class UART(FakeUART):
+            refused=1
+            async def write(self,data):
+                if data.startswith(b'AT+CAOPEN=') and self.refused:
+                    self.refused-=1;self.commands.append(data.decode().strip());self.outgoing.extend(b'\r\nOK\r\n+CAOPEN: 0,1\r\n');return
+                await super().write(data)
+        uart=UART();uart.attach=5;uart.powered=True;config=PodiumConfig(apn='test.apn',hardware_ready=True)
+        powers=[];orig=uart.power
+        async def power(on):powers.append(on);await orig(on)
+        uart.power=power
+        SIM7070(uart=uart).release(config)
+        modem=SIM7070(uart=uart);await modem.connect(config,('car.example.ts.net',443,True))
+        self.assertEqual(powers,[False,True])   # switched off, then the full start
+        self.assertEqual(modem.reopen,{'reopen':False,'unacked':340,'fallback':'Socket open failed','failed_in':'relay_connect'})
+        self.assertIn('AT+CFUN=0',uart.commands);self.assertEqual(uart.commands[-1],'AT+CAOPEN=0,0,"TCP","car.example.ts.net",443')
+        # Other bearer settings, or a modem left on too long: the full start, also from a clean power-off.
+        for warm,why in (({'key':'other','at':time.monotonic()},'settings changed'),(None,'stale')):
+            uart=FakeUART();powers.clear();orig=uart.power;uart.power=power
+            SIM7070(uart=uart).release(config)
+            if warm:SIM7070.warm=warm
+            else:SIM7070.warm['at']-=1000
+            modem=SIM7070(uart=uart);await modem.connect(config,('car.example.ts.net',443,True))
+            self.assertEqual(modem.reopen,{'reopen':False,'fallback':why});self.assertEqual(powers,[False,True])
+        # The MCU switched the modem off (20 s without LTE calls): no waiting for answers, straight to the full start.
+        uart=FakeUART();uart.power_state=0;powers.clear();orig=uart.power;uart.power=power
+        SIM7070(uart=uart).release(config)
+        modem=SIM7070(uart=uart);await modem.connect(config,('car.example.ts.net',443,True))
+        self.assertEqual(modem.reopen['fallback'],'Modem was switched off');self.assertEqual(powers,[False,True])
+        self.assertNotIn('AT+CACLOSE=0',uart.commands)
+
+    async def test_drop_after_frames_keeps_the_modem_and_reconnects_at_once(self):
+        self.addCleanup(setattr,SIM7070,'warm',None)
+        class Bridge:
+            def __init__(self):self.power=[]
+            async def call(self,method,args=None):
+                if method=='logger.ltex':self.power.append(args[0]);return 0
+                return json.dumps({'power':0,'overflows':0,'rx':''})
+        class Runtime:
+            config=Configuration();sample=None;received_at=0;bridge=Bridge()
+            class sd:status={'active':False}
+            def status(self):return {'connected':True}
+        reasons=['Relay not responding','Relay not responding','LTE UART transmit rejected'];starts=[]
+        async def session(self,transport,config,revision):
+            starts.append(time.monotonic());transport.phase='relay_streaming'
+            reason=reasons[len(starts)-1]
+            if len(starts)==1:self.session_frames=3                  # streaming, then the relay went silent
+            elif len(starts)==2:transport.reopen={'reopen':True}    # reopened, silent again before any frame
+            if len(starts)>3:await asyncio.sleep(10)
+            raise ConnectionError(reason) if reason.startswith('Relay') else OSError(reason)
+        with tempfile.TemporaryDirectory() as root, patch.object(PodiumSender,'relay_session',session):
+            runtime=Runtime();sender=PodiumSender(root,runtime)
+            sender.store.config=PodiumConfig(link='lte',apn='test.apn',hardware_ready=True,enabled=True,server_url=RELAY)
+            task=asyncio.create_task(sender.run())
+            for _ in range(200):
+                await asyncio.sleep(.05)
+                if len(starts)>=4:break
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):await task
+            ends=[e for e in sender.events() if e['event']=='session_end']
+        self.assertEqual([e['keep_modem'] for e in ends[:3]],[True,False,False])
+        self.assertLess(starts[1]-starts[0],.5)            # frames had gone out: no back-off
+        self.assertGreaterEqual(starts[2]-starts[1],1.5)   # nothing went out: the usual back-off
+        self.assertEqual(runtime.bridge.power[:1],['P0'])  # the second end switched the modem off (no second reopen)
+
+    async def test_modem_left_on_is_switched_off_when_sending_stops(self):
+        self.addCleanup(setattr,SIM7070,'warm',None)
+        class Bridge:
+            def __init__(self):self.power=[]
+            async def call(self,method,args=None):
+                if method=='logger.ltex':self.power.append(args[0]);return 0
+                return json.dumps({'power':0,'overflows':0,'rx':''})
+        class Runtime:bridge=Bridge()
+        with tempfile.TemporaryDirectory() as root:
+            runtime=Runtime();sender=PodiumSender(root,runtime)
+            SIM7070(uart=FakeUART()).release(PodiumConfig(apn='test.apn'))
+            task=asyncio.create_task(sender.run());await asyncio.sleep(.1)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):await task
+        self.assertEqual(runtime.bridge.power,['P0']);self.assertIsNone(SIM7070.warm)
+
     async def test_relay_sends_each_sample_once_and_nothing_stale(self):
         log=[]
         server=await asyncio.start_server(lambda r,w:fake_relay(r,w,log,[]),'127.0.0.1',0);port=server.sockets[0].getsockname()[1]

@@ -404,6 +404,16 @@ class ServerTests(unittest.TestCase):
         self.assertIn('AT+CFUN=0',commands);self.assertNotIn('AT+CFUN=1',commands)
         self.assertEqual(commands.count('AT+CSQ'),20);self.assertEqual(commands[-1],'POWERFalse')
 
+    def test_podium_drop_only_while_streaming(self):
+        podium=self.s.runtime.podium;podium.state['state']='off'
+        self.assertEqual(self.client.post('/api/podium/drop',headers=self.headers).status_code,409)
+        self.assertFalse(podium.drop_requested)
+        podium.state['state']='streaming'
+        try:
+            response=self.client.post('/api/podium/drop',headers=self.headers)
+            self.assertEqual(response.status_code,200);self.assertTrue(podium.drop_requested)
+        finally:podium.state['state']='off';podium.drop_requested=False
+
     def test_usb_admin_rejects_nonlocal_hostname(self):
         self.assertEqual(self.client.get('/api/config',headers={'Host':'untrusted.example'}).status_code,403)
 

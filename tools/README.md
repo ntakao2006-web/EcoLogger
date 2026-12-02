@@ -20,7 +20,7 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 | `home_telemetry/` | 自宅のサーバーに入れるもの（LTEの値の受け取り・ピットのページ）。`deploy/`の説明は`server_deploy_grafana_x86.md` |
 | `vehicle_health/` | **車の部品の具合を、記録に残っている車載CANから見る**（2026-11-17）。下に説明 |
 | `analysis_export/` | 走行記録を解析アプリ（別リポジトリ`ecologger-analysis`）用の形式「ecorun」に書き出す。下に説明 |
-| `dev/` | 開発・調べもの用：`race_replay`（エミュレーターでの走行の再生）・`podium_replay`・`unoq_spi_sd_test`（E-6の試験）・`lte_antenna`（電波の記録。操作メニューの「設定・調べもの」から呼ぶ）・`can1_loss`（車載CANの取りこぼしを数える）・`phone_lap_study`（スマホの1Hzの周のタイムの正しさを測る。SP-7-7） |
+| `dev/` | 開発・調べもの用：`race_replay`（エミュレーターでの走行の再生）・`podium_replay`・`unoq_spi_sd_test`（E-6の試験）・`lte_antenna`（電波の記録。操作メニューの「設定・調べもの」から呼ぶ）・`can1_loss`（車載CANの取りこぼしを数える）・`phone_lap_study`（スマホの1Hzの周のタイムの正しさを測る。SP-7-7）・`lte_reconnect`（LTEのつなぎ直しを本体へ入れる・戻す・わざと切って秒数を測る。TS-2-2） |
 
 通話の道具（`voice_gate`・`discord_bridge`）は`archive/voice/`、エコランの記録表は`ecorun/record_sheet/`へ移した（2026-11-13）。
 
