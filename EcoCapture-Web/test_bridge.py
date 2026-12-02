@@ -20,6 +20,16 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
     with self.assertRaises(ConnectionError):await client.read()
     self.assertEqual(json.loads(await client.read())['seq'],2)
     await client.close()
+ async def test_call_many_holds_the_lock_and_stops(self):
+  # LTE writes (sim7070.LTEUART): several calls per hold of the lock, stopping at a refused one.
+  class Fake(TelemetryBridge):
+   async def _call(self,method,args):
+    self.calls.append(args[0]);self.held.append(self.lock.locked())
+    return -1 if args[0]=='c' else 0
+  client=Fake('/unused');client.calls=[];client.held=[]
+  out=await client.call_many('logger.ltex',[['a'],['b'],['c'],['d']],stop=lambda rc:rc!=0)
+  self.assertEqual(out,[0,0,-1]);self.assertEqual(client.calls,['a','b','c']);self.assertTrue(all(client.held))
+  self.assertEqual(len(msgpack.packb([0,0xffffffff,'logger.ltex',['ff'*18]])),58)
  async def test_timeout(self):
   client=TelemetryBridge('/no-such-ecocapture-socket')
   with self.assertRaises(OSError):await client.read()

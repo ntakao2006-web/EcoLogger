@@ -373,6 +373,53 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         for reply in (b'\r\nERROR\r\n',b'\r\n+CASTATE: 0,0\r\n'):
             uart=FakeUART();uart.outgoing.extend(reply);modem=SIM7070(uart=uart)
             with self.assertRaises(OSError):await modem.wait(b'never',.5)
+    async def test_casend_error_reply_and_send_timing_are_kept(self):
+        # 2026-12-03: why the modem refused AT+CASEND was not visible. The reply is kept for the
+        # safe operations only (not the ones carrying the APN or password), with where the time went.
+        uart=FakeUART();modem=SIM7070(uart=uart)
+        await modem.send(b'x'*1500)
+        self.assertEqual(modem.stats['sends'],1);self.assertEqual(modem.stats['casends'],5);self.assertEqual(modem.stats['bytes'],1500)
+        self.assertTrue(all(c.endswith(',30000') for c in uart.commands if c.startswith('AT+CASEND=')))
+        timings=lambda:PodiumSender.transport_timings(type('S',(),{'transport':modem})())
+        self.assertEqual(timings()['lte_send']['bytes_per_send'],1500)
+        modem.operation='AT+CASEND';uart.outgoing.extend(b'\r\n+CME ERROR: 3\r\n')
+        with self.assertRaises(OSError):await modem.wait(b'never',.5)
+        self.assertEqual(modem.last_error_reply['operation'],'AT+CASEND');self.assertIn('+CME ERROR: 3',modem.last_error_reply['reply'])
+        self.assertEqual(timings()['modem_error']['operation'],'AT+CASEND')
+        secret=SIM7070(uart=FakeUART());secret.operation='AT+CNCFG';secret.buffer.extend(b'pass\r\nERROR\r\n')
+        with self.assertRaises(OSError):await secret.wait(b'never',.5)
+        self.assertIsNone(secret.last_error_reply)
+    async def test_casend_without_inputtime_falls_back_to_default(self):
+        # A modem that refuses the third parameter still sends, with the default 5 s window.
+        class OldUART(FakeUART):
+            async def write(self,data):
+                if data.startswith(b'AT+CASEND=') and data.count(b',')==2:
+                    self.commands.append(data.decode().strip());self.outgoing.extend(b'\r\nERROR\r\n');return
+                await super().write(data)
+        uart=OldUART();modem=SIM7070(uart=uart)
+        await modem.send(b'y'*700);await modem.send(b'z'*10)
+        self.assertEqual(b''.join(uart.messages),b'y'*700+b'z'*10)
+        self.assertIsNone(modem.inputtime);self.assertEqual(modem.stats['inputtime_refused'],1)
+        self.assertIsNone(modem.last_error_reply)  # the expected refusal is not kept as an error
+        self.assertIsNone(SIM7070(uart=FakeUART()).inputtime);SIM7070.inputtime_refused=False
+    async def test_uart_writes_in_bursts_and_resumes_after_full_ring(self):
+        # call_many: several 18-byte writes per hold of the bridge lock; a full transmit ring (-1)
+        # mid-burst resumes from the chunk that was refused, in order.
+        class Bridge:
+            def __init__(self):self.requests=[];self.bursts=[];self.full_once=True
+            async def call(self,method,args=None):raise AssertionError('call_many expected')
+            async def call_many(self,method,arglists,stop=None):
+                out=[];self.bursts.append(len(arglists))
+                for args in arglists:
+                    if self.full_once and len(self.requests)==5:self.full_once=False;rc=-1
+                    else:self.requests.append(args[0]);rc=0
+                    out.append(rc)
+                    if stop and stop(rc):break
+                return out
+        bridge=Bridge();uart=LTEUART(bridge);data=bytes(range(200))
+        await uart.write(data)
+        self.assertEqual(bytes.fromhex(''.join(bridge.requests)),data)
+        self.assertTrue(all(n<=4 for n in bridge.bursts));self.assertLess(len(bridge.bursts),len(bridge.requests))
     async def test_uart_backpressure_and_overflow(self):
         class Bridge:
             def __init__(self):self.requests=[];self.reject=True;self.over=0

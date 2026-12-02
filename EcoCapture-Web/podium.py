@@ -462,7 +462,11 @@ class PodiumSender:
         self.events_path=Path(root)/'podium-events.jsonl'
 
     def status(self):
-        return {**self.state,'target_hz':10,'last_sent_age_ms':round((time.monotonic()-self.sent_at)*1000) if self.sent_at else None,
+        # A message to the relay can take a few seconds through the MCU (2026-12-03); while its parts go
+        # out the stream is alive, so the sending light (DASH, 5 s) counts the last part, not the last message.
+        at=self.sent_at;progress=getattr(getattr(self,'transport',None),'progress_at',0) or 0
+        if self.state.get('state')=='streaming' and isinstance(progress,(int,float)) and progress>at:at=progress
+        return {**self.state,'target_hz':10,'last_sent_age_ms':round((time.monotonic()-at)*1000) if at else None,
                 'link':self.store.config.link,'active_link':self.active_link,'destination':self.store.config.destination,
                 'transport':TRANSPORT_LABEL[self.active_link or self.store.config.link]+' → 中継サーバー',
                 'configured':bool(self.store.config.server_url),'enabled':self.store.config.enabled,
@@ -498,6 +502,16 @@ class PodiumSender:
         if getattr(transport,'timings',None):out['phases']=dict(transport.timings)
         if getattr(transport,'modem',None):out['modem']=dict(transport.modem)
         if getattr(transport,'radio',None):out['radio']=dict(transport.radio)
+        stats=getattr(transport,'stats',None)
+        if isinstance(stats,dict) and stats.get('sends'):
+            n=stats['sends'];c=max(1,stats['casends'])
+            out['lte_send']={'sends':n,'bytes_per_send':round(stats['bytes']/n),
+                             'prompt_ms':round(stats['prompt_s']/c*1000),'write_ms':round(stats['write_s']/c*1000),
+                             'ok_ms':round(stats['ok_s']/c*1000),'write_max_ms':round(stats.get('write_max_s',0)*1000),
+                             'inputtime_refused':bool(stats.get('inputtime_refused')),'recv_n':stats['recv_n'],
+                             'recv_ms':round(stats['recv_s']/max(1,stats['recv_n'])*1000)}
+        reply=getattr(transport,'last_error_reply',None)
+        if isinstance(reply,dict):out['modem_error']=dict(reply)
         return out
 
     def sent(self,frames,size):
