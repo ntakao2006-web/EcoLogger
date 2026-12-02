@@ -124,7 +124,22 @@ class RemoteCommandTests(unittest.TestCase):
 
 
 COURSE = Path(__file__).resolve().parents[1] / 'tools' / 'setups' / 'courses' / 'sugo.json'
-LINE = {'lat': 36.5331, 'lon': 140.2267, 'bearing': 180.0, 'width_m': 20,
+# deploy.sh runs this test inside the image on the UNO Q, where the repository's tools/ is not there.
+# Then use this copy of the SUGO course (tools/setups/courses/sugo.json as of 2026-11-15, without the notes).
+COURSE_FALLBACK = {
+    'format': 1, 'id': 'sugo', 'name': 'スポーツランドSUGO 国際レーシングコース',
+    'line': {'enabled': True, 'lat': 38.1423416, 'lon': 140.777718, 'bearing': 97.5, 'width_m': 50.0,
+             'min_lap_s': 60.0, 'max_lap_s': 3600.0, 'start': None, 'goal': None, 'total_laps': None,
+             'time_limit_s': None, 'margin_s': None, 'pit_offset_m': 11.0, 'pit_max_kmh': 80.0,
+             'sectors': [{'lat': 38.1392767, 'lon': 140.7787425, 'bearing': 71.0, 'width_m': 30.0},
+                         {'lat': 38.13847, 'lon': 140.7774769, 'bearing': 253.5, 'width_m': 30.0},
+                         {'lat': 38.1408947, 'lon': 140.7730358, 'bearing': 252.5, 'width_m': 30.0}]},
+    'dash': {'pit_speed_limit_kmh': 60, 'pit_speed_warn_kmh': 56, 'pit_lane_max_kmh': 80},
+    'confirm': {'racing_speed_kmh': 100},
+}
+COURSE_TEXT = (COURSE.read_text(encoding='utf-8') if COURSE.exists()
+               else json.dumps(COURSE_FALLBACK, ensure_ascii=False, indent=1))
+LINE ={'lat': 36.5331, 'lon': 140.2267, 'bearing': 180.0, 'width_m': 20,
         'sectors': [{'lat': 36.53, 'lon': 140.23, 'bearing': 90, 'width_m': 25}]}
 
 
@@ -134,8 +149,8 @@ class LineCommandTests(RemoteCommandTests):
         super().setUp()
         folder = self.root / 'setups' / 'courses'
         folder.mkdir(parents=True)
-        (folder / 'sugo.json').write_bytes(COURSE.read_bytes())
-        self.course = json.loads(COURSE.read_text(encoding='utf-8'))
+        (folder / 'sugo.json').write_text(COURSE_TEXT, encoding='utf-8')
+        self.course = json.loads(COURSE_TEXT)
         self.kept = self.root / 'lap.json.bak-remote'
         self.runtime.logging = True
         self.started = []
@@ -193,7 +208,7 @@ class LineCommandTests(RemoteCommandTests):
 
     def test_course_select_takes_only_the_name_of_a_course_on_the_logger(self):
         before = self.saved_line()
-        (self.root / 'outside.json').write_bytes(COURSE.read_bytes())
+        (self.root / 'outside.json').write_text(COURSE_TEXT, encoding='utf-8')
         bad = ['../outside', 'setups/courses/sugo', 'SUGO', 'sugo.json', '', 'a' * 33, 5, None]
         for i, name in enumerate(bad):
             with self.subTest(name=name):
@@ -211,7 +226,7 @@ class LineCommandTests(RemoteCommandTests):
 
     def test_course_file_that_is_not_one_is_refused(self):
         folder = self.root / 'setups' / 'courses'
-        (folder / 'other.json').write_bytes(COURSE.read_bytes())  # its id says sugo
+        (folder / 'other.json').write_text(COURSE_TEXT, encoding='utf-8')  # its id says sugo
         (folder / 'broken.json').write_text('{', encoding='utf-8')
         wide = {**self.course, 'id': 'wide', 'line': {**self.course['line'], 'width_m': 500}}
         (folder / 'wide.json').write_text(json.dumps(wide), encoding='utf-8')

@@ -1274,6 +1274,8 @@ TSの書き出し（`put`・`ts_tables`・`ts_frame`）は`overlay_rec.c`から`
 
 **戻すとき**：`~/ecologger-video/smooth_ms`に`0`、`telemetry_hz`に`10`と書いて録画を再起動すると、前と同じ描き方・読み方になる
 
+- **2026-12-02 本体へ入れた（1660783、作手の前のまとめて入れる分 TS-2-2）**：一式を`~/video_install_20261202/`へ送ってPCとSHA-256を照らし、rootで`install-video.sh`。組み直しは通り、サービスは起動し直した。戻す用は`/opt/ecologger-video/overlay_rec.pre-drift-20261202`・`run-video.sh.pre-drift-20261202`。**机の上でカメラが無く、録画が始まっていないので、上の1〜5（journalの`mcu_clock_slow`が約+2600など）はまだ**。車でカメラをつないだときに見る
+
 ### 5-25. 1周だけの切り出しと、人に見せる音（風切りを下げる）（2026-11-09、ユーザー依頼）
 
 SUGO決勝のベストラップ（31周目 1'50.095）を人に見せるために作った手順を、日付と周で使える道具にした：[tools/lap_video/](tools/lap_video/)。PCで動かす（本体は使わない）。ffmpegはwingetの`Gyan.FFmpeg`（`winget install --id Gyan.FFmpeg -e`）。
