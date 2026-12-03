@@ -131,7 +131,7 @@
 | S-3 | ソフトを更新し、うまくいかなければ前の版へ戻す | 開発者 | △ | 更新の道具と控えの資料（`v2_firmware_backup_20261110.md`） |
 | S-4 | 本体のいまの設定をまるごと控え、別の本体へ同じに入れる | 開発者 | × | 控えはあるが、入れ直しは手作業 |
 | S-5 | おかしかったときに、あとで原因を調べられる記録が残る | 開発者 | ○ | 障害の記録・操作メニューのログ |
-| S-6 | PCのアプリを、ほかの人のPCへ1回の操作で入れる（Python・adb・ffmpegを手で入れさせない） | 誰でも | × | 必要なものの一覧も入れる手順も無い（Python 3.9以上とtkinter、numpy・pandas・scipy・opencv・Pillow、adb、sshの設定と鍵、ffmpeg）。`.cmd`はPATHの`python`を呼ぶだけ |
+| S-6 | PCのアプリを、ほかの人のPCへ1回の操作で入れる（Python・adb・ffmpegを手で入れさせない） | 誰でも | × | 必要なものの一覧も入れる手順も無い（Python 3.9以上とtkinter、numpy・pandas・scipy・opencv・Pillow・pywebview〈専用の窓。2026-12-03〉、adb、sshの設定と鍵、ffmpeg）。`.cmd`はPATHの`python`を呼ぶだけ |
 
 ## 5. 測るもの・残すもの
 
