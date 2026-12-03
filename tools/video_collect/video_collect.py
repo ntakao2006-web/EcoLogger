@@ -777,6 +777,7 @@ class App:
         self.usb_blocked = False             # テザリングでつないだ本体が、USBでつなげない状態か
         self.runs_cache = (0, [])            # 「走行を見る」の一覧（作った時刻, 一覧）
         self.runs_lock = threading.Lock()
+        self.runs_file = None                # 解析アプリが読む走行の一覧の置き場（build_app が ~/.ecologger/logger_runs.json にする。None なら書かない）
         self.keep = None                     # 周の動画を残す作業の様子（lap_keep）
         self.analysis = None                 # レポートの解析を流す作業の様子（report_run）
         self.ecorun = None                   # 解析アプリで開く作業の様子（analysis_open）
@@ -840,7 +841,33 @@ class App:
                 except (OSError, ValueError) as exc:
                     return {'runs': [], 'root': str(self.pc.root.parent), 'error': f'一覧を作れない: {exc}'}
                 self.runs_cache = (time.time(), runs)
+                if self.runs_file:   # 解析アプリの「ロガーの走行」へ（SP-14-5）
+                    import analysis_open
+                    analysis_open.write_runs(self.pc.root.parent, runs, run_index.course_names(), self.runs_file)
             return {'runs': runs, 'root': str(self.pc.root.parent), 'error': '', 'courses': run_index.course_names()}
+
+    def export_new(self, job):
+        """回収のあと、最近の走行を解析用に書き出す（動画なし。解析アプリの「ロガーの走行」からすぐ開けるように。SP-14-5）。
+        書き出せなくても回収は済んでいるので、【要確認】に出すだけ"""
+        import analysis_open
+        self.runs_cache = (0.0, [])
+        root = self.pc.root.parent
+        targets = analysis_open.auto_targets(root, self.runs()['runs'])
+        if not targets:
+            return
+        job.log(f'── 解析用の書き出し（{len(targets)}本）')
+        for i, run in enumerate(targets):
+            if job.cancel:
+                raise InterruptedError
+            job.step, job.total, job.done, job.file = f'解析用の書き出し {i + 1}/{len(targets)}', len(targets), i, run['id']
+            try:
+                analysis_open.export(root, run, False, on_line=lambda line: setattr(job, 'file', f"{run['id']}：{line[:80]}"))
+                job.log(f"解析用に書き出した：{run['id']}")
+            except RuntimeError as exc:
+                job.problems.append(f"解析用の書き出し {run['id']}：{exc}（解析アプリの「ロガーの走行」から開くときに、もう一度書き出します）")
+        job.done = len(targets)
+        self.runs_cache = (0.0, [])
+        self.runs()
 
     def run_laps(self, run_id):
         """走行1本の、周ごとの表（run_laps.py）。初めて開く走行は、走行記録を全部読むので数十秒かかる"""
@@ -1037,6 +1064,7 @@ class App:
                     self.find_sd()
                     link = self.link if self.state else None
                 collect_everything(link, self.pc, job, self.sd_drives, self.usb_blocked)
+                self.export_new(job)
             self.start('回収', everything)
         elif path == '/api/phone':
             self.start('スマホから回収', lambda job: collect_phones(self.pc, job))
@@ -1319,6 +1347,8 @@ def main(argv=None):
 def build_app(out=None, ssh_host='unoq'):
     """画面の裏（App）を作り、本体を探し始める。専用の窓（ecologger_window.py）からも使う"""
     app = App(PcStore(out or REPO / 'drive_logs' / 'v2_video'), ssh_host)
+    import analysis_open
+    app.runs_file = analysis_open.RUNS_FILE   # 解析アプリの「ロガーの走行」が読む（SP-14-5）
     app.find_sd()
     # 本体は裏で探し続ける（ロガーが無くても画面はすぐ開く。つながったら自分で読み始める。2026-11-13、SP-3-3）
     import now_status
