@@ -9,6 +9,7 @@
                           つながっていないときはLTEで（線まるごと line_set か、本体に入れてある設定の名前だけ course_select）。
                           断らない。LTEのときと、車がそのコースのレーシングスピード以上のときは、画面で4桁の確認を
                           済ませてから（confirmed）でないと送らない。形のおかしい線は、どこがおかしいかを返して送らない
+  線をPCの設定に残す（2026-12-03）  引いた線を tools/setups/courses/<名前>.json に書く（course_lines.save。本体は変えない）
   焼き込みの設定（「設定」の段。2026-11-13、SP-3-8）
                           /api/op/set_… は settings_ops.py へ渡す（同じバー・1つずつ動かす決まりは、ここの begin・background を使う）
 
@@ -335,6 +336,22 @@ class Ops:
             return ok, lines
         self.background(work)
 
+    def course_save_plan(self, body):
+        """引いた線をPCのコースの設定に残すと変わる所（書かない。本体へも送らない）"""
+        import course_lines as cl
+        plan = cl.save_plan(body.get('line'), body.get('course'), body.get('name'))
+        return {key: value for key, value in plan.items() if key != 'data'}
+
+    def course_save(self, body):
+        """引いた線をPCのコースの設定に残す（本体は変えない）。{'lines': [...]}"""
+        import course_lines as cl
+        try:
+            return {'lines': cl.save(body.get('line'), body.get('course'), body.get('name'))}
+        except ValueError as exc:
+            raise Refused(str(exc))
+        except OSError as exc:
+            raise Refused(f'PCの設定のファイルを書けませんでした（{exc}）。何も変えていないか、控えだけができています')
+
     def car_here(self):
         """車のいまの位置と向き（線のエディターの「車のいまの位置と向きを使う」）。本体は変えない"""
         import course_lines as cl
@@ -363,6 +380,10 @@ class Ops:
             return self.line_set(body)
         if path == '/api/op/car_here':
             return self.car_here()
+        if path == '/api/op/course_save_plan':
+            return self.course_save_plan(body)
+        if path == '/api/op/course_save':
+            return self.course_save(body)
         if path == '/api/op/lap_reset':
             self.lap_reset()
         elif path == '/api/op/lte':

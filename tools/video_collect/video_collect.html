@@ -222,7 +222,14 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
           </div>
         </div>
         <div class="opbox" id="ed-lte" hidden></div>
-        <div class="row" style="margin-top:10px"><button class="primary" id="ed-apply">この線を本体へ入れる</button><button id="ed-cancel">やめる</button></div>
+        <div class="row" style="margin-top:10px"><button class="primary" id="ed-apply">この線を本体へ入れる</button><button id="ed-save">PCの設定に保存…</button><button id="ed-cancel">やめる</button></div>
+        <div class="opbox" id="ln-save" hidden>
+          <b>この線を、PCのコースの設定に保存します</b>
+          <div class="row" style="margin:6px 0"><label for="lns-to" class="sub">保存先</label><select class="in" id="lns-to" style="flex:0 1 320px"></select></div>
+          <div class="row" id="lns-new" hidden style="margin:6px 0"><label for="lns-id" class="sub">設定の名前（英小文字）</label><input class="in" id="lns-id" maxlength="32" placeholder="例：fuji" style="width:9em" autocomplete="off"><label for="lns-name" class="sub">コースの名前</label><input class="in" id="lns-name" maxlength="40" placeholder="例：富士スピードウェイ" style="flex:0 1 240px" autocomplete="off"><button id="lns-check">変わる所を見る</button></div>
+          <div id="lns-diff" style="margin:6px 0"></div>
+          <div class="row" style="margin-top:8px"><button class="primary" id="lns-go" disabled>保存する</button><button id="lns-back">戻る</button><span class="sub" id="lns-msg" style="color:var(--bad)"></span></div>
+        </div>
       </div>
       <div class="opbox" id="ln-confirm" hidden>
         <b id="lnc-title"></b>
