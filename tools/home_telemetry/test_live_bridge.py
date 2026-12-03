@@ -481,5 +481,89 @@ class FeedTest(unittest.TestCase):
         self.assertFalse(set(live_bridge.FEED_KINDS) & set(live_bridge.CLOCK_KINDS))
 
 
+class CourseStoreTest(unittest.TestCase):
+    """The one place the course lines are kept (2026-12-03, SP-14-6)."""
+
+    def setUp(self):
+        import tempfile
+        import types
+        folder = tempfile.mkdtemp()
+        with open(os.path.join(folder, 'key'), 'w') as f:
+            f.write(live_bridge.store_key('00' * 32))
+        self.b = live_bridge.Bridge(types.SimpleNamespace(db=os.path.join(folder, 'map.db'), lap_split=None,
+                                                          grafana_token_file=os.path.join(folder, 'none'),
+                                                          store_key_file=os.path.join(folder, 'key')))
+        self.key = live_bridge.store_key('00' * 32)
+        self.setting = {'format': 1, 'id': 'tsukude', 'name': '作手',
+                        'line': {'lat': 35.03, 'lon': 137.46, 'bearing': 184.2, 'width_m': 40.0, 'sectors': []}}
+
+    def msg(self, kind, body, key=None, t=None):
+        import time
+        t = round(time.time() * 1000) if t is None else t
+        text = json.dumps(body, ensure_ascii=False)
+        return {'type': 'store', 'kind': kind, 't': t, 'body': text, 'by': 'pc',
+                'sig': live_bridge.store_sig(key or self.key, t, kind, text)}
+
+    def get(self, path):
+        import types
+        r = self.b.http(None, types.SimpleNamespace(path=path))
+        self.assertEqual(r.status_code, 200)
+        return json.loads(r.body)
+
+    def test_courses_newer_wins_and_anyone_reads(self):
+        self.assertEqual(self.get('/courses'), {'courses': []})
+        self.assertTrue(self.b.store_write('r', self.msg('course', {'setting': self.setting, 'updated': 2000}))['ok'])
+        older = dict(self.setting, name='古い')
+        r = self.b.store_write('r', self.msg('course', {'setting': older, 'updated': 1000}))
+        self.assertEqual((r['ok'], r['error'], r['updated']), (False, 'older', 2000))   # a PC that was offline does not undo it
+        got = self.get('/courses')['courses']
+        self.assertEqual([(c['id'], c['setting']['name'], c['updated']) for c in got], [('tsukude', '作手', 2000)])
+        self.assertTrue(self.b.store_write('r', self.msg('course', {'setting': dict(self.setting, name='新'), 'updated': 3000, 'put': True}))['ok'])
+        self.assertTrue(self.get('/courses')['courses'][0]['put'])
+
+    def test_refused_writes(self):
+        good = {'setting': self.setting, 'updated': 1}
+        self.assertEqual(self.b.store_write('r', self.msg('course', good, key='11' * 32))['error'], 'bad signature')
+        self.assertEqual(self.b.store_write('r', self.msg('course', good, t=1000))['error'], 'clock')
+        self.assertEqual(self.b.store_write('r', self.msg('course', {'setting': dict(self.setting, id='../x'), 'updated': 1}))['error'], 'bad course')
+        self.assertEqual(self.b.store_write('r', self.msg('nope', good))['error'], 'bad kind')
+        self.b.store_key = None
+        self.assertEqual(self.b.store_write('r', self.msg('course', good))['error'], 'no store key on the server')
+        self.assertEqual(self.get('/courses'), {'courses': []})
+
+    def test_body_line_per_room(self):
+        self.assertEqual(self.get('/line?room=ncec'), {'line': None})
+        body = {'line': self.setting['line'], 'course': 'tsukude', 'at': 5000, 'via': 'USB'}
+        self.assertTrue(self.b.store_write('ncec', self.msg('line', body))['ok'])
+        got = self.get('/line?room=ncec')['line']
+        self.assertEqual((got['course'], got['at'], got['via'], got['by']), ('tsukude', 5000, 'USB', 'pc'))
+        self.assertEqual(self.get('/line?room=other'), {'line': None})
+        self.assertEqual(self.b.store_write('ncec', self.msg('line', dict(body, at=4000)))['error'], 'older')
+
+    def test_a_store_socket_gets_no_rows(self):
+        """?kind=store only writes: no history, shapes or clock is sent to it."""
+        import asyncio
+
+        class Ws:
+            def __init__(self, inbox):
+                self.request = type('R', (), {'path': '/ws?room=ncec&kind=store'})()
+                self.sent, self.inbox = [], inbox
+
+            async def send(self, text):
+                self.sent.append(json.loads(text))
+
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                if not self.inbox:
+                    raise StopAsyncIteration
+                return self.inbox.pop(0)
+
+        ws = Ws([json.dumps(dict(self.msg('course', {'setting': self.setting, 'updated': 1}), ref='a1'))])
+        asyncio.run(self.b.client(ws))
+        self.assertEqual(ws.sent, [{'store': {'ok': True, 'id': 'tsukude', 'updated': 1.0, 'ref': 'a1'}}])
+
+
 if __name__ == '__main__':
     unittest.main()

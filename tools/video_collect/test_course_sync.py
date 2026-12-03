@@ -1,0 +1,130 @@
+"""course_sync.py（保存してある線を5Bの1か所と合わせる、SP-14-6）の試験。5Bは作りもの"""
+import json
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'home_telemetry'))
+import course_sync as cs  # noqa: E402
+
+
+def setting(cid, lat=35.03, name=None):
+    return {'format': 1, 'id': cid, 'name': name or cid, 'line': {'lat': lat, 'lon': 137.46, 'bearing': 184.2, 'width_m': 40.0, 'sectors': []}}
+
+
+class FakeRemote:
+    """live_bridge.CourseStore と同じ決まり（古いものは断る）"""
+
+    def __init__(self):
+        self.store, self.lines, self.writes = {}, [], []
+
+    def courses(self):
+        return [dict(v, id=k) for k, v in sorted(self.store.items())]
+
+    def write(self, kind, body):
+        self.writes.append((kind, body))
+        if kind == 'line':
+            self.lines.append(body)
+            return {'ok': True}
+        cid = body['setting']['id']
+        if cid in self.store and self.store[cid]['updated'] >= body['updated']:
+            return {'ok': False, 'error': 'older', 'updated': self.store[cid]['updated']}
+        self.store[cid] = {'setting': body['setting'], 'updated': body['updated'], 'by': 'pc', 'put': False}
+        return {'ok': True}
+
+
+class SyncTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.dir, self.bak = root / 'courses', root / 'bak'
+        self.dir.mkdir()
+        self.remote, self.state = FakeRemote(), {}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def put_local(self, d):
+        cs.write_course(self.dir, d)
+
+    def read_local(self, cid):
+        return json.loads((self.dir / f'{cid}.json').read_text(encoding='utf-8'))
+
+    def sync(self, now):
+        return cs.sync(self.dir, self.remote, self.state, now, self.bak)
+
+    def test_first_sync_uploads_then_nothing(self):
+        self.put_local(setting('tsukude'))
+        self.put_local(setting('sugo'))
+        self.assertEqual(self.sync(1000)['up'], ['sugo', 'tsukude'])
+        r = self.sync(2000)
+        self.assertEqual((r['up'], r['down']), ([], []))
+        self.assertEqual(len(self.remote.writes), 2)
+
+    def test_pc_change_goes_up_phone_change_comes_down(self):
+        self.put_local(setting('tsukude'))
+        self.sync(1000)
+        self.put_local(setting('tsukude', lat=35.04))            # 解析アプリで直した
+        self.assertEqual(self.sync(2000)['up'], ['tsukude'])
+        self.assertEqual(self.remote.store['tsukude']['setting']['line']['lat'], 35.04)
+        self.remote.store['tsukude'] = {'setting': setting('tsukude', lat=35.05, name='作手'), 'updated': 3000, 'by': 'phone', 'put': True}
+        r = self.sync(4000)                                      # スマホで直した
+        self.assertEqual(r['down'], ['tsukude'])
+        self.assertEqual(self.read_local('tsukude')['line']['lat'], 35.05)
+        self.assertEqual(r['phone'], [{'id': 'tsukude', 'name': '作手', 'updated': 3000}])   # 「スマホで直した線があります」
+        self.assertTrue((self.dir / 'tsukude.json').read_text(encoding='utf-8').endswith('}\n'))
+        self.assertEqual(self.sync(5000)['down'], [])
+
+    def test_both_changed_takes_5b_and_keeps_pc_copy(self):
+        self.put_local(setting('tsukude'))
+        self.sync(1000)
+        self.put_local(setting('tsukude', lat=35.07))
+        self.remote.store['tsukude'] = {'setting': setting('tsukude', lat=35.06), 'updated': 3000, 'by': 'phone', 'put': False}
+        r = self.sync(4000)
+        self.assertEqual((r['conflict'], r['down']), (['tsukude'], ['tsukude']))
+        self.assertEqual(self.read_local('tsukude')['line']['lat'], 35.06)
+        kept = list(self.bak.glob('tsukude-*.json'))
+        self.assertEqual(json.loads(kept[0].read_text(encoding='utf-8'))['line']['lat'], 35.07)
+
+    def test_new_on_5b_comes_down(self):
+        self.remote.store['motegi'] = {'setting': setting('motegi'), 'updated': 10, 'by': 'phone', 'put': False}
+        self.assertEqual(self.sync(1000)['down'], ['motegi'])
+        self.assertTrue((self.dir / 'motegi.json').is_file())
+
+    def test_body_line_is_told_once(self):
+        app = types.SimpleNamespace(now={'via': 'USB', 'course': {'line': dict(setting('t')['line'], set_at=5), 'read_at': 12.5, 'sent': False}})
+        self.assertTrue(cs.push_line(self.remote, app, self.state))
+        self.assertFalse(cs.push_line(self.remote, app, self.state))    # 同じ線は知らせ直さない
+        told = self.remote.lines[0]
+        self.assertEqual((told['at'], told['via']), (12500, 'USB'))
+        self.assertNotIn('set_at', told['line'])
+        app.now['course'] = {'line': setting('t', lat=35.1)['line'], 'read_at': 20, 'sent': True}
+        self.assertTrue(cs.push_line(self.remote, app, self.state))
+        self.assertEqual(self.remote.lines[-1]['via'], 'LTE')
+        self.assertFalse(cs.push_line(self.remote, types.SimpleNamespace(now={}), self.state))
+
+    def test_key_and_signature_match_the_server(self):
+        """5Bの live_bridge.py と同じ鍵・署名（websockets が無いPCでも比べられるよう、式を並べて見る）"""
+        src = (Path(__file__).resolve().parents[1] / 'home_telemetry' / 'live_bridge.py').read_text(encoding='utf-8')
+        self.assertIn("hmac.new(bytes.fromhex(secret_hex), b'ecologger-5b-store', hashlib.sha256).hexdigest()", src)
+        self.assertIn("f'{t}|{kind}|{text}'.encode('utf-8')", src)
+        self.assertEqual(len(cs.store_key('00' * 32)), 64)
+
+    def test_run_once_reports_unreachable(self):
+        app = types.SimpleNamespace(now={})
+
+        class Down:
+            def courses(self):
+                raise OSError('届きません')
+        v = cs.run_once(app, self.dir, Path(self.tmp.name) / 'state.json', Down())
+        self.assertFalse(v['ok'])
+        self.assertIn('届きません', v['error'])
+        v = cs.run_once(app, self.dir, Path(self.tmp.name) / 'state.json', self.remote)
+        self.assertTrue(v['ok'])
+
+
+if __name__ == '__main__':
+    unittest.main()

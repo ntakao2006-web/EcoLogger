@@ -77,6 +77,51 @@ const trail = L.polyline([], { color: '#ffd400', weight: 3, opacity: .9 }).addTo
 const carIcon = L.divIcon({ className: '', html: '<div class="car"></div>', iconSize: [16, 22], iconAnchor: [8, 13] });
 const car = L.marker([0, 0], { icon: carIcon, interactive: false });
 
+// The line the logger has in it now (2026-12-03, SP-14-6): kept on this server by the PC app and the
+// phone (GET <base>/line?room=), and sent again here when one of them reads or puts it.
+// A gate is {lat, lon, bearing, width_m} (the PC) or [lat, lon, bearing, width_m] (the phone's summary).
+const bodyLines = L.layerGroup().addTo(map);
+let bodyLine = null;
+function gateOf(g) {
+  if (!g) return null;
+  const v = Array.isArray(g) ? { lat: g[0], lon: g[1], bearing: g[2], width_m: g[3] } : g;
+  return Number.isFinite(+v.lat) && Number.isFinite(+v.lon) ? { lat: +v.lat, lon: +v.lon, bearing: v.bearing == null ? null : +v.bearing, width_m: +(v.width_m || 30) } : null;
+}
+function offset(p, deg, m) {   // the point m metres from p toward deg (flat earth: a few tens of metres)
+  const r = deg * Math.PI / 180;
+  return [p.lat + m * Math.cos(r) / 111320, p.lon + m * Math.sin(r) / (111320 * Math.cos(p.lat * Math.PI / 180))];
+}
+function drawGate(g, color, label) {
+  if (!g) return;
+  const b = g.bearing == null ? 0 : g.bearing, h = g.width_m / 2;
+  L.polyline([offset(g, b - 90, h), offset(g, b + 90, h)], { color, weight: 4, opacity: .95, interactive: true })
+    .bindTooltip(label + (g.bearing == null ? '（向きは最初に通ったときに決まる）' : '')).addTo(bodyLines);
+  if (g.bearing != null) L.polyline([[g.lat, g.lon], offset(g, b, Math.min(15, h))], { color, weight: 2, opacity: .95, interactive: false }).addTo(bodyLines);
+}
+function showBodyLine(info) {
+  bodyLine = info;
+  bodyLines.clearLayers();
+  const line = info && info.line;
+  if (!line) return;
+  const when = info.at ? new Date(info.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const head = `本体の線${info.course ? '（' + info.course + '）' : ''}`;
+  const control = gateOf(line.control || line);
+  drawGate(control, '#ffffff', `${head}：コントロールライン（${when}に${info.by === 'phone' ? 'スマホ' : 'PC'}で確かめた線）`);
+  drawGate(gateOf(line.start), '#3ddc84', `${head}：スタートの線`);
+  drawGate(gateOf(line.goal), '#f2495c', `${head}：ゴールの線`);
+  if (Array.isArray(line.sectors)) line.sectors.forEach((s, i) => drawGate(gateOf(s), '#5ac8fa', `${head}：区間${i + 1}`));
+  if (!placed && !fixedView && control) map.setView([control.lat, control.lon], zoom, { animate: false });
+}
+async function loadBodyLine() {
+  try {
+    const base = location.pathname.replace(/\/map\/?$/, '');
+    const r = await fetch(`${base}/line?room=${encodeURIComponent(room)}`, { cache: 'no-store' });
+    if (r.ok) showBodyLine((await r.json()).line);
+  } catch (e) { /* the server from before SP-14-6 has no /line: draw nothing */ }
+}
+loadBodyLine();
+setInterval(loadBodyLine, 5 * 60 * 1000);
+
 // Samples as {t (sample ms), at (local arrival ms), lat, lon, speed}
 let samples = [];
 let follow = true, placed = false;
@@ -263,6 +308,7 @@ function connect() {
       feed = msg.feed;
       return;
     }
+    if ('line' in msg && !('t' in msg)) { showBodyLine(msg.line); return; }
     if (msg.shapes) { for (const id of [...notes.keys()]) dropNote(id); msg.shapes.forEach(putNote); }
     if (msg.shape) { putNote(msg.shape); return; }
     if (msg.shape_deleted) { dropNote(msg.shape_deleted); return; }
