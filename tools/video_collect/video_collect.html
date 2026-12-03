@@ -196,42 +196,11 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
       <div class="row" style="margin:6px 0" id="ln-tabs"></div>
       <div class="linemap" id="ln-map" role="img" aria-label="航空写真の上のコントロールラインとセクターの線"></div>
       <div class="sub" id="ln-map-note" hidden></div>
-      <div class="banner warn" id="ln-empty" hidden>まだ線がありません。ラップは数えません。下の「1本目の線を引く…」で引けます。</div>
+      <div class="banner warn" id="ln-empty" hidden>まだ線がありません。ラップは数えません。線はEcoLogger Analysisで引き、そこから本体へ入れます（下の「線を直す」）。</div>
       <div class="scroll" style="margin-top:8px"><table id="ln-table"><thead><tr><th>線</th><th>役目</th><th>場所（真ん中）</th><th>幅</th><th>進む向き</th></tr></thead><tbody></tbody></table></div>
       <div class="sub" style="margin-top:6px">線の長さが幅、緑の矢印が数える向きです（逆向きに横切っても数えません）。線は本体の1か所に持っていて、車載画面のラップもこの線で数えます。<span id="ln-gate"></span></div>
-      <div class="row" style="margin-top:6px"><button id="ln-edit">線を引き直す・足す…</button><button id="ln-apply" hidden>この設定の線を、そのまま本体へ入れる…</button></div>
+      <div class="row" style="margin-top:6px"><button id="ln-apply" hidden>この設定の線を、そのまま本体へ入れる（コースを替える）…</button><button id="ln-edit" title="線を引く・直すのはEcoLogger Analysisだけです。直したら、Analysisの「本体へ入れる…」で、このアプリを通して本体へ入れます">線を直す（EcoLogger Analysis）</button></div>
       <div class="sub" id="ln-msg" style="margin-top:4px"></div>
-      <div id="ln-editor" hidden style="margin-top:12px; border-top:1px solid var(--line); padding-top:12px">
-        <h2>線を引く・引き直す <span class="sub" id="ed-base"></span></h2>
-        <div class="row" style="align-items:flex-start">
-          <div style="flex:1 1 320px; min-width:0"><div class="linemap" id="ed-map-view" role="img" aria-label="引き直す線を航空写真の上に重ねた図"></div><div class="row" style="margin-top:6px"><button id="ed-zout" aria-label="引く">−</button><button id="ed-zin" aria-label="寄る">＋</button><button id="ed-zfit">線に合わせる</button><span class="sub" id="ed-ztext"></span></div><div class="sub">写真は、＋・−かマウスのホイール（画面に触れる機械なら2本指でつまむ）で寄り引きでき、何も無い所をつまむと動かせます。</div><div class="sub" id="ed-map-note" hidden></div></div>
-          <div class="grow">
-            <div class="kv">
-              <label class="k" for="ed-which">どの線</label><span class="row"><select class="in" id="ed-which" style="flex:1 1 140px"></select><button id="ed-add">線を足す</button><button class="danger" id="ed-del">この線を消す</button></span>
-              <label class="k" for="ed-kind">役目</label><select class="in" id="ed-kind"><option value="c">コントロールライン（周を数える）</option><option value="st">スタート（別の場所から出るとき）</option><option value="go">ゴール（別の場所で終わるとき）</option><option value="s">セクターの終わり</option></select>
-              <label class="k" for="ed-lat">場所（緯度）</label><input class="in" id="ed-lat" inputmode="decimal">
-              <label class="k" for="ed-lon">場所（経度）</label><input class="in" id="ed-lon" inputmode="decimal">
-              <label class="k" for="ed-bearing">進む向き</label><span class="row"><input id="ed-bearing" type="range" min="0" max="359.5" step="0.5" style="flex:1 1 120px"><input class="in" id="ed-bearing-n" type="number" min="0" max="359.5" step="0.5" style="width:5.5em" placeholder="—"> °</span>
-              <label class="k" for="ed-width">幅</label><span class="row"><input id="ed-width" type="range" min="5" max="200" step="1" style="flex:1 1 120px"><input class="in" id="ed-width-n" type="number" min="5" max="200" style="width:5.5em"> m</span>
-            </div>
-            <div class="row" style="margin-top:8px" id="ed-nudge"><span class="k sub">少しずつ動かす</span>
-              <select class="in" id="ed-step" aria-label="1回で動かす長さ"><option value="0.01">1 cm</option><option value="0.1" selected>10 cm</option><option value="1">1 m</option></select>
-              <button data-n="1" data-e="0">北</button><button data-n="-1" data-e="0">南</button><button data-n="0" data-e="-1">西</button><button data-n="0" data-e="1">東</button></div>
-            <div class="row" style="margin-top:8px"><button id="ed-here">車のいまの位置と向きを使う</button></div>
-            <div class="sub" id="ed-rule"></div>
-            <div class="sub"><b>写真の上でつまんで動かせます。</b>黄色の丸＝場所、白い丸＝向きと幅。場所は線の真ん中、向きは車が通る向き（北が0°、東が90°）、幅はコースを横切る長さです。幅はコースの幅より少し広く、隣の道（ピットレーンなど）に届かない長さにします。</div>
-          </div>
-        </div>
-        <div class="opbox" id="ed-lte" hidden></div>
-        <div class="row" style="margin-top:10px"><button class="primary" id="ed-apply">この線を本体へ入れる</button><button id="ed-save">PCの設定に保存…</button><button id="ed-cancel">やめる</button></div>
-        <div class="opbox" id="ln-save" hidden>
-          <b>この線を、PCのコースの設定に保存します</b>
-          <div class="row" style="margin:6px 0"><label for="lns-to" class="sub">保存先</label><select class="in" id="lns-to" style="flex:0 1 320px"></select></div>
-          <div class="row" id="lns-new" hidden style="margin:6px 0"><label for="lns-id" class="sub">設定の名前（英小文字）</label><input class="in" id="lns-id" maxlength="32" placeholder="例：fuji" style="width:9em" autocomplete="off"><label for="lns-name" class="sub">コースの名前</label><input class="in" id="lns-name" maxlength="40" placeholder="例：富士スピードウェイ" style="flex:0 1 240px" autocomplete="off"><button id="lns-check">変わる所を見る</button></div>
-          <div id="lns-diff" style="margin:6px 0"></div>
-          <div class="row" style="margin-top:8px"><button class="primary" id="lns-go" disabled>保存する</button><button id="lns-back">戻る</button><span class="sub" id="lns-msg" style="color:var(--bad)"></span></div>
-        </div>
-      </div>
       <div class="opbox" id="ln-confirm" hidden>
         <b id="lnc-title"></b>
         <div id="lnc-diff" style="margin:6px 0"></div>

@@ -160,6 +160,19 @@ def launch(app, out):
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def open_app(app=None):
+    """走行を渡さずに解析アプリを開く（「いまの様子」の「線を直す」から。線を直すのは解析アプリだけ。SP-14-4）。
+    開いていれば、その窓を前に出すだけ。見つからなければ RuntimeError"""
+    app = app or find_app()
+    if not app:
+        raise RuntimeError(NOT_FOUND)
+    argv, cwd, _ = app
+    tell_courses_dir()
+    flags = getattr(subprocess, 'DETACHED_PROCESS', 0) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0)
+    subprocess.Popen(argv, cwd=cwd, creationflags=flags, close_fds=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def open_run(drive_logs, run, video, on_line=None, app=None, python=None):
     """走行を書き出して（要るときだけ）解析アプリで開く。{out, exported, sd, app, where}"""
     app = app or find_app()

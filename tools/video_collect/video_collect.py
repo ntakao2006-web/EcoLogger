@@ -1090,6 +1090,9 @@ class App:
             return self.report(str(body.get('id')), body)
         elif path == '/api/analysis_open':
             self.analysis_open(str(body.get('id')), bool(body.get('video')))
+        elif path == '/api/analysis_app':   # 線を直すのは解析アプリだけ（SP-14-4）。走行を渡さずに開く
+            import analysis_open
+            analysis_open.open_app()
         elif path == '/api/lap_keep':
             self.lap_keep(str(body.get('id')), int(body.get('n', -1)), bool(body.get('clean')))
         elif path == '/api/pit_open':
