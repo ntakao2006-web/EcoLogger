@@ -104,7 +104,7 @@
     <tbody id="rows"></tbody>
   </table></div>
   <div class="row nowrap"><span id="fresh"></span><button id="beep" type="button">警告音：切</button>
-    <span id="startat" class="small"></span><span id="link"></span></div>
+    <span id="startat" class="small"></span><span id="bodyline" class="small"></span><span id="link"></span></div>
 </div>
 <script>
 const params = new URLSearchParams(location.search);
@@ -315,6 +315,7 @@ function connect() {
   ws.onclose = () => { show('state', `${room}: 再接続中…`); setTimeout(connect, 2000); };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
+    if ('line' in msg) { showBodyLine(msg.line); return; }
     if (!('laps' in msg)) return;
     const at = Date.now();
     const skew = at - performance.now();
@@ -328,6 +329,24 @@ function connect() {
     if (!clock) passes = [];
   };
 }
+// The line the logger has in it now (2026-12-03, SP-14-6), as the PC app or the phone last read or put
+// it: which course, and when. The map draws it.
+function showBodyLine(info) {
+  const el = document.getElementById('bodyline');
+  if (!info || !info.line) { el.textContent = ''; return; }
+  const when = info.at ? new Date(info.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const l = info.line, n = Array.isArray(l.sectors) ? l.sectors.length : (l.sectors || 0);
+  el.textContent = `本体の線：${info.course || '設定に無い線'}${l.start || l.goal ? '・スタート/ゴール別' : ''}${n ? '・区間' + n : ''}（${when}）`;
+}
+async function loadBodyLine() {
+  try {
+    const base = location.pathname.replace(/\/laps\/?$/, '');
+    const r = await fetch(`${base}/line?room=${encodeURIComponent(room)}`, { cache: 'no-store' });
+    if (r.ok) showBodyLine((await r.json()).line);
+  } catch (e) { /* a server from before SP-14-6 */ }
+}
+loadBodyLine();
+setInterval(loadBodyLine, 5 * 60 * 1000);
 document.getElementById('beep').onclick = () => {
   beepOn = !beepOn;
   if (beepOn && !audio) audio = new AudioContext();

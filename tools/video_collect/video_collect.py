@@ -818,7 +818,7 @@ class App:
                            'not_backed_up': sum(1 for e in pc.index.values() if pc.settings.get('backup') and
                                                 pc.settings['backup'] not in e.get('backup', {}))},
                     'job': self.job.snapshot() if self.job else None, 'listed_at': self.listed_at, 'sd': self.sd,
-                    'now': self.now, 'course': self.course_view(), 'time': time.time(), 'keep': self.keep, 'analysis': self.analysis,
+                    'now': self.now, 'course': self.course_view(), 'sync': getattr(self, 'course_sync', None), 'time': time.time(), 'keep': self.keep, 'analysis': self.analysis,
                     'ecorun': self.ecorun}
 
     def course_view(self):
@@ -1356,6 +1356,8 @@ def build_app(out=None, ssh_host='unoq'):
     app.watcher = now_status.Watcher(app)
     app.ops = app_ops.Ops(app)
     app.watcher.start()
+    import course_sync
+    course_sync.start(app)    # 保存してある線を5Bの1か所と合わせ、本体の線を5Bへ知らせる（SP-14-6）
     return app
 
 

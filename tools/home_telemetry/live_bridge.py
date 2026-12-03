@@ -38,6 +38,14 @@ cannot take, so a second small listener (--owntracks-listen, published at
   POST /pub         what the app sends (Basic auth: name / token)
 and the positions join the same viewer list as the browsers'.
 
+It is also the one place the course lines are kept (2026-12-03, SP-14-6; SPEC.md 7-7/7-8):
+  - the saved course settings (tools/setups/courses/<id>.json, whole) that the PC app
+    (EcoLogger) and the phone's cover page keep in step with, and
+  - per room, the line the logger has in it now, as the PC or the phone last read or put it,
+which the map and the timing sheet draw. Anyone may read them (GET /courses, /line?room=);
+writing goes over the WebSocket (?kind=store) and is signed with a key made from the logger's
+secret (store_key below), so the server never holds the secret that can command the logger.
+
 Time is the logger's GNSS `Utc` when present, else the server receive time.
 Not part of the team server.
 """
@@ -45,6 +53,8 @@ import argparse
 import asyncio
 import base64
 import glob
+import hashlib
+import hmac
 import json
 import math
 import os
@@ -72,6 +82,9 @@ MAX_SHAPE_BYTES = 200_000       # one drawn shape as GeoJSON
 CLOCK_KINDS = ('clock', 'laps', 'home')  # pages sent the race state once a second instead of the rows
 FEED_KINDS = (None, 'gg')       # pages drawing the rows (map, G-G), told once a second how old the newest is
 HERE = os.path.dirname(os.path.abspath(__file__))
+STORE_SKEW_S = 600              # a signed store message older (or newer) than this is refused
+STORE_MAX_BYTES = 100_000       # one course setting (a few KB)
+COURSE_ID = re.compile(r'^[a-z0-9][a-z0-9_-]{0,39}$')
 
 
 def decode_row(names, row):
@@ -548,6 +561,79 @@ class Shapes:
         self.db.commit()
 
 
+def store_key(secret_hex):
+    """The key that signs writes to the course store: HMAC-SHA256(secret, "ecologger-5b-store").
+    The PC and the phone make it from the logger's secret; this server holds only this key
+    (--store-key-file), which cannot sign a command to the logger."""
+    return hmac.new(bytes.fromhex(secret_hex), b'ecologger-5b-store', hashlib.sha256).hexdigest()
+
+
+def store_sig(key_hex, t, kind, text):
+    return hmac.new(bytes.fromhex(key_hex), f'{t}|{kind}|{text}'.encode('utf-8'), hashlib.sha256).hexdigest()
+
+
+def valid_line(line):
+    """A logger line ({lat, lon, bearing, width_m, start, goal, sectors...}) good enough to draw."""
+    if not isinstance(line, dict):
+        return False
+    try:
+        return -90 <= float(line['lat']) <= 90 and -180 <= float(line['lon']) <= 180
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+class CourseStore:
+    """Saved course settings, and the line each room's logger has in it now (SP-14-6)."""
+
+    def __init__(self, db):
+        self.db = db
+        self.db.execute('CREATE TABLE IF NOT EXISTS courses (id TEXT PRIMARY KEY, setting TEXT, updated REAL, '
+                        'by TEXT, put INTEGER)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS body_lines (room TEXT PRIMARY KEY, line TEXT, course TEXT, '
+                        'at REAL, by TEXT, via TEXT)')
+        self.db.commit()
+
+    def courses(self):
+        rows = self.db.execute('SELECT id, setting, updated, by, put FROM courses ORDER BY id')
+        return [{'id': i, 'setting': json.loads(s), 'updated': u, 'by': b, 'put': bool(p)} for i, s, u, b, p in rows]
+
+    def put_course(self, body, by):
+        """{setting, updated (ms), [base] (the updated it replaces), [put] (asks the PC to put it into
+        the logger)}. A setting older than the stored one is refused, so a PC that was offline
+        does not undo the phone's change; the PC then takes the stored one."""
+        setting, updated = body.get('setting'), body.get('updated')
+        if not (isinstance(setting, dict) and isinstance(setting.get('id'), str) and COURSE_ID.match(setting['id'])
+                and valid_line(setting.get('line')) and isinstance(updated, (int, float))):
+            return {'ok': False, 'error': 'bad course'}
+        old = self.db.execute('SELECT updated FROM courses WHERE id=?', (setting['id'],)).fetchone()
+        if old and old[0] >= updated:
+            return {'ok': False, 'error': 'older', 'updated': old[0]}
+        self.db.execute('INSERT OR REPLACE INTO courses VALUES (?,?,?,?,?)',
+                        (setting['id'], json.dumps(setting, ensure_ascii=False), float(updated), by, int(bool(body.get('put')))))
+        self.db.commit()
+        return {'ok': True, 'id': setting['id'], 'updated': float(updated)}
+
+    def line(self, room):
+        row = self.db.execute('SELECT line, course, at, by, via FROM body_lines WHERE room=?', (room,)).fetchone()
+        if not row:
+            return None
+        return {'line': json.loads(row[0]), 'course': row[1], 'at': row[2], 'by': row[3], 'via': row[4]}
+
+    def put_line(self, room, body, by):
+        """{line, [course] (the setting it matches), at (ms, when it was read from or put into the logger), [via]}"""
+        line, at = body.get('line'), body.get('at')
+        if not room or not valid_line(line) or not isinstance(at, (int, float)):
+            return {'ok': False, 'error': 'bad line'}
+        old = self.line(room)
+        if old and old['at'] > at:
+            return {'ok': False, 'error': 'older'}
+        course = body.get('course') if isinstance(body.get('course'), str) else None
+        self.db.execute('INSERT OR REPLACE INTO body_lines VALUES (?,?,?,?,?,?)',
+                        (room, json.dumps(line, ensure_ascii=False), course, float(at), by, str(body.get('via') or '')[:20]))
+        self.db.commit()
+        return {'ok': True}
+
+
 class AppUsers:
     """OwnTracks phones: one random token per person, issued by the setup page."""
 
@@ -598,6 +684,13 @@ class Bridge:
         self.args = args
         self.shapes = Shapes(args.db)
         self.app_users = AppUsers(self.shapes.db)
+        self.store = CourseStore(self.shapes.db)
+        self.store_key = None
+        key_file = getattr(args, 'store_key_file', None)
+        if key_file and os.path.exists(key_file):
+            with open(key_file) as f:
+                self.store_key = f.read().strip() or None
+        print(f'course store writes: {"on" if self.store_key else "off (no key file)"}', flush=True)
         self.viewers = {}  # websocket (or 'app:<token>') -> {id, room, name, lat, lon, acc, at[, app]}
         self.followers = {}
         self.playouts = {}
@@ -735,6 +828,15 @@ class Bridge:
         # pages, and the signed commands to the logger
         pages = {'/map': 'map.html', '/gg': 'gg.html', '/clock': 'clock.html', '/laps': 'laps.html',
                  '/home': 'home.html', '': 'home.html'}
+        if path.rstrip('/') in ('/courses', '/line'):   # the course store (SP-14-6), read by anyone
+            if path.rstrip('/') == '/courses':
+                data = {'courses': self.store.courses()}
+            else:
+                data = {'line': self.store.line(urllib.parse.parse_qs(query).get('room', [''])[0])}
+            body = json.dumps(data, ensure_ascii=False).encode()
+            return Response(HTTPStatus.OK, 'OK', Headers({
+                'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+                'Content-Length': str(len(body))}), body)
         if path.rstrip('/') in pages:
             with open(os.path.join(HERE, pages[path.rstrip('/')]), 'rb') as f:
                 body = f.read()
@@ -841,6 +943,46 @@ class Bridge:
             v.update(room=room, name=str(msg.get('name') or '?')[:20], lat=lat, lon=lon, acc=acc, at=time.time())
         elif kind == 'viewer.stop':
             self.viewers.pop(ws, None)
+        elif kind == 'store':
+            reply = self.store_write(room, msg)
+            await ws.send(json.dumps({'store': {**reply, 'ref': msg.get('ref')}}, ensure_ascii=False))
+            if reply.get('ok') and msg.get('kind') == 'line':   # the map and the timing sheet draw it at once
+                text = json.dumps({'line': self.store.line(room)}, ensure_ascii=False)
+                for other, r in list(self.clients.items()):
+                    if r == room and self.client_opts.get(other, {}).get('kind') in (None, 'laps'):
+                        try:
+                            await other.send(text)
+                        except Exception:
+                            self.clients.pop(other, None)
+
+    def store_write(self, room, msg):
+        """A signed write to the course store: {type: store, kind: course|line, t (ms), body (JSON text),
+        sig = HMAC(store key, "t|kind|body"), [by], [ref]}. The body is signed as the text it came in,
+        so the phone's JavaScript and the PC's Python need not write JSON the same way."""
+        if not self.store_key:
+            return {'ok': False, 'error': 'no store key on the server'}
+        t, what, text, sig = msg.get('t'), msg.get('kind'), msg.get('body'), msg.get('sig')
+        if not (isinstance(t, (int, float)) and isinstance(text, str) and isinstance(sig, str) and len(text) <= STORE_MAX_BYTES):
+            return {'ok': False, 'error': 'bad message'}
+        if abs(time.time() * 1000 - t) > STORE_SKEW_S * 1000:
+            return {'ok': False, 'error': 'clock'}
+        if not hmac.compare_digest(store_sig(self.store_key, int(t), what, text), sig.lower()):
+            return {'ok': False, 'error': 'bad signature'}
+        try:
+            body = json.loads(text)
+        except ValueError:
+            return {'ok': False, 'error': 'bad message'}
+        if not isinstance(body, dict):
+            return {'ok': False, 'error': 'bad message'}
+        by = str(msg.get('by') or '')[:20]
+        if what == 'course':
+            reply = self.store.put_course(body, by)
+        elif what == 'line':
+            reply = self.store.put_line(room, body, by)
+        else:
+            return {'ok': False, 'error': 'bad kind'}
+        print(f'store {what} by {by!r} in {room!r}: {reply}', flush=True)
+        return reply
 
     # --- OwnTracks app side ------------------------------------------------
     async def app_http(self, reader, writer):
@@ -936,6 +1078,8 @@ class Bridge:
                 await ws.send(self.laps_msg(ws, room))
             elif kind == 'home':
                 await ws.send(self.home_msg(room))
+            elif kind == 'store':
+                pass   # writes to the course store only (store_write)
             else:
                 history = list(self.playouts[room].history) if room in self.playouts else []
                 if keep_ms is not None and history:
@@ -969,6 +1113,8 @@ async def main():
     ap.add_argument('--grafana-token-file', default='/etc/ecorun-grafana-token')
     ap.add_argument('--listen', default='0.0.0.0:3002')
     ap.add_argument('--db', default=os.path.join(HERE, 'map.db'), help='SQLite file for drawn shapes')
+    ap.add_argument('--store-key-file', default=os.path.join(HERE, 'store_key'),
+                    help='key that signs writes to the course store (store_key(); made on the PC)')
     ap.add_argument('--owntracks-listen', default='127.0.0.1:3003', help='HTTP for the OwnTracks app')
     ap.add_argument('--lap-split', type=lambda v: tuple(float(x) for x in v.split(',')), default=None,
                     metavar='START,GOAL', help='metres the start and goal lines lie past the control line along '
