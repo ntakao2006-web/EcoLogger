@@ -4,6 +4,19 @@
 **道具を足した・入口や置き場所を変えたときは、ここを直す。** 資料の説明は`docs/README.md`、道具をこの先どうまとめるかは`SPEC.md` 8章。
 PCの道具が使うPythonの外部パッケージの一覧は`tools/requirements.txt`（入れ方は`python -m pip install -r tools/requirements.txt`、前提は`docs/design/pc_app_requirements.md`）。
 
+## 使う人から見えるアプリは4つ（2026-12-03、`SPEC.md` 7-7・7-8、SP-14）
+
+| 機器 | アプリ | 役 | 中身 |
+|---|---|---|---|
+| PC | **EcoLogger**（デスクトップのアイコン） | ロガーの世話：いまの様子（コースを替える・ラップを0周に戻す・スマホで直した線を本体へ入れる）・回収・ピットの画面・設定 | `video_collect/`（`ecologger_window.py`・`EcoLogger-App.cmd`）。保存してある線を5Bと合わせるのも裏でここ（`course_sync.py`） |
+| PC | **EcoLogger Analysis**（デスクトップのアイコン） | 準備と見返し：走行を見る・線を直す・「本体へ入れる…」（EcoLoggerに頼む） | 別のリポジトリ（`../EcoLogger-Analysis`）。開き方は`video_collect/analysis_open.py` |
+| スマホ | **EcoLogger DASH** | 車の中の画面：エコランの面と、本体のモニターのDASHと同じサーキットの面 | `android-logger/`（Androidアプリ） |
+| スマホ | **EcoLogger 操作**（ホーム画面に置くページ） | ピットと現地：いまの要点・周回表・地図・G-G、ラップを0周に戻す・コースを替える・線を作る・直す（LTE、4桁で確かめる） | `home_telemetry/home.html`（5Bの`live_bridge.py`が出す） |
+
+- 本体とつなぐのはPCのEcoLoggerとスマホのEcoLogger 操作だけ。線を直す・走行を見るは1か所ずつ（線はAnalysisか操作アプリ、走行はAnalysis）。
+- 保存してある線（コースの設定）は5Bの1か所。`setups/courses/*.json`はEcoLoggerが2分ごとに合わせる写しで、手で直したら次に合わせるときに5Bへ上がる（両方で直したら5Bを取り、PCの分は`~/.ecologger/course_backups/`へ控える）。
+- 操作メニュー（`ecologger_menu/`）・`setups_apply.py`での線の入れ替え・`Collect-Video.cmd`の単独の窓は古い入口。手順書には書かない。
+
 ## フォルダーの一覧
 
 | フォルダー | 中身 |
@@ -13,11 +26,11 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 | `race_analysis/` | 大会後の走行解析。下に説明 |
 | `lap_video/` | 1周だけの動画・切り抜き。下に説明 |
 | `sugo_setup/` | Ver.2をSUGO用の設定へ切り替える道具、DASHの確かめ（`dash_check.py`）。説明は`docs/README.md`の`sugo_day_manual_20261108.html`の項目 |
-| `setups/` | **車の設定とコースの設定**（`vehicles/*.json`・`courses/*.json`）と、形を確かめる・本体や控えと比べる道具`setups.py`（読むだけ）、違う所だけを本体へ入れる道具`setups_apply.py`（既定は確かめるだけ。本体で使うのは展示のあと）。SP-4 |
+| `setups/` | **車の設定とコースの設定**（`vehicles/*.json`・`courses/*.json`）と、形を確かめる・本体や控えと比べる道具`setups.py`（読むだけ）、違う所だけを本体へ入れる道具`setups_apply.py`（既定は確かめるだけ。本体で使うのは展示のあと。**線を入れるのは2026-12-03からEcoLogger・EcoLogger 操作の役**で、これは開発用）。`courses/`は5Bの線の置き場の写し（上の節）。SP-4 |
 | `remote_command/` | ピットからLTEで決まった命令を送る（PC側）。本体側は`EcoCapture-Web/remote_command.py`。スマホへ合言葉を渡すQRは`Phone-Key.cmd`（`phone_key.py`、QRの絵は`qr.py`）。合言葉の作り直しは`setup --new` |
 | `video_hud/`・`lens_view/`・`video_exposure/` | 焼き込みの計器・レンズの補正・露出の設定をPCから見る・送る。説明は`unoq_video_check_procedure.md` 5-14・5-19・5-21 |
 | `unoq_overlay_enc/` | **本体の録画のソフト**（走行映像への計器の焼き込み）。本体へ入れるスクリプトがこの場所を見ているので動かさない |
-| `home_telemetry/` | 自宅のサーバーに入れるもの（LTEの値の受け取り・ピットのページ）。`deploy/`の説明は`server_deploy_grafana_x86.md` |
+| `home_telemetry/` | 自宅のサーバーに入れるもの（LTEの値の受け取り・ピットのページ・スマホの操作アプリ「EcoLogger 操作」・保存してある線の置き場）。`deploy/`の説明は`server_deploy_grafana_x86.md` |
 | `vehicle_health/` | **車の部品の具合を、記録に残っている車載CANから見る**（2026-11-17）。下に説明 |
 | `analysis_export/` | 走行記録を解析アプリ（別リポジトリ`ecologger-analysis`）用の形式「ecorun」に書き出す。下に説明 |
 | `dev/` | 開発・調べもの用：`race_replay`（エミュレーターでの走行の再生）・`podium_replay`・`unoq_spi_sd_test`（E-6の試験）・`lte_antenna`（電波の記録。EcoLoggerアプリの「設定」→「道具」から呼ぶ）・`can1_loss`（車載CANの取りこぼしを数える）・`phone_lap_study`（スマホの1Hzの周のタイムの正しさを測る。SP-7-7）・`lte_reconnect`（LTEのつなぎ直しを本体へ入れる・戻す・わざと切って秒数を測る。TS-2-2） |
