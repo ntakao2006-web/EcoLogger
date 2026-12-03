@@ -75,6 +75,7 @@ object Circuit {
             video = video?.let { CircuitVideo(it.optBoolean("recording"), it.num("minutes_left")) },
             sector = lap.num("LastSector"), sectorDiffS = lap.num("SectorDiffS"),
             send = if (!j.has("send") || j.isNull("send")) null else j.optString("send"),
+            batt = d?.num("batt"), // from an EcoCapture without it: null, no battery light
         )
     }
 

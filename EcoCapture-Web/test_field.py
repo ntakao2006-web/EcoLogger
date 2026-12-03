@@ -105,6 +105,7 @@ class FieldTests(unittest.TestCase):
         sample['can_signals'] = {'OilTemp': 121.5, 'WaterTemp': float('nan'), 'Speed': 42.0, 'OilPress': 85.0}
         sample['values']['WaterTemp'] = 96.0
         sample['values']['RPM'] = 5200.0
+        sample['values']['BatteryVolt'] = 13.694
         sample['gnss_utc'] = '2026-11-08T02:16:15Z'
         self.runtime.feed(sample)
         sample['lap'] = {'CurrentLap': 9, 'ElapsedTime': 0.5, 'LapTime': 1.87, 'BestLap': 1.85, 'RaceTime': 20.0,
@@ -115,6 +116,7 @@ class FieldTests(unittest.TestCase):
         self.assertEqual(dash['lap'], sample['lap'])
         self.assertEqual((dash['oil'], dash['water'], dash['speed']), (121.5, 96.0, 0.0))  # the CAN first, NaN skipped
         self.assertEqual((dash['press'], dash['rpm']), (85.0, 5200.0))  # the oil pressure warning, against the engine speed
+        self.assertEqual(dash['batt'], 13.694)  # the battery light
         self.assertEqual((dash['utc'], dash['video']), ('2026-11-08T02:16:15Z', {'recording': True, 'minutes_left': 148}))
         del sample['values']['GPSSpeed']
         del sample['can_signals']['OilPress']

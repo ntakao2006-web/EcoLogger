@@ -10,6 +10,20 @@ class HardwareTests(unittest.TestCase):
   self.assertEqual(obd_label([0,0,0,0]),'（受信専用・OBD待ち）')
   self.assertEqual(obd_label([1,120,0,2]),'（OBD読み出し中 送信120・一括2回）')
   self.assertEqual(obd_label([2,5,0,1]),'（送信エラーで受信専用に戻した）')
+ def test_battery_volt_from_obd_answer(self):
+  # 2026-12-03: the ECU's answer to 01 42 on CAN1 (0x7E8 04 41 42 35 7E = 13.694 V, NCEC 2026-12-03) fills
+  # BatteryVolt for 5 s; other 0x7E8 answers, CAN2, extended ids and multi-frame pieces do not.
+  cfg=Configuration(signals=[])
+  def sample(decoder,frames,stamp):
+   state=self.state();state['mcu_ms']=stamp
+   return decoder.decode(state,{'rows':[[1,stamp,'']],'can':[list(f) for f in frames]},cfg)[0][0]['values']['BatteryVolt']
+  d=HardwareDecoder()
+  self.assertIsNone(sample(d,[],1000))
+  self.assertAlmostEqual(sample(d,[(1000,1,0x7e8,0,0,'044142357e000000')],1010),13.694)
+  self.assertAlmostEqual(sample(d,[(1100,1,0x7e8,0,0,'0441100355000000'),(1200,2,0x7e8,0,0,'0441420fa0000000'),(1300,1,0x7e8,1,0,'0441420fa0000000'),(1400,1,0x7e8,0,0,'1006414200000000')],5990),13.694)
+  self.assertIsNone(sample(d,[],6020))
+  self.assertAlmostEqual(sample(d,[(6100,1,0x7e8,0,0,'04414235d6000000')],6110),13.782)
+  self.assertIsNone(sample(d,[],50))  # the MCU restarted
  def oil_config(self):
   return Configuration(signals=[Signal(name='OilTemp',unit='°C',channel=2,can_id=0x600,byte_offset=0,data_type='int16',scale=.01,conversion='sensorhub_oiltemp')])
  def oil_sample(self,decoder,packets,stamp=2000):

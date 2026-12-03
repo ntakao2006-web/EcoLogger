@@ -230,6 +230,7 @@ def dash_frame(status, sample):
     lap = {k: v for k, v in (sample.get('lap') or {}).items() if v is None or isinstance(v, bool) or number(v) is not None}
     return {'lap': lap, 'oil': pick('OilTemp'), 'water': pick('WaterTemp'),
             'press': pick('OilPress'), 'rpm': pick('RPM'),  # None until the oil pressure is wired (SG-4-3)
+            'batt': pick('BatteryVolt'),  # the ECU's battery voltage (hardware.py, 2026-12-03); None: not known
             'speed': speed if speed is not None else pick('Speed'),
             'utc': sample.get('gnss_utc') or sample.get('host_utc'), 'video': status.get('video')}
 

@@ -134,18 +134,18 @@ static void testSnapshot() {
   std::vector<Rec> sent; for (auto &r : sd) if (r.type == 7) sent.push_back(r);
   assert(sent.size() == wire.size());
   for (size_t i = 0; i < wire.size(); i++) assert(sent[i].b[0] == 0xe0 && sent[i].b[1] == 7 && Bytes(sent[i].b.begin() + 2, sent[i].b.end()) == wire[i].d);
-  // After the snapshot: 03, 06, 07, 10 in turn, one every 250 ms.
+  // After the snapshot: 03, 06, 07, 10, 42 in turn, one every 200 ms.
   std::vector<unsigned> after; for (size_t i = snapEnd; i < wire.size(); i++) if (wire[i].d[0] == 2 && wire[i].d[1] == 1) after.push_back(wire[i].d[2]);
   assert(after.size() >= 8);
-  const unsigned order[4] = {0x03, 0x06, 0x07, 0x10};
+  const unsigned order[5] = {0x03, 0x06, 0x07, 0x10, 0x42};
   for (size_t i = 1; i < after.size(); i++) {
     unsigned k = 0; while (order[k] != after[i - 1]) k++;
-    assert(after[i] == order[(k + 1) % 4]);
+    assert(after[i] == order[(k + 1) % 5]);
   }
   std::vector<uint32_t> at;
   for (auto &r : sd) if (r.type == 7 && r.b[2] == 2 && r.b[3] == 1 && r.ms > sd.back().ms - 2000) at.push_back(r.ms);
-  for (size_t i = 1; i < at.size(); i++) assert(at[i] - at[i - 1] == 250);
-  printf("PASS: snapshot asked %zu mode 01 PIDs (all the ECU supports, plus the support masks), 03, 07, 09 00/04 without 02 (VIN); %u flow controls; then 03/06/07/10 in turn\n", got01.size(), fc);
+  for (size_t i = 1; i < at.size(); i++) assert(at[i] - at[i - 1] == 200);
+  printf("PASS: snapshot asked %zu mode 01 PIDs (all the ECU supports, plus the support masks), 03, 07, 09 00/04 without 02 (VIN); %u flow controls; then 03/06/07/10/42 in turn\n", got01.size(), fc);
 }
 
 static void testSilentAndStops() {

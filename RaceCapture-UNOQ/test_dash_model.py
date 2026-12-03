@@ -7,8 +7,8 @@ import unittest
 import wave
 from pathlib import Path
 
-from dash_model import (DEFAULTS, DashModel, LapRef, Warning, fmt_hms, fmt_lap, fmt_signed, load_config, press_limit,
-                        rpm_bar, segment_colours, send_light, sensor_light, tone_wav)
+from dash_model import (DEFAULTS, DashModel, LapRef, Warning, batt_bad, fmt_hms, fmt_lap, fmt_signed, load_config,
+                        press_limit, rpm_bar, segment_colours, send_light, sensor_light, tone_wav)
 
 LAT0, LON0, RADIUS = 38.14, 140.77, 400.0
 
@@ -306,6 +306,52 @@ class ModelTests(unittest.TestCase):
         self.assertIn("s.get('send', '送信 --')", source)
         self.assertIn("{'ok': 'ok', 'warn': 'warn'}.get(s.get('send_kind'), 'off')", source)
 
+    def test_battery_limits(self):
+        c = config()
+        self.assertFalse(batt_bad(c, None, 3000))
+        self.assertFalse(batt_bad(c, 13.7, 3000))
+        self.assertTrue(batt_bad(c, 12.7, 3000))   # running and not charging
+        self.assertFalse(batt_bad(c, 12.5, 0))     # engine off: a rested battery
+        self.assertFalse(batt_bad(c, 12.5, None))  # no engine speed: taken as off
+        self.assertTrue(batt_bad(c, 11.9, 0))      # engine off and low
+        self.assertTrue(batt_bad(c, 15.1, 3000))   # the regulator failed
+        self.assertTrue(batt_bad(c, 15.1, 0))
+
+    def test_battery_light_only_after_ten_seconds_out_of_range_and_no_sound(self):
+        m = DashModel(config())
+
+        def at(t, volts, rpm=3000):
+            f = frame(rpm=rpm)
+            f['sample']['values']['BatteryVolt'] = volts
+            return m.update(f, t)
+
+        s, _ = at(0.0, 13.8)
+        self.assertIsNone(s['batt'])
+        for k in range(100):  # 9.9 s under the line: not yet
+            s, sound = at(1.0 + k * 0.1, 12.3)
+            self.assertIsNone(sound)
+        self.assertIsNone(s['batt'])
+        s, sound = at(11.1, 12.3)
+        self.assertEqual(s['batt'], '電圧 12.3V')
+        self.assertIsNone(sound)                  # a light, not an alarm
+        self.assertFalse(s['warn'])               # and not the red band
+        s, _ = at(12.0, None)                     # the reading lost: the light stays with the last value
+        self.assertEqual(s['batt'], '電圧 12.3V')
+        s, _ = at(13.0, 13.9)
+        self.assertEqual(s['batt'], '電圧 13.9V')  # back in range: goes off after 10 s
+        s, _ = at(23.1, 13.9)
+        self.assertIsNone(s['batt'])
+        s, _ = at(24.0, 12.3, rpm=0)              # engine off: 12.3 V is a rested battery
+        s, _ = at(40.0, 12.3, rpm=0)
+        self.assertIsNone(s['batt'])
+
+    def test_the_screen_draws_the_battery_light_only_when_out_of_range(self):
+        import ecocapture_dash as dash
+        self.assertIsNone(dash.fixed_state(config(), 'normal')['batt'])
+        self.assertEqual(dash.fixed_state(config(), 'batt')['batt'], '電圧 12.3V')
+        source = Path(dash.__file__).read_text(encoding='utf-8')
+        self.assertIn("lights.append((s['batt'], 'warn'))", source)
+
     def test_every_fixed_screen_paints(self):
         """paint() draws each fixed screen at three sizes without an error and leaves something on it
         (needs cairo and Pango: skipped on a PC without them, run in WSL and on the UNO Q)."""
@@ -323,7 +369,7 @@ class ModelTests(unittest.TestCase):
             c = config(rpm_segments=segments)
             colours = segment_colours(segments)
             for name in ('normal', 'slower', 'start', 'pit', 'pitbox', 'pitlane', 'shift', 'limit', 'warn', 'warnpress',
-                         'warn2', 'warn3', 'lost', 'stale', 'sendwait', 'sendoff'):
+                         'warn2', 'warn3', 'lost', 'stale', 'sendwait', 'sendoff', 'batt'):
                 state = dash.fixed_state(c, name)
                 for w, h in ((1280, 800), (1920, 1080), (1024, 768)):
                     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)

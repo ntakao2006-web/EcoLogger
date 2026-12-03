@@ -64,6 +64,8 @@ data class CircuitInput(
     val sectorDiffS: Double? = null,
     /** Whether the logger's rows go out (field.py send_state): "ok" / "warn" / "off"; null: not known. */
     val send: String? = null,
+    /** The battery voltage the ECU sees (V, BatteryVolt; field.py dash "batt"); null: not known. */
+    val batt: Double? = null,
 )
 
 data class CircuitVideo(val recording: Boolean, val minutesLeft: Double?)
@@ -97,6 +99,12 @@ data class CircuitConfig(
     val pitSpeedLimitKmh: Double = 60.0,
     val pitSpeedWarnKmh: Double = 56.0,
     val pitLaneMaxKmh: Double = 80.0,
+    /** The battery light (dash_model batt_*, 2026-12-03): out of range this long, yellow, no sound. */
+    val battLowRunV: Double = 12.8,
+    val battLowOffV: Double = 12.0,
+    val battHighV: Double = 15.0,
+    val battRunRpm: Double = 500.0,
+    val battHoldS: Double = 10.0,
 )
 
 /** dash_model.segment_colours: 'g' / 'y' / 'r' for each segment, green 40%, yellow 30%, red 30%. */
@@ -169,6 +177,8 @@ data class CircuitState(
     val warnFlash: Boolean = false,
     /** Every warning that is on, oil pressure first. */
     val warns: List<WarnItem> = emptyList(),
+    /** The battery light's words ("電圧 12.3V"), only while the voltage is out of range; null otherwise. */
+    val batt: String? = null,
 ) {
     companion object { const val WAITING = "スタート待ち" }
 }
@@ -363,6 +373,13 @@ class Warnings(private val config: CircuitConfig) {
     fun flashing(now: Double): Boolean = all.any { a -> a.on && a.onAt.let { it != null && now - it < config.flashS } }
 }
 
+/** dash_model.batt_bad: the battery voltage is out of range for the engine's state (no reading: not bad). */
+fun battBad(config: CircuitConfig, volts: Double?, rpm: Double?): Boolean {
+    if (volts == null) return false
+    val running = rpm != null && rpm >= config.battRunRpm
+    return volts < (if (running) config.battLowRunV else config.battLowOffV) || volts > config.battHighV
+}
+
 /** The oil sensors' light (dash_model.sensor_light); [press] null: no oil pressure yet (not wired), so not mentioned. */
 fun sensorLight(oil: Boolean, press: Boolean?): Pair<String, Boolean> = when {
     press == null -> if (oil) "油温センサー" to true else "油温センサー途絶" to false
@@ -375,6 +392,8 @@ fun sensorLight(oil: Boolean, press: Boolean?): Pair<String, Boolean> = when {
 /** dash_model.DashModel: [update] once per frame (or with null when none came), times in seconds. */
 class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapRef = LapRef()) {
     val warning = Warnings(config)
+    /** The battery light (dash_model DashModel.batt): a light, not one of the warnings in the band. */
+    val batt = WarnAlarm("電圧", "V", config.battHoldS, config.battHoldS)
     var lastGood: Double? = null
         private set
     /** The oil pressure has come at least once (until then its light says nothing). */
@@ -407,6 +426,8 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
         if (press != null) pressSeen = true
         val pressSensor = if (pressSeen) press != null else null
         val sound = warning.update(now, oil, water, press, rpm)
+        val battV = if (live) f?.batt else null
+        batt.update(now, battBad(config, battV, rpm), battV)
         var delta = if (live) lapRef.update(f?.lat, f?.lon, f?.currentLap, elapsed, last, best) else null
         val stopped = f?.speedKmh?.let { it < STOPPED_KMH } ?: false
         val outLap = f?.startPit == true
@@ -469,6 +490,7 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
             warn = warning.on,
             warnFlash = warning.flashing(now),
             warns = warning.active().map { a -> WarnItem(a.label, a.value?.let { "%.0f".format(Locale.ROOT, it) } ?: "--", a.unit) },
+            batt = if (batt.on) batt.value?.let { "電圧 %.1fV".format(Locale.ROOT, it) } ?: "電圧 --" else null,
         ) to sound
     }
 
