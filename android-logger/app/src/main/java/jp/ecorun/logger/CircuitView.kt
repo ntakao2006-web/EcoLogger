@@ -161,6 +161,7 @@ class CircuitView(context: Context) : View(context) {
         lights.add(s.send to when (s.sendKind) { "ok" -> "ok"; "warn" -> "warn"; else -> "off" })
         lights.add(if (s.gnss) "GNSS" to "ok" else "GNSS未測位" to "warn")
         lights.add(s.sensor.first to (if (s.sensor.second) "ok" else "warn"))
+        s.batt?.let { lights.add(it to "warn") } // the car's battery: only while out of range (battBad)
         lights.add(((if (d.charging) "充電 " else "電池 ") + (d.batteryPct?.let { "$it%" } ?: "--")) to
             (if (d.charging || (d.batteryPct ?: 0) >= 30) "ok" else "warn"))
         var x = right

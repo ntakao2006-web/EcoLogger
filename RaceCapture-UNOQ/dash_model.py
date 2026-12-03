@@ -100,6 +100,17 @@ DEFAULTS = {
     # send (the limit podium.py's VoiceGuard allows on LTE). 5 s is over twice that, so a healthy link
     # never trips it, and still short enough to be seen within one straight.
     'send_stale_s': 5.0,
+    # The battery (2026-12-03): BatteryVolt, the voltage the ECU sees (OBD 01 42, once a second; EcoCapture's
+    # hardware.py). Not a gauge and no sound: a yellow light in the row along the bottom, only while it is out
+    # of range for batt_hold_s. Running (rpm at batt_run_rpm or more) the alternator holds about 13.7-13.8 V
+    # at the ECU (NCEC 2026-12-03); under batt_low_run_v it is not charging, and the car runs on the battery
+    # until it stops. Engine off, under batt_low_off_v the battery is low (a rested battery is about 12.6 V).
+    # Over batt_high_v the regulator has failed. The numbers are a proposal for the user to settle.
+    'batt_low_run_v': 12.8,
+    'batt_low_off_v': 12.0,
+    'batt_high_v': 15.0,
+    'batt_run_rpm': 500,
+    'batt_hold_s': 10.0,
     # The UNO Q's one sound card: its 4th front end (MultiMedia4) is routed to SEC_MI2S_RX, the I2S
     # link to the ANX7625 (the USB-C video bridge) and so to the monitor's speaker over HDMI
     # (device tree: sound/hdmi-i2s-dai-link, port 18; checked 2026-11-04). PipeWire does not use the card.
@@ -360,6 +371,7 @@ class DashModel:
         self.last_good = None  # monotonic time of the last frame with live values
         self.press_seen = False  # the oil pressure has come at least once (until then its light says nothing)
         self.pit_lane, self.pit_lap = False, None  # still in the pit lane on the lap begun there
+        self.batt = Alarm('電圧', 'V', config['batt_hold_s'], config['batt_hold_s'])
 
     def pit_speed(self, out_lap, lap_no, speed):
         """'warn' / 'over' / None for the speed in the pit lane after the line (see the module notes)."""
@@ -395,6 +407,8 @@ class DashModel:
         oil, water = (pick('OilTemp'), pick('WaterTemp')) if live else (None, None)
         press, rpm = (pick('OilPress'), pick('RPM')) if live else (None, None)
         self.press_seen = self.press_seen or press is not None
+        batt = number(values.get('BatteryVolt')) if live else None
+        self.batt.update(now, batt_bad(self.config, batt, rpm), batt)
         sound = self.warning.update(now, oil, water, press, rpm)
         delta = self.lapref.update(lat, lon, number(lap.get('CurrentLap')), elapsed, last, best) if live else None
         speed_kind = self.pit_speed(out_lap, number(lap.get('CurrentLap')), speed if live else None)
@@ -460,12 +474,27 @@ class DashModel:
             'oil_sensor': oil is not None,
             'press_sensor': press is not None if self.press_seen else None,
             'sensor': sensor_light(oil is not None, press is not None if self.press_seen else None),
+            # the battery light: only while out of range (batt_light); the reading it came on with stays
+            'batt': batt_light(self.batt) if self.batt.on else None,
             'warn': self.warning.on,
             'warn_flash': self.warning.flashing(now),
             'warns': [{'label': a.label, 'value': '--' if a.value is None else f'{a.value:.0f}', 'unit': a.unit}
                       for a in self.warning.active()],
         }
         return state, sound
+
+
+def batt_bad(config, volts, rpm):
+    """The battery voltage is out of range for the engine's state (no reading: not bad)."""
+    if volts is None:
+        return False
+    running = rpm is not None and rpm >= config['batt_run_rpm']
+    return volts < (config['batt_low_run_v'] if running else config['batt_low_off_v']) or volts > config['batt_high_v']
+
+
+def batt_light(alarm):
+    """The words on the battery light: '電圧 12.4V' (the latest reading)."""
+    return '電圧 --' if alarm.value is None else f'電圧 {alarm.value:.1f}V'
 
 
 def sensor_light(oil, press):

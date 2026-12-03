@@ -166,7 +166,8 @@ def fixed_state(config, name, rpm=None):
     temps = {'normal': (98, 88, 420), 'start': (92, 84, 430), 'pit': (101, 91, 410), 'pitbox': (101, 91, 150),
              'warn': (122, 104, 400), 'warnpress': (104, 94, 85), 'warn2': (124, 105, 150), 'warn3': (128, 113, 140),
              'lost': (None, 93, 420), 'stale': (98, 88, 420), 'pitlane': (101, 91, 300),
-             'shift': (98, 88, 450), 'limit': (98, 88, 460), 'slower': (98, 88, 420), 'sendwait': (98, 88, 420), 'sendoff': (98, 88, 420)}[name]
+             'shift': (98, 88, 450), 'limit': (98, 88, 460), 'slower': (98, 88, 420), 'sendwait': (98, 88, 420), 'sendoff': (98, 88, 420),
+             'batt': (98, 88, 420)}[name]
     if name == 'start':
         lap.update(CurrentLap=0, LapCount=0, ElapsedTime=None, LapTime=None, BestLap=None, RaceTime=None, LapDiffS=None, LastLapPit=None)
     if name in ('pit', 'pitbox', 'pitlane'):  # the in lap was a pit lap, the running lap started in the pit lane
@@ -182,11 +183,13 @@ def fixed_state(config, name, rpm=None):
              'sample': {'values': {'Lat': 38.1423, 'Lon': 140.777,
                                    'GPSSpeed': {'pitbox': 0.0, 'pitlane': 63.0, 'shift': 131.0, 'limit': 133.0}.get(name, 120.0),
                                    'RPM': rpm if rpm is not None else
-                                   {'pitbox': 900.0, 'pitlane': 3900.0, 'shift': 7760.0, 'limit': 8010.0}.get(name, 6400.0)},
+                                   {'pitbox': 900.0, 'pitlane': 3900.0, 'shift': 7760.0, 'limit': 8010.0}.get(name, 6400.0),
+                                   # batt: running, but the alternator not charging
+                                   'BatteryVolt': 12.3 if name == 'batt' else 13.8},
                         'can_signals': {'OilTemp': temps[0], 'WaterTemp': temps[1], 'OilPress': temps[2]},
                         'gnss_utc': '2026-11-08T02:16:15Z', 'lap': lap}}
     model = DashModel(config)
-    for k in range(80):  # past the warning hold time
+    for k in range(120):  # past the warning hold times (the battery's is 10 s)
         state, _ = model.update(frame, 100.0 + k * 0.1)
     if name == 'stale':
         state, _ = model.update(None, 100.0 + 8 + 12)
@@ -434,6 +437,8 @@ def paint(ctx, p, s, W, seg_colours, now):
     lights.append((s.get('send', '送信 --'), {'ok': 'ok', 'warn': 'warn'}.get(s.get('send_kind'), 'off')))
     lights.append(('GNSS', 'ok') if s['gnss'] else ('GNSS未測位', 'warn'))
     lights.append((s['sensor'][0], 'ok' if s['sensor'][1] else 'warn'))
+    if s.get('batt'):  # the battery: only while its voltage is out of range (dash_model.batt_bad)
+        lights.append((s['batt'], 'warn'))
     x = right
     for words, kind in reversed(lights):
         width = p.width(ctx, words, 22, jp=True)
@@ -607,7 +612,7 @@ def main(argv=None):
     parser.add_argument('--config', default=str(CONFIG_PATH))
     parser.add_argument('--demo', action='store_true')
     parser.add_argument('--state', choices=['normal', 'slower', 'start', 'pit', 'pitbox', 'pitlane', 'shift', 'limit', 'warn',
-                                            'warnpress', 'warn2', 'warn3', 'lost', 'stale', 'sendwait', 'sendoff'])
+                                            'warnpress', 'warn2', 'warn3', 'lost', 'stale', 'sendwait', 'sendoff', 'batt'])
     parser.add_argument('--sound', choices=['warn'])
     parser.add_argument('--rpm', type=float, help='with --state: this engine speed instead of the state\'s own')
     parser.add_argument('--size')

@@ -32,6 +32,35 @@ class CircuitTest {
     private fun shown(w: Warnings) = w.active().map { it.label to it.value }
 
     @Test
+    fun batteryLimitsAsTheDash() {
+        val c = CircuitConfig()
+        assertFalse(battBad(c, null, 3000.0))
+        assertFalse(battBad(c, 13.7, 3000.0))
+        assertTrue(battBad(c, 12.7, 3000.0))  // running and not charging
+        assertFalse(battBad(c, 12.5, 0.0))    // engine off: a rested battery
+        assertFalse(battBad(c, 12.5, null))
+        assertTrue(battBad(c, 11.9, 0.0))
+        assertTrue(battBad(c, 15.1, 3000.0))
+    }
+
+    @Test
+    fun batteryLightOnlyAfterTenSecondsAndNoSound() {
+        val m = CircuitModel()
+        fun at(t: Double, v: Double?, rpm: Double = 3000.0) = m.update(frame(rpm = rpm).copy(batt = v), t)
+        assertNull(at(0.0, 13.8).first.batt)
+        var r = at(1.0, 12.3)
+        for (k in 1..99) r = at(1.0 + k * 0.1, 12.3)
+        assertNull(r.first.batt)
+        r = at(11.1, 12.3)
+        assertEquals("電圧 12.3V", r.first.batt)
+        assertFalse(r.second)        // a light, not an alarm
+        assertFalse(r.first.warn)    // and not the red band
+        assertEquals("電圧 12.3V", at(12.0, null).first.batt)  // the reading lost: stays with the last value
+        at(13.0, 13.9)
+        assertNull(at(23.1, 13.9).first.batt)
+    }
+
+    @Test
     fun times() {
         assertEquals("1:52.34", CircuitFormat.lap(112.34))
         assertEquals("1:12.3", CircuitFormat.lap(72.39, 1)) // cut, never rounded up to the next tenth

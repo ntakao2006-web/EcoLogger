@@ -46,6 +46,19 @@ def defivolt_packet(raw, byte_offset):
     return adc, 1 if adc <= 4 else 2 if adc >= 4091 else 0
 
 
+# The battery as the ECU sees it (2026-12-03): the ECU's answer to OBD mode 01 PID 42 (control module voltage),
+# a single frame 04 41 42 A B from 0x7E8 on CAN1, volts = (256 A + B) / 1000 (SAE J1979). The STM32 asks it
+# (firmware/ecologger_v2/obd_query.h): once a second from the 2026-12-03 firmware, before that only in the
+# snapshot at each new SD file (about every 40 s). Every CAN1 frame reaches Linux, so it is read here.
+# A reading older than this is no reading (BatteryVolt empty), as for the other CAN values.
+BATTERY_FRESH_MS = 5000
+
+def battery_frame(can_id, extended, raw):
+    """Volts from an ECU answer to 01 42, or None for any other frame."""
+    if can_id != 0x7E8 or extended or len(raw) < 5 or raw[0] != 4 or raw[1] != 0x41 or raw[2] != 0x42:
+        return None
+    return (raw[3] << 8 | raw[4]) / 1000
+
 def obd_label(obd):
     """CAN1 in the status line: listen-only, or asking the ECU over OBD (SP-11, SPEC.md G-5)."""
     if not obd:return '（受信専用）'
@@ -69,6 +82,7 @@ class HardwareDecoder:
         self.last_ms=None
         self.last_can=[]
         self.pvt=None        # the receiver solution in effect: {'at','gps','utc','itow','fix','hacc'}
+        self.battery=None    # (mcu_ms, volts) of the ECU's last answer to 01 42
 
     def apply_pvt(self, nav, at):
         """One UBX NAV-PVT payload (92 bytes) seen at MCU time `at`, in arrival order."""
@@ -106,7 +120,7 @@ class HardwareDecoder:
     def decode(self, status, batch, config):
         if self.last_ms is not None and status['mcu_ms'] < self.last_ms:
             self.can_values.clear();self.can_states.clear();self.distance=0;self.last_itow=None
-            self.seen_itow=None;self.gnss_hz=None;self.gnss_intervals.clear();self.pvt=None
+            self.seen_itow=None;self.gnss_hz=None;self.gnss_intervals.clear();self.pvt=None;self.battery=None
             self.mount.restart()
         self.last_ms=status['mcu_ms']
         self.last_can=batch.get('can',[])
@@ -144,6 +158,7 @@ class HardwareDecoder:
                 if car:v.update(LongAccel=car[0],LatAccel=car[1],VertAccel=car[2])
             for name,value in decoded.items():
                 if name in v:v[name]=value
+            if self.battery is not None and (stamp-self.battery[0])%2**32<=BATTERY_FRESH_MS:v['BatteryVolt']=self.battery[1]
             samples.append({'schema':1,'source':'logger-v2-hardware','demo':False,'seq':seq,'mcu_ms':stamp,'values':v,'can_signals':decoded,'can_states':can_states,'gnss_utc':gnss_utc,'gnss_itow_ms':itow,'imu_raw':data,'imu_calibration':({'system':raw[45]>>6,'gyro':raw[45]>>4&3,'accel':raw[45]>>2&3,'mag':raw[45]&3} if imu_ok else None),'imu_temperature_C':(raw[44] if raw[44]<128 else raw[44]-256) if imu_ok else None,'quaternion':[q/16384 for q in x[12:16]] if imu_ok else None,'gnss_hacc_m':pvt['hacc'],'imu_mount':self.mount.state()})
         if not legacy and self.pvt is not None and 1000<=(status['mcu_ms']-self.pvt['at'])%2**32<2**31:self.lose_pvt()  # the status may be older than the rows
         fix=self.pvt is not None and self.pvt['fix']
@@ -154,6 +169,9 @@ class HardwareDecoder:
         for stamp,channel,can_id,extended,rtr,data in frames:
             if rtr:continue
             raw=bytes.fromhex(data)
+            if channel==1:
+                volts=battery_frame(can_id,extended,raw)
+                if volts is not None:self.battery=(stamp,volts)
             for sig in config.signals:
                 if sig.channel!=channel or sig.can_id!=can_id or sig.extended!=bool(extended):continue
                 if sig.conversion in STATE_LABELS:
