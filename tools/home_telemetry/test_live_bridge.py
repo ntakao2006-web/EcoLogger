@@ -269,7 +269,7 @@ class HomeTest(unittest.TestCase):
         for path in ('/home?room=x', '/home/', '/?room=x', '/'):
             response = b.http(None, types.SimpleNamespace(path=path))
             self.assertEqual(response.status_code, 200, path)
-            self.assertIn('EcoLogger ピット'.encode(), response.body, path)
+            self.assertIn('EcoLogger 操作'.encode(), response.body, path)
         self.assertEqual(b.http(None, types.SimpleNamespace(path='/ws?room=x&kind=home')), None)
 
     def test_page_signs_like_the_logger(self):
@@ -281,7 +281,8 @@ class HomeTest(unittest.TestCase):
         import remote_command
         with open(os.path.join(os.path.dirname(__file__), 'home.html'), encoding='utf-8') as f:
             page = f.read()
-        self.assertIn("`${id}|${t}|${op}|${JSON.stringify(arg === undefined ? null : arg)}`", page)
+        self.assertIn("`${id}|${t}|${op}|${canon(arg)}`", page)   # canon: sorted keys, as json.dumps(sort_keys=True)
+        self.assertIn("Object.keys(v).filter(k => v[k] !== undefined).sort()", page)
         self.assertEqual(remote_command.payload('ab12', 5, 'status', None), b'ab12|5|status|null')
         self.assertEqual(remote_command.payload('ab12', 5, 'lap_count', 12), b'ab12|5|lap_count|12')
         for op in remote_command.OPS:
@@ -539,6 +540,11 @@ class CourseStoreTest(unittest.TestCase):
         self.assertEqual((got['course'], got['at'], got['via'], got['by']), ('tsukude', 5000, 'USB', 'pc'))
         self.assertEqual(self.get('/line?room=other'), {'line': None})
         self.assertEqual(self.b.store_write('ncec', self.msg('line', dict(body, at=4000)))['error'], 'older')
+        short = {'name': 'tsukude', 'control': [35.03, 137.46, 184.2, 40.0], 'start': None, 'goal': None, 'sectors': 2, 'id': 'ab12'}
+        self.assertTrue(self.b.store_write('ncec', dict(self.msg('line', {'line': short, 'at': 6000, 'via': 'LTE'}), by='phone'))['ok'])   # the phone's summary
+        self.assertEqual(self.get('/line?room=ncec')['line']['line']['sectors'], 2)
+        bad = {'setting': dict(self.setting, line=short), 'updated': 9}
+        self.assertEqual(self.b.store_write('ncec', self.msg('course', bad))['error'], 'bad course')   # a saved course needs the whole line
 
     def test_a_store_socket_gets_no_rows(self):
         """?kind=store only writes: no history, shapes or clock is sent to it."""
@@ -563,6 +569,10 @@ class CourseStoreTest(unittest.TestCase):
         ws = Ws([json.dumps(dict(self.msg('course', {'setting': self.setting, 'updated': 1}), ref='a1'))])
         asyncio.run(self.b.client(ws))
         self.assertEqual(ws.sent, [{'store': {'ok': True, 'id': 'tsukude', 'updated': 1.0, 'ref': 'a1'}}])
+        quiet = Ws([])
+        self.b.clients[quiet], self.b.client_opts[quiet] = 'ncec', {'kind': 'store', 'fields': None}
+        asyncio.run(self.b.emit('ncec', 1000, {'Speed': 50.0}))     # the car's rows are not sent to it either
+        self.assertEqual(quiet.sent, [])
 
 
 if __name__ == '__main__':
