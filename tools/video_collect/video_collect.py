@@ -1302,7 +1302,14 @@ def main(argv=None):
         if not args.no_browser:
             webbrowser.open(url + f'#{args.tab}')
         return 0
-    app = App(PcStore(args.out), args.ssh or None)
+    app = build_app(args.out, args.ssh or None)
+    serve(app, args.port, not args.no_browser, args.tab)
+    return 0
+
+
+def build_app(out=None, ssh_host='unoq'):
+    """画面の裏（App）を作り、本体を探し始める。専用の窓（ecologger_window.py）からも使う"""
+    app = App(PcStore(out or REPO / 'drive_logs' / 'v2_video'), ssh_host)
     app.find_sd()
     # 本体は裏で探し続ける（ロガーが無くても画面はすぐ開く。つながったら自分で読み始める。2026-11-13、SP-3-3）
     import now_status
@@ -1310,8 +1317,18 @@ def main(argv=None):
     app.watcher = now_status.Watcher(app)
     app.ops = app_ops.Ops(app)
     app.watcher.start()
-    serve(app, args.port, not args.no_browser, args.tab)
-    return 0
+    return app
+
+
+def busy_text(app):
+    """いま途中の作業（閉じると止まるもの）の説明。無ければ空"""
+    if app.job and app.job.running:
+        return f'「{app.job.name}」の途中です'
+    for attr, what in (('ecorun', '解析アプリで開くための書き出し'), ('analysis', 'レポートの解析'), ('keep', '周の動画を残す作業')):
+        st = getattr(app, attr, None)
+        if isinstance(st, dict) and st.get('running'):
+            return f'{what}の途中です'
+    return ''
 
 
 if __name__ == '__main__':

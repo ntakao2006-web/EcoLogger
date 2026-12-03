@@ -102,6 +102,8 @@ TOOL_GROUPS = [
     ('PCの新しいアプリ（作りかけ）', [
         ('EcoLoggerアプリを開く', 'video_collect/EcoLogger-App.cmd', [], False,
          '「いまの様子」と回収。ロガーが無くても開き、つなぐと自分で切り替わる'),
+        ('デスクトップにアイコンを置く', 'video_collect/Make-Desktop-Icons.cmd', [], False,
+         '「EcoLogger」（専用の窓）と「EcoLogger Analysis」。リポジトリを動かしたら置き直す'),
     ]),
     ('スマホ（ピットの表紙）', [
         ('スマホへ合言葉を渡す（QR）', 'remote_command/Phone-Key.cmd', [], False,
