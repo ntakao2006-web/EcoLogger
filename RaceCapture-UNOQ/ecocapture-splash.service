@@ -1,0 +1,21 @@
+[Unit]
+Description=EcoCapture boot splash (covers the HDMI screen until the DASH is up)
+Requires=racecapture-display.service
+After=racecapture-display.service
+
+[Service]
+Type=simple
+User=arduino
+RuntimeDirectory=ecocapture-splash
+RuntimeDirectoryMode=0700
+Environment=HOME=/home/arduino
+Environment=DISPLAY=:2
+Environment=GDK_BACKEND=x11
+Environment=XDG_RUNTIME_DIR=/run/ecocapture-splash
+# Only while the DASH is the power-on screen (dash_switch.sh dash --boot); with the RaceCapture app, nothing.
+ExecCondition=/usr/bin/systemctl -q is-enabled ecocapture-dash.service
+ExecStart=/usr/bin/python3 /opt/logger-v2-racecapture/boot_splash.py
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

@@ -52,6 +52,8 @@ SUGO 120分耐久向けに、HDMIにはRaceCaptureアプリの代わりに見る
 | `ecocapture-dash.service` | 自動起動。`racecapture-app`・`racecapture-touch`とは同時に動かない |
 | `install-dash.sh` | rootで実行。DASHを入れて、今と次の電源ONからDASHにする |
 | `dash_switch.sh` | `dash`／`racecapture`（`--boot`で電源ON時も）。`ecocapture-dash.sudoers`で`arduino`から使える |
+| `boot_splash.py`・`ecocapture-splash.service` | 起動画像（2026-12-03）。表示の土台が立ち上がってからDASHが出るまで、黒地に「EcoLogger V2」を出し、下の管理画面を止めておく。隣に`boot_logo.png`を置くと文字の代わりにその画像。DASHが電源ONの画面のときだけ動く。`--snapshot out.png`で絵を書き出せる |
+| `install-splash.sh` | rootで実行。起動画像を入れ、起動の設定に`quiet`を足してLinuxの文字を消し、tty1のログイン待ちを止める（次の電源ONから）。`--undo`で全部戻す |
 
 警告の温度・音の出し方は`~/.config/ecocapture-dash.json`で変えられます（`dash_model.py`の`DEFAULTS`。送信の印が「未送信」になるまでの秒数は`send_stale_s`、既定5。例：`{"oil_warn": 120, "water_warn": 110, "sound": {"device": "default", "volume": 0.8}}`）。
 ベスト比は、ベストの周の軌跡を`~/.cache/ecocapture-dash/lapref.json`に残し、DASHを起動し直しても続きから使います。
