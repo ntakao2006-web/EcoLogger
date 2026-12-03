@@ -1427,6 +1427,7 @@ python tools/lap_video/incidents.py build tools/lap_video/incidents_sugo_2026110
 - **+19.5dB（6dB下げた）に決めた**。本体の`~/ecologger-video/audio.ini`に`ext_mic_volume = 19.5dB`（録画の起動時に`run-video.sh`が読み、`mic-volume.sh`で入れる。起動し直しても残る）。その場で`mic-volume.sh Device 19.5dB`も流したので、録画を止めずに効いている（生の値312）
 - 下げたあとの夜の走行（約10分）：1秒ごとの平均は中央値−28dB、最大の上位1%−11.2dB・最大−6.5dB。止まってアイドル中の平均は−45dB。割れる心配は無く、小さすぎもしない（後で大きくするのは解析・動画の側でできる）
 - 戻すときは`audio.ini`の行を消す（既定の+25.5dBへ）。前の`audio.ini`は無かった
+- **2026-12-04に+15.5dBへもう4dB下げた**（ユーザー「+15.5dBへ下げる」）。上の測りは街乗りだけで、サーキットの風切り（150 km/h超）・縁石の衝撃・タイヤの鳴きはこのマイクでまだ録っていない。+19.5dBでは街乗りの最悪の瞬間でも割れ（0dB）まで6.5dBしか無かった。+15.5dBなら同じ瞬間で約10.5dB。小さい音は解析・動画の側で持ち上げられるが、マイクの中で割れた音は戻せないので、余裕の側に寄せた。`audio.ini`は`ext_mic_volume = 15.5dB`、その場で`mic-volume.sh Device 15.5dB`も流した（生の値248、録画は止めていない）。+19.5dBの`audio.ini`は`audio.ini.bak-19.5dB`。作手の録画で測り直して詰める
 - 注意：PCのEcoLoggerの「設定」の「マイクの音量」はカメラのマイク（`mic_volume`、−95〜0dB）の欄で、USBマイク（`ext_mic_volume`）はまだ画面から変えられない
 
 ## 6. V-4：GPUのOpenGL ESが有効か（ダッシュGUI描画用）
