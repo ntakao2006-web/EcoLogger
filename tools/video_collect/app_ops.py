@@ -10,6 +10,8 @@
                           断らない。LTEのときと、車がそのコースのレーシングスピード以上のときは、画面で4桁の確認を
                           済ませてから（confirmed）でないと送らない。形のおかしい線は、どこがおかしいかを返して送らない
   線をPCの設定に残す（2026-12-03）  引いた線を tools/setups/courses/<名前>.json に書く（course_lines.save。本体は変えない）
+  HDMIをDASHにする（2026-12-03、SP-14-2。操作メニューから移した）
+                          つながっているときだけ。dash_switch.sh dash（--boot で電源を入れたときも）。記録には触らない
   焼き込みの設定（「設定」の段。2026-11-13、SP-3-8）
                           /api/op/set_… は settings_ops.py へ渡す（同じバー・1つずつ動かす決まりは、ここの begin・background を使う）
 
@@ -352,6 +354,23 @@ class Ops:
         except OSError as exc:
             raise Refused(f'PCの設定のファイルを書けませんでした（{exc}）。何も変えていないか、控えだけができています')
 
+    # ---- HDMIの画面
+    def screen_dash(self, boot=False):
+        """HDMIの画面をEcoCapture DASHにする（boot なら電源を入れたときも）。記録はそのまま"""
+        import now_status
+        link = self.connected_link()
+        if link is None:
+            raise Refused('HDMIの画面は、本体がUSBかテザリングでつながっているときに切り替えられます（LTEでは送れません）。つないでから、もう一度押してください')
+        self.begin('HDMIをDASHにする' + ('（電源を入れたときも）' if boot else ''), link.kind, 60)
+
+        def work():
+            out = link.run(f"{now_status.DASH_SWITCH} dash{' --boot' if boot else ''} 2>&1", timeout=60)
+            state = now_status.screen_text(link.run(f'{now_status.DASH_SWITCH} status 2>&1', timeout=20))
+            said = [line.strip()[:120] for line in out.splitlines() if line.strip()][-3:]
+            return not state.startswith('★'), ['切り替えました（記録はそのまま）。' if not state.startswith('★') else '★切り替わったか分かりません。',
+                                               *said, f'本体から読み直した画面：{state}']
+        self.background(work)
+
     def car_here(self):
         """車のいまの位置と向き（線のエディターの「車のいまの位置と向きを使う」）。本体は変えない"""
         import course_lines as cl
@@ -394,5 +413,7 @@ class Ops:
             self.phone_key()
         elif path == '/api/op/hide_key':
             self.hide_key()
+        elif path == '/api/op/screen_dash':
+            self.screen_dash(boot=bool(body.get('boot')))
         else:
             raise KeyError(path)

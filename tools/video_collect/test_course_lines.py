@@ -415,7 +415,7 @@ class LineOpsTest(unittest.TestCase):
                 return json.loads(urllib.request.urlopen(req).read())
             try:
                 self.assertIn('renderLines', urllib.request.urlopen(url + '/course_lines.js').read().decode())
-                self.assertIn('id="tab-lines"', urllib.request.urlopen(url + '/').read().decode())
+                self.assertIn('id="lines-panel"', urllib.request.urlopen(url + '/').read().decode())   # 線は「いまの様子」の中（SP-14-2）
                 state = json.loads(urllib.request.urlopen(url + '/api/state').read())
                 self.assertEqual([c['id'] for c in state['course']['courses']], setups.names('course'))
                 plan = post('/api/op/line_plan', {'line': north(sugo(), 2.0)})

@@ -422,7 +422,8 @@ class RulesTest(Base):
         with self.assertRaises(KeyError):
             self.ops.action('/api/op/set_open', {'tool': 'cmd'})
         self.assertEqual([(p.name, p.exists()) for _, p, _, _ in so.TOOLS.values()],
-                         [('Preview-HUD.cmd', True), ('Lens-View.cmd', True), ('Lens-Preview.cmd', True)])
+                         [('Preview-HUD.cmd', True), ('Lens-View.cmd', True), ('Lens-Preview.cmd', True),
+                          ('Start-RadioWalk.cmd', True), ('Fetch-RadioWalk.cmd', True), ('Make-Desktop-Icons.cmd', True)])   # 操作メニューから移した道具も（SP-14-2）
 
     def test_the_app_itself_does_not_load_pillow_or_opencv(self):
         code = ('import sys; sys.path.insert(0, r"%s"); import video_collect, app_ops, settings_ops; settings_ops.tools(); settings_ops.pc_view(); '

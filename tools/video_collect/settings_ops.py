@@ -78,6 +78,18 @@ TOOLS = {
     'hud_preview': ('計器の配置をPCで見る', HUD_DIR / 'Preview-HUD.cmd', ('PIL', 'numpy'), False),
     'lens_view': ('レンズをPCで見る', LENS_DIR / 'Lens-View.cmd', ('cv2', 'numpy'), False),
     'lens_preview': ('レンズを本体のモニターで決める', LENS_DIR / 'Lens-Preview.cmd', (), True),
+    # 操作メニューから移した道具（2026-12-03、SP-14-2）。新しい .cmd は、ここと settings.js の ST_TOOLS へ足す
+    'radio_start': ('LTEの電波の記録を始める（30分）', REPO / 'tools' / 'dev' / 'lte_antenna' / 'Start-RadioWalk.cmd', (), False),
+    'radio_fetch': ('電波の記録を止めて回収する', REPO / 'tools' / 'dev' / 'lte_antenna' / 'Fetch-RadioWalk.cmd', (), False),
+    'desktop_icons': ('デスクトップにアイコンを置き直す', REPO / 'tools' / 'video_collect' / 'Make-Desktop-Icons.cmd', (), False),
+}
+OPENED = {
+    'hud_preview': 'hud.ini を保存するたびに描き直します。',
+    'lens_view': 's キーで保存すると、PCの lens.json が変わります。',
+    'lens_preview': '決めた値は、閉じたときにPCの lens.json へ写ります。',
+    'radio_start': '30分たつと本体が自分で止めます。歩き終えたら「止めて回収する」。',
+    'radio_fetch': '記録は drive_logs へ入ります。',
+    'desktop_icons': '「EcoLogger」と「EcoLogger Analysis」を置き直します。',
 }
 PIP_NAMES = {'PIL': 'pillow', 'cv2': 'opencv-python', 'numpy': 'numpy'}
 
@@ -747,9 +759,7 @@ class Settings:
             link = self.link_or_refuse(f'「{label}」を開けません（本体のモニターに絵を出す道具です）')
             args = ['--adb'] if link.kind == 'USB' else []
         launch(path, args)
-        return {'opened': f'「{label}」を別の窓で開きました。' + ('決めた値は、閉じたときにPCの lens.json へ写ります。' if tool == 'lens_preview' else
-                                                    's キーで保存すると、PCの lens.json が変わります。' if tool == 'lens_view' else
-                                                    'hud.ini を保存するたびに描き直します。')}
+        return {'opened': f'「{label}」を別の窓で開きました。' + OPENED.get(tool, '')}
 
     # ---- 画面から
     def action(self, path, body):

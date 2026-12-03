@@ -64,7 +64,7 @@ RaceCapture互換の車載データロガーを自作するプロジェクト。
 - `docs/manual/`：手順書（SUGO・エコランの当日用A4、実車でのCAN測定の手順）
 - `docs/research/`：調査（OBD2・車両CAN、Ver.2の構想`LOGGER_V2_UNOQ_REPORT.md`、LTE、Podium、Defiのセンサー）
 - `tools/`：PCで使う道具と、本体の録画のソフト`tools/unoq_overlay_enc/`（本体へ入れるスクリプトがパスを見ているので動かさない）
-  - 入口は`tools/ecologger_menu/`（操作メニュー）と`tools/video_collect/Collect-Video.cmd`（回収）。**新しい`.cmd`を作ったら操作メニューの`TOOL_GROUPS`（設定・調べものの窓）に足す。ふだんの窓へは足さない**
+  - 入口はデスクトップの「EcoLogger」（`tools/video_collect/`のEcoLoggerアプリを専用の窓で。段は いまの様子・回収・ピットの画面・設定）と「EcoLogger Analysis」。操作メニュー（`tools/ecologger_menu/`）は2026-12-03にやめた。**新しい`.cmd`を作ったらEcoLoggerの「設定」の段の「道具」（`settings_ops.TOOLS`と`video_collect.html`のボタン）に足す。ふだんの段へは足さない**
   - PC側の合言葉・記録の置き場は`%USERPROFILE%\.ecologger`。**`%LOCALAPPDATA%`はClaudeのアプリから動かしたときだけ振り替えられるので使わない**
   - `tools/dev/`：開発・調べもの用
 - `firmware/`：ESP32（Seeed Studio XIAO ESP32C3）向けPlatformIO（ESP-IDF）プロジェクト

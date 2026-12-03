@@ -50,6 +50,24 @@ class OpsTest(unittest.TestCase):
         self.assertIn('完了 0周', op['lines'][1])
         send.assert_not_called()
 
+    def test_screen_dash_needs_a_link_and_reads_back(self):
+        """HDMIをDASHにする（操作メニューから移した。SP-14-2）：つながっているときだけ、切り替えたあと読み直す"""
+        with self.assertRaises(app_ops.Refused):
+            app_ops.Ops(FakeApp()).action('/api/op/screen_dash', {})
+        link = unoq_link.AdbLink(['adb'], 'S1')
+        sent = []
+
+        def run(command, timeout=None):
+            sent.append(command)
+            return 'ok\n' if ' dash' in command else 'ecocapture-dash: active\n'
+        self.patch(link, 'run', side_effect=run)
+        app = FakeApp(link)
+        app_ops.Ops(app).action('/api/op/screen_dash', {'boot': True})
+        op = wait(app)
+        self.assertTrue(op['ok'])
+        self.assertIn('dash --boot', sent[0])
+        self.assertEqual(op['lines'][-1], '本体から読み直した画面：EcoCapture DASH')
+
     def test_lap_reset_goes_by_lte_when_not_connected(self):
         self.patch(rc, 'load_local', return_value=SECRET)
         send = self.patch(rc, 'send', return_value={'ok': True, 'op': 'lap_reset', 'message': 'done', 'status': STATUS})
