@@ -469,7 +469,7 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         uart.network.extend(b'abc');self.assertEqual(await modem.read_some(),b'abc')
         await modem.close();self.assertIsNone(SIM7070.warm);self.assertFalse(uart.powered)
 
-    async def test_reopen_reactivates_a_dropped_pdp(self):
+    async def test_reopen_gives_up_on_a_lost_pdp(self):
         self.addCleanup(setattr,SIM7070,'warm',None)
         class UART(FakeUART):
             pdp_down=True
@@ -481,8 +481,10 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         uart=UART();uart.attach=5;config=PodiumConfig(apn='test.apn',hardware_ready=True)
         SIM7070(uart=uart).release(config)
         modem=SIM7070(uart=uart);await modem.connect(config,('car.example.ts.net',443,False))
-        self.assertEqual(modem.reopen.get('pdp'),'reactivated');self.assertNotIn('AT+CFUN=0',uart.commands)
-        self.assertLess(uart.commands.index('AT+CNACT=0,1'),uart.commands.index('AT+CAOPEN=0,0,"TCP","car.example.ts.net",443'))
+        # The bearer was gone: no waiting for it on the warm modem, straight to the full start.
+        self.assertEqual({k:modem.reopen[k] for k in ('reopen','pdp','fallback')},{'reopen':False,'pdp':'lost','fallback':'PDP lost'})
+        self.assertLess(uart.commands.index('AT+CACLOSE=0'),uart.commands.index('AT+CFUN=0'))
+        self.assertEqual(uart.commands[-1],'AT+CAOPEN=0,0,"TCP","car.example.ts.net",443')
 
     async def test_failed_reopen_restarts_the_modem(self):
         self.addCleanup(setattr,SIM7070,'warm',None)
