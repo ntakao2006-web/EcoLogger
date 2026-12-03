@@ -27,6 +27,13 @@ import kotlin.math.sin
  * The warnings as the DASH: oil pressure low for the engine speed, oil 120 C, water 110 C, each on
  * or off by itself and shown side by side in one red band (oil pressure first); a new one sounds
  * about ten seconds of alarm and flashes the band for a minute (a straight comes in that time).
+ *
+ * 2026-12-03 (SP-14-8, "EcoLogger DASH"): caught up with the DASH as it was rebuilt (SP-12, 2026-11-19)
+ * and what came before it since 11/5: the engine speed bar (40 segments, green 40% / yellow 30% /
+ * red 30%, the whole bar flashing red from shift_rpm) with the engine speed and the speed at its end,
+ * the speed in the pit lane in yellow / on a red plate, the sector just completed beside the gap,
+ * the last lap's note as the bare difference, the temperatures' 5 s hold (the Defi unit's voltage
+ * falling at key-off read 132-197 C for a second) and the sending light.
  */
 
 /** One frame of the logger (field.py's live frame and its `dash` block); times as lap.py sends them, in minutes. */
@@ -52,6 +59,11 @@ data class CircuitInput(
     val utc: String? = null,
     /** null from an EcoCapture without the video summary. */
     val video: CircuitVideo? = null,
+    /** The sector just completed and its difference from that sector's best (lap.py LastSector, SectorDiffS). */
+    val sector: Double? = null,
+    val sectorDiffS: Double? = null,
+    /** Whether the logger's rows go out (field.py send_state): "ok" / "warn" / "off"; null: not known. */
+    val send: String? = null,
 )
 
 data class CircuitVideo(val recording: Boolean, val minutesLeft: Double?)
@@ -60,7 +72,8 @@ data class CircuitVideo(val recording: Boolean, val minutesLeft: Double?)
 data class CircuitConfig(
     val oilWarn: Double = 120.0,
     val waterWarn: Double = 110.0,
-    val holdOnS: Double = 1.0,
+    /** The temperatures must stay at the limit this long: 5 s, as the DASH since 2026-11-07 (key-off read 132-197 C for 1 s). */
+    val holdOnS: Double = 5.0,
     val holdOffS: Double = 5.0,
     /**
      * Oil pressure (kPa) too low for the engine speed (dash_model oil_press_warn): (rpm, kPa) points,
@@ -75,7 +88,40 @@ data class CircuitConfig(
     val staleS: Double = 2.0,
     /** Fewer minutes of video left than this (a 120-minute race with the grid and the cool-down lap): yellow. */
     val videoWarnMin: Double = 130.0,
+    /** The engine speed bar (dash_model rpm_bar_start, shift_rpm, rpm_segments, limit_rpm; the NCEC's limiter is 8000). */
+    val rpmBarStart: Double = 4000.0,
+    val shiftRpm: Double = 7500.0,
+    val rpmSegments: Int = 40,
+    val limitRpm: Double = 7950.0,
+    /** The speed in the pit lane (km/h) on the lap begun there (dash_model pit_speed_*; SUGO's limit is 60). */
+    val pitSpeedLimitKmh: Double = 60.0,
+    val pitSpeedWarnKmh: Double = 56.0,
+    val pitLaneMaxKmh: Double = 80.0,
 )
+
+/** dash_model.segment_colours: 'g' / 'y' / 'r' for each segment, green 40%, yellow 30%, red 30%. */
+fun segmentColours(n0: Int): List<Char> {
+    val n = max(3, n0)
+    val green = max(1, Math.round(n * 0.4).toInt()); val yellow = max(1, Math.round(n * 0.3).toInt())
+    return List(green) { 'g' } + List(yellow) { 'y' } + List(n - green - yellow) { 'r' }
+}
+
+/** dash_model.rpm_bar: (segments lit, "shift" / "limit" / null); the full bar just before shift_rpm. */
+fun rpmBar(config: CircuitConfig, rpm: Double?): Pair<Int, String?> {
+    if (rpm == null) return 0 to null
+    val n = max(3, config.rpmSegments)
+    if (rpm >= config.shiftRpm) return n to (if (rpm >= config.limitRpm) "limit" else "shift")
+    if (rpm < config.rpmBarStart || config.shiftRpm <= config.rpmBarStart) return 0 to null
+    return min(n, 1 + ((rpm - config.rpmBarStart) * n / (config.shiftRpm - config.rpmBarStart)).toInt()) to null
+}
+
+/** dash_model.send_light's words for field.py's send_state: (text, kind "ok" / "warn" / "off" / null). */
+fun sendLight(send: String?): Pair<String, String?> = when (send) {
+    "ok" -> "送信中" to "ok"
+    "warn" -> "未送信" to "warn"
+    "off" -> "送信OFF" to "off"
+    else -> "送信 --" to null
+}
 
 enum class Kind { FASTER, SLOWER, EVEN, PIT, OK, WARN }
 
@@ -86,8 +132,17 @@ data class WarnItem(val label: String, val value: String, val unit: String)
 data class CircuitState(
     val stale: Boolean = true,
     val staleS: Double? = null,
+    /** The engine speed and the speed along the top, with the bar: segments lit, "shift" / "limit" / null. */
+    val rpm: String = "--",
+    val rpmLit: Int = 0,
+    val rpmMode: String? = null,
+    val speed: String = "--",
+    /** The speed in the pit lane: "warn" (yellow) / "over" (red plate) / null. */
+    val speedKind: String? = null,
     val lapNow: String = "--",
     val notice: String = "",
+    /** PIT for PIT IN / PIT OUT (blue, in the gap's place); FASTER / SLOWER / EVEN for the sector beside the gap. */
+    val noticeKind: Kind? = null,
     val delta: String = "--",
     val deltaKind: Kind? = null,
     val deltaFrac: Double? = null,
@@ -101,6 +156,8 @@ data class CircuitState(
     val rec: Boolean = false,
     val video: String = "",
     val videoKind: Kind? = null,
+    val send: String = "送信 --",
+    val sendKind: String? = null,
     val gnss: Boolean = false,
     val oilSensor: Boolean = false,
     /** Null until the oil pressure has come once (not wired): its light then says nothing of it. */
@@ -323,6 +380,18 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
     /** The oil pressure has come at least once (until then its light says nothing). */
     var pressSeen = false
         private set
+    private var pitLane = false        // still in the pit lane on the lap begun there
+    private var pitLap: Double? = null
+
+    /** dash_model.pit_speed: "warn" / "over" / null for the speed in the pit lane after the line. */
+    fun pitSpeed(outLap: Boolean, lapNo: Double?, speed: Double?): String? {
+        if (!outLap) { pitLane = false; pitLap = null; return null }
+        if (lapNo != pitLap) { pitLane = true; pitLap = lapNo }
+        if (speed != null && speed > config.pitLaneMaxKmh) pitLane = false
+        if (!pitLane || speed == null) return null
+        val shown = Math.round(speed).toDouble()
+        return if (shown > config.pitSpeedLimitKmh) "over" else if (shown >= config.pitSpeedWarnKmh) "warn" else null
+    }
 
     /** The screen for this frame, and whether the warning sound starts now. */
     fun update(f: CircuitInput?, now: Double, wall: Instant = Instant.now()): Pair<CircuitState, Boolean> {
@@ -341,14 +410,24 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
         var delta = if (live) lapRef.update(f?.lat, f?.lon, f?.currentLap, elapsed, last, best) else null
         val stopped = f?.speedKmh?.let { it < STOPPED_KMH } ?: false
         val outLap = f?.startPit == true
+        val speed = if (live) f?.speedKmh else null
+        val speedKind = pitSpeed(outLap, f?.currentLap, speed)
+        val (lit, rpmMode) = rpmBar(config, rpm)
         if (outLap || stopped) delta = null // still tracked above, so the reference keeps its place
-        // The strip under the running lap is for the pit stop only (the temperature has its own band)
-        val notice = if (outLap) (if (stopped) "PIT IN" else "PIT OUT") else ""
+        // The pit stop first (the temperature has its own band), else the sector just completed against that
+        // sector's best (lap.py, 2026-11-07), until the next one ends
+        val sectorNo = f?.sector; val sectorDiff = f?.sectorDiffS
+        val (notice, noticeKind) = when {
+            outLap -> (if (stopped) "PIT IN" else "PIT OUT") to Kind.PIT
+            sectorNo != null && sectorNo != 0.0 && sectorDiff != null && elapsed != null ->
+                "S${sectorNo.toInt()} ${CircuitFormat.signed(sectorDiff)}" to kind(sectorDiff)
+            else -> "" to null
+        }
 
         val diff = f?.diffS
         val (note, noteKind) = when {
             f?.lastPit == true -> "PIT" to Kind.PIT
-            diff != null -> "前周比 ${CircuitFormat.signed(diff)}s" to kind(diff)
+            diff != null -> CircuitFormat.signed(diff) to kind(diff) // beside the caption 前周 (SP-12: the bare difference)
             else -> "" to null
         }
         val clock = CircuitFormat.CLOCK.format(CircuitFormat.utc(f?.utc) ?: wall)
@@ -366,8 +445,12 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
         return CircuitState(
             stale = stale,
             staleS = good?.let { now - it },
+            rpm = rpm?.let { Math.round(it).toString() } ?: "--",
+            rpmLit = lit, rpmMode = rpmMode,
+            speed = speed?.let { Math.round(it).toString() } ?: "--",
+            speedKind = speedKind,
             lapNow = CircuitFormat.lap(elapsed, 1),
-            notice = notice,
+            notice = notice, noticeKind = noticeKind,
             delta = CircuitFormat.signed(delta),
             deltaKind = delta?.let { kind(it) },
             deltaFrac = delta?.let { (it / config.deltaFullScaleS).coerceIn(-1.0, 1.0) },
@@ -378,6 +461,7 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
             clock = clock,
             rec = f?.rec == true,
             video = videoText, videoKind = videoKind,
+            send = sendLight(if (live) f?.send else null).first, sendKind = sendLight(if (live) f?.send else null).second,
             gnss = lat != null && lon != null && !(lat == 0.0 && lon == 0.0),
             oilSensor = oil != null,
             pressSensor = pressSensor,

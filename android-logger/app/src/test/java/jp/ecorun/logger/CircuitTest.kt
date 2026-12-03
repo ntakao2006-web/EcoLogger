@@ -60,7 +60,7 @@ class CircuitTest {
 
     @Test
     fun warningOnAfterOneSecondWithOneSound() {
-        val w = Warnings(CircuitConfig())
+        val w = Warnings(CircuitConfig(holdOnS = 1.0))
         assertFalse(w.update(0.0, 121.0, 100.0))
         assertFalse(w.update(0.5, 121.0, 100.0)); assertFalse(w.on)
         assertTrue(w.update(1.0, 121.0, 100.0)); assertTrue(w.on)
@@ -71,7 +71,7 @@ class CircuitTest {
 
     @Test
     fun warningOffFiveSecondsAfterAndAShortDipKeepsIt() {
-        val w = Warnings(CircuitConfig())
+        val w = Warnings(CircuitConfig(holdOnS = 1.0))
         w.update(0.0, 125.0, 100.0); w.update(1.0, 125.0, 100.0)
         w.update(2.0, 118.0, 100.0)
         assertFalse(w.update(4.0, 124.0, 100.0)); assertTrue(w.on) // back up before 5 s: no new sound
@@ -82,10 +82,10 @@ class CircuitTest {
 
     @Test
     fun below120NothingAndWaterWarnsWhenTheOilSensorIsLost() {
-        val w = Warnings(CircuitConfig())
+        val w = Warnings(CircuitConfig(holdOnS = 1.0))
         w.update(0.0, 119.0, 109.0); w.update(2.0, 119.0, 109.0)
         assertFalse(w.on)
-        val w2 = Warnings(CircuitConfig())
+        val w2 = Warnings(CircuitConfig(holdOnS = 1.0))
         w2.update(0.0, null, 112.0); assertTrue(w2.update(1.0, null, 112.0))
         assertEquals(true to listOf("水温" to 112.0), w2.on to shown(w2))
     }
@@ -105,7 +105,7 @@ class CircuitTest {
 
     @Test
     fun oilPressureWarnsAfterHalfASecondOnlyWithTheEngineRunning() {
-        val w = Warnings(CircuitConfig())
+        val w = Warnings(CircuitConfig(holdOnS = 1.0))
         assertFalse(w.update(0.0, 98.0, 88.0, 0.0, 0.0))      // engine off: 0 kPa, no warning
         assertFalse(w.update(5.0, 98.0, 88.0, 60.0, 1000.0))  // idle
         assertFalse(w.update(9.0, 98.0, 88.0, 60.0, 1000.0)); assertFalse(w.on)
@@ -120,7 +120,7 @@ class CircuitTest {
 
     @Test
     fun warningsSideBySideEachWithItsSound() {
-        val w = Warnings(CircuitConfig())
+        val w = Warnings(CircuitConfig(holdOnS = 1.0))
         w.update(0.0, 122.0, 100.0, 380.0, 5000.0)
         assertTrue(w.update(1.0, 122.0, 100.0, 380.0, 5000.0))
         w.update(2.0, 124.0, 104.0, 120.0, 5000.0)
@@ -134,14 +134,14 @@ class CircuitTest {
 
     @Test
     fun theBandFlashesForAMinuteAfterEachNewWarning() {
-        val w = Warnings(CircuitConfig())
+        val w = Warnings(CircuitConfig(holdOnS = 1.0))
         w.update(0.0, 122.0, 100.0); w.update(1.0, 122.0, 100.0) // the oil comes on at 1.0
         assertTrue(w.flashing(1.0)); assertTrue(w.flashing(60.9))
         assertFalse(w.flashing(61.0)) // then steady red
         w.update(80.0, 122.0, 100.0, 120.0, 5000.0); w.update(80.5, 122.0, 100.0, 120.0, 5000.0) // the oil pressure joins
         assertTrue(w.flashing(80.5)); assertFalse(w.flashing(140.5))
         assertFalse(Warnings(CircuitConfig(flashS = 0.0)).flashing(0.0))
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         val states = (0 until 130).map { m.update(frame(oil = 125.0), it * 0.5).first }
         assertEquals(listOf(true, true), states.filter { it.warn }.take(2).map { it.warnFlash })
         assertEquals(true to false, states.last().warn to states.last().warnFlash)
@@ -149,7 +149,7 @@ class CircuitTest {
 
     @Test
     fun theBandListsEveryWarningAndTheSensorLight() {
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         var s = m.update(frame(oil = 98.0), 0.0).first
         assertEquals(null to ("油温センサー" to true), s.pressSensor to s.sensor) // oil pressure not wired yet
         for (k in 0 until 12) s = m.update(frame(oil = 123.0, press = 110.0, rpm = 5200.0), 0.1 + k * 0.1).first
@@ -212,12 +212,12 @@ class CircuitTest {
 
     @Test
     fun screenValues() {
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         val (s, _) = m.update(frame(currentLap = 23.0, elapsed = 72.3 / 60, last = 112.34 / 60, best = 111.12 / 60,
             race = 2175 / 60.0, diff = 0.41), 0.0)
         assertEquals(listOf("1:12.3", "1:52.34", "1:51.12", "23", "0:36:15", "11:16"),
             listOf(s.lapNow, s.last, s.best, s.lapNo, s.elapsed, s.clock))
-        assertEquals("前周比 +0.41s" to Kind.SLOWER, s.lastNote to s.lastNoteKind)
+        assertEquals("+0.41" to Kind.SLOWER, s.lastNote to s.lastNoteKind) // beside the caption 前周 (SP-12)
         assertEquals("" to false, s.notice to s.warn)
         assertTrue(s.rec && s.gnss && s.oilSensor && !s.stale)
         assertEquals("" to null, s.video to s.videoKind) // an EcoCapture without the video summary
@@ -225,7 +225,7 @@ class CircuitTest {
 
     @Test
     fun videoLight() {
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         var s = m.update(frame(video = CircuitVideo(true, 108.0)), 0.0).first
         assertEquals("録画 1:48" to Kind.WARN, s.video to s.videoKind) // short of a 120-minute race
         s = m.update(frame(video = CircuitVideo(true, 150.0)), 0.1).first
@@ -236,7 +236,7 @@ class CircuitTest {
 
     @Test
     fun waitingPitLostAndStale() {
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         var s = m.update(frame(oil = null, currentLap = 0.0), 0.0).first
         assertEquals(listOf(CircuitState.WAITING, "--", "--"), listOf(s.elapsed, s.lapNow, s.lapNo))
         assertFalse(s.oilSensor)
@@ -266,7 +266,7 @@ class CircuitTest {
 
     @Test
     fun theTemperatureWarningIsApartFromThePitStrip() {
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         val out = { t: Double -> m.update(frame(oil = 122.0, currentLap = 9.0, elapsed = 0.5, startPit = true, lastPit = true), t) }
         val sounds = (0 until 12).map { out(it * 0.1).second }
         val s = out(1.2).first
@@ -276,7 +276,7 @@ class CircuitTest {
 
     @Test
     fun noWarningFromValuesOfADeadLink() {
-        val m = CircuitModel()
+        val m = CircuitModel(CircuitConfig(holdOnS = 1.0))
         m.update(frame(oil = 135.0), 0.0)
         val (s, sound) = m.update(frame(oil = 135.0, connected = false), 1.5)
         assertEquals(false to false, s.warn to sound)
@@ -296,5 +296,47 @@ class CircuitTest {
             assertTrue(one.copyOfRange((rate * (i * .1 + .051)).toInt(), (rate * (i * .1 + .099)).toInt()).all { it.toInt() == 0 })
         }
         assertTrue(AlarmTone.samples(volume = 1.0).maxOf { kotlin.math.abs(it.toInt()) } <= 32000) // no clipping
+    }
+
+    // ---- caught up with the DASH (SP-14-8, 2026-12-03): dash_model.py's rules since 11/5
+
+    @Test
+    fun theTemperaturesHoldFiveSecondsAsTheDash() {
+        val w = Warnings(CircuitConfig())   // the default, as dash_model hold_on_s
+        for (k in 0..10) assertFalse(w.update(k * 0.103, 197.0, 100.0)) // key-off: 132-197 C for 1.03 s
+        w.update(1.2, 30.0, 30.0); assertFalse(w.on)
+        w.update(10.0, 125.0, 100.0); assertFalse(w.update(14.9, 125.0, 100.0)); assertTrue(w.update(15.0, 125.0, 100.0))
+    }
+
+    @Test
+    fun engineSpeedBarAsTheDash() {
+        val c = CircuitConfig()
+        assertEquals(listOf(16, 12, 12), segmentColours(40).groupBy { it }.map { it.value.size }) // green, yellow, red
+        assertEquals(listOf(4, 3, 3), segmentColours(10).groupBy { it }.map { it.value.size })
+        assertEquals(0 to null, rpmBar(c, null)); assertEquals(0 to null, rpmBar(c, 3999.0))
+        assertEquals(1 to null, rpmBar(c, 4000.0))
+        assertEquals(40 to null, rpmBar(c, 7499.0))            // the full bar just before the flashing
+        assertEquals(40 to "shift", rpmBar(c, 7500.0)); assertEquals(40 to "limit", rpmBar(c, 7950.0))
+        val s = CircuitModel(c).update(frame(rpm = 6123.4, speed = 151.6), 0.0).first
+        assertEquals(listOf<Any?>("6123", "152", 25, null), listOf(s.rpm, s.speed, s.rpmLit, s.rpmMode))
+    }
+
+    @Test
+    fun pitLaneSpeedAsTheDash() {
+        val m = CircuitModel(CircuitConfig())
+        fun at(speed: Double, t: Double, startPit: Boolean = true) = m.update(frame(currentLap = 9.0, elapsed = 0.2, speed = speed, startPit = startPit), t).first.speedKind
+        assertEquals(listOf(null, "warn", "over"), listOf(at(50.0, 0.0), at(56.0, 0.1), at(60.6, 0.2)))  // shown rounded: 61 > 60
+        assertNull(at(85.0, 0.3)); assertNull(at(62.0, 0.4))  // past pit_lane_max: out of the pit lane for this lap
+        assertNull(at(62.0, 0.5, startPit = false))
+    }
+
+    @Test
+    fun sectorBesideTheGapAndTheSendingLight() {
+        val m = CircuitModel(CircuitConfig())
+        var s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 120.0).copy(sector = 2.0, sectorDiffS = -0.31, send = "ok"), 0.0).first
+        assertEquals(listOf<Any?>("S2 −0.31", Kind.FASTER, "送信中", "ok"), listOf(s.notice, s.noticeKind, s.send, s.sendKind))
+        s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 0.0, startPit = true).copy(sector = 2.0, sectorDiffS = -0.31, send = "warn"), 0.1).first
+        assertEquals(listOf<Any?>("PIT IN", Kind.PIT, "未送信"), listOf(s.notice, s.noticeKind, s.send))   // the pit stop first
+        assertEquals(listOf("送信OFF" to "off", "送信 --" to null), listOf(sendLight("off"), sendLight(null)))
     }
 }
