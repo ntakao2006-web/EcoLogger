@@ -1418,6 +1418,17 @@ python tools/lap_video/incidents.py build tools/lap_video/incidents_sugo_2026110
 - **2026-12-02 夜、本体へ入れた（USBのadb）**：`/opt/ecologger-video/run-video.sh`だけを差し替えて`ecologger-video`を再起動（録画プログラムは変えていないので`install-video.sh`は使わず）。前の版は`run-video.sh.pre-usbmic-20261202`（リポジトリの1つ前の版と同じSHA-256）。入れた版はPCとSHA-256が一致。
   このときはPCとUSBでつないでいてドックが外れていたので、カメラもマイクも見えず（本体の音のカードは中の`ArduinoImolaHPH`だけ。USBでないので選ばない）、録画はカメラ待ち。**ドックをつないだら`journalctl -u ecologger-video | grep audio:`に`(USB microphone)`が出るか、録った音を聞いて確かめる**
 
+### 5-31. ドックのUSBマイクの音量を+19.5dBにした（2026-12-03、ユーザー「マイクの設定をちゃんと詰めないといけない」）
+
+ドックのUSBマイク（JMTek「USB PnP Audio Device」、ALSAのカード名`Device`）の音量の目盛りは0〜31dB（生の値0〜496、16で1dB）。本体の既定のままだと408＝+25.5dBだった。
+
+- 測り方：録画（`.ts`）から音（MP2）だけを本体で抜き出し（本体にffmpegが無いので小さなPythonで。1章10分で約10MB）、PCのffmpegで1秒ごとの最大と平均を出し、同じ時刻の回転数・車速（本体の記録のCSV）と突き合わせた。録画プログラムは低音カット100Hz・足す音量0dB・リミッター（−3dBを超えそうな所だけ下げる、`audio_cap.h`）
+- +25.5dBのとき（12/3昼の公道 約64分〈最高7,167rpm・113km/h〉と夜の約7分）：走行中の1秒ごとの最大は中央値−10〜−12dB、上位1%で−4〜−6dB、最大−3.0dB。止まってアイドル中にも−2.3dBまで（ドア・声とみられる）。回転を上げても大きくはならず（6,000rpm以上で上位1%−5.2dB）、走行中の音はほぼ一定。リミッターの−3dBに届く手前で、マイクの中で割れると後から直せない
+- **+19.5dB（6dB下げた）に決めた**。本体の`~/ecologger-video/audio.ini`に`ext_mic_volume = 19.5dB`（録画の起動時に`run-video.sh`が読み、`mic-volume.sh`で入れる。起動し直しても残る）。その場で`mic-volume.sh Device 19.5dB`も流したので、録画を止めずに効いている（生の値312）
+- 下げたあとの夜の走行（約10分）：1秒ごとの平均は中央値−28dB、最大の上位1%−11.2dB・最大−6.5dB。止まってアイドル中の平均は−45dB。割れる心配は無く、小さすぎもしない（後で大きくするのは解析・動画の側でできる）
+- 戻すときは`audio.ini`の行を消す（既定の+25.5dBへ）。前の`audio.ini`は無かった
+- 注意：PCのEcoLoggerの「設定」の「マイクの音量」はカメラのマイク（`mic_volume`、−95〜0dB）の欄で、USBマイク（`ext_mic_volume`）はまだ画面から変えられない
+
 ## 6. V-4：GPUのOpenGL ESが有効か（ダッシュGUI描画用）
 
 ```bash
