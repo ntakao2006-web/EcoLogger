@@ -3,10 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EcoLogger ピット</title>
+<title>EcoLogger 操作</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EcoLogger 操作">
 <!--
-  ピットの表紙（SP-6-1・SP-6-3、2026-11-13。見本は docs/design/ecologger_phone_mock.html、決まりは SPEC.md 7-5・7-6）。
-  いまの要点と、ロガーへの操作と、ほかの画面への入口。周ごとの記録は laps / clock、時間の流れはグラフが受け持つ。
+  スマホの操作アプリ「EcoLogger 操作」（2026-12-03 SP-14-7。もとはピットの表紙 SP-6-1・SP-6-3。決まりは SPEC.md 7-5〜7-8）。
+  ホーム画面に置くページ。いまの要点と、ロガーへの操作（ラップを0周に戻す・コースを替える・線を入れる）と、
+  線を作る・直す（航空写真の上で線を指で動かす。線の上に立てたときは「ここにする」）と、ほかの画面への入口。
+  周ごとの記録は laps / clock、時間の流れはグラフが受け持つ。
+
+  線の置き場は live_bridge.py の1か所（SP-14-6）：保存してある線は <base>/courses、本体の線は <base>/line?room= で読み、
+  書くときは <base>/ws?kind=store へ、合言葉から作った別の鍵（store_key、HMAC(合言葉, "ecologger-5b-store")）で署名して送る。
+  本体へ入れるのはLTEの line_set（4桁の確認つき）。届かないときは保存だけして（put: true）、PCのEcoLoggerに
+  「スマホで直した線があります → 本体へ入れる」を出してもらう。
 
     /home?room=<ルーム>[&sheet=clock][&oil=110,120][&water=100,110][&relay=wss://…/ws/audio/<ルーム>][&graph=<グラフのURL>]
 
@@ -64,11 +75,14 @@ button.b:focus-visible, .go a:focus-visible, .in:focus-visible { outline: 2px so
 .refuse { border-radius: 10px; padding: 10px 12px; background: var(--bad-bg); color: var(--bad); }
 .bar { height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; } .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .5s linear; }
 .code { font-size: 24px; letter-spacing: .2em; font-weight: 700; }
+#ed-map { height: 62vh; min-height: 300px; border-radius: 12px; overflow: hidden; background: var(--chip); }
+.h-mid, .h-end { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.55); }
+.h-mid { width: 30px; height: 30px; background: rgba(37, 99, 235, .55); } .h-end { width: 24px; height: 24px; background: rgba(255, 255, 255, .45); }
 </style>
 </head>
 <body>
 <main>
-  <div class="row"><h1>EcoLogger ピット</h1><span class="sub" id="room-name"></span></div>
+  <div class="row"><h1>EcoLogger 操作</h1><span class="sub" id="room-name"></span></div>
 
   <div class="link wait" id="link"><span class="dot"></span><div><b id="link-title">サーバーにつないでいます…</b><small id="link-sub"></small></div></div>
 
@@ -99,14 +113,27 @@ button.b:focus-visible, .go a:focus-visible, .in:focus-visible { outline: 2px so
     </div>
     <div id="unlocked" class="col" hidden>
       <button class="b primary" data-op="lap_reset">ラップを0周に戻す</button>
+      <div class="go"><button class="b" data-op="course_list">コースを替える…</button><button class="b" id="ed-open">線を作る・直す…</button></div>
       <button class="b" data-op="status">状態を聞く</button>
       <button class="b" id="more-open">ほかの操作…</button>
       <div id="more" class="col" hidden>
         <button class="b" data-op="lap_count">周回数を直す…</button>
         <button class="b" data-op="lap_start">いまから計測を始める…</button>
         <button class="b" data-op="log_start">記録を始める…</button>
-        <button class="b" data-op="course_list">コースを選ぶ…</button>
-        <button class="b" data-later="線を引き直す・足す">線を引き直す・足す…</button>
+      </div>
+      <div id="ed" class="col" hidden>
+        <h2 style="margin:4px 0 0">線を作る・直す</h2>
+        <select id="ed-src" aria-label="直す線"></select>
+        <div class="row"><select id="ed-gate" aria-label="動かす線" style="flex:1 1 140px"></select>
+          <button class="b small" id="ed-add-start">スタートを足す</button><button class="b small" id="ed-add-goal">ゴールを足す</button><button class="b small" id="ed-del">この線を消す</button></div>
+        <div id="ed-map"></div>
+        <div class="sub" id="ed-info"></div>
+        <div class="row"><button class="b small" data-nudge="-1">後ろへ1m</button><button class="b small" data-nudge="1">前へ1m</button>
+          <button class="b small" data-wide="-2">幅−2m</button><button class="b small" data-wide="2">幅＋2m</button><button class="b small" id="ed-flip">向きを逆に</button></div>
+        <button class="b" id="ed-here">ここにする（いま線の上に立っている）</button>
+        <div id="ed-msg"></div>
+        <div class="row"><button class="b primary" id="ed-put" style="flex:1 1 150px">本体へ入れる（LTE）…</button><button class="b" id="ed-save" style="flex:1 1 110px">保存だけ</button></div>
+        <button class="b small" id="ed-close">閉じる</button>
       </div>
       <div id="pick" class="col" hidden></div>
       <div class="confirm" id="confirm" hidden>
@@ -226,9 +253,16 @@ function lineNow(line, titles) {
 }
 const hexBytes = hex => new Uint8Array(hex.match(/../g).map(b => parseInt(b, 16)));
 const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+/** remote_command.payload の json.dumps(arg, separators=(',', ':'), sort_keys=True) と同じ文字列（キーを並べ、空白なし、ASCIIだけ）。
+    線（line_set）のようにキーがいくつもある値は、JSON.stringify のままだと順が違って署名が合わない（2026-12-03） */
+function canon(v) {
+  if (v === undefined || v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => canon(k) + ':' + canon(v[k])).join(',') + '}';
+}
 async function sign(sec, id, t, op, arg) {   // remote_command.py の sign() と同じ
   const key = await crypto.subtle.importKey('raw', hexBytes(sec), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return toHex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}|${t}|${op}|${JSON.stringify(arg === undefined ? null : arg)}`)));
+  return toHex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}|${t}|${op}|${canon(arg)}`)));
 }
 function validSecret(v) { return /^([0-9a-f]{2}){16,}$/i.test(v); }
 /** 命令を送り、ロガーの返事を待つ。{result} か {error: 'no-reply' | 'connect' | 'crypto'} */
@@ -259,6 +293,7 @@ function showResult(r, op) {
   const res = r.result, message = String(res.message);
   if (res.status) lastStatus = { at: Date.now(), s: res.status };
   let body = res.status ? '<br>' + statusLines(res.status).join('<br>') : '';
+  if (res.ok && (op === 'course_select' || op === 'course_list') && res.line) tellBodyLine(res.line, pickTitles);
   if (res.ok && op === 'course_select' && res.line) body = `<br>ロガーから読み直した線：${lineNow(res.line, pickTitles)}<br>`
     + (res.line.changed ? '変える前の線は、ロガーに控えました。走っている途中だったときは、次に線を通った所からラップを数え直します。' : '<b>もう同じ線でした。</b>何も変えていません。') + body;
   $('out').innerHTML = res.ok ? `<div class="result"><b>届きました：${OP_LABEL[op]}</b>${body}</div>` : `<div class="refuse"><b>できませんでした：${OP_LABEL[op]}</b><br>${refusedText(message)}${body}</div>`;
@@ -285,7 +320,7 @@ async function tryUnlock(v) {
   $('unlock-msg').innerHTML = `<div class="refuse">${ERRORS[r.error]}</div>`;
 }
 $('unlock').onclick = () => tryUnlock($('secret').value.trim());
-$('forget').onclick = () => { secret = ''; store.set(''); lastStatus = null; $('out').innerHTML = ''; $('confirm').hidden = true; $('more').hidden = true; $('pick').hidden = true; lockView(); $('unlock-msg').innerHTML = '<div class="sub">合言葉をこの機器から消しました。</div>'; };
+$('forget').onclick = () => { secret = ''; store.set(''); lastStatus = null; $('out').innerHTML = ''; $('confirm').hidden = true; $('more').hidden = true; $('pick').hidden = true; $('ed').hidden = true; lockView(); $('unlock-msg').innerHTML = '<div class="sub">合言葉をこの機器から消しました。</div>'; };
 $('more-open').onclick = () => { $('more').hidden = !$('more').hidden; };
 
 let pending = null, code = '', pickTitles = {};
@@ -299,8 +334,6 @@ function ask(title, body, onSend, always) {   // always：線を変える操作�
 $('c-back').onclick = () => { $('confirm').hidden = true; };
 $('c-send').onclick = () => { if ($('confirm').dataset.code && $('c-code').value.trim() !== code) { $('c-err').textContent = '数字が違います。上の4桁をそのまま入れてください。'; return; } pending(); };
 $('unlocked').addEventListener('click', async e => {
-  const later = e.target.closest('button[data-later]');
-  if (later) { $('confirm').hidden = true; $('pick').hidden = true; $('out').innerHTML = `<div class="refuse"><b>スマホからは、まだできません：${later.dataset.later}</b><br>線を引くには地図の画面が要ります。PCのEcoLoggerアプリの「コースと線」から行います（LTEでも送れます）。</div>`; return; }
   const course = e.target.closest('button[data-course]');
   if (course) { const name = course.dataset.course;
     ask(`コースの線に入れ替えます：${course.dataset.title}`, 'ロガーに入っているこのコースの線（コントロールラインとセクターの線）に入れ替えます。記録は止まりません。周回数と、これまでのラップタイムは残ります。<br>'
@@ -314,6 +347,7 @@ $('unlocked').addEventListener('click', async e => {
     if (r.error || !r.result.ok) { showResult(r, 'course_list'); return; }
     const res = r.result, names = res.courses || []; pickTitles = res.titles || {};
     if (res.status) lastStatus = { at: Date.now(), s: res.status };
+    if (res.line) tellBodyLine(res.line, pickTitles);
     const now = res.line && res.line.name;
     $('pick').innerHTML = `<div class="result"><b>ロガーのいまの線：</b>${lineNow(res.line, pickTitles)}</div>`
       + (names.length ? '<div><b>入れ替えるコースを選びます</b>（選んだあと、確かめの画面が出ます）</div>' + names.map(n =>
@@ -328,6 +362,235 @@ $('unlocked').addEventListener('click', async e => {
   if (op === 'lap_start') ask('いまから計測を始めます', '線を通らなくても、いまをスタートとして数え始めます。すでに計測中のときは、ロガーが断ります。', async () => showResult(await run(secret, 'lap_start'), 'lap_start'));
   if (op === 'log_start') ask('記録を始めます', 'ロガーが記録していないときに使います。記録中なら何も変わりません。', async () => showResult(await run(secret, 'log_start'), 'log_start'));
 });
+
+// ---------------------------------------------------------------- 線の置き場（live_bridge.py、SP-14-6）
+async function hmacHex(keyHex, text) {
+  const key = await crypto.subtle.importKey('raw', hexBytes(keyHex), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return toHex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
+}
+/** 置き場へ書く（kind: course | line）。{ok, …} か {ok: false, error} */
+async function storeWrite(kind, body) {
+  if (!window.crypto || !crypto.subtle) return { ok: false, error: 'crypto' };
+  const key = await hmacHex(secret, 'ecologger-5b-store'), t = Math.round(serverNow()), text = JSON.stringify(body);
+  const msg = { type: 'store', kind, t, body: text, by: 'phone', sig: await hmacHex(key, `${t}|${kind}|${text}`), ref: 'ph' + t };
+  return new Promise(resolve => {
+    let done = false, ws; const finish = v => { if (done) return; done = true; clearTimeout(timer); try { ws.close(); } catch (e) {} resolve(v); };
+    const timer = setTimeout(() => finish({ ok: false, error: 'no-reply' }), 10000);
+    try { ws = new WebSocket(`${wsScheme}://${location.host}${base}/ws?room=${encodeURIComponent(room)}&kind=store`); } catch (e) { return finish({ ok: false, error: 'connect' }); }
+    ws.onopen = () => ws.send(JSON.stringify(msg));
+    ws.onerror = () => finish({ ok: false, error: 'connect' });
+    ws.onclose = () => finish({ ok: false, error: 'connect' });
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (x) { return; } if (m && m.store) finish(m.store); };
+  });
+}
+const STORE_REFUSED = { 'bad signature': '合言葉が違います', 'no store key on the server': 'サーバーに、保存の鍵がまだ入っていません（PCで準備します）', older: 'ほかの所（PC・別のスマホ）で、先に新しい線が保存されています',
+  clock: 'この機器の時計がずれています', connect: 'サーバーにつながりません', 'no-reply': 'サーバーから返事がありません', crypto: 'https のアドレスで開いてください', 'bad course': '線の形がおかしいので保存しませんでした' };
+const storeText = r => STORE_REFUSED[r.error] || esc(r.error);
+/** ロガーから読み直した線（line_summary）を、5Bの地図と周回表のために知らせる */
+function tellBodyLine(summary, titles) {
+  storeWrite('line', { line: summary, course: summary.name ? ((titles && titles[summary.name]) || summary.name) : null, at: Math.round(serverNow()), via: 'LTE' }).catch(() => {});
+}
+async function getJson(path) { const r = await fetch(`${base}${path}`, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+// ---------------------------------------------------------------- 線を作る・直す（SP-14-7、SPEC.md 7-8の3）
+// 航空写真の上で、選んだ線の真ん中（青い丸）をつまんで動かし、両端（白い丸）で向きと幅を変える。
+// 「ここにする」はスマホの測位で、走る向きの位置だけを動かす（真ん中と向きはコースに合わせたまま。測位は数mずれるため）。
+const ED = { map: null, courses: [], body: null, setting: null, orig: null, updated: 0, gate: 'control', layer: null, handles: null };
+const KINDS = { control: ['コントロールライン', '#ffffff'], start: ['スタートの線', '#3ddc84'], goal: ['ゴールの線', '#f2495c'] };
+const M_LAT = 111320, mLon = lat => 111320 * Math.cos(lat * Math.PI / 180);
+const mv = (p, deg, m) => { const r = deg * Math.PI / 180; return { lat: p.lat + m * Math.cos(r) / M_LAT, lon: p.lon + m * Math.sin(r) / mLon(p.lat) }; };
+const vec = (a, b) => ({ e: (b.lon - a.lon) * mLon(a.lat), n: (b.lat - a.lat) * M_LAT });
+const norm = d => ((d % 360) + 360) % 360;
+const gateKeys = line => ['control', ...(line.start ? ['start'] : []), ...(line.goal ? ['goal'] : []), ...(line.sectors || []).map((_, i) => 's' + i)];
+const gateName = k => KINDS[k] ? KINDS[k][0] : `区間${+k.slice(1) + 1}の終わり`;
+const gateColor = k => KINDS[k] ? KINDS[k][1] : '#5ac8fa';
+const gateOf = (line, k) => k === 'control' ? line : k === 'start' || k === 'goal' ? line[k] : line.sectors[+k.slice(1)];
+const brg = g => g.bearing == null ? 0 : g.bearing;
+const compass = d => ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(norm(d) / 45) % 8];
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, ng) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = ok; js.onerror = ng; document.head.appendChild(js);
+  });
+}
+function edMsg(html, bad) { $('ed-msg').innerHTML = html ? `<div class="${bad ? 'refuse' : 'result'}">${html}</div>` : ''; }
+function newSetting(id, name, at) {
+  return { format: 1, id, name, line: { enabled: true, lat: at.lat, lon: at.lon, bearing: 0, width_m: 30, start: null, goal: null, sectors: [], min_lap_s: 20, max_lap_s: 3600,
+    total_laps: null, time_limit_s: null, margin_s: null, pit_offset_m: null, pit_max_kmh: null },
+    dash: { pit_speed_limit_kmh: null, pit_speed_warn_kmh: null, pit_lane_max_kmh: null }, confirm: { racing_speed_kmh: 60 },
+    notes: [`line（${new Date().toISOString().slice(0, 10)}）：スマホの操作アプリで作った（航空写真の上で合わせた）。公式の計測の位置かは確かめていない`] };
+}
+/** 本体の線（PCが知らせた線まるごと）が、保存してあるどのコースと同じか */
+function sameLine(a, b) { const k = ['lat', 'lon', 'bearing', 'width_m']; const g = (l, x) => x ? k.map(f => x[f] == null ? null : +(+x[f]).toFixed(6)).join() : '';
+  return !!a && !!b && g(a, a) === g(b, b) && g(a, a.start) === g(b, b.start) && g(a, a.goal) === g(b, b.goal) && (a.sectors || []).length === (b.sectors || []).length; }
+async function edOpen() {
+  $('ed').hidden = false; $('pick').hidden = true; $('confirm').hidden = true; $('out').innerHTML = ''; edMsg('');
+  $('ed-src').innerHTML = '<option>読んでいます…</option>';
+  try { await loadLeaflet(); } catch (e) { edMsg('地図を読み込めませんでした（電波を確かめてください）。', true); return; }
+  try { ED.courses = (await getJson('/courses')).courses || []; ED.body = (await getJson(`/line?room=${encodeURIComponent(room)}`)).line; }
+  catch (e) { ED.courses = []; ED.body = null; edMsg('サーバーから、保存してある線を読めませんでした。新しいコースは作れます。', true); }
+  const opts = ED.courses.map(c => [`c:${c.id}`, `${c.setting.name || c.id}（保存してある線）`]);
+  const full = ED.body && ED.body.line && ED.body.line.lat != null;
+  if (full) opts.unshift(['body', `本体のいまの線（${new Date(ED.body.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}に確かめた）`]);
+  opts.push(['new', '新しいコースを作る…']);
+  $('ed-src').innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  const match = full ? ED.courses.find(c => sameLine(c.setting.line, ED.body.line)) : null;
+  $('ed-src').value = match ? `c:${match.id}` : opts[0][0];
+  if (!ED.map) {
+    ED.map = L.map('ed-map', { zoomSnap: 0.25, attributionControl: true }).setView([35.68, 139.76], 18);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 19, maxZoom: 22, attribution: 'Imagery &copy; Esri' }).addTo(ED.map);
+    ED.layer = L.layerGroup().addTo(ED.map);
+  }
+  setTimeout(() => ED.map.invalidateSize(), 50);
+  await edPick($('ed-src').value);
+  $('ed').scrollIntoView({ block: 'start' });
+}
+async function edPick(v) {
+  edMsg('');
+  if (v === 'new') {
+    const name = (prompt('新しいコースの名前（例：オートランド作手）') || '').trim().slice(0, 40);
+    if (!name) { $('ed-src').value = $('ed-src').options[0].value; if ($('ed-src').value !== 'new') return edPick($('ed-src').value); return; }
+    const c = ED.map.getCenter(); let at = { lat: c.lat, lon: c.lng };
+    const pos = await where(5000).catch(() => null); if (pos) at = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    const d = new Date(), id = 'c' + [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()].map(n => String(n).padStart(2, '0')).join('');
+    ED.setting = newSetting(id, name, at); ED.orig = null; ED.updated = 0;
+    edMsg('仮の場所（いまいる所か地図の真ん中）に線を置きました。青い丸をつまんでコースの上へ動かし、白い丸で向きと幅を合わせます。');
+  } else if (v === 'body') {
+    const match = ED.courses.find(c => sameLine(c.setting.line, ED.body.line));
+    const from = match ? JSON.parse(JSON.stringify(match.setting)) : newSetting('c' + Date.now().toString(36), ED.body.course || '本体の線', ED.body.line);
+    from.line = { ...from.line, ...JSON.parse(JSON.stringify(ED.body.line)) }; delete from.line.set_at;
+    ED.setting = from; ED.orig = JSON.parse(JSON.stringify(from)); ED.updated = match ? match.updated : 0;
+  } else {
+    const c = ED.courses.find(x => `c:${x.id}` === v); if (!c) return;
+    ED.setting = JSON.parse(JSON.stringify(c.setting)); ED.orig = JSON.parse(JSON.stringify(c.setting)); ED.updated = c.updated;
+  }
+  ED.gate = 'control'; edGates(); edDraw(true);
+}
+function edGates() {
+  const line = ED.setting.line, keys = gateKeys(line); if (!keys.includes(ED.gate)) ED.gate = 'control';
+  $('ed-gate').innerHTML = keys.map(k => `<option value="${k}">${gateName(k)}</option>`).join(''); $('ed-gate').value = ED.gate;
+  $('ed-add-start').hidden = !!line.start; $('ed-add-goal').hidden = !!line.goal; $('ed-del').hidden = ED.gate === 'control';
+}
+function edDraw(center) {
+  const line = ED.setting.line; ED.layer.clearLayers();
+  for (const k of gateKeys(line)) {
+    const g = gateOf(line, k), b = brg(g), h = (g.width_m || 30) / 2, on = k === ED.gate;
+    const a = mv(g, b - 90, h), z = mv(g, b + 90, h);
+    L.polyline([[a.lat, a.lon], [z.lat, z.lon]], { color: gateColor(k), weight: on ? 5 : 3, opacity: on ? 1 : .6, interactive: false }).addTo(ED.layer);
+    const tip = mv(g, b, Math.min(15, h)), l = mv(tip, b + 150, 4), r = mv(tip, b - 150, 4);
+    L.polyline([[g.lat, g.lon], [tip.lat, tip.lon], [l.lat, l.lon], [tip.lat, tip.lon], [r.lat, r.lon]], { color: gateColor(k), weight: on ? 3 : 2, opacity: on ? 1 : .6, interactive: false }).addTo(ED.layer);
+  }
+  const g = gateOf(line, ED.gate), b = brg(g), h = (g.width_m || 30) / 2;
+  const pts = [g, mv(g, b - 90, h), mv(g, b + 90, h)];
+  if (!ED.handles) {
+    const icon = cls => L.divIcon({ className: '', html: `<div class="${cls}"></div>`, iconSize: cls === 'h-mid' ? [36, 36] : [30, 30], iconAnchor: cls === 'h-mid' ? [18, 18] : [15, 15] });
+    ED.handles = ['h-mid', 'h-end', 'h-end'].map((cls, i) => {
+      const m = L.marker([0, 0], { icon: icon(cls), draggable: true, autoPan: true, zIndexOffset: 1000 }).addTo(ED.map);
+      m.on('drag', () => edDrag(i, m.getLatLng())); m.on('dragend', () => edDrag(i, m.getLatLng(), true));
+      return m;
+    });
+  }
+  ED.handles.forEach((m, i) => m.setLatLng([pts[i].lat, pts[i].lon]));
+  if (center) ED.map.setView([g.lat, g.lon], Math.max(ED.map.getZoom(), 18), { animate: false });
+  edInfo();
+}
+function edDrag(i, ll, end) {
+  const g = gateOf(ED.setting.line, ED.gate);
+  if (i === 0) { g.lat = ll.lat; g.lon = ll.lng; }
+  else { const v = vec(g, { lat: ll.lat, lon: ll.lng }), ang = Math.atan2(v.e, v.n) * 180 / Math.PI;
+    g.bearing = norm(i === 1 ? ang + 90 : ang - 90); g.width_m = Math.max(4, 2 * Math.hypot(v.e, v.n)); }
+  if (end) { g.lat = +g.lat.toFixed(7); g.lon = +g.lon.toFixed(7); if (g.bearing != null) g.bearing = +g.bearing.toFixed(1); g.width_m = Math.round(g.width_m * 2) / 2; }
+  const keep = ED.handles[i]; edDraw(false); if (!end) keep.setLatLng(ll);
+}
+function edChanges() {   // 前に保存してあった線から変わる所（新しいコースは null）
+  if (!ED.orig) return null;
+  const out = [], a = ED.orig.line, b = ED.setting.line;
+  for (const k of new Set([...gateKeys(a), ...gateKeys(b)])) {
+    const x = gateKeys(a).includes(k) ? gateOf(a, k) : null, y = gateKeys(b).includes(k) ? gateOf(b, k) : null;
+    if (!x) { out.push(`${gateName(k)}：足す`); continue; } if (!y) { out.push(`${gateName(k)}：消す`); continue; }
+    const v = vec(x, y), d = Math.hypot(v.e, v.n), parts = [];
+    if (d >= 0.05) parts.push(`${d.toFixed(1)} m 動く`);
+    if ((x.bearing == null) !== (y.bearing == null) || (x.bearing != null && Math.abs(norm(y.bearing - x.bearing + 180) - 180) >= 0.05)) parts.push(`向き ${x.bearing == null ? '未定' : x.bearing.toFixed(1) + '°'} → ${y.bearing == null ? '未定' : y.bearing.toFixed(1) + '°'}`);
+    if (Math.abs((y.width_m || 0) - (x.width_m || 0)) >= 0.05) parts.push(`幅 ${x.width_m} → ${y.width_m} m`);
+    if (parts.length) out.push(`${gateName(k)}：${parts.join('・')}`);
+  }
+  return out;
+}
+function edInfo() {
+  const g = gateOf(ED.setting.line, ED.gate), ch = edChanges();
+  $('ed-info').innerHTML = `<b>${esc(ED.setting.name)}</b>　${gateName(ED.gate)}：幅 ${(+g.width_m).toFixed(1)} m・走る向き ${g.bearing == null ? '<b>まだ決めていない</b>（最初に通った向きになる）' : g.bearing.toFixed(1) + '°（' + compass(g.bearing) + '向き）'}`
+    + `<br>${ch === null ? '新しいコース（まだ保存していません）' : ch.length ? '前の線から：' + ch.map(esc).join('、') : '前の線と同じです'}`;
+}
+function where(ms) {
+  return new Promise((ok, ng) => { if (!navigator.geolocation) return ng(new Error('no geolocation'));
+    navigator.geolocation.getCurrentPosition(ok, ng, { enableHighAccuracy: true, timeout: ms, maximumAge: 0 }); });
+}
+$('ed-open').onclick = () => { if (!$('ed').hidden) { $('ed').hidden = true; return; } edOpen(); };
+$('ed-close').onclick = () => { $('ed').hidden = true; };
+$('ed-src').onchange = () => edPick($('ed-src').value);
+$('ed-gate').onchange = () => { ED.gate = $('ed-gate').value; edGates(); edDraw(true); };
+$('ed-add-start').onclick = () => { const c = ED.setting.line; c.start = { lat: mv(c, brg(c) + 180, 30).lat, lon: mv(c, brg(c) + 180, 30).lon, bearing: c.bearing, width_m: c.width_m }; ED.gate = 'start'; edGates(); edDraw(true); };
+$('ed-add-goal').onclick = () => { const c = ED.setting.line; c.goal = { lat: mv(c, brg(c), 30).lat, lon: mv(c, brg(c), 30).lon, bearing: c.bearing, width_m: c.width_m }; ED.gate = 'goal'; edGates(); edDraw(true); };
+$('ed-del').onclick = () => { const c = ED.setting.line, k = ED.gate; if (k === 'control') return;
+  if (!confirm(`${gateName(k)}を消します（保存するか本体へ入れるまでは、どこにも反映しません）`)) return;
+  if (k === 'start' || k === 'goal') c[k] = null; else c.sectors.splice(+k.slice(1), 1); ED.gate = 'control'; edGates(); edDraw(false); };
+$('ed-flip').onclick = () => { const g = gateOf(ED.setting.line, ED.gate); g.bearing = +norm(brg(g) + 180).toFixed(1); edDraw(false); };
+$('ed').addEventListener('click', e => {
+  const n = e.target.closest('button[data-nudge]'), w = e.target.closest('button[data-wide]'); if (!n && !w) return;
+  const g = gateOf(ED.setting.line, ED.gate);
+  if (n) { const p = mv(g, brg(g), +n.dataset.nudge); g.lat = +p.lat.toFixed(7); g.lon = +p.lon.toFixed(7); }
+  if (w) g.width_m = Math.max(4, Math.round(((+g.width_m) + (+w.dataset.wide)) * 2) / 2);
+  edDraw(false);
+});
+$('ed-here').onclick = async () => {
+  edMsg('いまの場所を測っています…（空が開けた所で、数秒）');
+  let pos; try { pos = await where(20000); } catch (e) { edMsg('場所が分かりませんでした（位置情報を許可しているか、外にいるかを確かめてください）。', true); return; }
+  const g = gateOf(ED.setting.line, ED.gate), p = { lat: pos.coords.latitude, lon: pos.coords.longitude }, v = vec(g, p), b = brg(g) * Math.PI / 180;
+  const along = v.e * Math.sin(b) + v.n * Math.cos(b), side = -v.e * Math.cos(b) + v.n * Math.sin(b), acc = pos.coords.accuracy;
+  if (Math.abs(side) > (g.width_m || 30) / 2 + acc) { edMsg(`線の幅の外にいるようです（線の真ん中から横へ ${Math.abs(side).toFixed(0)} m）。動かしていません。線の上に立って、もう一度押してください。`, true); return; }
+  const q = mv(g, brg(g), along); g.lat = +q.lat.toFixed(7); g.lon = +q.lon.toFixed(7); edDraw(false);
+  edMsg(`走る向きに ${along >= 0 ? '+' : '−'}${Math.abs(along).toFixed(1)} m 動かしました（真ん中と向きはそのまま）。測位の誤差は約 ${Math.round(acc)} m${acc > 10 ? '：<b>大きいので、写真の上で見直してください</b>' : ''}。`);
+};
+async function edStore(put) {   // 保存する。{ok} か {ok: false, error}
+  const s = ED.setting, today = new Date().toISOString().slice(0, 10), note = `line（${today}）：スマホの操作アプリで直した（航空写真の上で合わせた）`;
+  s.notes = Array.isArray(s.notes) ? s.notes : [];
+  if (ED.orig && !s.notes.includes(note)) s.notes.push(note);
+  const updated = Math.max(Math.round(serverNow()), ED.updated + 1);
+  const r = await storeWrite('course', { setting: s, updated, put: !!put });
+  if (r.ok) { ED.updated = r.updated; ED.orig = JSON.parse(JSON.stringify(s)); const i = ED.courses.findIndex(c => c.id === s.id);
+    const rec = { id: s.id, setting: JSON.parse(JSON.stringify(s)), updated: r.updated, by: 'phone', put: !!put }; if (i >= 0) ED.courses[i] = rec; else ED.courses.push(rec); }
+  return r;
+}
+$('ed-save').onclick = async () => {
+  $('ed-save').disabled = true; const r = await edStore(false); $('ed-save').disabled = false;
+  edMsg(r.ok ? `保存しました：${esc(ED.setting.name)}。本体の線は変えていません（本体へ入れるときは「本体へ入れる」）。PCのファイルは、PCのEcoLoggerが次に合わせるときに同じになります。` : `保存できませんでした：${storeText(r)}`, !r.ok); edInfo();
+};
+$('ed-put').onclick = () => {
+  const line = { ...ED.setting.line }; delete line.enabled; delete line.set_at;
+  const ch = edChanges();
+  ask(`本体へ線を入れます：${ED.setting.name}`, (ch === null ? '新しいコースの線を入れます。' : ch.length ? '前に保存してあった線から変わる所：<br>' + ch.map(esc).join('<br>') : '保存してある線と同じです（本体の線がこれと違えば、入れ替わります）。')
+    + '<br>LTEでロガーへ送ります。記録は止まりません。走っている途中で変えると、<b>走っている周は数えず</b>、新しい線を次に通った所から数え直します。変える前の線は、ロガーに控えます。'
+    + '<br>送る前に、この線を保存します（ロガーに届かなかったときは、PCのEcoLoggerから入れられます）。',
+    async () => {
+      $('confirm').hidden = true;
+      const saved = await edStore(true);
+      const r = await run(secret, 'line_set', line, 'LTEで、ロガーへ線を送っています…（ロガーの返事を待ちます）');
+      showResult(r, 'line_set');
+      if (r.result && r.result.ok) {
+        await storeWrite('course', { setting: ED.setting, updated: ED.updated + 1, put: false }).then(x => { if (x.ok) ED.updated = x.updated; });
+        storeWrite('line', { line, course: ED.setting.name, at: Math.round(serverNow()), via: 'LTE' }).catch(() => {});
+        $('out').insertAdjacentHTML('beforeend', `<div class="result">本体へ入れました。保存してある線も、同じものに書き換えました${saved.ok ? '' : '（★保存はできませんでした：' + storeText(saved) + '）'}。</div>`);
+      } else if (r.result) {
+        await storeWrite('course', { setting: ED.setting, updated: ED.updated + 1, put: false }).then(x => { if (x.ok) ED.updated = x.updated; });
+        $('out').insertAdjacentHTML('beforeend', '<div class="sub">ロガーが断ったので、本体の線は変わっていません。線は保存だけしました。</div>');
+      } else {
+        $('out').insertAdjacentHTML('beforeend', saved.ok ? '<div class="confirm"><b>線は保存しました。</b>ロガーに届いたかは分かりません（届かない所にいるか、ロガーが止まっています）。PCのEcoLoggerを開くと「スマホで直した線があります → 本体へ入れる」が出るので、USBかテザリングでつないで入れられます。届いたかどうかは「コースを替える」で、ロガーのいまの線を聞けば分かります。</div>'
+          : `<div class="refuse">線の保存もできませんでした：${storeText(saved)}</div>`);
+      }
+      edInfo(); $('out').scrollIntoView({ block: 'nearest' });
+    }, true);
+};
 
 // URLの # のあとで渡された合言葉（#k=…）。読んだらすぐURLから消し、確かめてから覚える
 (() => { const m = /(?:^|[#&])k=([0-9a-fA-F]+)/.exec(location.hash); if (!m) return;

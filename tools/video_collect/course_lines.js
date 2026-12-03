@@ -123,6 +123,10 @@ function renderLines(s) {
   const v = live ? dev.speed_kmh : null;
   $('ln-head').innerHTML = `<div>車：${car}</div><div class="sub">本体は車の名前を持っていないので、読んでいる信号を設定と比べています（車の切り替えは、ここではできません）。</div>
     <div style="margin-top:6px">コース：${course}</div>` + (live ? `<div class="sub">${v == null ? '車速は分かりません（測位していない・値が届いていない）。止まっているものとして扱います。' : `車速 ${Math.round(v)} km/h`}${dev.running ? '・いま1周を数えている途中' : ''}${dev.laps != null ? `・完了 ${esc(dev.laps)}周` : ''}</div>` : '');
+  // スマホで直して「本体へ入れて」と頼まれた線（SP-14-7。5Bから降りてきた写し。本体がその線になると消える）
+  const asked = ((s.sync && s.sync.phone) || []).filter(p => lnCourse(p.id) && !(live && dev.match === p.name));
+  $('ln-phone').hidden = !asked.length;
+  $('ln-phone').innerHTML = asked.map(p => `<div>スマホで直した線があります：<b>${esc(p.name)}</b>（${clock(p.updated / 1000)}）。ロガーのLTEで届かなかったので、保存だけしてあります。 <button data-phone="${esc(p.id)}">本体へ入れる…</button></div>`).join('');
   $('ln-unread').hidden = c.connected;
   if (!c.connected) $('ln-unread').textContent = '本体の線は読めていません（ロガーがUSB・テザリングでつながっていません）。PCにあるコースの設定を見ることはできます。本体へ入れるときは、LTEで送ります。'
     + (dev ? `「最後に分かっている本体の線」は、${clock(dev.read_at)} に${dev.sent ? 'LTEで送って、本体の返事と照らした線' : '本体から読んだ線'}です。` : '') + (c.error ? ` ${c.error}` : '');
@@ -195,6 +199,8 @@ async function lnSend(byName) {
   if (!r.ok) lnNote('<b>いまは使えません。</b>' + esc(r.error), true);
   load();
 }
+$('ln-phone').addEventListener('click', e => { const b = e.target.closest('button[data-phone]'); if (!b) return; const co = lnCourse(b.dataset.phone); if (!co) return;
+  LN.src = co.id; LN.picked = true; $('ln-src').value = co.id; LN.view = 'all'; LN.drawn = ''; if (last) renderLines(last); lnMsg(''); lnPlan(linesToFlat(flatToLines(co.line), raceOf(co.line)), co.id); });
 $('ln-apply').onclick = () => { const co = lnCourse(LN.src); if (!co) return; lnMsg(''); lnPlan(linesToFlat(flatToLines(co.line), raceOf(co.line)), co.id); };
 
 $('ln-edit').onclick = async () => {   // 線を直すのはEcoLogger Analysisだけ（SP-14-4）

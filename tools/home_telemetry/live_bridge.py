@@ -572,13 +572,17 @@ def store_sig(key_hex, t, kind, text):
     return hmac.new(bytes.fromhex(key_hex), f'{t}|{kind}|{text}'.encode('utf-8'), hashlib.sha256).hexdigest()
 
 
-def valid_line(line):
-    """A logger line ({lat, lon, bearing, width_m, start, goal, sectors...}) good enough to draw."""
+def valid_line(line, summary=False):
+    """A logger line ({lat, lon, bearing, width_m, start, goal, sectors...}) good enough to draw. With
+    `summary`, also the short form the logger answers over LTE (remote_command.line_summary: the control
+    line as [lat, lon, bearing, width_m] under `control`), which the phone tells after changing the line."""
     if not isinstance(line, dict):
         return False
+    gate = line.get('control') if summary and 'lat' not in line else line
     try:
-        return -90 <= float(line['lat']) <= 90 and -180 <= float(line['lon']) <= 180
-    except (KeyError, TypeError, ValueError):
+        lat, lon = (gate[0], gate[1]) if isinstance(gate, list) else (gate['lat'], gate['lon'])
+        return -90 <= float(lat) <= 90 and -180 <= float(lon) <= 180
+    except (KeyError, IndexError, TypeError, ValueError):
         return False
 
 
@@ -622,7 +626,7 @@ class CourseStore:
     def put_line(self, room, body, by):
         """{line, [course] (the setting it matches), at (ms, when it was read from or put into the logger), [via]}"""
         line, at = body.get('line'), body.get('at')
-        if not room or not valid_line(line) or not isinstance(at, (int, float)):
+        if not room or not valid_line(line, summary=True) or not isinstance(at, (int, float)):
             return {'ok': False, 'error': 'bad line'}
         old = self.line(room)
         if old and old['at'] > at:
@@ -795,7 +799,7 @@ class Bridge:
         msgs = {}   # one encoding per field list asked for
         for ws, r in list(self.clients.items()):
             opts = self.client_opts.get(ws, {})
-            if r != room or opts.get('kind') in CLOCK_KINDS:
+            if r != room or opts.get('kind') in CLOCK_KINDS or opts.get('kind') == 'store':
                 continue
             key = opts.get('fields')
             if key not in msgs:

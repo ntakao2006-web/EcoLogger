@@ -4,6 +4,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -105,6 +106,20 @@ class SyncTest(unittest.TestCase):
         self.assertTrue(cs.push_line(self.remote, app, self.state))
         self.assertEqual(self.remote.lines[-1]['via'], 'LTE')
         self.assertFalse(cs.push_line(self.remote, types.SimpleNamespace(now={}), self.state))
+
+    def test_phone_request_cleared_when_body_has_it(self):
+        """スマホが「本体へ入れて」と頼んだ線は、本体の線がそれと同じになったら頼みを下ろす"""
+        import course_lines as cl
+        self.remote.store['tsukude'] = {'setting': setting('tsukude', lat=35.05, name='作手'), 'updated': 3000, 'by': 'phone', 'put': True}
+        phone = self.sync(4000)['phone']
+        app = types.SimpleNamespace(now={'course': {'line': setting('tsukude', lat=35.0)['line'], 'read_at': 1}})
+        with unittest.mock.patch.object(cl, 'match', return_value=None):
+            self.assertEqual(cs.clear_phone(self.remote, app, self.dir, phone), phone)          # 本体はまだ別の線
+        with unittest.mock.patch.object(cl, 'match', return_value='作手'):
+            self.assertEqual(cs.clear_phone(self.remote, app, self.dir, phone), [])
+        self.assertFalse(self.remote.store['tsukude']['put'])
+        self.assertEqual(self.remote.store['tsukude']['updated'], 3001)
+        self.assertEqual(self.sync(5000)['phone'], [])
 
     def test_key_and_signature_match_the_server(self):
         """5Bの live_bridge.py と同じ鍵・署名（websockets が無いPCでも比べられるよう、式を並べて見る）"""

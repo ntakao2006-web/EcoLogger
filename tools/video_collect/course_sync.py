@@ -182,6 +182,26 @@ def push_line(remote, app, state):
     raise RuntimeError(f'5Bが本体の線を受け取りませんでした（{r.get("error")}）')
 
 
+def clear_phone(remote, app, folder, phone):
+    """スマホが「本体へ入れて」と頼んだ線（put）のうち、本体の線がもうそれと同じものは、頼みを下ろす（5Bへ put なしで書き直す）。
+    残りを返す（EcoLoggerの「スマホで直した線があります → 本体へ入れる」に出す）"""
+    known = body_line(app)
+    if not phone or not known:
+        return phone
+    import course_lines as cl
+    name, left = cl.match(known['line']), []
+    for p in phone:
+        if name and name == p['name']:
+            try:
+                setting = json.loads((Path(folder) / f"{p['id']}.json").read_text(encoding='utf-8'))
+                if remote.write('course', {'setting': setting, 'updated': int(p['updated']) + 1}).get('ok'):
+                    continue
+            except (OSError, ValueError):
+                pass
+        left.append(p)
+    return left
+
+
 def run_once(app, folder=COURSES, state_path=STATE, remote=None, courses=True):
     """1回合わせる。app.course_sync に結果を置く"""
     import course_lines as cl
@@ -196,6 +216,8 @@ def run_once(app, folder=COURSES, state_path=STATE, remote=None, courses=True):
                 cl._courses = (0, [])        # 画面のコースの一覧を読み直させる
             view.update(ok=True, error='', at=time.time(), last=done, phone=done['phone'])
         pushed = push_line(remote, app, st)
+        if view.get('phone'):
+            view['phone'] = clear_phone(remote, app, folder, view['phone'])
         if pushed:
             view['line_at'] = time.time()
         if courses or pushed:
