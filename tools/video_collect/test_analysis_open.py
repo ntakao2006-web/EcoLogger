@@ -94,6 +94,12 @@ class OpenRunTest(unittest.TestCase):
             return []
         return run
 
+    def test_tell_courses_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ao.tell_courses_dir(tmp, Path(tmp) / 'EcoLogger')
+            txt = Path(tmp) / '.ecologger' / 'courses_dir.txt'
+            self.assertEqual(txt.read_text(encoding='utf-8').strip(), str(Path(tmp) / 'EcoLogger' / 'tools' / 'setups' / 'courses'))
+
     def test_export_then_launch_and_skip_when_fresh(self):
         calls, launched, lines = [], [], []
         with mock.patch.object(ao, 'run_export', self.fake_export(calls)), \

@@ -13,6 +13,9 @@
     %USERPROFILE%\\.ecologger\\EcoLogger-Analysis\\      配る zip を広げた所（EcoLogger-Analysis.exe）
     このリポジトリの隣の EcoLogger-Analysis\\          開発の手元（.venv があればそのソースを、無ければ dist の exe を）
 %LOCALAPPDATA% は Claude のアプリから動かしたときだけ振り替えられるので使わない（CLAUDE.md）。
+
+解析アプリを起こすとき、%USERPROFILE%\\.ecologger\\courses_dir.txt にこのリポジトリのコースの設定のフォルダーを書く。
+解析アプリはそこからコースの設定を読み、直した線を書き戻す（SP-10-45。本体へ入れるのはこのアプリの「コースと線」）。
 """
 import os
 import shutil
@@ -135,9 +138,23 @@ def run_export(argv, on_line=None, timeout=3600):
     return lines
 
 
+def tell_courses_dir(home=None, repo=REPO):
+    """解析アプリへ、コースの設定のフォルダーを知らせる（~/.ecologger/courses_dir.txt。同じなら書かない）"""
+    txt = Path(home or Path.home()) / '.ecologger' / 'courses_dir.txt'
+    want = str(Path(repo) / 'tools' / 'setups' / 'courses') + '\n'
+    try:
+        if txt.is_file() and txt.read_text(encoding='utf-8') == want:
+            return
+        txt.parent.mkdir(parents=True, exist_ok=True)
+        txt.write_text(want, encoding='utf-8')
+    except OSError:
+        pass                     # 知らせられなくても、解析アプリは隣のリポジトリを探す
+
+
 def launch(app, out):
     """解析アプリを、このアプリと切り離して起こす（このアプリを閉じても解析アプリは残る）"""
     argv, cwd, _ = app
+    tell_courses_dir()
     flags = getattr(subprocess, 'DETACHED_PROCESS', 0) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0)
     subprocess.Popen(argv + [str(out)], cwd=cwd, creationflags=flags, close_fds=True,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
