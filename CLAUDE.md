@@ -64,13 +64,13 @@ RaceCapture互換の車載データロガーを自作するプロジェクト。
 - `docs/manual/`：手順書（SUGO・エコランの当日用A4、実車でのCAN測定の手順）
 - `docs/research/`：調査（OBD2・車両CAN、Ver.2の構想`LOGGER_V2_UNOQ_REPORT.md`、LTE、Podium、Defiのセンサー）
 - `tools/`：PCで使う道具と、本体の録画のソフト`tools/unoq_overlay_enc/`（本体へ入れるスクリプトがパスを見ているので動かさない）
-  - 入口はデスクトップの「EcoLogger」（`tools/video_collect/`のEcoLoggerアプリを専用の窓で。段は いまの様子・回収・ピットの画面・設定）と「EcoLogger Analysis」。操作メニュー（`tools/ecologger_menu/`）は2026-12-03にやめた。**新しい`.cmd`を作ったらEcoLoggerの「設定」の段の「道具」（`settings_ops.TOOLS`と`video_collect.html`のボタン）に足す。ふだんの段へは足さない**
+  - **使う人から見えるアプリは4つ**（`SPEC.md` 7-7、一覧は`tools/README.md`冒頭）：PCはデスクトップの「EcoLogger」（`tools/video_collect/`のEcoLoggerアプリを専用の窓で。段は いまの様子・回収・ピットの画面・設定）と「EcoLogger Analysis」、スマホは「EcoLogger DASH」（`android-logger/`）と「EcoLogger 操作」（`tools/home_telemetry/home.html`、5Bのページ）。**手順書・資料にはこの4つの名前で書く**。保存してある線は5Bの1か所で、`tools/setups/courses/`はEcoLoggerが合わせる写し（`SPEC.md` 7-8）。操作メニュー（`tools/ecologger_menu/`）は2026-12-03にやめた。**新しい`.cmd`を作ったらEcoLoggerの「設定」の段の「道具」（`settings_ops.TOOLS`と`video_collect.html`のボタン）に足す。ふだんの段へは足さない**
   - PC側の合言葉・記録の置き場は`%USERPROFILE%\.ecologger`。**`%LOCALAPPDATA%`はClaudeのアプリから動かしたときだけ振り替えられるので使わない**
   - `tools/dev/`：開発・調べもの用
 - `firmware/`：ESP32（Seeed Studio XIAO ESP32C3）向けPlatformIO（ESP-IDF）プロジェクト
 - `RaceCapture-UNOQ/`：Ver.2ロガー（Arduino UNO Q）のLinux側一式（RCP変換・公式アプリ表示・HDMI表示・障害記録・検証スクリプト）。最初はLintarohさんが作ったもので、今は基本こちらで更新する。入口は`README.md`。SUGO用の車載画面**EcoCapture DASH**（`ecocapture_dash.py`・`dash_model.py`、SG-2-6）もここ
 - `EcoCapture-Web/`：UNO Q上のEcoCapture（設定・ログ管理・Podium送信`podium.py`）
-- `android-logger/`：スマホのアプリ（エコランの車載画面、予備の車載画面「サーキット」）
+- `android-logger/`：スマホのアプリ「EcoLogger DASH」（エコランの車載画面と、本体のDASHと同じ画面の「サーキット」の面。**本体の`dash_model.py`・`ecocapture_dash.py`を変えたらここの`Circuit.kt`・`CircuitView.kt`もそろえる**）
 - `circuit/`：回路・基板（KiCad）。`datasheet/`：部品の資料
 - `ecorun/`：エコランチームの用事（記録表）
 - `outputs/`：確かめの記録（`<名前>_<日付>/`）

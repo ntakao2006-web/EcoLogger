@@ -49,9 +49,9 @@
 </div>
 
 <div class="box">
-  <b>まず見る所</b>（2026-11-13から）：PCは<b>EcoLoggerアプリ</b>（<code>tools\video_collect\EcoLogger-App.cmd</code>、操作メニューの「設定・調べもの」にもある）の「いまの様子」。
+  <b>まず見る所</b>（2026-11-13から）：PCはデスクトップの<b>EcoLogger</b>（<code>tools\video_collect\EcoLogger-App.cmd</code>。操作メニューは2026-12-03にやめた）の「いまの様子」。
   記録・測位・SDカード・録画・LTEが ○／× で出て、×には直し方が付く。ロガーにつながらないときは、USB・テザリングそれぞれの理由が出る。
-  スマホは<b>ピットの表紙</b>（値・「○秒前のまま」・LTEの命令）。下の表は、それでも分からないときと、本体の中へ入って調べるとき用。
+  スマホは<b>EcoLogger 操作</b>（自宅のサーバーのページ。値・「○秒前のまま」・LTEの操作・線を直す）。走行を見返すのはPCの<b>EcoLogger Analysis</b>（回収の一覧の「解析で見る」）。下の表は、それでも分からないときと、本体の中へ入って調べるとき用。
 </div>
 
 <section>
@@ -60,7 +60,7 @@
     <tr><th>経路</th><th>やり方</th><th>注意</th></tr>
     <tr><td>USB（adb）</td><td>UNO QのUSB-CをPCへ<b>直接</b>。<code>%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe shell</code><br>管理画面は<b>Open-EcoCapture-Web.ps1</b>（EcoCapture-Web\）で <code>127.0.0.1:8080</code></td><td><span class="warn">ドック経由だとadbは使えない</span>。USBが唯一の電源なら、抜くと電源も切れる</td></tr>
     <tr><td>テザリング（ssh）</td><td>PCとUNO Qを同じテザリングにつなぎ <code>ssh unoq</code></td><td>学校などのWi-Fiでは<code>uno-q.local</code>が引けないことがある</td></tr>
-    <tr><td>スマホ</td><td>コースウォーク画面（ラインの登録・周回数）だけ</td><td>管理画面はスマホからは開けない作り（安全のため）</td></tr>
+    <tr><td>スマホ</td><td>EcoLogger 操作（LTEで状態・ラップ・コース・線）と、同じWi-Fiのときの本体のコースウォーク画面だけ</td><td>管理画面はスマホからは開けない作り（安全のため）</td></tr>
   </table>
   <div class="who">以下の<code>~/</code>や<code>curl</code>・<code>docker</code>で始まるコマンドは、UNO Qの中（adb shell／ssh）で打つ。</div>
 </section>
@@ -78,8 +78,9 @@
     <tr><td>送信が途切れる（<code>Relay not responding</code>など）</td><td>自動でつなぎ直す（数十秒〜1分強）。何度も続くなら、サーバー側（自宅のROCK 5B／先輩のサーバー）が動いているか確かめる</td></tr>
     <tr><td>声が聞こえない・雑音・途切れる</td><td>管理画面で「受ける」「送る」をOFF。LTEが混むと音声は自動で止まる作り（テレメトリ優先）なので、それ自体は異常ではない</td></tr>
     <tr><td>周回がおかしい</td><td>その場で直さない。紙の記録表を正にし、走行後にCSVの軌跡から数え直す。ラインを登録し直したら、スマホにQRを読ませ直す</td></tr>
+    <tr><td>線を直したのに周の区切りが変わらない・どの線か分からない</td><td>いま効いているのは<b>本体の中の1本</b>。PCのEcoLoggerの「いまの様子」の線の図（本体から読んだもの）か、ピットの地図・周回表の「本体の線」で見る。スマホで直した線が届いていなければ、EcoLoggerに<b>「スマホで直した線があります → 本体へ入れる」</b>が出るので、USBかテザリングでつないで入れる。保存してある線は自宅のサーバーの1か所で、PCの<code>tools/setups/courses/</code>はEcoLoggerが2分ごとに合わせる写し</td></tr>
     <tr><td>測位しない</td><td>GNSSアンテナが空を向いているか、コネクタ。起動直後は数分かかる。屋内・車庫の中では測位しない</td></tr>
-    <tr><td>回収で本体の分が取れない</td><td>PCのEcoLoggerアプリの「回収」の結果に出る<b>「取れなかったもの」と「次にすること」</b>に従う（多くは、ドックを外してUSBで直結 → もう一度「回収する」。取れたものは取り直さない）</td></tr>
+    <tr><td>回収で本体の分が取れない</td><td>PCのEcoLoggerの「回収」の結果に出る<b>「取れなかったもの」と「次にすること」</b>に従う（多くは、ドックを外してUSBで直結 → もう一度「回収する」。取れたものは取り直さない）</td></tr>
     <tr><td>Ver.1 ERR点灯</td><td>電源の入れ直し。終了は必ず<b>SD_Eject.cmd</b>→<code>safeToRemove: true</code>を見てから電源OFF</td></tr>
   </table>
 </section>

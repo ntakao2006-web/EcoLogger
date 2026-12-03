@@ -65,16 +65,16 @@
 
 ## `docs/manual/` — 手順書
 
-- `docs/manual/day_manual_template.html`：**当日用A4手順書のひな形**（SP-8-1、2026-11-13）。新しい大会の手順書は、これを写して【 】の所を書き換える
+- `docs/manual/day_manual_template.html`：**当日用A4手順書のひな形**（SP-8-1、2026-11-13。2026-12-03にSP-14-9で4つのアプリの名前と新しい線の流れに書き直した）。新しい大会の手順書は、これを写して【 】の所を書き換える
 - `docs/manual/unoq_return_install_202612.md`：**本体が貸し出しから戻ったら開く**。今の形を確かめる・控える・「まとめて入れる」分（EcoCapture・DASH・針の補間・SP-7-8のファーム・コースの設定）を1つずつ入れる・戻す（2026-11-19、TS-2。ファームはSP-7-8＋SP-11のmasterを入れ、SP-11だけ外す戻し先として`9b5ec57`の像も組んでおく）
-- `docs/manual/pit_cover_phone.md`：ピットの表紙をスマホで使う手順（開く・ホーム画面に置く・合言葉をQRで入れる・操作を送る。SP-6-4、2026-11-13。アドレスは書いていない）
+- `docs/manual/pit_cover_phone.md`：スマホの操作アプリ「EcoLogger 操作」（もとのピットの表紙）を使う手順（開く・ホーム画面に置く・合言葉をQRで入れる・操作を送る・コースを替える・線を作る・直す。SP-6-4、2026-11-13。2026-12-03にSP-14-9で書き直した。アドレスは書いていない）
 - `docs/manual/ecorun_day_manual_20261024.html`：エコラン大会の当日用A4手順書（取付・記録の確認・コースウォーク・停止・回収・困ったとき）。ブラウザでA4縦に印刷する。回収は`tools/collect_logs/Collect-Logs.cmd`
-- `docs/manual/tsukude_day_manual_20261205.html`：オートランド作手の走行会の当日用A4手順書（TS-5-1、**2026-11-19の下書き**。12/4の通し確認のあとに予定・ピットのライブ表示・本体の更新の有無を入れて仕上げる）。ひな形から作り、まだ入っていない新しいアプリ・ピットの表紙は書いていない
+- `docs/manual/tsukude_day_manual_20261205.html`：オートランド作手の走行会の当日用A4手順書（TS-5-1、**2026-11-19の下書き**。12/4の通し確認のあとに予定・ピットのライブ表示・本体の更新の有無を入れて仕上げる）。2026-12-03（SP-14-9）に4つのアプリの名前と、線をスマホの「EcoLogger 操作」で直す流れに書き直した
 - `docs/manual/sugo_day_manual_20261108.html`：SUGOの当日用A4手順書（SG-5-1、**10/30の下書き**。11/5に警告の数値などを入れて仕上げる）。Ver.2をSUGO用の設定へ切り替える道具とラップのリセットは`tools/sugo_setup/`（`sugo_setup.py`・`Reset-Laps.cmd`）。PIC v8の電圧（`PressVolt`・`Temp1Volt`・`Temp2Volt`、0x580）を信号に登録する道具も同じ場所の`defi_volt_setup.py`（既定は確かめるだけ、`--apply`で登録）。その電圧からDefiの油温・水温を℃にする（`OilTemp`をTEMP2へ差し替え、`WaterTempDefi`を足す）のは`defi_temp_setup.py`（`--pullup`でDefi内部の抵抗を変える）。セクターのタイム（2026-11-07）を本体（`lap.py`・DASH）と5B（タイム表）へ入れるのは`install_sectors.py`（既定は確かめるだけ、`--apply`で本体、`--server`で5B）
 - `docs/manual/android_circuit_handoff_20261104.md`：予備の車載画面（EcoLoggerアプリの「サーキット」、SG-2-8）を、DASHの油圧の警告・同時表示・1分の点滅・約10秒の警報音に合わせた分の引継ぎ。**PCでやること**（Gradleでのビルドと試験86件、エミュレーターで`circuit_mock.py`の`press=70`などを見る、スマホへの導入、本体への`field.py`）と、DASHと違うところ
 - `docs/manual/rename_local_folder.md`：このPCの作業フォルダー名を`RaceCapture`から`EcoLogger`へ変える手順（SP-9-9。古い名前を通り道として残す、Claudeの記憶を写す、ショートカットを作り直す、戻し方）。**まだ実行していない**
 - `docs/manual/ecologger_system_overview.html`：EcoLoggerの全体像（エコラン大会、2026-10時点）。チーム向けの1枚
-- `docs/manual/ecologger_troubleshooting.html`：困ったときの手順集（ロガー担当向け、エコラン大会の頃の構成）
+- `docs/manual/ecologger_troubleshooting.html`：困ったときの手順集（ロガー担当向け、エコラン大会の頃の構成。2026-12-03に「まず見る所」と線の行を4つのアプリの形に直した）
 - `docs/manual/ecorun_flow_20261024.html`：エコラン全国大会の出発前〜帰宅後の流れ
 - `docs/manual/ncec_field_procedure.md`・`docs/manual/mazda2_field_procedure.md`・`docs/manual/lexus_ux_field_procedure.md`：Ver.1の頃の自作CAN解析基板（XIAO ESP32C3＋MCP2562FD）での実車CAN・OBD2の現地手順書（NCEC・MAZDA2・レクサスUX）。**NCECの前は`ncec_next_session_checklist.md`を先に開く**
 - `docs/manual/podium_auto_link_test_plan.md`：Podium送信のWi-Fi⇔LTE自動切替の実機試験計画（ER-1-6、2026-10-15）

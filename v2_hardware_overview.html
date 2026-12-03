@@ -261,9 +261,9 @@ footer { font-size: 13px; color: var(--muted); }
       <tr><td>画面・録画を動かしたまま</td><td><b class="ng">×</b> ドックを外すので止まる。戻すには電源を入れ直す</td><td><b class="ok">○</b></td><td><b class="ok">○</b></td></tr>
       <tr><td>ネットの無い所で使う</td><td><b class="ok">○</b></td><td><b class="ok">○</b> テザリングの電波だけでよい</td><td><b class="ng">×</b> 回線と自宅のサーバーが要る</td></tr>
       <tr><td>走行中の値を見る</td><td><b class="ok">○</b> 設定・ログの画面</td><td><b class="ok">○</b> 予備の車載画面・コースウォーク画面</td><td><b class="ok">○</b> Grafana・地図・周回表</td></tr>
-      <tr><td>本体の状態を見る（記録・測位・SD・録画）</td><td><b class="ok">○</b> 操作メニュー</td><td><b class="ok">○</b> 操作メニュー</td><td><b class="mid">△</b> 「状態」の命令で要点だけ</td></tr>
+      <tr><td>本体の状態を見る（記録・測位・SD・録画）</td><td><b class="ok">○</b> PCのEcoLogger</td><td><b class="ok">○</b> PCのEcoLogger</td><td><b class="mid">△</b> 「状態」の命令で要点だけ</td></tr>
       <tr><td>ラップのリセット・周回数の直し・ラップや記録の開始</td><td><b class="ok">○</b></td><td><b class="ok">○</b></td><td><b class="ok">○</b> 署名付きの命令で</td></tr>
-      <tr><td>コースのラインを登録する</td><td><b class="mid">△</b> 車をラインに置けば</td><td><b class="ok">○</b> スマホのコースウォーク画面</td><td><b class="ng">×</b></td></tr>
+      <tr><td>コースの線を入れる・替える</td><td><b class="ok">○</b> PCのEcoLogger（線はEcoLogger Analysisで作る）</td><td><b class="ok">○</b> 同じ</td><td><b class="ok">○</b> スマホのEcoLogger 操作（航空写真の上で線を直して入れる・コースを替える。4桁で確かめる）</td></tr>
       <tr><td>走行記録（CSV）の回収</td><td><b class="ok">○</b></td><td><b class="ok">○</b> 小さいので間に合う</td><td><b class="ng">×</b></td></tr>
       <tr><td>走行映像の回収（10分で約770MB）</td><td><b class="ok">○</b> 10分ぶん約20秒</td><td><b class="mid">△</b> 10分ぶん約9分。短い所だけ</td><td><b class="ng">×</b></td></tr>
       <tr><td>焼き込みの設定（HUD・レンズ・露出）を送る</td><td><b class="ok">○</b></td><td><b class="ok">○</b></td><td><b class="ng">×</b></td></tr>
@@ -274,10 +274,10 @@ footer { font-size: 13px; color: var(--muted); }
   </table>
   </div>
   <ul>
-    <li><b>走っている間</b>は③LTEだけ。ピットで値を見て、困ったときは周回数の直しや記録の開始を命令で送ります。LTEの命令は「状態・ラップのリセット・周回数・ラップの開始・記録の開始」の5つだけで、設定を変えたりファイルを取ったりはできません（なりすまし対策で署名も要ります）。</li>
+    <li><b>走っている間</b>は③LTEだけ。ピットで値を見て、困ったときは周回数の直しや記録の開始を命令で送ります。LTEの命令は「状態・ラップのリセット・周回数・ラップの開始・記録の開始・コースの一覧・コースを替える・線を入れる」の8つだけで（線の2つは2026-11-13から）、設定を変えたりファイルを取ったりはできません（なりすまし対策で署名も要ります）。</li>
     <li><b>走行の合間・ピット</b>では②テザリング。画面と録画を止めずに、状態の確認・ラップのリセット・焼き込みの設定・小さい記録の回収ができます。</li>
     <li><b>大会の後・家</b>では①USBのadb。動画の回収とソフトの更新はこれで行います。ドックを外すので、終わったらドックをつなぎ直してから電源を入れ直します（動いたまま差し替えるとドックを認識しない）。</li>
-    <li><b>どの道でつなぐかは、PCの側が自分で探します</b>（2026-11-13から。USB → テザリングの順。つながらないときは、道ごとの理由と直し方を出す）。スマホからの操作は、ピットの表紙から③LTEで送ります（合言葉は、PCのアプリが出すQRで渡す）。</li>
+    <li><b>どの道でつなぐかは、PCの側が自分で探します</b>（2026-11-13から。USB → テザリングの順。つながらないときは、道ごとの理由と直し方を出す）。スマホからの操作は、ホーム画面に置くページ<b>EcoLogger 操作</b>から③LTEで送ります（合言葉は、PCのEcoLoggerが出すQRで渡す）。</li>
     <li>シールドのmicroSD（控えの記録）はどの道でも取らず、本体の電源を切ってカードを抜き、PCのカードリーダーで回収します。</li>
   </ul>
 </section>
@@ -381,7 +381,7 @@ footer { font-size: 13px; color: var(--muted); }
   <h2>本体の外のソフト</h2>
   <p>ロガーから出た値は自宅のサーバーでグラフと地図になります。PCの道具は、本体の操作・回収・設定と、大会後の解析に使います。</p>
   <div class="fig">
-<svg viewBox="0 0 960 500" role="img"><title>本体の外のソフト</title><desc>自宅のROCK 5Bでは、公開の入口からecorun-logger-serverが値を受け、live_bridge.pyがVictoriaMetricsへ保存し、地図・周回表・時計のページとGrafanaのグラフをピットへ出す。PCには操作メニュー、LTEで命令を送る道具、回収、焼き込みの設定、大会の準備、解析、1周の動画を作る道具がある。スマホではピットの画面、コースウォーク画面、予備の車載画面を使う。</desc>
+<svg viewBox="0 0 960 500" role="img"><title>本体の外のソフト</title><desc>自宅のROCK 5Bでは、公開の入口からecorun-logger-serverが値を受け、live_bridge.pyがVictoriaMetricsへ保存し、地図・周回表・時計のページとGrafanaのグラフをピットへ出す。ブリッジは保存してある線の置き場も持つ。PCはEcoLogger（いまの様子・回収・ピットの画面・設定）とEcoLogger Analysis（走行を見る・線を直す）の2つ。スマホはEcoLogger 操作（自宅のサーバーのページ）、コースウォーク画面、EcoLogger DASH（車の中の画面）を使う。</desc>
 <defs>
 <marker id="dm" class="mk-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
@@ -393,7 +393,7 @@ footer { font-size: 13px; color: var(--muted); }
 <text class="th" x="576" y="74" text-anchor="middle">変換・配信</text><text class="ts" x="576" y="94" text-anchor="middle">live_bridge.py</text>
 <text class="th" x="812" y="74" text-anchor="middle">保存</text><text class="ts" x="812" y="94" text-anchor="middle">VictoriaMetrics</text>
 <text class="th" x="130" y="150" text-anchor="middle">控えのコピー</text><text class="ts" x="130" y="170" text-anchor="middle">1分ごとにSDカードへ</text>
-<text class="th" x="576" y="150" text-anchor="middle">地図・周回表・時計</text><text class="ts" x="576" y="170" text-anchor="middle">ブリッジが出すページ</text>
+<text class="th" x="576" y="150" text-anchor="middle">操作・地図・周回表</text><text class="ts" x="576" y="170" text-anchor="middle">ブリッジのページ・線の置き場</text>
 <text class="th" x="812" y="150" text-anchor="middle">ピット用のグラフ</text><text class="ts" x="812" y="170" text-anchor="middle">Grafana（SUGO用）</text>
 <line class="ln" x1="220" y1="84" x2="246" y2="84" marker-end="url(#dm)"/>
 <line class="ln" x1="448" y1="84" x2="474" y2="84" marker-end="url(#dm)"/>
@@ -405,23 +405,23 @@ footer { font-size: 13px; color: var(--muted); }
 <text class="ts" x="392" y="222" text-anchor="end">署名付きの命令（LTEでロガーへ）</text>
 
 <g class="b-car"><rect x="20" y="236" width="548" height="250" rx="12"/></g>
-<text class="ts" x="36" y="254">PC（家・ピット）・Windows</text>
+<text class="ts" x="36" y="254">PC（家・ピット）・Windows：アプリは EcoLogger と EcoLogger Analysis の2つ</text>
 <g class="b-chip"><rect x="36" y="270" width="250" height="44" rx="4"/><rect x="294" y="270" width="250" height="44" rx="4"/><rect x="36" y="322" width="250" height="44" rx="4"/><rect x="294" y="322" width="250" height="44" rx="4"/><rect x="36" y="374" width="250" height="44" rx="4"/><rect x="294" y="374" width="250" height="44" rx="4"/><rect x="36" y="426" width="250" height="44" rx="4"/><rect x="294" y="426" width="250" height="44" rx="4"/></g>
-<text class="th" x="161" y="285" text-anchor="middle">操作メニュー</text><text class="ts" x="161" y="302" text-anchor="middle">tools/ecologger_menu</text>
+<text class="th" x="161" y="285" text-anchor="middle">EcoLogger（いまの様子）</text><text class="ts" x="161" y="302" text-anchor="middle">tools/video_collect</text>
 <text class="th" x="419" y="285" text-anchor="middle">LTEで命令を送る</text><text class="ts" x="419" y="302" text-anchor="middle">tools/remote_command</text>
-<text class="th" x="161" y="337" text-anchor="middle">映像の回収</text><text class="ts" x="161" y="354" text-anchor="middle">tools/video_collect</text>
+<text class="th" x="161" y="337" text-anchor="middle">EcoLogger（回収）</text><text class="ts" x="161" y="354" text-anchor="middle">tools/video_collect</text>
 <text class="th" x="419" y="337" text-anchor="middle">記録の回収</text><text class="ts" x="419" y="354" text-anchor="middle">tools/collect_logs</text>
-<text class="th" x="161" y="389" text-anchor="middle">焼き込みの設定</text><text class="ts" x="161" y="406" text-anchor="middle">video_hud・lens_view・video_exposure</text>
-<text class="th" x="419" y="389" text-anchor="middle">大会の準備</text><text class="ts" x="419" y="406" text-anchor="middle">tools/sugo_setup</text>
-<text class="th" x="161" y="441" text-anchor="middle">大会後の解析</text><text class="ts" x="161" y="458" text-anchor="middle">tools/race_analysis</text>
+<text class="th" x="161" y="389" text-anchor="middle">EcoLogger（設定：焼き込み）</text><text class="ts" x="161" y="406" text-anchor="middle">video_hud・lens_view・video_exposure</text>
+<text class="th" x="419" y="389" text-anchor="middle">車・コースの設定</text><text class="ts" x="419" y="406" text-anchor="middle">tools/setups（線は自宅のサーバーの写し）</text>
+<text class="th" x="161" y="441" text-anchor="middle">EcoLogger Analysis</text><text class="ts" x="161" y="458" text-anchor="middle">別のリポジトリ（走行を見る・線を直す）</text>
 <text class="th" x="419" y="441" text-anchor="middle">1周の動画を作る</text><text class="ts" x="419" y="458" text-anchor="middle">tools/lap_video</text>
 
 <g class="b-car"><rect x="588" y="236" width="352" height="250" rx="12"/></g>
 <text class="ts" x="604" y="254">スマホ（ピット・車の中）</text>
 <g class="b-chip"><rect x="604" y="270" width="320" height="44" rx="4"/><rect x="604" y="322" width="320" height="44" rx="4"/><rect x="604" y="374" width="320" height="44" rx="4"/></g>
-<text class="th" x="764" y="285" text-anchor="middle">ピットで見る</text><text class="ts" x="764" y="302" text-anchor="middle">グラフ・地図・周回表をブラウザで</text>
+<text class="th" x="764" y="285" text-anchor="middle">EcoLogger 操作</text><text class="ts" x="764" y="302" text-anchor="middle">ホーム画面のページ：要点・周回表・地図・線</text>
 <text class="th" x="764" y="337" text-anchor="middle">コースウォーク画面</text><text class="ts" x="764" y="354" text-anchor="middle">本体のfield.pyをブラウザで開く</text>
-<text class="th" x="764" y="389" text-anchor="middle">予備の車載画面</text><text class="ts" x="764" y="406" text-anchor="middle">EcoLoggerアプリ（Android）</text>
+<text class="th" x="764" y="389" text-anchor="middle">EcoLogger DASH</text><text class="ts" x="764" y="406" text-anchor="middle">Androidアプリ（サーキットの面＝本体のDASH）</text>
 <text class="ts" x="604" y="446">下の2つは車の中のWi-Fiで本体とつながる</text>
 <path class="ln" d="M400 268 L400 114" marker-end="url(#dm)"/>
 <line class="ln" x1="812" y1="188" x2="812" y2="266" marker-end="url(#dm)"/>
@@ -431,7 +431,8 @@ footer { font-size: 13px; color: var(--muted); }
   <ul>
     <li>受け口の<span class="mono">ecorun-logger-server</span>はチーム（Maruo.Sさん）が作ったサーバーで、Dockerで動かしています。届いた値を部屋（車）ごとのファイルに書き、<span class="mono">live_bridge.py</span>がそれを追いかけて、保存（VictoriaMetrics）と、地図・周回表へのなめらかな配信をします。</li>
     <li>PCからの命令（周回数の直し・記録の開始など）は、自宅のサーバーを通って同じLTEの道でロガーへ届きます。命令には合言葉の署名を付け、ロガーは決まった命令しか受け付けません。</li>
-    <li>回収・設定の道具はデスクトップの「EcoLogger Ver.2」（操作メニュー）からボタンで開けます。本体へはUSBのadbか、スマホのテザリング経由のsshでつなぎます。</li>
+    <li>使う人から見えるアプリは4つです（2026-12-03）：PCはデスクトップの<b>EcoLogger</b>（いまの様子・回収・ピットの画面・設定）と<b>EcoLogger Analysis</b>（走行を見る・線を直す）、スマホは<b>EcoLogger 操作</b>（ホーム画面に置くページ）と<b>EcoLogger DASH</b>（車の中の画面）。本体とつなぐのはPCのEcoLogger（USBのadbか、スマホのテザリング経由のssh）とスマホのEcoLogger 操作（LTE）だけです。</li>
+    <li>保存してあるコースの線は自宅のサーバーの1か所に置き、PCのファイルはEcoLoggerが合わせる写しです。いま効いている線は本体の中の1本で、ピットの地図・周回表にも出ます。</li>
   </ul>
 </section>
 
@@ -450,11 +451,11 @@ footer { font-size: 13px; color: var(--muted); }
       <tr><td>UNO QのLinux</td><td>見守り役3つ</td><td>STM32との通信を戻す・突然の電源断の記録・Wi-Fiなどの設定をする小さな係</td><td><code>EcoCapture-Web/</code>・<code>RaceCapture-UNOQ/</code></td></tr>
       <tr><td>UNO QのLinux</td><td>RaceCapture公式アプリ（控え。外す予定）</td><td>もとのRaceCaptureの画面。値は<code>rcp_bridge.py</code>が渡す。2026-11-13に外すと決めた（本体から取り除くのは、展示のあと）</td><td><code>RaceCapture-UNOQ/</code></td></tr>
       <tr><td>自宅のサーバー</td><td>ecorun-logger-server</td><td>ロガーからの値を受けて保存する（チームのサーバー）</td><td>チームのリポジトリ</td></tr>
-      <tr><td>自宅のサーバー</td><td>ブリッジ・VictoriaMetrics・Grafana</td><td>値の保存と、ピット用の表紙（スマホで開く入口。いまの要点・行き先・LTEの命令）・グラフ・地図・周回表・時計</td><td><code>tools/home_telemetry/</code></td></tr>
-      <tr><td>PC</td><td>EcoLoggerアプリ（新しい入口。2026-11-13から、作りかけ）</td><td>「いまの様子」（記録・測位・SD・録画・LTEを○×と直し方で出す。ロガーが無くても開き、つなぐと自分で切り替わる）・操作（ラップのリセット、LTEの命令、合言葉の準備とスマホへ渡すQR）・回収</td><td><code>tools/video_collect/EcoLogger-App.cmd</code></td></tr>
-      <tr><td>PC</td><td>操作メニューと道具（今までの入口。新しいアプリへ順に移す）</td><td>本体の状態を見る・回収・焼き込みの設定・大会の準備・LTEで命令。車とコースの設定のファイルは<code>tools/setups/</code></td><td><code>tools/</code>の下</td></tr>
+      <tr><td>自宅のサーバー</td><td>ブリッジ・VictoriaMetrics・Grafana</td><td>値の保存と、スマホの操作アプリ<b>EcoLogger 操作</b>（いまの要点・LTEの操作・線を作る・直す）・保存してある線の置き場・グラフ・地図・周回表・時計</td><td><code>tools/home_telemetry/</code></td></tr>
+      <tr><td>PC</td><td>EcoLogger（デスクトップのアイコン、専用の窓）</td><td>「いまの様子」（記録・測位・SD・録画・LTEを○×と直し方で出す・コースを替える・ラップを0周に戻す・スマホで直した線を本体へ入れる）・「回収」・「ピットの画面」（自宅のサーバーの画面を開く）・「設定」（焼き込み・道具）。操作メニューは2026-12-03にやめた</td><td><code>tools/video_collect/</code></td></tr>
+      <tr><td>PC</td><td>EcoLogger Analysis（デスクトップのアイコン、専用の窓）</td><td>回収した走行を見る（周の重ね合わせ・タイムの差・動画）、コースと線を作る・直す、「本体へ入れる」（EcoLoggerに頼む）</td><td>別のリポジトリ（MIT）</td></tr>
       <tr><td>PC</td><td>解析・1周の動画</td><td>周・セクター・油温油圧・タイヤの滑りなどのレポート、風切りを下げた1周の動画</td><td><code>tools/race_analysis/</code>・<code>tools/lap_video/</code></td></tr>
-      <tr><td>スマホ</td><td>EcoLoggerアプリ</td><td>予備の車載画面（DASHが映らないとき用）</td><td><code>android-logger/</code></td></tr>
+      <tr><td>スマホ</td><td>EcoLogger DASH</td><td>車の中の画面：エコランの面と、本体のDASHと同じ画面のサーキットの面（モニターが無い車・予備）</td><td><code>android-logger/</code></td></tr>
     </tbody>
   </table>
   </div>

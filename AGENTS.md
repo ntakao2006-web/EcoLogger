@@ -9,7 +9,7 @@ Codexなど、Claude以外のエージェントでこのリポジトリを触る
 2. `ARCHITECTURE.md`：冒頭の「いまの姿」、4章（現在地）、5章冒頭（作業の系統の一覧）、8章（更新の決まり）
 3. `PRINCIPLES.md`：方針書（いちばん上流）。作る理由・費用の数え方・優先の順・品質と完成の基準。`SPEC.md`とぶつかったらこちらが先
 4. `SPEC.md`：Ver.2が誰に何をできるようにするか。道具や画面を足す・直す・やめるときは、まずここの要求に当てはめる
-5. 資料を探すときは`docs/README.md`、道具を探すときは`tools/README.md`
+5. 資料を探すときは`docs/README.md`、道具を探すときは`tools/README.md`（冒頭に、使う人から見える4つのアプリ：EcoLogger・EcoLogger Analysis・EcoLogger DASH・EcoLogger 操作）
 
 ## 守ること（`CLAUDE.md`から、とくに大事なもの）
 

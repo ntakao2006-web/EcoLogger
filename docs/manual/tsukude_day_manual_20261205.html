@@ -6,11 +6,15 @@
 <title>作手当日手順書</title>
 <!-- TS-5-1 当日用A4手順書（2026-11-19 下書き）。ひな形 docs/manual/day_manual_template.html を写して作手用にした。
      ブラウザで開いて A4・縦・余白「なし」または「最小」で印刷する。下線の空欄は当日までに手で書き込む
-     （ピットのページのアドレス・電話番号はこのファイルに入れず、紙にだけ書く）。
+     （電話番号はこのファイルに入れず、紙にだけ書く）。
      ひな形はPCの新しいアプリ・ピットの表紙（SP-3・SP-6）がそろった姿で書いてあるが、作手の時点で本体と自宅のサーバーに
      入っていないものは書かず、今ある道具（回収アプリ Collect-Video.cmd・ピットのGrafana）で書いた。
      12/4の通し確認のあとに仕上げる：その日の予定（1枠は20分ほど、11/21ユーザー。枠の数と時刻は未）、ピットのページの見方（ライブ表示は使う・運転は1人、11/20ユーザー。TS-5-2）、本体の更新を入れたか（TS-2-2）。
-     線は tools/setups/courses/tsukude.json、警告のしきい値は tools/setups/vehicles/ncec.json の dash から写した。 -->
+     線は tools/setups/courses/tsukude.json、警告のしきい値は tools/setups/vehicles/ncec.json の dash から写した。
+     2026-12-03（SP-14-9）：アプリの名前を4つ（PC：EcoLogger・EcoLogger Analysis、スマホ：EcoLogger DASH・EcoLogger 操作）にそろえ、
+     3章の線の直し方を tsukude.json の手直し＋setups_apply.py から、スマホの「EcoLogger 操作」の「線を作る・直す」
+     （届かないときはPCのEcoLoggerの「スマホで直した線があります」）に書き直した（SPEC.md 7-7・7-8、SP-14-7）。
+     自宅のサーバーのアドレスは書かない（PCはEcoLoggerの「ピットの画面」、スマホはEcoLogger 操作から開く）。 -->
 <style>
   :root { --ink: #1a1a1a; --sub: #555; --line: #999; --accent: #b5453f; --warn: #b5453f; --bg: #fff; --box: #f8f1f0; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #e8e8e8; --sub: #aaa; --line: #666; --accent: #f08a84; --warn: #f08a84; --bg: #161616; --box: #2b2221; } }
@@ -47,7 +51,7 @@
   <h1>オートランド作手 走行会 当日手順書（ロガー・車載画面・回収）</h1>
   <span>2026-12-05 NCEC ／ <b>タイムは公式の計測が正</b>。ロガーは止まっても走ってよい</span>
 </header>
-<p class="draft">下書き（2026-11-19）。12/4の通し確認のあとに仕上げる：その日の予定、ピットのページの見方（ライブ表示は使う）、本体の更新を入れたか。</p>
+<p class="draft">下書き（2026-11-19。12/3にアプリの名前と線の直し方を書き直した）。12/4の通し確認のあとに仕上げる：その日の予定、ピットのページの見方（ライブ表示は使う）、本体の更新を入れたか。</p>
 <div class="cols">
 
 <section>
@@ -57,9 +61,9 @@
     <tr><td>ロガー Ver.2（UNO Q）</td><td>走行記録（本体＋シールドのSD）、ピットへLTE送信、前方の映像に計器を焼き込んで本体へ録画</td></tr>
     <tr><td>車載画面（モニター HD7H）</td><td>水温・油温・回転数、今の周・前の周・ベストとの差、警告</td></tr>
     <tr><td>Defiの3連メーター</td><td><b>油温・油圧はこちらが正</b>（車載画面の油温は記録とピット用）</td></tr>
-    <tr><td>PC（パドック）</td><td>回収アプリ（デスクトップの「EcoLogger Ver.2」→回収、または <b>Collect-Video.cmd</b>）</td></tr>
+    <tr><td>スマホ</td><td><b>EcoLogger 操作</b>（ホーム画面のページ）：周回表・地図、ラップを0周に戻す・<b>線を直す</b>（合言葉を入れたスマホ）</td></tr>
+    <tr><td>PC（パドック）</td><td><b>EcoLogger</b>：いまの様子・<b>回収</b>。<b>EcoLogger Analysis</b>：走行を見る</td></tr>
   </table>
-  <div>ピットのページ（使うとき）：<span class="fill wide"></span></div>
   <div>ロガー担当：<span class="fill"></span> ☎ <span class="fill"></span></div>
   <div>走行枠：<span class="fill wide"></span></div>
 </section>
@@ -94,8 +98,8 @@
     <li><b>公式の線を探す</b>：路面の白線・チェッカー、ビーコンの箱、路面の継ぎ目、電光掲示板。スタッフに<b>「タイムはどこで切っていますか」</b>。</li>
     <li><b>写真</b>（構造物が一緒に写るように）と<b>構造物からの距離</b>（歩幅でよい）。Googleマップで線を長押しした座標がいちばん確か。<br>
       構造物から <b>北・南</b> <span class="fill"></span> m　座標 <span class="fill"></span></li>
-    <li><b>数m以内なら直さない</b>。ずれていたら <code>tsukude.json</code> の<b>緯度・経度だけ</b>直す（南へ10m＝緯度−0.0000899・経度−0.0000080）。<span class="warn">向き・幅・pit_offset_mは変えず、真ん中はコースの幅の真ん中</span>。</li>
-    <li>USBかテザリングでつなぎ <code>setups_apply.py --course tsukude</code>（確かめ）→ <code>--apply</code> →<b>「ラップを0周に戻す」</b>。<span class="warn">コースウォーク画面の「ここをコントロールにする」は使わない</span>（車の位置が真ん中になる）。</li>
+    <li><b>数m以内なら直さない</b>。ずれていたら、スマホの<b>EcoLogger 操作</b>→<b>「線を作る・直す…」</b>。写真の上で<b>「前へ1m」「後ろへ1m」</b>か青い丸（真ん中）で公式の線に重ねる。<span class="warn">白い丸（向き・幅）は触らない</span>。</li>
+    <li><b>「本体へ入れる（LTE）…」</b>→4桁 →「本体へ入れました」→<b>「ラップを0周に戻す」</b>。「線は保存しました」で止まったら、PCの<b>EcoLogger</b>をUSBかテザリングでつなぎ<b>「スマホで直した線があります → 本体へ入れる」</b>。<span class="warn">コースウォーク画面の「ここをコントロールにする」は使わない</span>。</li>
     <li>数周で車載画面の<b>周が増え、前の周のタイムが出る</b>（約30〜40秒）。出なければ7章。ピットの周の見分けは仮の値なので、<span class="who">走ったあとに記録で合わせ直す。</span></li>
   </ol>
 </section>
@@ -123,7 +127,7 @@
   <ol>
     <li>スイッチを切る。記録・録画は電源OFFで閉じる（最後の約1秒が欠けるだけ）。<span class="warn">車を離れるときは必ず切る</span>（常時電源から取っているので、キーを切ってもロガーは止まらない。切り忘れるとバッテリーが減る）。</li>
     <li><span class="who">（1日の最後・PC）</span>ロガーの<b>電源を完全に切ってから</b>ドックを外し、本体をPCと<b>USBで直結</b>（PCから給電されて起動する）。</li>
-    <li>回収アプリを開き、本体が見えたら<b>「回収する」</b>。結果の「取れたもの／取れなかったもの／次にすること」を読む。</li>
+    <li>デスクトップの<b>EcoLogger</b>を開き、上の帯が「つながりました：USB」になったら、「回収」の段の<b>「回収する」</b>。結果の「取れたもの／取れなかったもの／次にすること」を読む。</li>
     <li>シールドのSD：USBを抜いて電源を切り、SDを抜いてPCのカードリーダーへ → もう一度「回収する」。</li>
     <li>回収しても本体からは消えない。</li>
   </ol>
@@ -139,7 +143,7 @@
     <tr><td>水温・回転数が No data</td><td>エンジンが掛かっているか。OBD2のタップが外れていないか</td></tr>
     <tr><td>油温が No data</td><td>基板・配線。<b>Defiのメーターで見て走ってよい</b></td></tr>
     <tr><td>周が増えない・前の周が出ない</td><td>タイムは公式が正。ピットでロガー担当へ（線の位置・向き）</td></tr>
-    <tr><td>ピットのページに出ない</td><td>記録には影響しない。測位待ち・電波。起動から最初の送信まで約2分</td></tr>
+    <tr><td>EcoLogger 操作・ピットのページに出ない</td><td>記録には影響しない。測位待ち・電波。起動から最初の送信まで約2分</td></tr>
     <tr><td>回収で本体の分が取れない</td><td>結果の「次にすること」。<b>電源が入ったままドック⇔PCを差し替えない</b>（電源を完全に切ってから）</td></tr>
   </table>
   <p class="who">それでも分からないとき：<code>docs/manual/ecologger_troubleshooting.html</code>（ロガー担当向け）。</p>
