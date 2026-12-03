@@ -56,5 +56,22 @@ class PutAwayOldTest(unittest.TestCase):
             self.assertIsNone(desktop_icons.put_away_old(desk, keep))   # 無ければ何もしない
 
 
+
+
+class LauncherTest(unittest.TestCase):
+    """解析アプリがEcoLoggerを起こすときの起こし方（SP-14-4）"""
+
+    def test_remember_launcher(self):
+        import json
+        import tempfile
+        import ecologger_window
+        with tempfile.TemporaryDirectory() as tmp:
+            where = Path(tmp) / '.ecologger' / 'ecologger_app.json'
+            ecologger_window.remember_launcher(where)
+            d = json.loads(where.read_text(encoding='utf-8'))
+        self.assertTrue(d['argv'][1].endswith('ecologger_window.py'))
+        self.assertTrue(Path(d['argv'][0]).is_file())
+
+
 if __name__ == '__main__':
     unittest.main()

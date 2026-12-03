@@ -145,5 +145,19 @@ class OpenRunTest(unittest.TestCase):
             ao.run_export([sys.executable, '-c', 'import sys; print("だめ"); sys.exit(2)'])
 
 
+
+
+class OpenAppTest(unittest.TestCase):
+    """走行を渡さずに解析アプリを開く（「いまの様子」の「線を直す」。SP-14-4）"""
+
+    def test_open_app(self):
+        with self.assertRaises(RuntimeError):
+            with mock.patch.object(ao, 'find_app', return_value=None):
+                ao.open_app()
+        with mock.patch.object(ao, 'tell_courses_dir'), mock.patch.object(ao.subprocess, 'Popen') as popen:
+            ao.open_app((['app.exe'], 'c:/x', 'test'))
+        self.assertEqual(popen.call_args[0][0], ['app.exe'])     # 走行は渡さない（開いていれば前に出すだけ）
+
+
 if __name__ == '__main__':
     unittest.main()

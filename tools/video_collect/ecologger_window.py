@@ -27,6 +27,7 @@ TITLE = 'EcoLogger'
 PORT = 8791
 STORAGE = Path.home() / '.ecologger' / 'webview'     # 窓（WebView2）の作業場所。%LOCALAPPDATA% は使わない（CLAUDE.md）
 LOCK = Path.home() / '.ecologger' / 'window.json'    # 開いている窓のプロセスの番号
+LAUNCHER = Path.home() / '.ecologger' / 'ecologger_app.json'   # 起こし方（解析アプリが使う。SP-14-4）
 WEBVIEW2_KEYS = ('{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', '{2CD8A007-E189-409D-A2C8-9AF4EF3C72AA}',
                  '{0D50BFEC-CD6A-4F9A-964C-C7416E3ACB10}', '{65C35B14-6C1D-4122-AC46-7148CC9D6497}')
 
@@ -99,7 +100,21 @@ def open_old_way(tab):
                      env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
 
 
+def remember_launcher(where=LAUNCHER):
+    """解析アプリがEcoLoggerを起こすときの起こし方を書いておく（SP-14-4。解析アプリの logger.py が読む）"""
+    py = Path(sys.executable)
+    if py.name.lower() == 'python.exe' and py.with_name('pythonw.exe').is_file():
+        py = py.with_name('pythonw.exe')
+    try:
+        where.parent.mkdir(parents=True, exist_ok=True)
+        where.write_text(json.dumps({'argv': [str(py), str(HERE / 'ecologger_window.py')], 'cwd': str(HERE)}, ensure_ascii=False),
+                         encoding='utf-8')
+    except OSError:
+        pass
+
+
 def main(argv=None):
+    remember_launcher()
     tab = (argv or sys.argv[1:] or ['now'])[0].lstrip('-') or 'now'
     tab = {'lines': 'now', 'runs': 'collect'}.get(tab, tab)   # 2026-12-03 に畳んだ段（SP-14-2）
     if tab not in ('now', 'collect', 'pit', 'settings'):
