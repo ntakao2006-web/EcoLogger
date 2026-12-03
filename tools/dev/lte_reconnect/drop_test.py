@@ -23,7 +23,8 @@ def get(path):
 
 
 def post(path):
-    req = urllib.request.Request(BASE + path, data=b'', method='POST')
+    # EcoCapture takes operations only with this header (server.py, against other sites' pages).
+    req = urllib.request.Request(BASE + path, data=b'', method='POST', headers={'X-EcoCapture': '1'})
     return json.load(urllib.request.urlopen(req, timeout=5))
 
 

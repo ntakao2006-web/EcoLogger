@@ -44,7 +44,6 @@ LTE_WRITE_BURST=4
 WARM_MAX_S=15
 REOPEN_SYNC_S=8      # a send cut off after '>' keeps the modem taking data for up to 5 s (CASEND)
 REOPEN_ATTACH_S=20   # still registered? (AT+CGATT?) otherwise the full start
-REOPEN_PDP_S=20
 
 def config_key(config):
     # Which bearer settings the warm modem was set up with (not kept in clear text).
@@ -165,7 +164,7 @@ class SIM7070:
                     reason=str(exc) if str(exc) in ('Modem rejected operation','Modem response timeout',
                         'Network registration timeout','PDP activation timeout','Socket open failed',
                         'Socket open response timeout','Cellular connection closed','LTE receive overflow',
-                        'LTE UART transmit rejected','Modem was switched off') else type(exc).__name__
+                        'LTE UART transmit rejected','Modem was switched off','PDP lost') else type(exc).__name__
                     self.reopen={**(self.reopen or {}),'reopen':False,'fallback':reason,'failed_in':self.phase}
             else:self.reopen={'reopen':False,'fallback':'stale' if warm.get('key')==config_key(config) else 'settings changed'}
             # The modem is still on (P1 does nothing then): switch it off so the full start begins clean.
@@ -263,8 +262,10 @@ class SIM7070:
                 if time.monotonic()>until:raise TimeoutError('Network registration timeout')
                 await asyncio.sleep(1)
             if not await self.pdp_active():
-                self.reopen['pdp']='reactivated'
-                await self.activate_pdp(REOPEN_PDP_S)
+                # The data bearer itself went (+APP PDP: 0,DEACTIVE). On the road (2026-12-03, 150 km/h)
+                # activating it again on the registered modem did not come back in 20 s, while the full
+                # start had it in under 2 s after a fresh registration: go straight to the full start.
+                self.reopen['pdp']='lost';raise OSError('PDP lost')
             self.buffer.clear()
         finally:self.quiet=False
         await self.read_radio()
