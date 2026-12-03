@@ -274,7 +274,7 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
 
     <div class="panel">
       <h2>回収した走行</h2>
-      <div class="sub">ロガーの電源を入れてから切るまでが1本です。走った日ごとに並べ、同じ時刻の動画を結んであります（ファイルは動かしていません）。</div>
+      <div class="sub">ロガーの電源を入れてから切るまでが1本です。走った日ごとに並べ、同じ時刻の動画を結んであります（ファイルは動かしていません）。走行を見るのはEcoLogger Analysisです（「ロガーの走行」から選べます。最近の走行は、回収のあと解析用に書き出してあります）。</div>
       <div id="runs-note" class="sub" style="margin-top:6px"></div>
       <div id="ecorun-box"></div>
       <div id="runs-list" style="margin-top:8px"></div>
@@ -488,11 +488,11 @@ function runRow(r, root, courses) {
   return `<tr><td>${hhmm(r.start)}〜${hhmm(r.end)}${r.clock === 'host' ? ' <span class="sub" title="測位していない走行なので、本体の時計のままです。本体の時計は、合うまでずれていることがあります">（時刻は本体の時計）</span>' : ''}</td><td>${mins(r.minutes)}</td><td>${esc((courses && courses[r.course]) || r.course || '—')}</td>
     <td>${r.laps == null ? '—' : r.laps + ' 周'}</td>
     <td>${chip(VIDEO[r.video][0], VIDEO[r.video][1])}${r.video === 'part' ? ` <span class="sub">${mins(r.video_minutes)}ぶん。無い所：${esc(gaps || '短い切れ目だけ')}</span>` : ''}</td>
-    <td><button data-laps="${esc(r.id)}" ${r.laps ? '' : 'title="この走行は周を数えていません"'}>周を見る</button>${r.laps ? ` <button data-report="${esc(r.id)}">レポートの下書き</button>` : ''} <button data-open="${esc(folder)}">走行記録</button>${vfolder ? ` <button data-open="${esc(vfolder)}">動画</button>` : ''}
-      <button data-ana="${esc(r.id)}" title="この走行を解析アプリで開きます（初めは書き出しに数十秒。2回目からはすぐ開きます）">解析で開く</button>${r.video !== 'none' ? ` <button data-ana="${esc(r.id)}" data-anav="1" data-mb="${Math.round((r.video_minutes || 0) * 76)}" title="動画も入れて解析アプリで開きます。動画を写すので、走行の長さぶんの場所と時間がかかります">＋動画（約${videoSize(r.video_minutes)}）</button>` : ''}</td></tr>
+    <td><button data-ana="${esc(r.id)}" title="この走行をEcoLogger Analysisで開きます（書き出していなければ数十秒）">解析で見る</button>${r.video !== 'none' ? ` <button data-ana="${esc(r.id)}" data-anav="1" data-mb="${Math.round((r.video_minutes || 0) * 76)}" title="動画も入れて解析アプリで開きます。動画を写すので、走行の長さぶんの場所と時間がかかります">＋動画（約${videoSize(r.video_minutes)}）</button>` : ''}${runsMore ? `
+      <button data-laps="${esc(r.id)}" ${r.laps ? '' : 'title="この走行は周を数えていません"'}>周の表</button>${r.laps ? ` <button data-report="${esc(r.id)}">レポートの下書き</button>` : ''} <button data-open="${esc(folder)}">走行記録</button>${vfolder ? ` <button data-open="${esc(vfolder)}">動画</button>` : ''}` : ''}</td></tr>
     <tr class="lapsrow" data-for="${esc(r.id)}" ${openLaps === r.id ? '' : 'hidden'}><td colspan="6" style="white-space:normal">${openLaps === r.id ? lapsHtml : ''}</td></tr>`;
 }
-let runsShort = true, openLaps = null, lapsHtml = '';
+let runsShort = true, runsMore = false, openLaps = null, lapsHtml = '';   // runsMore：前の道具（周の表・周の動画を残す・レポートの下書き・フォルダー）も出す
 const videoSize = m => { const mb = (m || 0) * 76; return mb >= 1000 ? `${(mb / 1000).toFixed(1)}GB` : `${Math.max(1, Math.round(mb / 10) * 10)}MB`; };   // 焼き込み動画は1分で約76MB
 // 解析で開く：走行を ecorun に書き出して（書き出し済みなら飛ばす）、解析アプリ（別のアプリ）で開く。様子は /api/state の ecorun で見る
 let ecorunShown = 0;
@@ -592,10 +592,12 @@ async function loadRuns() {
   const all = d.runs, shown = runsShort ? all.filter(r => r.minutes >= 3) : all, days = [...new Set(shown.map(r => r.day))];
   $('runs-note').innerHTML = all.length ? `${all.length} 本・${new Set(all.map(r => r.day)).size} 日ぶん。` +
     (all.length !== shown.length || !runsShort ? `<label style="margin-left:8px"><input type="checkbox" id="runs-short" ${runsShort ? 'checked' : ''}> 3分より短いものを隠す（${all.filter(r => r.minutes < 3).length} 本）</label>` : '') +
-    ' 動画が「一部」「なし」なのは、録画していなかった・まだ回収していない・本体で入れ替わって消えた、のどれかです（どれかの見分けは、まだ出していません）。' : 'まだ回収した走行がありません。「回収」の段で回収すると、ここに並びます。';
+    ' 動画が「一部」「なし」なのは、録画していなかった・まだ回収していない・本体で入れ替わって消えた、のどれかです。' +
+    `<label style="margin-left:8px" title="周の表・周の動画を残す（公開用も）・レポートの下書き・フォルダーを開く。ふだんはAnalysisで見ます"><input type="checkbox" id="runs-more" ${runsMore ? 'checked' : ''}> 周の動画を残す・レポートの下書きなども出す</label>` : 'まだ回収した走行がありません。上の「回収する」で回収すると、ここに並びます。';
   $('runs-list').innerHTML = days.map(day => `<h3 style="font-size:15px;margin:14px 0 4px">${day.replace(/-/g, '/')}</h3><div class="scroll"><table>
     <tr><th>時刻</th><th>長さ</th><th>コース</th><th>周回</th><th>動画</th><th>開く</th></tr>${shown.filter(r => r.day === day).map(r => runRow(r, d.root, d.courses)).join('')}</table></div>`).join('');
   const box = $('runs-short'); if (box) box.onchange = () => { runsShort = box.checked; loadRuns(); };
+  const more = $('runs-more'); if (more) more.onchange = () => { runsMore = more.checked; if (!runsMore) { openLaps = null; lapsHtml = ''; } loadRuns(); };
 }
 setInterval(() => { if (!$('tab-collect').hidden && !openLaps) loadRuns(); }, 30000);   // 周の表・動画を開いている間は描き直さない
 

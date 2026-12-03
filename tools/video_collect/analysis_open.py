@@ -173,11 +173,8 @@ def open_app(app=None):
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def open_run(drive_logs, run, video, on_line=None, app=None, python=None):
-    """走行を書き出して（要るときだけ）解析アプリで開く。{out, exported, sd, app, where}"""
-    app = app or find_app()
-    if not app:
-        raise RuntimeError(NOT_FOUND)
+def export(drive_logs, run, video, on_line=None, python=None):
+    """走行を ecorun に書き出す（書き出しが新しければ飛ばす）。(書き出した所, 書き出したか)。できなければ RuntimeError"""
     csv = log_path(drive_logs, run)
     if not csv.is_file():
         raise RuntimeError(f'走行記録が無い：{run["log"]}')
@@ -198,8 +195,67 @@ def open_run(drive_logs, run, video, on_line=None, app=None, python=None):
                 on_line('SDを読むところで止まったので、本体の記録の測位で書き出し直します')
             run_export(export_argv(csv, out, video, (), python), on_line)
         exported = True
+    return out, exported
+
+
+def open_run(drive_logs, run, video, on_line=None, app=None, python=None):
+    """走行を書き出して（要るときだけ）解析アプリで開く。{out, exported, sd, app, where}"""
+    app = app or find_app()
+    if not app:
+        raise RuntimeError(NOT_FOUND)
+    out, exported = export(drive_logs, run, video, on_line, python)
     launch(app, out)
     return {'out': str(out), 'exported': exported, 'gnss': gnss_source(out), 'where': app[2]}
+
+
+AUTO_DAYS = 7          # 回収のあと自動で書き出すのは、終わってからこの日数までの走行（古い走行をまとめて書き出さない）
+AUTO_MIN_MINUTES = 3   # これより短い走行（車庫で電源を入れただけ等）は書き出さない
+
+
+def auto_targets(drive_logs, runs, now=None, days=AUTO_DAYS):
+    """回収のあと自動で書き出す走行（動画なし）：最近で、まだ書き出していないか、書き出しが古いもの"""
+    import time
+    now = time.time() if now is None else now
+    out = []
+    for run in runs:
+        if run.get('end', 0) < now - days * 86400 or (run.get('minutes') or 0) < AUTO_MIN_MINUTES:
+            continue
+        csv = log_path(drive_logs, run)
+        if csv.is_file() and not is_fresh(session_dir(drive_logs, run, False), csv):
+            out.append(run)
+    return out
+
+
+def run_entry(drive_logs, run, names=None):
+    """解析アプリの「ロガーの走行」に出す1行（~/.ecologger/logger_runs.json。SP-14-5）"""
+    csv = log_path(drive_logs, run)
+    done = {}
+    for video in (False, True):
+        out = session_dir(drive_logs, run, video)
+        done[video] = str(out) if csv.is_file() and is_fresh(out, csv) else None
+    return {'id': run['id'], 'day': run.get('day'), 'start': run.get('start'), 'end': run.get('end'), 'minutes': run.get('minutes'),
+            'laps': run.get('laps'), 'course': run.get('course'), 'course_name': (names or {}).get(run.get('course')) or run.get('course'),
+            'video': run.get('video'), 'video_minutes': run.get('video_minutes'), 'ecorun': done[False], 'ecorun_video': done[True]}
+
+
+RUNS_FILE = Path.home() / '.ecologger' / 'logger_runs.json'
+
+
+def write_runs(drive_logs, runs, names=None, where=None):
+    """回収した走行の一覧を、解析アプリが読む所へ書く（中身が同じなら書かない）"""
+    import json
+    where = Path(where or RUNS_FILE)
+    data = {'format': 1, 'root': str(drive_logs), 'runs': [run_entry(drive_logs, r, names) for r in runs]}
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    try:
+        if where.is_file() and where.read_text(encoding='utf-8') == text:
+            return
+        where.parent.mkdir(parents=True, exist_ok=True)
+        tmp = where.with_suffix('.tmp')
+        tmp.write_text(text, encoding='utf-8')
+        tmp.replace(where)
+    except OSError:
+        pass
 
 
 def gnss_source(out):

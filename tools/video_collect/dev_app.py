@@ -125,6 +125,7 @@ def main():
         return None, notes + [unoq_link.Note('テザリング', False, 'ssh unoq でつながりません', 'PCと本体が同じテザリング（Pixel）にいるか、本体の電源を確かめる')]
 
     app = video_collect.App(video_collect.PcStore(args.dir / 'v2_video'), None)
+    app.runs_file = args.dir / 'logger_runs.json'   # 解析アプリの「ロガーの走行」が読む一覧（本物の ~/.ecologger には書かない）
     app.refresh = lambda: None                       # 回収の段は本体を読まない
     unoq_link.usb_ready = lambda: flag('usb')
     app.watcher = now_status.Watcher(app, survey=survey)

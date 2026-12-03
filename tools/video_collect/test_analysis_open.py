@@ -120,6 +120,26 @@ class OpenRunTest(unittest.TestCase):
             self.assertTrue(v['out'].endswith('20261108_1303_video.ecorun'))
             self.assertIn('--video', calls[-1])
 
+    def test_auto_targets_and_runs_file(self):
+        """回収のあと自動で書き出す走行と、解析アプリの「ロガーの走行」が読む一覧（SP-14-5）"""
+        now = time.time()
+        run = {**self.run, 'end': now - 3600, 'minutes': 20, 'day': '2026-11-08', 'course': 'sugo', 'laps': 9, 'video': 'all'}
+        old = {**run, 'id': 'old', 'end': now - 30 * 86400}
+        short = {**run, 'id': 'short', 'minutes': 1}
+        self.assertEqual([r['id'] for r in ao.auto_targets(self.logs, [run, old, short], now)], [run['id']])
+        where = Path(self.tmp.name) / 'home' / 'logger_runs.json'
+        ao.write_runs(self.logs, [run], {'sugo': 'SUGO'}, where)
+        d = json.loads(where.read_text(encoding='utf-8'))
+        self.assertEqual(d['runs'][0]['course_name'], 'SUGO')
+        self.assertIsNone(d['runs'][0]['ecorun'])
+        calls = []
+        with mock.patch.object(ao, 'run_export', self.fake_export(calls)):
+            out, exported = ao.export(self.logs, run, False)
+        self.assertTrue(exported)
+        self.assertEqual(ao.auto_targets(self.logs, [run], now), [])        # 書き出したら、もう選ばない
+        ao.write_runs(self.logs, [run], {}, where)
+        self.assertEqual(json.loads(where.read_text(encoding='utf-8'))['runs'][0]['ecorun'], str(out))
+
     def test_retry_without_sd(self):
         calls = []
         with mock.patch.object(ao, 'run_export', self.fake_export(calls, fail_with_sd=True)), \
