@@ -11,14 +11,22 @@
   speed(telemetry)        本体の /api/telemetry から車速（km/h。分からなければ None）
   device_view(...)        見張り（now_status.py）が読んだ値から、この段に出す「本体のいま」を作る
   view(app)               画面へ渡すまとめ（/api/state の course）
+  save_plan(line, id, name)  引いた線をPCのコースの設定（tools/setups/courses/<id>.json）に残すと変わる所（書かない）
+  save(line, id, name)    残す（2026-12-03、ユーザー「本体にも入れる・設定にも残す」）。前のファイルは
+                          %USERPROFILE%\\.ecologger\\course-backups\\ に控える。変えるのは線（場所・向き・幅・スタート・ゴール・
+                          セクター）だけで、1周の最短・ピットの値・車載画面の値・確認の速さは今のファイルのまま。
+                          ここだけが tools/setups/courses/ を書き換える（このリポジトリは公開なので、サーキットの線だけを残す）
 
 線の形：コントロールラインは line の直下（lat・lon・bearing・width_m）、start・goal は線1本か None、sectors は線の並び。
 本体は線を「矢印の向きに横切ったときだけ」数える（lap.py の crossing_point）。両方向で数える仕組みは本体に無いので、
 画面にも「両方向」は出していない。
 """
+import copy
+import json
 import math
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -39,6 +47,10 @@ SAME_PLACE_M = 0.005        # これより近ければ「場所は同じ」
 M_PER_DEG = 111320.0
 COURSES_KEEP_S = 5
 _courses = (0.0, [])
+BACKUPS = Path.home() / '.ecologger' / 'course-backups'   # PCのコースの設定を書き換える前の控え
+SAVE_GATE_KEYS = ('lat', 'lon', 'bearing', 'width_m', 'start', 'goal', 'sectors')   # 設定に残すときに書き換える所（線だけ）
+NEW_COURSE_LINE = {'min_lap_s': 20.0, 'max_lap_s': 3600.0, 'total_laps': None, 'time_limit_s': None, 'margin_s': None,
+                   'pit_offset_m': None, 'pit_max_kmh': None}
 
 
 def setups():
@@ -267,6 +279,97 @@ def racing_kmh(*course_ids):
         if c:
             return c['racing_speed_kmh'], f"コースの設定「{name}」のレーシングスピード {c['racing_speed_kmh']:g} km/h"
     return DEFAULT_RACING_KMH, f'コースの設定が分からないので、{DEFAULT_RACING_KMH} km/h を目安にしています'
+
+
+# ---------------------------------------------------------------- PCのコースの設定に残す
+def gates_only(line):
+    """線（場所・向き・幅・スタート・ゴール・セクター）だけの形。比べるときに「線のほかの値」を混ぜない"""
+    return {'enabled': True, **{key: line.get(key) for key in SAVE_GATE_KEYS}}
+
+
+def save_plan(line, course_id, name=None):
+    """引いた線を PCのコースの設定 <course_id>.json に残すと、どうなるか（書かない）。
+    おかしければ {'problems': [...]}。そうでなければ
+    {'id', 'name', 'new'（ファイルを新しく作る）, 'same'（もう同じ）, 'changes', 'notes', 'data'（書く中身）}"""
+    s = setups()
+    course_id = str(course_id or '').strip()
+    if not s.NAME.match(course_id):
+        return {'problems': ['設定の名前は、英小文字・数字・_・- で32文字までにしてください（例：tsukude・fuji）。LTEで「名前だけ送る」ときに使います']}
+    try:
+        line = clean(line)
+    except ValueError as exc:
+        return {'problems': [str(exc)]}
+    bad = problems(line)
+    for label, gate in [('コントロールライン', line)] + [(n, g) for n, g in gates(line)[1:] if g]:
+        if isinstance(gate, dict) and gate.get('bearing') is None:   # 本体は通ったときに覚えられるが、設定のファイルには向きが要る
+            bad.append(f'{label}：PCの設定に残すには、進む向きが要ります（矢印の向きを決めてから保存してください）')
+    if bad:
+        return {'problems': bad}
+    path = s.KINDS['course'] / f'{course_id}.json'
+    want = gates_only(line)
+    stamp = f'{datetime.now():%Y-%m-%d}'
+    if path.is_file():
+        try:
+            data = s.load('course', course_id)
+        except s.SetupError as exc:
+            return {'problems': [f'今のファイルが読めないので、保存しません（{exc}）']}
+        found, _ = changes(gates_only(data['line']), want)
+        data = copy.deepcopy(data)
+        data['line'].update({key: copy.deepcopy(want[key]) for key in SAVE_GATE_KEYS}, enabled=True)
+        what = '・'.join(found[1:]) if found else ''
+        data['notes'] = list(data.get('notes') or []) + [f'line（{stamp}）：PCのアプリ「コースと線」で引き直して保存した（{what}）']
+        new = False
+    else:
+        name = str(name or '').strip() or course_id
+        if len(name) > 40:
+            return {'problems': ['コースの名前は40文字までにしてください']}
+        data = {'format': 1, 'id': course_id, 'name': name,
+                'line': {**want, **NEW_COURSE_LINE},
+                'dash': {key: None for key in s.COURSE_DASH},
+                'confirm': {'racing_speed_kmh': DEFAULT_RACING_KMH},
+                'notes': [f'line（{stamp}）：PCのアプリ「コースと線」で引いて作った。公式の計測の位置かは確かめていない',
+                          f'line.min_lap_s・max_lap_s・pit_offset_m・pit_max_kmh：仮の値（最短{NEW_COURSE_LINE["min_lap_s"]:g}秒。ピットは見分けない）。走ってから決める',
+                          f'dash：ピットの制限速度はまだ決めていない。confirm.racing_speed_kmh：仮に{DEFAULT_RACING_KMH} km/h']}
+        found = describe(want)
+        new = True
+    bad = s.validate_course(data)
+    if bad:
+        return {'problems': bad}
+    notes = ['変えるのは線（場所・向き・幅・スタート・ゴール・セクター）だけです。1周の最短・ピットの値・車載画面の値は今のファイルのまま。' if not new
+             else '新しいコースの設定を作ります。1周の最短・ピット・車載画面の値は仮の値で入れるので、走ったあとに決め直してください。',
+             'このファイルは公開のリポジトリに入ります。サーキットなど、人に見られてよい場所の線だけを残してください。',
+             '保存しても、本体の線は変わりません。本体へは「この線を本体へ入れる」で入れます。']
+    if not new:
+        notes.insert(1, f'今のファイルは、保存する前に {BACKUPS} へ控えます。')
+    return {'id': course_id, 'name': data['name'], 'new': new, 'same': not new and not found,
+            'changes': found or ['変わる所はありません（PCの設定の線は、もう同じです）'], 'notes': notes, 'data': data}
+
+
+def save(line, course_id, name=None):
+    """引いた線を PCのコースの設定に残す。おかしければ ValueError（理由つき）。結果の文の一覧を返す"""
+    global _courses
+    plan = save_plan(line, course_id, name)
+    if plan.get('problems'):
+        raise ValueError('保存していません：' + '／'.join(plan['problems']))
+    if plan['same']:
+        return [f'PCの設定「{plan["id"]}」の線は、もう同じでした（何も変えていません）。']
+    s = setups()
+    path = s.KINDS['course'] / f'{plan["id"]}.json'
+    out = []
+    if path.is_file():
+        BACKUPS.mkdir(parents=True, exist_ok=True)
+        backup = BACKUPS / f'{plan["id"]}-{datetime.now():%Y%m%d-%H%M%S}.json'
+        backup.write_bytes(path.read_bytes())
+        out.append(f'前のファイルは {backup} に控えました。')
+    text = json.dumps(plan['data'], ensure_ascii=False, indent=1) + '\n'
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:   # リポジトリのほかの設定と同じ LF
+        f.write(text)
+    _courses = (0.0, [])
+    back = s.load('course', plan['id'])   # 読み直して、書いた線と同じかを見る
+    left, _ = changes(gates_only(back['line']), gates_only(plan['data']['line']))
+    head = (f'PCのコースの設定「{plan["id"]}」（{plan["name"]}）を{"作りました" if plan["new"] else "書き換えました"}'
+            f'（tools/setups/courses/{plan["id"]}.json）。読み直して確かめました：' + ('書いた線と同じです。' if not left else '★書いた線と違う所があります。'))
+    return [head, *plan['changes'], *out, '本体の線はまだ変わっていません。入れるときは「この線を本体へ入れる」か setups_apply.py --course ' + plan['id'] + ' --apply。']
 
 
 # ---------------------------------------------------------------- 本体から読んだ値

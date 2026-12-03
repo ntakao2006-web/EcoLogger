@@ -431,5 +431,81 @@ class LineOpsTest(unittest.TestCase):
                 server.server_close()
 
 
+class SaveTest(unittest.TestCase):
+    """引いた線をPCのコースの設定に残す（course_lines.save_plan・save、/api/op/course_save…）。設定の置き場は一時フォルダーへ差し替える"""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir, self.backups = Path(tmp.name) / 'courses', Path(tmp.name) / 'backups'
+        self.dir.mkdir()
+        (self.dir / 'tsukude.json').write_bytes((setups.KINDS['course'] / 'tsukude.json').read_bytes())
+        for patcher in (mock.patch.dict(setups.KINDS, {'course': self.dir}),
+                        mock.patch.multiple(cl, BACKUPS=self.backups, _courses=(0.0, []))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.course = setups.load('course', 'tsukude')
+
+    def line(self, **change):
+        return cl.clean({**json.loads(json.dumps(self.course['line'])), **change})
+
+    def test_saving_moves_only_the_line_and_keeps_the_rest_and_a_backup(self):
+        moved = north(self.line(), -10.0)
+        moved.update(min_lap_s=99.0, pit_offset_m=1.0)   # 線のほかの値は、画面から来ても書き換えない
+        plan = cl.save_plan(moved, 'tsukude')
+        self.assertFalse(plan['new'] or plan['same'])
+        self.assertTrue(any('南へ 10.00 m' in c for c in plan['changes']), plan['changes'])
+        before = (self.dir / 'tsukude.json').read_bytes()
+        lines = cl.save(moved, 'tsukude')
+        self.assertIn('読み直して確かめました：書いた線と同じです。', lines[0])
+        back = setups.load('course', 'tsukude')
+        self.assertAlmostEqual(back['line']['lat'], moved['lat'], places=9)
+        for key in ('min_lap_s', 'pit_offset_m', 'pit_max_kmh', 'bearing', 'width_m'):
+            self.assertEqual(back['line'][key], self.course['line'][key], key)
+        self.assertEqual((back['dash'], back['confirm']), (self.course['dash'], self.course['confirm']))
+        self.assertEqual(back['notes'][:-1], self.course['notes'])
+        self.assertIn('PCのアプリ「コースと線」で引き直して保存した（コントロールライン：南へ 10.00 m 動かす）', back['notes'][-1])
+        kept = list(self.backups.glob('tsukude-*.json'))
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0].read_bytes(), before)
+        raw = (self.dir / 'tsukude.json').read_bytes()
+        self.assertNotIn(b'\r\n', raw)
+        self.assertTrue(raw.endswith(b'}\n'))
+
+    def test_the_same_line_changes_nothing(self):
+        plan = cl.save_plan(self.line(), 'tsukude')
+        self.assertTrue(plan['same'])
+        self.assertIn('もう同じでした', cl.save(self.line(), 'tsukude')[0])
+        self.assertFalse(self.backups.exists())
+
+    def test_a_line_that_cannot_go_into_a_setting_is_refused(self):
+        self.assertIn('進む向きが要ります', cl.save_plan(self.line(bearing=None), 'tsukude')['problems'][0])
+        self.assertIn('英小文字', cl.save_plan(self.line(), 'Fuji Speedway')['problems'][0])
+        self.assertIn('幅が', cl.save_plan(self.line(width_m=300), 'tsukude')['problems'][0])
+        with self.assertRaises(ValueError):
+            cl.save(self.line(bearing=None), 'tsukude')
+        self.assertEqual(setups.load('course', 'tsukude'), self.course)
+
+    def test_a_new_course_gets_a_valid_file_with_provisional_values(self):
+        line = cl.clean({'lat': 35.3700, 'lon': 138.9270, 'bearing': 270.0, 'width_m': 30, 'sectors': []})
+        plan = cl.save_plan(line, 'fuji', '富士スピードウェイ')
+        self.assertTrue(plan['new'])
+        cl.save(line, 'fuji', '富士スピードウェイ')
+        made = setups.load('course', 'fuji')   # 形が合っていなければここで落ちる
+        self.assertEqual((made['name'], made['line']['lat'], made['line']['min_lap_s']), ('富士スピードウェイ', 35.37, 20.0))
+        self.assertIsNone(made['line']['pit_offset_m'])
+        self.assertEqual(cl.match(cl.clean(made['line']), cl.pc_courses()), 'fuji')
+
+    def test_ops_hide_the_file_body_and_explain_a_refusal(self):
+        ops = app_ops.Ops(FakeApp())
+        plan = ops.action('/api/op/course_save_plan', {'line': north(self.line(), 5.0), 'course': 'tsukude'})
+        self.assertNotIn('data', plan)
+        self.assertTrue(any('北へ 5.00 m' in c for c in plan['changes']))
+        with self.assertRaises(app_ops.Refused) as caught:
+            ops.action('/api/op/course_save', {'line': self.line(bearing=None), 'course': 'tsukude'})
+        self.assertIn('保存していません', str(caught.exception))
+        done = ops.action('/api/op/course_save', {'line': north(self.line(), 5.0), 'course': 'tsukude'})
+        self.assertIn('書き換えました', done['lines'][0])
+
+
 if __name__ == '__main__':
     unittest.main()

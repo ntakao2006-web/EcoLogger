@@ -25,7 +25,8 @@ function flatToLines(line) {
   return nameLines(out);
 }
 function linesToFlat(lines, extra) {
-  const gate = l => ({ lat: l.lat, lon: l.lon, bearing: l.bearing, width_m: l.width }), one = k => lines.find(l => l.kind === k);
+  // 場所は7桁（約1 cm）に丸めて渡す：本体へ入れる線とPCの設定に残す線が同じ値になり、「設定と同じ線」と分かるように
+  const gate = l => ({ lat: +l.lat.toFixed(7), lon: +l.lon.toFixed(7), bearing: l.bearing, width_m: l.width }), one = k => lines.find(l => l.kind === k);
   return { ...(extra || {}), ...(one('c') ? gate(one('c')) : {}), start: one('st') ? gate(one('st')) : null, goal: one('go') ? gate(one('go')) : null, sectors: lines.filter(l => l.kind === 's').map(gate) };
 }
 const raceOf = line => Object.fromEntries(RACE_KEYS.filter(k => line && k in line).map(k => [k, line[k]]));
@@ -156,7 +157,7 @@ function renderLines(s) {
     const first = LN.shownEnd === 0 && s.time - op.ended > 60; LN.shownEnd = op.ended;
     if (!first) lnNote(`<b>${op.ok ? '終わりました' : 'できませんでした'}：${esc(op.name)}（${esc(op.via)}）</b><br>` + op.lines.map(esc).join('<br>'), !op.ok);
     if (op.ok && !first) {   // 入ったら、下書きを閉じて、本体から読み直した線を出す
-      ed = null; $('ln-editor').hidden = true; $('ln-confirm').hidden = true; lnMsg('');
+      ed = null; $('ln-editor').hidden = true; $('ln-confirm').hidden = true; $('ln-save').hidden = true; lnMsg('');
       if (lnDevice()) { LN.src = 'device'; LN.picked = false; $('ln-src').value = 'device'; }
       LN.view = 'all'; LN.drawn = ''; renderLines(s);
     }
@@ -277,7 +278,7 @@ function edGate() {   // LTEで送る・レーシングスピード以上のと�
 }
 $('ln-edit').onclick = () => {
   const co = LN.src !== 'device' ? lnCourse(LN.src) : null, line = lnSrcLine();
-  lnNote(''); lnMsg(''); $('ln-confirm').hidden = true;
+  lnNote(''); lnMsg(''); $('ln-confirm').hidden = true; $('ln-save').hidden = true;
   // 下書きの元：PCの設定から始めたときは、その設定の「線のほかの値」（1周の最短など）も一緒に送る。本体の線から始めたときは線だけ
   ed = { lines: flatToLines(line), i: LN.view === 'all' ? 0 : LN.view, course: co ? co.id : null, extra: co ? raceOf(co.line) : {} };
   edCenter = null; edZoom = null;
@@ -286,7 +287,7 @@ $('ln-edit').onclick = () => {
   const dev = lnDevice(), v = last && last.course && last.course.connected && dev ? dev.speed_kmh : null;
   if (v != null && v >= 1 && v < lnRacing()[0]) lnMsg(`車は動いています（${Math.round(v)} km/h）。`);
 };
-$('ed-cancel').onclick = () => { ed = null; $('ln-editor').hidden = true; $('ln-confirm').hidden = true; lnMsg('やめました。本体の線は変わっていません。'); };
+$('ed-cancel').onclick = () => { ed = null; $('ln-editor').hidden = true; $('ln-confirm').hidden = true; $('ln-save').hidden = true; lnMsg('やめました。本体の線は変わっていません。'); };
 $('ed-here').onclick = async () => {
   const r = await lnCall('/api/op/car_here');
   if (!r.ok) return lnMsg('いまは使えません。' + (r.error || ''), true);
@@ -307,7 +308,7 @@ async function lnCall(path, body = {}) {
   } catch (x) { return { ok: false, error: 'アプリが止まっています（黒い窓を閉じましたか）' }; }
 }
 async function lnPlan(line, course) {
-  lnNote(''); $('ln-confirm').hidden = true;
+  lnNote(''); $('ln-confirm').hidden = true; $('ln-save').hidden = true;
   const r = await lnCall('/api/op/line_plan', { line, course });
   if (!r.ok) return lnNote('<b>いまは使えません。</b>' + esc(r.error), true);
   if (r.problems) return lnNote(`<b>入れていません。線の形がおかしい所があります。</b><ul>${r.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`, true);
@@ -330,6 +331,51 @@ async function lnSend(byName) {
 }
 $('ed-apply').onclick = () => { edSync(); const bad = edRule(); if (bad) return lnMsg('入れていません。' + bad, true); lnMsg(''); lnPlan(linesToFlat(ed.lines, ed.extra), ed.course); };
 $('ln-apply').onclick = () => { const co = lnCourse(LN.src); if (!co || ed) return; lnMsg(''); lnPlan(linesToFlat(flatToLines(co.line), raceOf(co.line)), co.id); };
+
+// ---------------------------------------------------------------- PCのコースの設定に保存（2026-12-03）
+// 引いた線を tools/setups/courses/<名前>.json に残す（本体は変えない）。変える所を見せてから書く。
+// 書き換えるのは線だけで、1周の最短・ピット・車載画面の値は今のファイルのまま（裏の course_lines.save）。
+let lnSaving = null;   // 確かめた中身 {line, course, name}（確かめたあとに線を動かしたら、もう一度確かめる）
+function lnsTarget() {
+  const to = $('lns-to').value;
+  return to === '' ? { course: $('lns-id').value.trim(), name: $('lns-name').value.trim() } : { course: to, name: '' };
+}
+async function lnsCheck() {
+  edSync(); const bad = edRule(); lnSaving = null; $('lns-go').disabled = true; $('lns-msg').textContent = '';
+  if (bad) { $('lns-diff').innerHTML = ''; $('lns-msg').textContent = '保存できません。' + bad; return; }
+  const t = lnsTarget();
+  if (!t.course) { $('lns-diff').innerHTML = '<div class="sub">設定の名前を入れて「変わる所を見る」を押してください。</div>'; return; }
+  const line = linesToFlat(ed.lines, ed.extra), r = await lnCall('/api/op/course_save_plan', { line, ...t });
+  if (!r.ok) { $('lns-diff').innerHTML = ''; $('lns-msg').textContent = 'いまは使えません。' + r.error; return; }
+  if (r.problems) { $('lns-diff').innerHTML = `<b>保存できません。</b><ul>${r.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`; return; }
+  $('lns-diff').innerHTML = `<div>${r.new ? `新しく作る：<b>${esc(r.name)}</b>（${esc(r.id)}.json）` : `書き換える：<b>${esc(r.name)}</b>（${esc(r.id)}.json）`}</div>`
+    + `<ul>${r.changes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` + r.notes.map(n => `<div style="font-size:13px; margin-top:2px">${esc(n)}</div>`).join('');
+  if (!r.same) { lnSaving = { line, ...t }; $('lns-go').disabled = false; }
+}
+$('ed-save').onclick = () => {
+  const cs = lnCourses();
+  $('lns-to').innerHTML = cs.map(c => `<option value="${esc(c.id)}">${esc(c.name)}（${esc(c.id)}.json を書き換える）</option>`).join('') + '<option value="">新しいコースとして作る</option>';
+  $('lns-to').value = ed.course && lnCourse(ed.course) ? ed.course : cs.length ? cs[0].id : '';
+  $('lns-new').hidden = $('lns-to').value !== ''; $('ln-confirm').hidden = true; $('ln-save').hidden = false;
+  lnsCheck(); $('ln-save').scrollIntoView({ block: 'nearest' });
+};
+$('lns-to').addEventListener('change', () => { $('lns-new').hidden = $('lns-to').value !== ''; lnsCheck(); });
+$('lns-check').onclick = lnsCheck;
+['lns-id', 'lns-name'].forEach(id => $(id).addEventListener('input', () => { lnSaving = null; $('lns-go').disabled = true; }));
+$('lns-back').onclick = () => { $('ln-save').hidden = true; lnSaving = null; };
+$('lns-go').onclick = async () => {
+  const p = lnSaving; if (!p) return;
+  if (JSON.stringify(linesToFlat(ed.lines, ed.extra)) !== JSON.stringify(p.line)) return lnsCheck();   // 確かめたあとに線を動かした
+  $('lns-go').disabled = true;
+  const r = await lnCall('/api/op/course_save', p);
+  $('ln-save').hidden = true; lnSaving = null;
+  if (!r.ok) return lnNote('<b>保存できませんでした。</b>' + esc(r.error), true);
+  lnNote('<b>保存しました</b><br>' + r.lines.map(esc).join('<br>'));
+  // これからはこの設定が下書きの元（本体へ入れるときに、1周の最短などもこの設定の値を一緒に送り、名前だけ送る道も選べる）
+  ed.course = p.course; $('ed-base').textContent = `（元：PCにある設定「${p.course}」。本体へ入れるまでは下書きです）`;
+  lnMsg('PCの設定に保存しました。本体へはまだ入れていません。');
+  await load(); const co = lnCourse(p.course); if (ed && co) ed.extra = raceOf(co.line);
+};
 $('lnc-send').onclick = () => lnSend(false);
 $('lnc-name').onclick = () => lnSend(true);
 $('lnc-back').onclick = () => { $('ln-confirm').hidden = true; };
