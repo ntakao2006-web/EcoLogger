@@ -1092,6 +1092,9 @@ class App:
             self.analysis_open(str(body.get('id')), bool(body.get('video')))
         elif path == '/api/lap_keep':
             self.lap_keep(str(body.get('id')), int(body.get('n', -1)), bool(body.get('clean')))
+        elif path == '/api/pit_open':
+            import pit_links
+            pit_links.open_page(str(body.get('key')))   # 開けない理由は ValueError で画面へ（409）
         elif path == '/api/open':
             folder = self.pc.root / body.get('session', '')
             folder = folder if folder.is_dir() else self.pc.root
@@ -1195,6 +1198,9 @@ def make_server(app, port):
                 return self.send(200, SETTINGS_JS.read_bytes(), 'text/javascript; charset=utf-8')
             if self.path == '/api/state':
                 return self.send(200, app.snapshot())
+            if self.path == '/api/pit':
+                import pit_links
+                return self.send(200, json.dumps(pit_links.view(pit_links.load_local()), ensure_ascii=False).encode())
             if self.path == '/api/runs':
                 return self.send(200, app.runs())
             if self.path.startswith('/api/run?id='):
@@ -1286,7 +1292,7 @@ def main(argv=None):
     parser.add_argument('--port', type=int, default=8791)
     parser.add_argument('--no-browser', action='store_true')
     parser.add_argument('--collect-all', action='store_true', help='画面なしで未回収をすべて吸い出す')
-    parser.add_argument('--tab', choices=['now', 'lines', 'collect', 'runs'], default='now', help='開いたときに出す段（既定は「いまの様子」）')
+    parser.add_argument('--tab', choices=['now', 'collect', 'pit', 'settings', 'lines', 'runs'], default='now', help='開いたときに出す段（既定は「いまの様子」）')
     args = parser.parse_args(argv)
     if args.collect_all:
         try:

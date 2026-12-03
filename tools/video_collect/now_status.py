@@ -23,6 +23,8 @@ sys.path.insert(0, str(REPO / 'tools' / 'remote_command'))
 import unoq_link  # noqa: E402
 
 API = 'http://127.0.0.1:8080'
+DASH_SWITCH = '/opt/logger-v2-racecapture/dash_switch.sh'   # HDMIの画面の切り替え（操作メニューから移した。SP-14-2）
+HOT_C = 80                                                  # 本体の温度がこれ以上なら★
 READ_EVERY_S = 8       # つながっている間に読む間隔
 SEARCH_EVERY_S = 5     # つながらない間に探す間隔（探すこと自体に数秒〜十数秒かかる）
 STATUS_SCRIPT = f'''
@@ -31,7 +33,8 @@ echo; echo '@@L'; curl -s -m 6 {API}/api/lap
 echo; echo '@@C'; ls /sys/class/udc 2>/dev/null | wc -l
 echo '@@T'; curl -s -m 6 {API}/api/telemetry
 echo; echo '@@G'; curl -s -m 6 {API}/api/config
-echo
+echo; echo '@@D'; {DASH_SWITCH} status 2>&1
+echo '@@H'; cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null
 exit 0
 '''
 
@@ -118,6 +121,26 @@ def checks(status, lap=None):
     return out, extra
 
 
+def screen_text(text):
+    """dash_switch.sh status の出力から、HDMIに出ている画面の名前（分からなければ★つき）"""
+    text = text or ''
+    if 'ecocapture-dash: active' in text:
+        return 'EcoCapture DASH'
+    if 'racecapture-app: active' in text:
+        return 'RaceCaptureアプリ'
+    said = ' ／ '.join(line.strip() for line in text.splitlines()[:2] if line.strip())
+    return '★' + (said[:80] + ('…' if len(said) > 80 else '') if said else '分かりません')   # 長い返事で画面をあふれさせない
+
+
+def temp_text(text):
+    """/sys/class/thermal の値（ミリ度）から、いちばん高い温度。読めなければ None"""
+    temps = [int(t) / 1000 for t in (text or '').split() if t.strip().lstrip('-').isdigit()]
+    if not temps:
+        return None
+    hot = max(temps)
+    return ('★' if hot >= HOT_C else '') + f'{hot:.0f}℃'
+
+
 def checks_lte(s):
     """LTEの「状態を聞く」の返事（remote_command.py の status()）から、同じ形の一覧を作る"""
     lap = s.get('lap') or {}
@@ -140,6 +163,11 @@ def read(link):
     parts = sections(link.run(STATUS_SCRIPT, timeout=30))
     lap = load_json(parts.get('L'))
     found, extra = checks(load_json(parts.get('S')), lap)
+    if parts.get('D') is not None:
+        extra.append(('HDMIの画面', screen_text(parts.get('D'))))
+    temp = temp_text(parts.get('H'))
+    if temp:
+        extra.append(('本体の温度', temp))
     course = course_lines.device_view(lap, load_json(parts.get('T')), load_json(parts.get('G')))
     hint = ''
     if isinstance(link, unoq_link.SshLink) and parts.get('C', '').strip() == '0':

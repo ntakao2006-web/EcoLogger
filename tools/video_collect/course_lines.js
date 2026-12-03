@@ -136,7 +136,7 @@ function renderLines(s) {
   const lines = flatToLines(lnSrcLine());
   if (typeof LN.view === 'number' && LN.view >= lines.length) LN.view = 'all';
   const key = JSON.stringify([LN.src, LN.view, lines, $('ln-map').clientWidth]);
-  if (!$('tab-lines').hidden && key !== LN.drawn) {
+  if (!$('tab-now').hidden && key !== LN.drawn) {
     LN.drawn = key;
     $('ln-tabs').innerHTML = lines.length > 1 ? [['all', '全体'], ...lines.map((l, k) => [k, l.name])].map(([k, t]) => `<button class="${String(k) === String(LN.view) ? 'primary' : ''}" data-view="${k}">${esc(t)}</button>`).join('') : '';
     $('ln-table').querySelector('tbody').innerHTML = lines.map(l => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${KIND[l.kind][1]}"></span> ${esc(l.name)}</td><td>${KIND[l.kind][2]}</td><td>${l.lat.toFixed(7)}, ${l.lon.toFixed(7)}</td><td>${l.width} m</td><td>${degText(l.bearing)}</td></tr>`).join('');
@@ -165,7 +165,7 @@ function renderLines(s) {
 }
 window.renderLines = renderLines;
 window.linesShown = () => { LN.drawn = ''; if (last) renderLines(last); if (ed) edDraw(); };
-window.addEventListener('resize', () => { if (!$('tab-lines').hidden) window.linesShown(); });
+window.addEventListener('resize', () => { if (!$('tab-now').hidden) window.linesShown(); });
 $('ln-src').addEventListener('change', () => { LN.src = $('ln-src').value || null; LN.picked = true; LN.view = 'all'; LN.drawn = ''; lnMsg(''); if (last) renderLines(last); });
 $('ln-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (!b) return; LN.view = b.dataset.view === 'all' ? 'all' : +b.dataset.view; if (last) renderLines(last); });
 

@@ -101,7 +101,8 @@ def open_old_way(tab):
 
 def main(argv=None):
     tab = (argv or sys.argv[1:] or ['now'])[0].lstrip('-') or 'now'
-    if tab not in ('now', 'lines', 'collect', 'runs', 'settings'):
+    tab = {'lines': 'now', 'runs': 'collect'}.get(tab, tab)   # 2026-12-03 に畳んだ段（SP-14-2）
+    if tab not in ('now', 'collect', 'pit', 'settings'):
         tab = 'now'
     try:
         import webview

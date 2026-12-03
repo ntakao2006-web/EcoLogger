@@ -43,5 +43,18 @@ class BusyTest(unittest.TestCase):
         self.assertEqual(video_collect.busy_text(self.app(keep={'running': False})), '')
 
 
+class PutAwayOldTest(unittest.TestCase):
+    def test_moves_the_menu_icon_without_deleting_it(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            desk, keep = Path(tmp) / 'Desktop', Path(tmp) / 'keep'
+            desk.mkdir()
+            (desk / desktop_icons.OLD_NAME).write_bytes(b'lnk')
+            self.assertEqual(desktop_icons.put_away_old(desk, keep), keep / desktop_icons.OLD_NAME)
+            self.assertFalse((desk / desktop_icons.OLD_NAME).exists())
+            self.assertEqual((keep / desktop_icons.OLD_NAME).read_bytes(), b'lnk')
+            self.assertIsNone(desktop_icons.put_away_old(desk, keep))   # 無ければ何もしない
+
+
 if __name__ == '__main__':
     unittest.main()

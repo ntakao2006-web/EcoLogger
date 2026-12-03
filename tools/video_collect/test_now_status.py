@@ -80,6 +80,20 @@ class ChecksTest(unittest.TestCase):
         with mock.patch.object(unoq_link.AdbLink, 'run', return_value=out):
             self.assertEqual(ns.read(usb)['usb_hint'], '')
 
+    def test_screen_and_temperature_moved_from_the_menu(self):
+        """操作メニューが出していたHDMIの画面と本体の温度も、いまの様子に出す（SP-14-2）"""
+        import unoq_link
+        out = (f"@@S\n{json.dumps(GOOD)}\n@@L\n{json.dumps(LAP)}\n@@C\n1\n"
+               "@@D\necocapture-dash: active\nracecapture-app: inactive\n@@H\n52000\n61500\n")
+        with mock.patch.object(unoq_link.AdbLink, 'run', return_value=out):
+            extra = dict(ns.read(unoq_link.AdbLink(['adb'], 'S1'))['extra'])
+        self.assertEqual((extra['HDMIの画面'], extra['本体の温度']), ('EcoCapture DASH', '62℃'))
+        self.assertEqual(ns.screen_text('racecapture-app: active'), 'RaceCaptureアプリ')
+        self.assertTrue(ns.screen_text('').startswith('★'))
+        self.assertLessEqual(len(ns.screen_text('x' * 500 + '\n' + 'y' * 500)), 82)   # 長い返事は切る
+        self.assertEqual(ns.temp_text('85000'), '★85℃')
+        self.assertIsNone(ns.temp_text(''))
+
 
 class FakeApp:
     def __init__(self):

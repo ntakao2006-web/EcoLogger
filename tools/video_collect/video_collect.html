@@ -122,9 +122,8 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
   <div class="conn" id="conn"><span class="dot"></span><div><b id="conn-title">ロガーを探しています…</b><div class="sub" id="conn-sub" style="color:inherit"></div></div></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="now" aria-selected="true">いまの様子</button>
-    <button role="tab" data-tab="lines" aria-selected="false">コースと線</button>
     <button role="tab" data-tab="collect" aria-selected="false">回収</button>
-    <button role="tab" data-tab="runs" aria-selected="false">走行を見る</button>
+    <button role="tab" data-tab="pit" aria-selected="false">ピットの画面</button>
     <button role="tab" data-tab="settings" aria-selected="false">設定</button>
   </div>
 
@@ -159,13 +158,18 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
       <div id="op-run" hidden style="margin-top:10px"><div class="sub" id="op-run-text"></div><div class="bar"><div id="op-run-bar"></div></div></div>
       <div id="op-out"></div>
       <div id="lte-view" style="margin-top:10px"></div>
-      <details class="more"><summary>ほかの操作・合言葉</summary>
+      <details class="more"><summary>詳しい操作・合言葉</summary>
         <div class="sub" style="margin-top:6px">LTEで送る（ロガーがLTEでつながっていれば、遠くからでも届きます）</div>
         <div class="row" style="margin-top:6px">
           <input class="num" id="op-count" type="number" min="0" max="999" placeholder="周" aria-label="周回数">
           <button id="op-count-send">周回数を直す</button>
           <button id="op-lap-start">いまから計測を始める</button>
           <button id="op-log-start">記録を始める</button>
+        </div>
+        <div class="sub" style="margin-top:12px">本体のHDMIの画面（USBかテザリングでつながっているとき。記録はそのまま）</div>
+        <div class="row" style="margin-top:6px">
+          <button id="op-dash">HDMIをDASHにする</button>
+          <label class="sub"><input type="checkbox" id="op-dash-boot"> 電源を入れたときも、この画面にする</label>
         </div>
         <div class="sub" style="margin-top:12px">合言葉（LTEの命令に付ける、PCと本体だけが知っている鍵）</div>
         <div class="row" style="margin-top:6px">
@@ -181,10 +185,7 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
         </div>
       </details>
     </div>
-    <div class="sub" id="now-foot" style="margin-top:10px"></div>
-  </section>
-
-  <section id="tab-lines" hidden>
+    <div id="lines-panel">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#22c55e" stroke="#fff" stroke-width="1"/></marker></defs></svg>
     <div class="panel">
       <h2>いまの車・コース</h2>
@@ -241,6 +242,18 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
       <div id="ln-run" hidden style="margin-top:10px"><div class="sub" id="ln-run-text"></div><div class="bar"><div id="ln-run-bar"></div></div></div>
       <div id="ln-out"></div>
     </div>
+    </div>
+    <div class="sub" id="now-foot" style="margin-top:10px"></div>
+  </section>
+
+  <section id="tab-pit" hidden>
+    <div class="panel">
+      <h2>ピットの画面（自宅のサーバー）</h2>
+      <div class="sub">ロガーがLTEで送ったものを、自宅のサーバーが見せている画面です。押すと、PCのブラウザーで開きます（スマホで開くときは、スマホの操作アプリから）。</div>
+      <div id="pit-where" class="sub" style="margin-top:6px"></div>
+      <div id="pit-list" style="margin-top:8px"></div>
+      <div id="pit-out"></div>
+    </div>
   </section>
 
   <section id="tab-settings" hidden>
@@ -258,15 +271,11 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
       <div id="st-out"></div>
     </div>
     <div id="st-cards"></div>
-  </section>
-
-  <section id="tab-runs" hidden>
     <div class="panel">
-      <h2>回収した走行</h2>
-      <div class="sub">ロガーの電源を入れてから切るまでが1本です。走った日ごとに並べ、同じ時刻の動画を結んであります（ファイルは動かしていません）。</div>
-      <div id="runs-note" class="sub" style="margin-top:6px"></div>
-      <div id="ecorun-box"></div>
-      <div id="runs-list" style="margin-top:8px"></div>
+      <h2>道具（ふだんは使わない）</h2>
+      <div class="sub">別の窓で開きます。</div>
+      <div class="row" style="margin-top:8px"><button data-st="open:radio_start">LTEの電波の記録を始める（コースウォーク・30分）</button><button data-st="open:radio_fetch">電波の記録を止めて回収する</button></div>
+      <div class="row" style="margin-top:8px"><button data-st="open:desktop_icons">デスクトップにアイコンを置き直す</button><span class="sub">リポジトリを動かした・Pythonや解析アプリを入れ直したとき</span></div>
     </div>
   </section>
 
@@ -294,6 +303,13 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
     <details><summary>記録</summary><div class="log" id="job-log"></div></details>
   </div>
 
+    <div class="panel">
+      <h2>回収した走行</h2>
+      <div class="sub">ロガーの電源を入れてから切るまでが1本です。走った日ごとに並べ、同じ時刻の動画を結んであります（ファイルは動かしていません）。</div>
+      <div id="runs-note" class="sub" style="margin-top:6px"></div>
+      <div id="ecorun-box"></div>
+      <div id="runs-list" style="margin-top:8px"></div>
+    </div>
   <details class="more"><summary>詳しい操作（ふだんは使わない）</summary>
   <div class="row" style="margin-top:8px">
     <button id="refresh">本体を探し直す</button>
@@ -479,11 +495,13 @@ function resultHtml(r) {
 
 // ---------------------------------------------------------------- 段の切り替え
 function showTab(name) {
-  if (!['now', 'lines', 'collect', 'runs', 'settings'].includes(name)) name = 'now';
+  name = { lines: 'now', runs: 'collect' }[name] || name;   // 2026-12-03 に畳んだ段（SP-14-2）。古いリンクでも開く
+  if (!['now', 'collect', 'pit', 'settings'].includes(name)) name = 'now';
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
-  $('tab-now').hidden = name !== 'now'; $('tab-collect').hidden = name !== 'collect'; $('tab-runs').hidden = name !== 'runs'; $('tab-lines').hidden = name !== 'lines'; $('tab-settings').hidden = name !== 'settings';
-  if (name === 'runs') loadRuns();
-  if (name === 'lines' && window.linesShown) linesShown();   // 図は、段が見えてから大きさを測って描く（course_lines.js）
+  for (const t of ['now', 'collect', 'pit', 'settings']) $('tab-' + t).hidden = name !== t;
+  if (name === 'collect') loadRuns();
+  if (name === 'pit') loadPit();
+  if (name === 'now' && window.linesShown) linesShown();   // 線の図は、段が見えてから大きさを測って描く（course_lines.js）
   if (name === 'settings' && window.settingsShown) settingsShown();   // 本体のいまの設定は、段を開いたときに読む（settings.js）
   if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
 }
@@ -610,7 +628,7 @@ async function loadRuns() {
     <tr><th>時刻</th><th>長さ</th><th>コース</th><th>周回</th><th>動画</th><th>開く</th></tr>${shown.filter(r => r.day === day).map(r => runRow(r, d.root, d.courses)).join('')}</table></div>`).join('');
   const box = $('runs-short'); if (box) box.onchange = () => { runsShort = box.checked; loadRuns(); };
 }
-setInterval(() => { if (!$('tab-runs').hidden && !openLaps) loadRuns(); }, 30000);   // 周の表・動画を開いている間は描き直さない
+setInterval(() => { if (!$('tab-collect').hidden && !openLaps) loadRuns(); }, 30000);   // 周の表・動画を開いている間は描き直さない
 
 // ---------------------------------------------------------------- いまの様子
 const MARK = {ok: ['○', 'ok'], bad: ['×', 'bad'], unknown: ['？', '']};
@@ -677,6 +695,22 @@ const LTE_NOTE = '<br>LTEで送ります。ロガーが走っているかどう�
 $('op-reset').onclick = () => { const lte = viaLte();
   opAsk('ラップを0周に戻します', 'ラップの記録（周回数・ラップタイム）を消して、0周に戻します。線はそのまま、記録は止まりません。' + (lte ? LTE_NOTE : `<br>${esc(last.now.via)}で、本体へ直接送ります。`), lte, () => opPost('/api/op/lap_reset')); };
 $('op-status').onclick = () => opPost('/api/op/lte', {op: 'status'});
+$('op-dash').onclick = () => opPost('/api/op/screen_dash', {boot: $('op-dash-boot').checked});
+
+// ---------------------------------------------------------------- ピットの画面（自宅のサーバー。アドレスはPCの設定から作り、画面には出さない）
+async function loadPit() {
+  const d = await fetch('/api/pit').then(r => r.json()).catch(() => ({ ok: false, error: 'アプリが止まっています', pages: [] }));
+  $('pit-where').innerHTML = d.ok ? `行き先：${esc(d.host)}（ルーム ${esc(d.room)}）` : `<span style="color:var(--bad)">${esc(d.error)}</span>`;
+  const row = p => `<div class="where"><div><button data-pit="${esc(p.key)}" ${d.ok ? '' : 'disabled'}>${esc(p.title)}</button> <span class="sub">${esc(p.note)}</span></div></div>`;
+  $('pit-list').innerHTML = `<div class="sub" style="margin:4px 0">スマホ向けの画面（1つずつ）</div>${d.pages.filter(p => p.kind === 'live').map(row).join('')}
+    <div class="sub" style="margin:12px 0 4px">Grafana（大きな画面に1枚で並べたもの）</div>${d.pages.filter(p => p.kind === 'grafana').map(row).join('')}`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-pit]'); if (!b) return;
+  const r = await fetch('/api/pit_open', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Video-Collect': '1' }, body: JSON.stringify({ key: b.dataset.pit }) });
+  const x = await r.json().catch(() => ({}));
+  $('pit-out').innerHTML = r.ok ? `<div class="opres">「${esc(b.textContent)}」をブラウザーで開きました。</div>` : `<div class="opres bad"><b>開けません。</b>${esc(x.error || r.statusText)}</div>`;
+});
 $('op-count-send').onclick = () => { const v = $('op-count').value.trim(), n = Number(v);
   if (v === '' || !Number.isInteger(n) || n < 0 || n > 999) return opNote('<b>周回数を、左の欄に0〜999の数字で入れてください。</b>', true);
   opAsk(`周回数を ${n} 周に直します`, 'ラップタイムの記録はそのまま、完了した周回数だけが変わります。' + LTE_NOTE, true, () => opPost('/api/op/lte', {op: 'lap_count', arg: n})); };
