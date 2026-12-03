@@ -4,11 +4,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.view.View
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -22,235 +22,223 @@ data class CircuitScreen(
 )
 
 /**
- * The circuit screen (landscape), laid out as EcoCapture DASH (ecocapture_dash.py, the same
- * shares, sizes and colours, so a driver who knows one reads the other): the running lap and the
- * gap to the best on top, the last lap, best and lap number in the middle (a red band over them
- * while a warning is on: every one that is on side by side, oil pressure first, flashing bright and
- * dark red for a minute after one comes on), the race time, the clock and the lights at the bottom.
- * The bottom [bottomReservePx] is left for the activity's buttons.
+ * The circuit screen (landscape), drawn as EcoCapture DASH draws it since it was rebuilt (SP-12, 2026-11-19;
+ * RaceCapture-UNOQ/ecocapture_dash.py paint(), the same places on the same 1280 x 800 design canvas, so a
+ * driver who knows one reads the other; a wider screen spreads sideways). No frames, no caption plates;
+ * colour only where it says something: the engine speed bar, the gap, the warnings.
+ *  - top: the engine speed bar (40 segments, as an AiM's shift lights), the engine speed over the speed at its end
+ *  - the gap to the best lap, big in the middle, with its ruler (PIT IN / PIT OUT in blue in its place; the
+ *    sector just completed small beside it)
+ *  - the last lap (with its difference or PIT), the running lap, the best; a warning takes this row as a red band
+ *  - the lap number, the time since the start, the clock
+ *  - the lights along the bottom: the log, the burnt-in video, sending, GNSS, the oil sensors, and this phone's battery
+ * Numbers in Oswald (SIL OFL, assets/Oswald-wght.ttf, as the DASH), each digit in the widest digit's place so a
+ * running time does not shake. The bottom [bottomReservePx] is left for the activity's buttons.
  */
 class CircuitView(context: Context) : View(context) {
     var screen = CircuitScreen()
         set(v) { field = v; invalidate() }
     var bottomReservePx = 0f
 
-    private val cellBg = Color.rgb(0x15, 0x15, 0x15)
-    private val capColor = Color.rgb(0xa8, 0xa8, 0xa8)
-    private val num = Color.rgb(0xf4, 0xf4, 0xf4)
-    private val faster = Color.rgb(0x38, 0xe0, 0x5a)
-    private val slower = Color.rgb(0xff, 0x4a, 0x4a)
-    private val pitNote = Color.rgb(0x5a, 0xae, 0xff)
-    private val waiting = Color.rgb(0xff, 0xd0, 0x60)
-    private val barBg = Color.rgb(0x2c, 0x2c, 0x2c)
-    private val barMid = Color.rgb(0x9a, 0x9a, 0x9a)
-    private val barFaster = Color.rgb(0x2f, 0xc6, 0x4c)
-    private val barSlower = Color.rgb(0xe8, 0x3a, 0x3a)
-    private val pitBlue = Color.rgb(0x1f, 0x64, 0xc8)
-    private val banner = Color.rgb(0xe0, 0x14, 0x14)
-    private val bannerDim = Color.rgb(0x52, 0x08, 0x08) // the dark half of the flash; the white text stays
-    private val coverBg = Color.rgb(0x1a, 0x1a, 0x1a)
-    private val coverText = Color.rgb(0xd8, 0xd8, 0xd8)
-    private val chipColors = mapOf(
-        Kind.OK to (Color.rgb(0x38, 0xe0, 0x5a) to Color.rgb(0x0f, 0x2a, 0x14)),
-        Kind.WARN to (Color.rgb(0x1c, 0x10, 0x00) to Color.rgb(0xff, 0xb0, 0x20)),
-        Kind.SLOWER to (Color.WHITE to Color.rgb(0xd8, 0x1e, 0x1e)), // the bad light
-    )
-
-    private val numFace = Typeface.create("sans-serif-condensed", Typeface.BOLD)
-    private val textFace = Typeface.create("sans-serif", Typeface.NORMAL)
-    private val textBold = Typeface.create("sans-serif", Typeface.BOLD)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { fontFeatureSettings = "tnum" }
+    private val numFace: Typeface = try {
+        Typeface.Builder(context.assets, "Oswald-wght.ttf").setFontVariationSettings("'wght' 500").build()
+    } catch (_: Exception) { Typeface.create("sans-serif-condensed", Typeface.BOLD) }
+    private val thinFace: Typeface = try {
+        Typeface.Builder(context.assets, "Oswald-wght.ttf").setFontVariationSettings("'wght' 300").build()
+    } catch (_: Exception) { Typeface.create("sans-serif-condensed", Typeface.NORMAL) }
+    private val textFace: Typeface = Typeface.create(Typeface.create("sans-serif", Typeface.NORMAL), 500, false)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
-    private val bounds = Rect()
+    private val digitW = HashMap<Pair<Float, Boolean>, Float>()
 
     override fun onDraw(c: Canvas) {
-        val w = width.toFloat(); val h = height - bottomReservePx
+        val vw = width.toFloat(); val vh = height - bottomReservePx
         c.drawColor(Color.BLACK)
+        if (vw <= 0 || vh <= 0) return
+        val k = min(vh / DESIGN_H, vw / DESIGN_W)            // design pixels to screen pixels
+        val W = vw / k
+        c.save()
+        c.translate(0f, max(0f, (vh - DESIGN_H * k) / 2))
+        c.scale(k, k)
+        paintDash(c, W)
+        c.restore()
+    }
+
+    private fun paintDash(c: Canvas, W: Float) {
         val d = screen; val s = d.s
-        val pad = 0.015f * h; val gap = 0.011f * h
-        val innerW = w - 2 * pad; val innerH = h - 2 * pad - 2 * gap
-        val r1 = innerH * 0.45f; val r2 = innerH * 0.33f; val r3 = innerH - r1 - r2
-        val big = min(0.195f * h, 0.11f * w); val mid = big * 0.6f; val small = big * 0.44f
-        val cap = max(16f, 0.042f * h); val chip = max(16f, 0.036f * h)
-        val rad = 0.012f * h; val cpV = 0.012f * h; val cpH = cpV * 1.6f
-        val stripH = 0.105f * h
+        val flash = SystemClock.uptimeMillis() % FLASH_PERIOD_MS >= FLASH_PERIOD_MS / 2
+        val left = 24f; val right = W - 24f; val cx = W / 2
 
-        // Top: the running lap with the pit strip under it, the gap to the best lap with its bar.
-        val half = (innerW - gap) / 2
-        var x = pad; val y1 = pad
-        cell(c, x, y1, half, r1, rad)
-        caption(c, "今の周", x + cpH, y1 + cpV, cap)
-        val top1 = y1 + cpV + cap * 1.3f; val stripTop = y1 + r1 - cpV - stripH
-        number(c, s.lapNow, x + cpH, (top1 + stripTop) / 2, big, half - 2 * cpH, num)
-        if (s.notice.isNotEmpty()) {
-            fill(c, x + cpH, stripTop, half - 2 * cpH, stripH, rad, pitBlue)
-            label(c, s.notice, x + half / 2, stripTop + stripH / 2, mid * 0.55f, half - 4 * cpH, Color.WHITE, textBold, Paint.Align.CENTER)
+        // The top: the engine speed bar, and at its right end the engine speed over the speed, the same size
+        val numRight = right - 60
+        val numW = max(96f, width("8888", 48f, true))
+        val barX0 = 12f; val barX1 = numRight - numW - 26
+        val colours = segmentColours(RPM_SEGMENTS)
+        val pitch = (barX1 - barX0) / (colours.size - 1 + SEG_FILL)
+        for ((i, colour) in colours.withIndex()) {
+            // lit up to the shift point, then the whole bar red, flashing twice a second
+            val shade = if (s.rpmMode != null) (if (flash) SEG_DARK else RED) else if (i < s.rpmLit) SEG.getValue(colour) else OFF
+            fill(c, barX0 + i * pitch, 24f, pitch * SEG_FILL, 88f, shade, 4f)
         }
-        x += half + gap
-        cell(c, x, y1, half, r1, rad)
-        caption(c, "ベスト比", x + cpH, y1 + cpV, cap)
-        val deltaColor = when (s.deltaKind) { Kind.FASTER -> faster; Kind.SLOWER -> slower; else -> num }
-        // a number: say it is seconds, smaller, so the number stays the thing to read
-        number(c, s.delta, x + cpH, (top1 + stripTop) / 2, big, half - 2 * cpH, deltaColor, if (s.deltaKind != null) "s" else null)
-        val barW = half - 2 * cpH; val barH = max(10f, 0.028f * h); val barY = stripTop + (stripH - barH) / 2
-        c.drawRect(x + cpH, barY, x + cpH + barW, barY + barH, paint.apply { color = barBg })
+        val plateX = numRight - numW - 8
+        val limit = s.rpmMode == "limit"
+        if (limit) fill(c, plateX, 21f, right - plateX, 46f, WHITE)   // at the limiter the engine speed turns black on white
+        num(c, numRight, 61f, 48f, s.rpm, if (limit) Color.BLACK else WHITE, END, numW)
+        text(c, numRight + 7, 61f, 22f, "rpm", if (limit) Color.BLACK else UNIT, START, true)
+        if (s.speedKind == "over") fill(c, plateX, 70f, right - plateX, 46f, PLATE_RED)   // over the pit lane's limit
+        num(c, numRight, 110f, 48f, s.speed, if (s.speedKind == "warn") PIT_YELLOW else WHITE, END, numW)
+        text(c, numRight + 7, 110f, 22f, "km/h", if (s.speedKind == "over") WHITE else UNIT, START, true)
+
+        // The gap to the best lap: the one big thing
+        text(c, cx, 160f, 24f, "ベスト比", GREY, MIDDLE, true)
+        if (s.notice.isNotEmpty() && s.noticeKind == Kind.PIT) {
+            text(c, cx, 364f, 180f, s.notice, BLUE, MIDDLE, false, W - 2 * 120)
+        } else {
+            val colour = when (s.deltaKind) { Kind.FASTER -> GREEN; Kind.SLOWER -> RED; else -> WHITE }
+            num(c, cx, 372f, 230f, if (s.deltaKind != null) s.delta else "--", colour, MIDDLE, W - 2 * 300)
+            if (s.notice.isNotEmpty()) text(c, W - 120, 372f, 34f, s.notice, when (s.noticeKind) { Kind.FASTER -> GREEN; Kind.SLOWER -> RED; else -> WHITE }, END, false)
+        }
+        // its ruler: nought in the middle, faster to the left, slower to the right
+        val half = cx - 120; val tapeY = 412f
+        fill(c, cx - half, tapeY, 2 * half, 1f, Color.rgb(0x44, 0x44, 0x44))
+        for (i in -4..4) { val tick = if (i % 2 == 0) 16f else 9f; fill(c, cx + i * half / 4 - 0.5f, tapeY - tick / 2, 1f, tick, DIM) }
         val frac = s.deltaFrac
-        val centre = x + cpH + barW / 2
-        if (frac != null && kotlin.math.abs(frac) >= 1e-3) {
-            val len = max(2f, (barW / 2) * kotlin.math.abs(frac.toFloat()))
-            paint.color = if (frac < 0) barFaster else barSlower
-            if (frac < 0) c.drawRect(centre - len, barY, centre, barY + barH, paint) else c.drawRect(centre, barY, centre + len, barY + barH, paint)
+        if (frac != null && abs(frac) >= 1e-3 && s.noticeKind != Kind.PIT) {
+            val w = max(2f, half * abs(frac.toFloat()))
+            fill(c, if (frac < 0) cx - w else cx, tapeY - 7, w, 14f, if (frac < 0) GREEN else RED)
         }
-        val markW = max(2f, 0.003f * w)
-        c.drawRect(centre - markW / 2, barY, centre + markW / 2, barY + barH, paint.apply { color = barMid })
+        fill(c, cx - 1.5f, tapeY - 16, 3f, 32f, WHITE)
 
-        // Middle: last lap (and its note), best, lap number; or the warning band over them.
-        val y2 = y1 + r1 + gap
-        if (s.warns.isNotEmpty()) {
-            // flashing just after a warning comes on: dark red half the time (twice a second), the white text stays
-            val dim = s.warnFlash && SystemClock.uptimeMillis() % FLASH_PERIOD_MS >= FLASH_PERIOD_MS / 2
-            fill(c, pad, y2, innerW, r2, rad, if (dim) bannerDim else banner)
-            val items = s.warns.take(WARN_SCALE.size)
-            var k = WARN_SCALE[items.size - 1]
-            val between = 0.04f * w
-            // side by side in equal slots (as the DASH's homogeneous row), all smaller if they would not fit
-            fun widths(k: Float) = items.map {
-                paint.typeface = textBold; paint.textSize = mid * 0.9f * k
-                paint.measureText(it.label) + 0.025f * w * k + numberWidth(it.value, big * k, it.unit, UNIT_SCALE)
-            }
-            fun total(v: List<Float>) = v.max() * v.size + between * (v.size - 1)
-            var ws = widths(k)
-            if (total(ws) > innerW * 0.96f) { k *= innerW * 0.96f / total(ws); ws = widths(k) }
-            val slot = ws.max()
-            var sx = pad + (innerW - total(ws)) / 2
-            for ((i, it) in items.withIndex()) {
-                val x0 = sx + (slot - ws[i]) / 2
-                val nameW = label(c, it.label, x0, y2 + r2 / 2, mid * 0.9f * k, w, Color.WHITE, textBold)
-                number(c, it.value, x0 + nameW + 0.025f * w * k, y2 + r2 / 2, big * k, w, Color.WHITE, it.unit, UNIT_SCALE)
-                sx += slot + between
+        // The lap times, or the warnings as a red band over this row (the gap above and the row below stay readable)
+        val warns = s.warns.take(WARN_SCALE.size)
+        if (warns.isNotEmpty()) {
+            fill(c, left, 446f, right - left, 146f, if (s.warnFlash && flash) BAND_DARK else PLATE_RED)
+            val scale = WARN_SCALE[warns.size - 1]; val cell = (right - left) / warns.size
+            for ((i, w) in warns.withIndex()) {
+                val namePx = 62 * scale; val valuePx = 124 * scale; val unitPx = 54 * scale; val gap = 28 * scale
+                val w0 = width(w.label, namePx, false); val w1 = width(w.value, valuePx, true); val w2 = width(w.unit, unitPx, true)
+                val x = left + cell * (i + 0.5f) - (w0 + w1 + w2 + 1.4f * gap) / 2
+                val base = 519 + 0.36f * valuePx
+                text(c, x, base - 0.14f * valuePx, namePx, w.label, Color.WHITE, START, true)
+                text(c, x + w0 + gap, base, valuePx, w.value, Color.WHITE, START, false)
+                text(c, x + w0 + gap + w1 + 0.4f * gap, base, unitPx, w.unit, Color.WHITE, START, false)
             }
         } else {
-            val avail = innerW - 2 * gap
-            val cells = listOf(Triple("前周", s.last, .42f), Triple("ベスト", s.best, .34f), Triple("周", s.lapNo, .24f))
-            x = pad
-            for ((i, t) in cells.withIndex()) {
-                val cw = avail * t.third
-                cell(c, x, y2, cw, r2, rad)
-                val capW = caption(c, t.first, x + cpH, y2 + cpV, cap)
-                if (i == 0 && s.lastNote.isNotEmpty()) {
-                    val noteColor = when (s.lastNoteKind) { Kind.PIT -> pitNote; Kind.SLOWER -> slower; Kind.FASTER -> faster; else -> num }
-                    // on the caption's line, as the DASH does
-                    label(c, s.lastNote, x + cpH + capW + cap, y2 + cpV + cap * 0.6f, cap * 1.25f,
-                        cw - 2 * cpH - capW - cap, noteColor, numFace)
-                }
-                val top2 = y2 + cpV + cap * 1.3f
-                number(c, t.second, x + cpH, (top2 + y2 + r2 - cpV) / 2, mid, cw - 2 * cpH, num)
-                x += cw + gap
+            val column = (right - left) / 3 - 20
+            val capW = text(c, left, 476f, 24f, "前周", GREY, START, true)
+            if (s.lastNote.isNotEmpty()) text(c, left + capW + 16, 476f, 28f, s.lastNote,
+                when (s.lastNoteKind) { Kind.PIT -> BLUE; Kind.SLOWER -> RED; Kind.FASTER -> GREEN; else -> WHITE }, START, false)
+            num(c, left, 574f, 100f, s.last, WHITE, START, column)
+            text(c, cx, 476f, 24f, "今の周", GREY, MIDDLE, true)
+            num(c, cx, 574f, 100f, s.lapNow, WHITE, MIDDLE, column)
+            text(c, right, 476f, 24f, "ベスト", GREY, END, true)
+            num(c, right, 574f, 100f, s.best, WHITE, END, column)
+        }
+
+        // The lap number, the time since the start, the clock
+        fill(c, 0f, 608f, W, 1f, OFF)
+        text(c, left, 650f, 24f, "周", GREY, START, true)
+        num(c, left, 724f, 68f, s.lapNo, WHITE, START)
+        text(c, cx, 650f, 24f, "経過", GREY, MIDDLE, true)
+        if (s.elapsed == CircuitState.WAITING) text(c, cx, 716f, 44f, s.elapsed, WHITE, MIDDLE, true)
+        else num(c, cx, 724f, 68f, s.elapsed, WHITE, MIDDLE)
+        text(c, right, 650f, 24f, "時刻", GREY, END, true)
+        num(c, right, 724f, 68f, s.clock, WHITE, END)
+
+        // No values: say so over everything but the lights below (the old numbers must not be read)
+        d.cover?.let { (title, sub) ->
+            fill(c, 0f, 0f, W, 742f, COVER)
+            text(c, cx, 340f, 44f, title, COVER_TEXT, MIDDLE, true, W - 96)
+            var y = 400f
+            for (line in sub.split('\n').filter { it.isNotEmpty() }) { text(c, cx, y, 24f, line, COVER_TEXT, MIDDLE, true, W - 96); y += 36f }
+        }
+
+        // The lights, small along the bottom: all well is a green dot and grey words; what needs a look is a
+        // yellow plate, what has stopped a red one. The DASH's five, then this phone's battery
+        val lights = ArrayList<Pair<String, String>>()
+        lights.add(if (s.rec) "記録" to "ok" else "記録停止" to "bad")
+        if (s.video.isNotEmpty()) lights.add(s.video to (if (s.videoKind == Kind.OK) "ok" else "warn"))
+        lights.add(s.send to when (s.sendKind) { "ok" -> "ok"; "warn" -> "warn"; else -> "off" })
+        lights.add(if (s.gnss) "GNSS" to "ok" else "GNSS未測位" to "warn")
+        lights.add(s.sensor.first to (if (s.sensor.second) "ok" else "warn"))
+        lights.add(((if (d.charging) "充電 " else "電池 ") + (d.batteryPct?.let { "$it%" } ?: "--")) to
+            (if (d.charging || (d.batteryPct ?: 0) >= 30) "ok" else "warn"))
+        var x = right
+        for ((words, kind) in lights.reversed()) {
+            val w = width(words, 22f, false)
+            if (kind == "warn" || kind == "bad") {
+                fill(c, x - w - 24, 757f, w + 24, 33f, if (kind == "warn") Color.rgb(0xff, 0xb0, 0x20) else Color.rgb(0xd8, 0x1e, 0x1e))
+                text(c, x - 12, 782f, 22f, words, if (kind == "warn") Color.rgb(0x1c, 0x10, 0x00) else Color.WHITE, END, true)
+                x -= w + 24 + 30
+            } else {
+                text(c, x, 782f, 22f, words, GREY, END, true)
+                fill(c, x - w - 20, 766f, 10f, 10f, if (kind == "ok") GREEN else DIM)
+                x -= w + 20 + 32
             }
         }
+    }
 
-        // Bottom: the race time and the clock on the left, the lights on the right.
-        val y3 = y2 + r2 + gap
-        cell(c, pad, y3, innerW, r3, rad)
-        val cy = y3 + r3 / 2
-        x = pad + cpH
-        x += label(c, "経過", x, cy, cap, w, capColor, textFace) + 0.012f * w
-        x += if (s.elapsed == CircuitState.WAITING) label(c, s.elapsed, x, cy, small * 0.8f, w, waiting, textBold)
-             else number(c, s.elapsed, x, cy, small, w, num)
-        x += 0.03f * w
-        x += label(c, "時刻", x, cy, cap, w, capColor, textFace) + 0.012f * w
-        val leftEnd = x + number(c, s.clock, x, cy, small, w, num)
-        // The lights, right to left: this phone's battery, the oil sensor, GNSS, the logger's recording
-        val lights = listOf(
-            (if (d.charging) "充電 " else "電池 ") + (d.batteryPct?.let { "$it%" } ?: "--") to
-                (if (d.charging) Kind.OK else Kind.WARN),
-            // the oil sensors (the oil pressure only once it has come); the water temperature still warns for a lost oil one
-            s.sensor.first to (if (s.sensor.second) Kind.OK else Kind.WARN),
-            (if (s.gnss) "GNSS" else "GNSS未測位") to (if (s.gnss) Kind.OK else Kind.WARN),
-            // the log stopped, else the burnt-in video short of time or not recording, else all well
-            when { !s.rec -> "記録停止" to Kind.SLOWER; s.videoKind == Kind.WARN -> s.video to Kind.WARN; else -> "記録中" to Kind.OK },
-        )
-        var right = pad + innerW - cpH
-        paint.typeface = textBold; paint.textSize = chip
-        val chipH = chip * 1.45f
-        for ((text, kind) in lights) {
-            val tw = paint.apply { typeface = textBold; textSize = chip }.measureText(text)
-            val cw = tw + chip
-            if (right - cw < leftEnd + chip) break // the lights give way, never the numbers
-            val (fg, bg) = chipColors.getValue(kind)
-            fill(c, right - cw, cy - chipH / 2, cw, chipH, rad, bg)
-            label(c, text, right - cw / 2, cy, chip, tw + 1, fg, textBold, Paint.Align.CENTER)
-            right -= cw + 0.006f * w
+    private fun fill(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int, r: Float = 0f) {
+        paint.color = color; paint.style = Paint.Style.FILL
+        if (r > 0) { rect.set(x, y, x + w, y + h); c.drawRoundRect(rect, r, r, paint) } else c.drawRect(x, y, x + w, y + h, paint)
+    }
+
+    private fun widest(px: Float, thin: Boolean): Float = digitW.getOrPut(px to thin) {
+        paint.typeface = if (thin) thinFace else numFace; paint.textSize = px
+        "0123456789".maxOf { paint.measureText(it.toString()) }
+    }
+
+    /** The width of [s] at [px]; numbers ([isNum]) with every digit in the widest digit's place. */
+    private fun width(s: String, px: Float, isNum: Boolean, thin: Boolean = false): Float {
+        paint.typeface = if (isNum) (if (thin) thinFace else numFace) else textFace; paint.textSize = px
+        if (!isNum) return paint.measureText(s)
+        val cell = widest(px, thin)
+        paint.typeface = if (thin) thinFace else numFace; paint.textSize = px
+        return s.sumOf { (if (it.isDigit()) cell else paint.measureText(it.toString())).toDouble() }.toFloat()
+    }
+
+    /** Text with its baseline at [y] and its start / middle / end at [x], no wider than [fit]; returns the width. */
+    private fun text(c: Canvas, x0: Float, y: Float, px0: Float, s: String, color: Int, anchor: Int, jp: Boolean,
+                     fit: Float? = null, thin: Boolean = false): Float {
+        val isNum = !jp
+        var px = px0
+        var w = width(s, px, isNum, thin)
+        if (fit != null && w > fit && w > 0) { px *= fit / w; w = width(s, px, isNum, thin) }
+        var x = x0 - when (anchor) { MIDDLE -> w / 2; END -> w; else -> 0f }
+        paint.color = color; paint.textAlign = Paint.Align.LEFT
+        paint.typeface = if (isNum) (if (thin) thinFace else numFace) else textFace; paint.textSize = px
+        if (!isNum) { c.drawText(s, x, y, paint); return w }
+        val cell = widest(px, thin)
+        paint.typeface = if (thin) thinFace else numFace; paint.textSize = px
+        for (ch in s) {
+            val own = paint.measureText(ch.toString())
+            val place = if (ch.isDigit()) cell else own
+            c.drawText(ch.toString(), x + (place - own) / 2, y, paint)
+            x += place
         }
-
-        // Over everything while the logger's values are missing (the old numbers must not be read).
-        d.cover?.let { (title, sub) ->
-            c.drawRect(0f, 0f, w, h, paint.apply { color = coverBg })
-            val lines = sub.split('\n').filter { it.isNotEmpty() }
-            val total = mid * 0.6f * 1.4f + lines.size * cap * 1.35f
-            var ty = h / 2 - total / 2 + mid * 0.6f * 0.7f
-            label(c, title, w / 2, ty, mid * 0.6f, w - 4 * pad, coverText, textBold, Paint.Align.CENTER)
-            ty += mid * 0.6f * 0.7f + cap * 0.9f
-            for (line in lines) { label(c, line, w / 2, ty, cap, w - 4 * pad, coverText, textFace, Paint.Align.CENTER); ty += cap * 1.35f }
-        }
+        return w
     }
 
-    private fun cell(c: Canvas, x: Float, y: Float, w: Float, h: Float, r: Float) = fill(c, x, y, w, h, r, cellBg)
-
-    private fun fill(c: Canvas, x: Float, y: Float, w: Float, h: Float, r: Float, color: Int) {
-        rect.set(x, y, x + w, y + h)
-        c.drawRoundRect(rect, r, r, paint.apply { this.color = color })
-    }
-
-    /** A caption at the top left of a cell; returns its width. */
-    private fun caption(c: Canvas, s: String, x: Float, top: Float, size: Float): Float {
-        paint.typeface = textFace; paint.textSize = size; paint.color = capColor; paint.textAlign = Paint.Align.LEFT
-        c.drawText(s, x, top - paint.fontMetrics.ascent, paint)
-        return paint.measureText(s)
-    }
-
-    /** Text centred on [cy], shrunk to [maxW]; returns its width. */
-    private fun label(c: Canvas, s: String, x: Float, cy: Float, size: Float, maxW: Float, color: Int, face: Typeface,
-                      align: Paint.Align = Paint.Align.LEFT): Float {
-        paint.typeface = face; paint.textSize = size; paint.color = color; paint.textAlign = align
-        val m = paint.measureText(s)
-        if (m > maxW && m > 0) paint.textSize = size * maxW / m
-        val fm = paint.fontMetrics
-        c.drawText(s, x, cy - (fm.ascent + fm.descent) / 2, paint)
-        return paint.measureText(s).also { paint.textAlign = Paint.Align.LEFT }
-    }
-
-    /** The width [number] would draw [s] with its [unit] at [size]. */
-    private fun numberWidth(s: String, size: Float, unit: String?, unitScale: Float = 0.55f): Float {
-        paint.typeface = numFace
-        paint.textSize = size * unitScale
-        val unitW = unit?.let { paint.measureText(it) } ?: 0f
-        paint.textSize = size
-        return paint.measureText(s) + unitW
-    }
-
-    /** Digits centred on [cy] by their own height (no descenders), with an optional smaller [unit]; returns the width. */
-    private fun number(c: Canvas, s: String, x: Float, cy: Float, size: Float, maxW: Float, color: Int, unit: String? = null,
-                       unitScale: Float = 0.55f): Float {
-        paint.typeface = numFace; paint.textAlign = Paint.Align.LEFT; paint.color = color
-        paint.textSize = size
-        var unitW = unit?.let { paint.textSize = size * unitScale; paint.measureText(it) } ?: 0f
-        paint.textSize = size
-        var numW = paint.measureText(s)
-        var scale = 1f
-        if (numW + unitW > maxW && numW + unitW > 0) { scale = maxW / (numW + unitW); numW *= scale; unitW *= scale }
-        paint.textSize = size * scale
-        paint.getTextBounds("0", 0, 1, bounds)
-        val base = cy + bounds.height() / 2f
-        c.drawText(s, x, base, paint)
-        if (unit != null) { paint.textSize = size * unitScale * scale; c.drawText(unit, x + numW, base, paint) }
-        return numW + unitW
-    }
+    /** A value; one that has not come ("--") as two thin grey dashes, smaller, so it does not shout. */
+    private fun num(c: Canvas, x: Float, y: Float, px: Float, s: String, color: Int, anchor: Int, fit: Float? = null): Float =
+        if (s == "--") text(c, x, y - px * 0.08f, px * 0.6f, "– –", DIM, anchor, false, null, true)
+        else text(c, x, y, px, s, color, anchor, false, fit)
 
     companion object {
-        /** The warnings in the band, by how many are on (ecocapture_dash.WARN_SCALE). */
+        const val DESIGN_W = 1280f
+        const val DESIGN_H = 800f
+        const val START = 0
+        const val MIDDLE = 1
+        const val END = 2
+        const val RPM_SEGMENTS = 40          // CircuitConfig.rpmSegments (dash_model rpm_segments)
+        const val SEG_FILL = 0.893f          // a segment's width over its pitch
         val WARN_SCALE = floatArrayOf(1.0f, 0.75f, 0.55f)
-        const val UNIT_SCALE = 0.6f // kPa / ℃ after the value, as the DASH
-        const val FLASH_PERIOD_MS = 500L // bright and dark red twice a second (under 3 a second: photosensitivity)
+        const val FLASH_PERIOD_MS = 500L     // bright and dark red twice a second (under 3 a second: photosensitivity)
+        val GREEN = Color.parseColor("#2fc64c"); val YELLOW = Color.parseColor("#f2c418"); val RED = Color.parseColor("#ec3030")
+        val BLUE = Color.parseColor("#3b9dff"); val WHITE = Color.parseColor("#f2f2f2"); val UNIT = Color.parseColor("#bdbdbd")
+        val GREY = Color.parseColor("#8a8a8a"); val DIM = Color.parseColor("#555555"); val OFF = Color.parseColor("#262626")
+        val PLATE_RED = Color.parseColor("#e01414"); val SEG_DARK = Color.parseColor("#3a0606"); val BAND_DARK = Color.parseColor("#520808")
+        val PIT_YELLOW = Color.parseColor("#ffd060"); val COVER = Color.parseColor("#1a1a1a"); val COVER_TEXT = Color.parseColor("#d8d8d8")
+        val SEG = mapOf('g' to GREEN, 'y' to YELLOW, 'r' to RED)
     }
 }

@@ -138,7 +138,7 @@ class LoggerService : Service() {
     private fun notification(): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle("EcoLogger 記録中")
+            .setContentTitle("EcoLogger DASH 記録中")
             .setContentText("画面を消しても記録・送信を続けます")
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentIntent(open)

@@ -73,9 +73,9 @@ class SettingsActivity : Activity() {
         header.addView(button("戻る") { finish() })
         column.addView(header)
 
-        section("使い方")
+        section("面（エコラン・サーキット）")
         for ((circuit, label) in listOf(false to "エコラン（平均速度・規定時間。このスマホで周回を数えてサーバーへ送る）",
-                                        true to "サーキット（SUGO：Ver.2の車載画面DASHの予備。Ver.2の値を出すだけ）")) {
+                                        true to "サーキット（本体のモニターのDASHと同じ画面。Ver.2の値を出すだけ）")) {
             column.addView(button((if (settings.circuit == circuit) "✓ " else "　") + label) {
                 when {
                     settings.circuit == circuit -> {}
