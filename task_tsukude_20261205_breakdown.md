@@ -163,13 +163,14 @@
     - **キーを切る直前の油温の跳ね（1.1秒）でDASHの警告は出なかった**：温度の警告は5秒続いてから（`dash_model.py`の`hold_on_s`、2026-11-07に1秒から変えた）。今日の記録で110℃以上が続いたのは油温・Defiの水温とも1.1秒だけ。警告の水温はECUの値で跳ねない
 - [ ] TS-2-3 SUGOの持ち越しのうち、本体をつなげばできる分（`task_sugo_20261108_breakdown.md`冒頭の表の「次に本体をつないだとき」：SG-2-5の待つ秒、SG-2-7の回収の速さ、SG-5-3）。
   作手に要るものではないので、時間が余ったら
-- [ ] TS-2-4 **電源ONからDASHまでの画面を起動画像で隠す**（2026-12-03 ユーザー依頼「できるなら作手の前に入れる」。文字は「EcoLogger V2」もユーザーの指定）
+- [x] TS-2-4 **電源ONからDASHまでの画面を起動画像で隠す**（2026-12-03 ユーザー依頼「できるなら作手の前に入れる」。文字は「EcoLogger V2」もユーザーの指定）
   - なぜ今そう見えるか（12/3の起動の記録）：電源ONからDASHまで約32秒。6〜15秒はLinuxの文字（起動の設定`options`に`quiet`が無い。Debianのまま）、15秒で表示の土台（Xorg `:2`）に替わって黒、約27秒に管理画面`ecocapture-native`が出て、DASHが2秒待ち＋HDMIの合わせ直しのあと約32秒に出て管理画面を止める。管理画面が約5秒見えていた
   - PCで作った：`RaceCapture-UNOQ/boot_splash.py`（起動画像。黒地に白の「EcoLogger V2」をOswaldで、0.8秒でふわっと。隣に`boot_logo.png`があればその画像）・`ecocapture-splash.service`（DASHが電源ONの画面のときだけ）・`install-splash.sh`（入れる。`--undo`で戻す）。起動画像は0.1秒ごとに自分を一番上にし、管理画面を止め（DASHと同じ`display_load_control.set_paused`）、DASHの窓（題名`EcoCapture DASH`）が出たら上げるのをやめて1.5秒後に消える。DASHが2分出なければ管理画面を戻して消える
   - `install-splash.sh`が本体で変えるもの：systemd-bootの起動の設定（`/boot/efi/loader/entries/*.conf`の`options`）に`quiet loglevel=3 vt.global_cursor_default=0`を足す（前の形は`/root/boot-entries-before-splash/`へ控える）、`getty@tty1`を止める、`ecocapture-splash.service`を有効にする。ssh・adb・シリアルのコンソールはそのまま
   - PCの確かめ：WSLで絵を書き出した（`--snapshot`）。仮のX（Xvfb）で、DASHと同じ題名の窓を出すと約2.1秒で起動画像が消えた
   - **次に本体をつないだら**：`install-splash.sh`→再起動→起動の記録で`ecocapture-splash`が約15秒に始まりDASHのあとで終わったこと・管理画面が止まっていること・`/proc/cmdline`に`quiet`、モニターで見た目。少しでも怪しければ`--undo`で戻して作手は今の版で走る
   - 0〜15秒は文字が消えて黒になるだけ（Plymouthで早く出すのは、画面がドック経由で映り始めが遅く効果が読めないのでやらない）
+  - **2026-12-03 夜 本体へ入れた（ユーザー「今夜入れる」、テザリングのssh）**：控えは本体の`/root/boot-entries-before-splash/`（`install-splash.sh`が取る）とPC`Documents\UNOQ_fw_backup\2026-12-03-night\`（起動の設定・`/etc/systemd/system`・サービスの有効/無効・ラップの線）。本体で`--snapshot`の絵を描いてから入れて再起動した。`/proc/cmdline`に`quiet loglevel=3 vt.global_cursor_default=0`、起動の記録で表示の土台10.5秒→起動画像12.2秒→管理画面24.2秒（止まったまま）→DASH 29.0秒→起動画像が消える32.6秒。再起動のあと記録（約99Hz・リセット0）・SD・LTEの送信・録画は戻り、HDMIの取り込みでDASHが一番上にあるのを見た。モニターでの見た目（文字が出ないか・ちらつき）はユーザーの目で見る。戻すときは本体でrootで`sh /home/arduino/RaceCapture-UNOQ/install-splash.sh --undo`
 
 ## TS-3 コースの設定
 
