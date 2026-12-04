@@ -84,7 +84,8 @@ def check(drive, out_root, job):
     """カードのファイルが回収済みか（中身の先頭で）を数える"""
     files = el_files(drive)
     index, manifest = collect_logs.SdIndex(out_root), collect_logs.load_manifest(Path(out_root) / 'collected.json')
-    job.total, done, new = len(files), 0, []
+    job.phase('本', len(files))
+    done, new = 0, []
     for f in files:
         if job.cancel:
             raise InterruptedError
@@ -108,7 +109,7 @@ def collect(drive, out_root, job, config=None, run=None):
     manifest_path = out_root / 'collected.json'
     manifest, index = collect_logs.load_manifest(manifest_path), collect_logs.SdIndex(out_root)
     todo = [f for f in files if not index.copy_of(f, manifest)]
-    job.total = sum(f.stat().st_size for f in todo)
+    job.phase('bytes', sum(f.stat().st_size for f in todo))
     need = job.total * 2 + (1 << 30)  # BINとCSV
     if shutil.disk_usage(out_root).free < need:
         raise OSError(f'PCの空きが足りない（要る約{need / 1e9:.1f}GB）')
@@ -132,7 +133,7 @@ def empty(drive, out_root, job):
     out_root = Path(out_root)
     files = el_files(drive)
     manifest, index = collect_logs.load_manifest(out_root / 'collected.json'), collect_logs.SdIndex(out_root)
-    job.total = sum(f.stat().st_size for f in files)
+    job.phase('bytes', sum(f.stat().st_size for f in files))
     kept = 0
     for f in files:
         if job.cancel:

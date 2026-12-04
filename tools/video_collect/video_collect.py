@@ -312,16 +312,21 @@ class Job:
         self.file, self.started, self.running, self.cancel = '', time.time(), True, False
         self.messages, self.problems = [], []
         self.step, self.result = '', None  # 「回収する」の今の段と、終わったときのまとめ
+        self.unit, self.phase_at = 'bytes', self.started  # done・total の数え方（'bytes' か、'本' などの数）と、今の段の始まり
+
+    def phase(self, unit='bytes', total=0):
+        """段が替わった：数え方と総量を決め直し、進み・速さ・残りの時間を数え直す（前の段の数を持ち越さない。2026-12-04）"""
+        self.unit, self.total, self.done, self.file, self.phase_at = unit, total, 0, '', time.time()
 
     def log(self, text):
         self.messages.append(f'{datetime.now():%H:%M:%S} {text}')
         del self.messages[:-200]
 
     def snapshot(self):
-        el = time.time() - self.started
+        el = time.time() - self.phase_at
         rate = self.done / el if el > 1 and self.done else 0
         return {'name': self.name, 'running': self.running, 'done': self.done, 'total': self.total, 'file': self.file,
-                'rate': rate, 'eta': (self.total - self.done) / rate if rate else None, 'messages': self.messages[-40:],
+                'unit': self.unit, 'rate': rate, 'eta': (self.total - self.done) / rate if rate else None, 'messages': self.messages[-40:],
                 'problems': self.problems, 'step': self.step, 'result': self.result}
 
 
@@ -678,7 +683,8 @@ def collect_everything(link, pc, job, sd_drives=None, usb_blocked=False):
     result = {'logs': 0, 'videos': 0, 'sd': 0, 'folder': '', 'video_folder': str(pc.root), 'notes': []}
 
     def step(name, fn):
-        job.step, job.total, job.done, job.file = name, 0, 0, ''
+        job.step = name
+        job.phase()
         job.log(f'── {name}')
         try:
             fn()
@@ -856,10 +862,11 @@ class App:
         if not targets:
             return
         job.log(f'── 解析用の書き出し（{len(targets)}本）')
+        job.phase('本', len(targets))     # 進みは本数で（バイトではない）
         for i, run in enumerate(targets):
             if job.cancel:
                 raise InterruptedError
-            job.step, job.total, job.done, job.file = f'解析用の書き出し {i + 1}/{len(targets)}', len(targets), i, run['id']
+            job.step, job.done, job.file = f'解析用の書き出し {i + 1}/{len(targets)}', i, run['id']
             try:
                 analysis_open.export(root, run, False, on_line=lambda line: setattr(job, 'file', f"{run['id']}：{line[:80]}"))
                 job.log(f"解析用に書き出した：{run['id']}")
@@ -1016,7 +1023,6 @@ class App:
                 fn(job)
             finally:
                 if Path(drive.rstrip('\\') + '\\').exists():
-                    job.total = job.done = 0
                     self.sd['checked'][drive] = sd_card.check(drive, self.pc.root.parent, job)
                 self.find_sd()
         if drive not in {c['drive'] for c in self.sd['cards']}:
@@ -1064,6 +1070,11 @@ class App:
                     self.find_sd()
                     link = self.link if self.state else None
                 collect_everything(link, self.pc, job, self.sd_drives, self.usb_blocked)
+                job.step = '本体を数え直す'
+                job.phase('本')
+                with self.lock:   # 上の段（まだPCに無いもの・消え始めるまで）を、書き出しの前に回収したあとの数へ
+                    self.link = None
+                    self.refresh()
                 self.export_new(job)
             self.start('回収', everything)
         elif path == '/api/phone':

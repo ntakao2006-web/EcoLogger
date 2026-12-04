@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -372,6 +373,27 @@ class CollectTests(unittest.TestCase):
             first.shutdown()
             first.server_close()
         self.assertIsNone(vc.running_app(port))
+
+
+
+class JobProgressTest(unittest.TestCase):
+    """回収の進みの表示（2026-12-04 ユーザー「残りのファイルサイズとかの表示がうまくいってない」：解析用の書き出しの本数が
+    「0.0GB / 0.0GB・0MB/s」と出て、残りの時間も回収全体の時間から出していた）"""
+
+    def test_counted_phase_is_not_bytes_and_rate_starts_with_the_phase(self):
+        job = vc.Job('回収')
+        job.started = job.phase_at = time.time() - 600          # 10分かけて吸い出した
+        job.total, job.done = 10e9, 10e9
+        self.assertEqual(job.snapshot()['unit'], 'bytes')
+        job.phase('本', 3)
+        snap = job.snapshot()
+        self.assertEqual((snap['unit'], snap['total'], snap['done'], snap['eta']), ('本', 3, 0, None))   # 前の段の数を持ち越さない
+        job.phase_at = time.time() - 60                           # 書き出しを始めて1分で1本
+        job.done = 1
+        snap = job.snapshot()
+        self.assertAlmostEqual(snap['eta'], 120, delta=3)         # 残り2本で約2分（回収全体の11分から出さない）
+        job.phase()
+        self.assertEqual(job.snapshot()['unit'], 'bytes')
 
 
 if __name__ == '__main__':
