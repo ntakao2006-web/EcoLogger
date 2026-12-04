@@ -310,6 +310,42 @@ class Painter:
         return self.text(ctx, x, y, px, text, colour, anchor, fit=fit)
 
 
+def bar_numbers(ctx, p, W):
+    """(the right end of the engine speed and speed numbers, their width) on a canvas W wide."""
+    return W - 24.0 - 60, max(96.0, p.width(ctx, '8888', 48))
+
+
+BAR_TOP, BAR_H = 24.0, 88.0
+
+
+def paint_bar(ctx, p, s, W, seg_colours, now, clear=True):
+    """The engine speed bar alone (segments as an AiM's shift lights). paint() draws it with the rest; the
+    screen also draws it by itself as soon as a new engine speed comes (2026-12-04, the user: the shift
+    lights are what must answer first). That takes a few ms where the whole screen takes about 60 ms on the
+    UNO Q, so a new engine speed is not kept waiting behind the lap time's redraws. clear: black under it first."""
+    num_right, num_w = bar_numbers(ctx, p, W)
+    bar_x0, bar_x1 = 12.0, num_right - num_w - 26
+    pitch = (bar_x1 - bar_x0) / (len(seg_colours) - 1 + SEG_FILL)
+    if clear:
+        ctx.set_source_rgb(0, 0, 0)
+        ctx.rectangle(bar_x0 - 2, BAR_TOP - 2, bar_x1 - bar_x0 + 4, BAR_H + 4)
+        ctx.fill()
+    flash = now % FLASH_PERIOD_S >= FLASH_PERIOD_S / 2
+    lit, mode = s.get('rpm_lit', 0), s.get('rpm_mode')
+    radius = 4.0
+    for k, colour in enumerate(seg_colours):
+        # lit up to the shift point, then the whole bar red, flashing twice a second
+        shade = (SEG_DARK if flash else RED) if mode else SEG[colour] if k < lit else OFF
+        x, w = bar_x0 + k * pitch, pitch * SEG_FILL
+        ctx.set_source_rgb(*rgb(shade))
+        ctx.new_sub_path()
+        for ax, ay, start in ((x + w - radius, BAR_TOP + radius, -0.5), (x + w - radius, BAR_TOP + BAR_H - radius, 0.0),
+                              (x + radius, BAR_TOP + BAR_H - radius, 0.5), (x + radius, BAR_TOP + radius, 1.0)):
+            ctx.arc(ax, ay, radius, start * math.pi, (start + 0.5) * math.pi)
+        ctx.close_path()
+        ctx.fill()
+
+
 def paint(ctx, p, s, W, seg_colours, now):
     """The whole screen from one state of dash_model, on a canvas W wide and DESIGN_H tall (1280 x 800 is
     the mock-up docs/design/dash_mock_simple_20261119.html; a wider screen spreads sideways). No frames, no
@@ -332,17 +368,10 @@ def paint(ctx, p, s, W, seg_colours, now):
     # The top: the engine speed bar (segments as an AiM's shift lights), and at its right end the engine
     # speed over the speed, the same size, level with the bar's middle (the user's call, 2026-11-19: the
     # bar is what is read, so the numbers give it their room)
-    num_right = right - 60
-    num_w = max(96.0, p.width(ctx, '8888', 48))
-    bar_x0, bar_x1 = 12.0, num_right - num_w - 26
-    pitch = (bar_x1 - bar_x0) / (len(seg_colours) - 1 + SEG_FILL)
-    lit, mode = s.get('rpm_lit', 0), s.get('rpm_mode')
-    for k, colour in enumerate(seg_colours):
-        # lit up to the shift point, then the whole bar red, flashing twice a second
-        shade = (SEG_DARK if flash else RED) if mode else SEG[colour] if k < lit else OFF
-        rect(bar_x0 + k * pitch, 24, pitch * SEG_FILL, 88, shade, 4)
+    num_right, num_w = bar_numbers(ctx, p, W)
+    paint_bar(ctx, p, s, W, seg_colours, now, clear=False)
     plate_x = num_right - num_w - 8
-    limit = mode == 'limit'
+    limit = s.get('rpm_mode') == 'limit'
     if limit:  # at the limiter the engine speed turns black on white
         rect(plate_x, 21, right - plate_x, 46, WHITE)
     p.num(ctx, num_right, 61, 48, s.get('rpm', '--'), '#000000' if limit else WHITE, 'end', fit=num_w)
@@ -494,6 +523,7 @@ def run_gui(args, config):
     gi.require_version('Pango', '1.0')
     gi.require_version('PangoCairo', '1.0')
     from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
+    import cairo
 
     class Dash(Gtk.Window):
         """One drawing area painted by paint() (2026-11-19; it was boxes and labels styled with CSS):
@@ -510,6 +540,8 @@ def run_gui(args, config):
             self.set_default_size(*self.size)
             self.move(0, 0)
             self.state = None
+            self.full = True   # the next draw paints the whole screen (else only the engine speed bar)
+            self.frame = None  # the last whole screen, painted once and put back under the bar
             self.painter = Painter(Pango, PangoCairo)
             self.seg_colours = segment_colours(rpm_segments(config))
             self.area = Gtk.DrawingArea()
@@ -522,15 +554,30 @@ def run_gui(args, config):
 
         def on_draw(self, _widget, ctx):
             w, h = self.area.get_allocated_width(), self.area.get_allocated_height()
-            ctx.set_source_rgb(0, 0, 0)
+            if not self.state:
+                ctx.set_source_rgb(0, 0, 0)
+                ctx.paint()
+                return False
+            # the design's height fills the screen and the width spreads; a screen narrower than
+            # the design (4:3) is fitted by its width instead, with black above and below
+            k = min(h / DESIGN_H, w / DESIGN_W)
+            now = time.monotonic()
+            whole = self.full or self.frame is None or (self.frame.get_width(), self.frame.get_height()) != (w, h)
+            if whole:
+                self.frame = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+                c = cairo.Context(self.frame)
+                c.set_source_rgb(0, 0, 0)
+                c.paint()
+                c.translate(0, (h - DESIGN_H * k) / 2)
+                c.scale(k, k)
+                paint(c, self.painter, self.state, w / k, self.seg_colours, now)
+                self.full = False
+            ctx.set_source_surface(self.frame, 0, 0)
             ctx.paint()
-            if self.state:
-                # the design's height fills the screen and the width spreads; a screen narrower than
-                # the design (4:3) is fitted by its width instead, with black above and below
-                k = min(h / DESIGN_H, w / DESIGN_W)
+            if not whole:  # a new engine speed between the whole screen's redraws: the bar alone, over it
                 ctx.translate(0, (h - DESIGN_H * k) / 2)
                 ctx.scale(k, k)
-                paint(ctx, self.painter, self.state, w / k, self.seg_colours, time.monotonic())
+                paint_bar(ctx, self.painter, self.state, w / k, self.seg_colours, now)
             return False
 
         def on_configure(self, _widget, event):
@@ -555,8 +602,9 @@ def run_gui(args, config):
                 window.raise_()
             return True
 
-        def show_state(self, s):
+        def show_state(self, s, full=True):
             self.state = s
+            self.full = self.full or full
             self.area.queue_draw()  # every tick: the flashing (the bar, the band) runs on the clock
 
     dash = Dash()
@@ -565,11 +613,11 @@ def run_gui(args, config):
     lock = threading.Lock()
     latest = {}
 
-    def draw():
+    def draw(full=True):
         with lock:
             state = latest.get('state')
         if state:
-            dash.show_state(state)
+            dash.show_state(state, full)
         return False
 
     def tick():
@@ -602,10 +650,10 @@ def run_gui(args, config):
                     sound.play(kind)
                 with lock:
                     latest['state'] = state
-                mark = ((frame or {}).get('sample') or {}).get('mcu_ms')
-                if mark != seen:  # new values: on the screen now, not at the next tick (up to 0.1 s later)
-                    seen = mark
-                    GLib.idle_add(draw)
+                bar = (state.get('rpm_lit'), state.get('rpm_mode'))
+                if bar != seen:  # a new engine speed: the bar now, not at the next tick (the rest waits for it)
+                    seen = bar
+                    GLib.idle_add(draw, False)
                 time.sleep(max(.02, .1 - (time.monotonic() - started)))
         threading.Thread(target=poll, daemon=True).start()
 
