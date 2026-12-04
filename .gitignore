@@ -56,3 +56,6 @@ tools/video_hud/preview_bg.*
 
 # 録画の音の聴き比べ（車内で録った音。人の声が入りうるので入れない。2026-11-13）
 outputs/audio_check_*/
+
+# 自宅の近くの試験用のコース（場所を含むので入れない。5BとPCの間では合わせる）
+tools/setups/courses/local-*.json
