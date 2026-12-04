@@ -499,6 +499,7 @@
   - [x] SP-15-1 **新しいコースの仮の値を5秒にする**（本体の`LapLine`の下限。200km/hでも約280mで、車で切るコースは無い）
     - 2026-12-04 済み：`tools/home_telemetry/home.html`の`newSetting()`、`tools/video_collect/course_lines.py`の`NEW_COURSE_LINE`（notesの「最短5秒」は値から作る）、解析アプリの`ecoanalysis/courses.py`の`NEW_LINE`と`docs/format.md`。今あるコース（`sugo.json` 60・`tsukude.json` 15）は変えていない。本体の`lap.py`の既定（10秒）も変えていない
     - **5Bにはまだ入れていない**（`home.html`は5Bで動いていて、12/4はユーザーがそれで線を入れていたため）。入れるときは、5Bの`~/home_telemetry/home.html`を`home.html.20261204-before-sp15`に控えてから、このリポジトリの`tools/home_telemetry/home.html`で置き換える（サーバーの再起動は要らない。スマホはページを読み直す）。PCのEcoLogger・解析アプリはこのリポジトリから動くので、次に開いたときから効く
+    - **2026-12-04 20:45 5Bへ入れた（ユーザー「今入れて」、SP-16の分と一緒）**：入れる前の5Bの`home.html`はリポジトリのSP-15の前の版と同じ（SHA-256一致）で、差はSP-15-1・SP-16の2つだけと確かめた。前の版は`~/home_telemetry/home.html.20261204-before-sp15-sp16`。ブリッジ（:3002）が新しい版を出していることを見た（止めていない）
   - [x] SP-15-2 **解析用の書き出しで、本体がまとめてしまった周を分け直す**（`tools/analysis_export/export_session.py`の`split_laps`）
     - 2026-12-04 済み：本体の1周の中で測位が線を前向きに越えていたら、その時刻で分けて2周以上にする。分けるのは両端を線を越えた時刻に置けた周（`snapped`＝書き出しの線が本体の線と合っている）だけで、使う通過は周の両端と前の境目から5秒以上離れ、前の境目のあと線の中心から幅より遠くへ離れてから越えたもの（本体の`Watch`と同じ。止まって線の上でふらついた分は使わない）。分けた周のタイムは越えた時刻の差、`sectors`は空、`split: true`。後ろの周の番号はずらし（ラップを0周に戻した所でずらしをやめる）、どの周を分けたかを`notes`に書く。`--laps`は本体の番号のまま選び、一部の周だけ書いても全部を書いたときと同じ番号になるよう、書く範囲より前は本体の記録の測位で数える
     - 解析アプリ（別リポジトリ）：`docs/format.md`の周の表に`split`を足し、ロガーの周の一覧に`split`を渡して、周の表に「分けた周」の印を出す（ロガーの周で見るとき）。コースの線で切る周（ふだんの見方）は前から測位で切っていて、分けた書き出しならロガーの周と1対1で番号が合う
@@ -515,8 +516,9 @@
     - 5Bの`home.html`へ入れるのは、SP-15-1の分と一緒に（ユーザーの了承のあと）。入れなくてもアプリは動く（題が2つ並ぶだけ）
   - [x] SP-16-2 **呼び名と資料を合わせる**：`SPEC.md` 7-7の表、`tools/README.md`冒頭の表、`CLAUDE.md`のファイル構成、`android-logger/README.md`、PCのEcoLoggerの「スマホへ合言葉を渡す」の案内（2026-12-04）
     - 直したもの：`SPEC.md`（7-1・7-7の表とその決まり、9章13、9-2の日付つきの覚え書き）、`tools/README.md`（冒頭の表・`home.html`の項）、`CLAUDE.md`（4つのアプリ、`android-logger/`の中の2つ）、`android-logger/README.md`（「EcoLogger 操作」の節とビルド）、`docs/manual/pit_cover_phone.md`（0章「Androidはアプリを入れる」、iPhoneは今までどおり）、`docs/README.md`、`v2_hardware_overview.html`、`docs/manual/ecologger_troubleshooting.html`、PCのEcoLoggerのQRの案内（`video_collect.html`）と`phone_key.py`の窓（Androidはアプリの「QRを読む」、iPhoneはカメラ）。`AGENTS.md`は食い違いなし。作手の当日の手順書（`tsukude_day_manual_20261205.html`）は12/5にはアプリが入っていないので変えない
-  - [ ] SP-16-3 **スマホへ入れる**（ユーザーの了承のあと。12/5の作手のあと）。5Bの`home.html`は、アプリの中で題の行を隠す1点だけ（SP-15-1の分と一緒に入れる。入れなくてもアプリは動く）
+  - [x] SP-16-3 **スマホへ入れる**（ユーザーの了承のあと。12/5の作手のあと → 2026-12-04 20:46 ユーザー「今入れて」で前倒し）。5Bの`home.html`は、アプリの中で題の行を隠す1点だけ（SP-15-1の分と一緒に入れる。入れなくてもアプリは動く）
     - 入れ方：`cd android-logger && ./gradlew :operate:assembleDebug` → `adb -s <スマホ> install -r operate/build/outputs/apk/debug/operate-debug.apk` → 開いてPCのEcoLoggerの合言葉のQRを読む。チームの人へはAPKを渡す（入れ方は`docs/manual/pit_cover_phone.md` 0章）
+    - **2026-12-04 20:46 入れた**：5Bの`home.html`（SP-15-1と一緒、上のSP-15-1の項）と、Pixel 9a（DASHの入っているスマホ）へ`operate-debug.apk`。スマホで開いて初めての画面（合言葉のQRを読む）が出ることまで見た。**まだ：下の確かめ**（ユーザーがPCのEcoLoggerのQRを読むところから）
     - 入れたら確かめる：アプリの中でQRを読む、状態を聞く、本物の5Bで周回表・地図へ行って戻る、線の画面で位置の許可。前にChromeで「ホーム画面に追加」したアイコンは消してよい（アプリと覚える場所が別なので、合言葉はアプリで読み直す）
 
 ## 順番の目安
