@@ -7,7 +7,7 @@ import unittest
 import wave
 from pathlib import Path
 
-from dash_model import (DEFAULTS, DashModel, LapRef, Warning, batt_bad, fmt_hms, fmt_lap, fmt_signed, load_config,
+from dash_model import (DEFAULTS, DashModel, LapRef, Warning, batt_bad, fmt_hms, fmt_lap, fmt_signed, lap_now, load_config,
                         press_limit, rpm_bar, segment_colours, send_light, sensor_light, tone_wav)
 
 LAT0, LON0, RADIUS = 38.14, 140.77, 400.0
@@ -400,14 +400,45 @@ class ModelTests(unittest.TestCase):
         s, _ = m.update(moving(), 0.0)
         self.assertEqual((s['delta'], s['delta_kind'], s['notice']), ('+41.5', 'slower', ''))
         in_box = moving(LapStartPit=True, LastLapPit=True); in_box['sample']['values']['GPSSpeed'] = 0.0
-        s, _ = m.update(in_box, 0.1)  # stopped in the box, past the line
-        self.assertEqual((s['delta'], s['notice']), ('--', 'PIT IN'))
+        s, _ = m.update(in_box, 0.1)  # stopped in the box, past the line: the gap stays (2026-12-04, the user)
+        self.assertEqual((s['delta'], s['notice']), ('+41.5', 'PIT IN'))
         s, _ = m.update(moving(LapStartPit=True, LastLapPit=True), 0.2)  # the out lap
-        self.assertEqual((s['delta'], s['delta_kind'], s['delta_frac'], s['notice']), ('--', None, None, 'PIT OUT'))
+        self.assertEqual((s['delta'], s['delta_kind'], s['notice']), ('+41.5', 'slower', 'PIT OUT'))
         self.assertEqual((s['last_note'], s['last_note_kind'], s['warn']), ('PIT', 'pit', False))
         stopped = moving(); stopped['sample']['values']['GPSSpeed'] = 3.0
-        s, _ = m.update(stopped, 0.3)  # stopped on the in lap (a box before the line): nothing known yet
-        self.assertEqual((s['delta'], s['notice']), ('--', ''))
+        s, _ = m.update(stopped, 0.3)  # stopped on the in lap (a box before the line)
+        self.assertEqual((s['delta'], s['notice']), ('+41.5', ''))
+
+    def test_the_running_lap_runs_between_bursts_and_each_second_lasts_one_second(self):
+        m = DashModel(config())
+
+        def burst(elapsed_s, mcu, now, lap_no=9, age_ms=0):
+            f = frame({'CurrentLap': lap_no, 'ElapsedTime': elapsed_s / 60})
+            f['status']['age_ms'] = age_ms
+            f['sample']['mcu_ms'] = mcu
+            return m.update(f, now)[0]
+
+        s = burst(10.0, 1000, 100.0, age_ms=200)  # the sample was 0.2 s old when it was read
+        self.assertEqual([lap_now(s, 100.0 + k / 10) for k in range(4)], ['0:10.2', '0:10.3', '0:10.4', '0:10.5'])
+        self.assertEqual(lap_now(s, 103.0), '0:11.2')  # runs on its own at most 1 s after the last burst
+        s = burst(10.0, 1000, 100.1, age_ms=300)  # the same sample read again changes nothing
+        self.assertEqual(lap_now(s, 100.3), '0:10.5')
+        # bursts 0.4 s apart that come a little late or early are only nudged: the time never runs back
+        shown, now = [], 100.0
+        for k in range(1, 30):
+            late = 0.06 if k % 3 else -0.06
+            s = burst(10.0 + 0.4 * k + late, 1000 + k, 100.0 + 0.4 * k, age_ms=200)
+            shown += [float(lap_now(s, 100.0 + 0.4 * k + j / 100)[2:]) for j in range(0, 40, 5)]
+        self.assertTrue(all(b >= a - 0.051 for a, b in zip(shown, shown[1:])))
+        # a new lap starts from the logger's value
+        s = burst(0.3, 2000, 113.0, lap_no=10)
+        self.assertEqual(lap_now(s, 113.0), '0:00.3')
+        # the lap time stops with the logger's (the race finished): the clock stops too
+        s = burst(0.7, 2001, 113.4, lap_no=10)
+        s = burst(0.7, 2002, 113.8, lap_no=10)
+        self.assertEqual((lap_now(s, 113.8), lap_now(s, 115.0)), ('0:00.7', '0:00.7'))
+        s = m.update(frame({'CurrentLap': 10}), 114.0)[0]  # no running lap
+        self.assertEqual(lap_now(s, 114.0), '--')
 
     def test_the_strip_shows_the_sector_just_completed_against_its_best(self):
         m = DashModel(config())
