@@ -331,13 +331,7 @@ def course_info(lat, lon):
     cid = run_index.course_of(lat, lon, courses)
     if not cid:
         return None, None
-    try:
-        c = json.loads((ROOT / 'tools' / 'setups' / 'courses' / f'{cid}.json').read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return cid, None
-    pick = lambda x: {k: x[k] for k in ('lat', 'lon', 'bearing', 'width_m') if k in x}   # noqa: E731
-    line = c.get('line') or {}
-    return cid, {'name': c.get('name', cid), 'line': pick(line), 'sectors': [pick(s) for s in line.get('sectors') or []]}
+    return cid, run_index.course_block(cid, ROOT / 'tools' / 'setups' / 'courses')
 
 
 # ---------------------------------------------------------------- 本体

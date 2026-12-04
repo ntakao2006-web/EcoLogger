@@ -69,6 +69,11 @@ class OpenRunTest(unittest.TestCase):
             (self.logs / d / 'v2_sd').mkdir(parents=True)
         self.run = {'id': '20261108_1303', 'log': '20261108/run02_1303/v2_emmc/LOG_x.csv', 'video_minutes': 30}
         self.app = (['fake.exe'], '.', 'test')
+        self.courses = Path(self.tmp.name) / 'courses'      # コースの設定は空の写し（本物の tools/setups/courses を見ない）
+        self.courses.mkdir()
+        self._courses = mock.patch.object(ao, 'COURSES', self.courses)
+        self._courses.start()
+        self.addCleanup(self._courses.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -139,6 +144,45 @@ class OpenRunTest(unittest.TestCase):
         self.assertEqual(ao.auto_targets(self.logs, [run], now), [])        # 書き出したら、もう選ばない
         ao.write_runs(self.logs, [run], {}, where)
         self.assertEqual(json.loads(where.read_text(encoding='utf-8'))['runs'][0]['ecorun'], str(out))
+
+    def test_reexport_when_course_line_changed(self):
+        """書き出しの線が今のコースの設定と違えば書き出し直す（現地で直した線が回収のあとでPCの写しへ降りてきたとき。2026-12-04）"""
+        import run_index
+
+        def course(lat):
+            (self.courses / 'tsukude.json').write_text(json.dumps(
+                {'id': 'tsukude', 'name': 'オートランド作手', 'line': {'lat': lat, 'lon': 137.4690887, 'bearing': 184.2, 'width_m': 40,
+                                                                    'min_lap_s': 15, 'sectors': []}}), encoding='utf-8')
+
+        def real_like(calls):          # 本物の書き出しと同じく、その時点のコースの設定を session.json に入れる
+            def run(argv, on_line=None, timeout=3600):
+                calls.append(argv)
+                out = Path(argv[argv.index('--out') + 1])
+                out.mkdir(parents=True, exist_ok=True)
+                (out / 'session.json').write_text(json.dumps(
+                    {'gnss': {'source': 'logger'}, 'course': run_index.course_block('tsukude', self.courses)}), encoding='utf-8')
+            return run
+
+        run = {**self.run, 'course': 'tsukude', 'end': time.time() - 600, 'minutes': 20}
+        course(35.0325221)
+        calls = []
+        with mock.patch.object(ao, 'run_export', real_like(calls)):
+            self.assertTrue(ao.export(self.logs, run, False)[1])
+            self.assertFalse(ao.export(self.logs, run, False)[1])                  # 同じ線なら書き出し直さない
+            self.assertEqual(ao.auto_targets(self.logs, [run]), [])
+            course(35.0326000)                                                     # 線を約9m動かした（スマホで直して降りてきた）
+            self.assertEqual([r['id'] for r in ao.auto_targets(self.logs, [run])], [run['id']])
+            where = Path(self.tmp.name) / 'home' / 'logger_runs.json'
+            ao.write_runs(self.logs, [run], {}, where)
+            self.assertIsNone(json.loads(where.read_text(encoding='utf-8'))['runs'][0]['ecorun'])   # 解析アプリからは「書き出していない」
+            self.assertTrue(ao.export(self.logs, run, False)[1])
+            self.assertEqual(len(calls), 2)
+            self.assertFalse(ao.export(self.logs, run, False)[1])
+        out = ao.session_dir(self.logs, run, False)
+        self.assertTrue(ao.is_fresh(out, self.csv, None, self.courses))           # コースが分からない走行は線を見ない
+        self.assertTrue(ao.is_fresh(out, self.csv, 'sugo', self.courses))         # 設定の無いコースも見ない（書き出し直しても同じ）
+        (out / 'session.json').write_text(json.dumps({'gnss': {}}), encoding='utf-8')
+        self.assertFalse(ao.is_fresh(out, self.csv, 'tsukude', self.courses))     # 書き出しに線が無く、今は設定がある
 
     def test_retry_without_sd(self):
         calls = []

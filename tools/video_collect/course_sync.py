@@ -214,6 +214,7 @@ def run_once(app, folder=COURSES, state_path=STATE, remote=None, courses=True):
             done = sync(folder, remote, st)
             if done['down']:
                 cl._courses = (0, [])        # 画面のコースの一覧を読み直させる
+                refresh_runs(app)
             view.update(ok=True, error='', at=time.time(), last=done, phone=done['phone'])
         pushed = push_line(remote, app, st)
         if view.get('phone'):
@@ -228,6 +229,18 @@ def run_once(app, folder=COURSES, state_path=STATE, remote=None, courses=True):
         save_state(st, state_path)
     app.course_sync = view
     return view
+
+
+def refresh_runs(app):
+    """線が降りてきたら、解析アプリの「ロガーの走行」の一覧（logger_runs.json）を書き直させる。書き出しの線が今の線と違う走行は
+    「書き出していない」になり、解析アプリで開くときに今の線で書き出し直す（analysis_open.is_fresh。2026-12-04）"""
+    if not hasattr(app, 'runs'):
+        return
+    try:
+        app.runs_cache = (0.0, [])
+        app.runs()
+    except Exception:  # noqa: BLE001 （一覧が作れなくても合わせることは済んでいる）
+        pass
 
 
 def cl_local():
