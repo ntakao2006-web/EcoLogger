@@ -226,6 +226,131 @@ class ExportTest(unittest.TestCase):
             ex.export(self.log, Path(self.tmp.name) / 'x.ecorun', laps=(8, 9), log=lambda *a: None)
         self.assertIn('8〜9周', str(cm.exception))
 
+# ---------------------------------------------------------------- 本体が2周を1周に数えた周（SP-15-2）
+SHORT_R = 50.0          # ショートコース：半径50mの円を15秒で1周（約75km/h）。北の端を東へ越える線
+SHORT_S = 15.0
+SHORT_LINE = {'lat': 35.0 + SHORT_R / ex.EARTH_M_PER_DEG, 'lon': 135.0, 'bearing': 90.0, 'width_m': 30.0}
+
+
+def short_position(t):
+    a = 2 * math.pi * (t - START) / SHORT_S
+    return (35.0 + SHORT_R * math.cos(a) / ex.EARTH_M_PER_DEG,
+            135.0 + SHORT_R * math.sin(a) / (ex.EARTH_M_PER_DEG * math.cos(math.radians(35.0))))
+
+
+def short_gnss(t_end, stop=None):
+    """10Hzの測位。stop=(線を越えた時刻, 秒) なら、その時刻から線の上（越えた先1m以内）でふらつきながら止まる"""
+    ts = ex.np.round(ex.np.arange(START, t_end, 0.1), 3)
+    pts = []
+    for t in ts:
+        if stop and stop[0] <= t < stop[0] + stop[1]:
+            k = round((t - stop[0]) * 10)
+            pts.append((SHORT_LINE['lat'], 135.0 + (0.6 if k % 2 else -0.6) / (ex.EARTH_M_PER_DEG * math.cos(math.radians(35.0)))))
+        else:
+            pts.append(short_position(t - (stop[1] if stop and t >= stop[0] + stop[1] else 0)))
+    return ex.pd.DataFrame({'utc': ts, 'lat': [p[0] for p in pts], 'lon': [p[1] for p in pts]})
+
+
+def body_laps(cross, every, first=1):
+    """本体の周：cross の every 個ごとに数えた周（両端は線を越えた時刻に置けたものとする）"""
+    ends = cross[::every]
+    return [{'lap': first + i, 'start': a, 'end': b, 'time_s': round(b - a, 3), 'sectors': [12.0], 'snapped': True}
+            for i, (a, b) in enumerate(zip(ends, ends[1:]))]
+
+
+class SplitTest(unittest.TestCase):
+    def test_merged_laps_are_split_at_the_crossings(self):
+        g = short_gnss(START + 137)
+        cross = ex.line_crossings(g, SHORT_LINE)
+        self.assertEqual(len(cross), 9)                                # START+15, 30, …, 135
+        laps = body_laps(list(cross), 2)                               # min_lap_s 20：15秒の通過を捨て、30秒の周が4つ
+        self.assertEqual(ex.split_laps(laps, cross, g, SHORT_LINE), 4)
+        self.assertEqual([x['lap'] for x in laps], list(range(1, 9)))
+        for x, (a, b) in zip(laps, zip(cross, cross[1:])):
+            self.assertEqual((x['start'], x['end']), (a, b))           # 続いた周は境目が同じ
+            self.assertAlmostEqual(x['time_s'], SHORT_S, delta=0.01)
+            self.assertTrue(x['split'])
+            self.assertEqual(x['sectors'], [])                         # 本体のセクターは2周ぶんのもの
+        self.assertEqual([x['logger_lap'] for x in laps], [1, 1, 2, 2, 3, 3, 4, 4])
+
+    def test_three_laps_in_one_and_later_laps_shift(self):
+        g = short_gnss(START + 137)
+        cross = list(ex.line_crossings(g, SHORT_LINE))
+        laps = [{'lap': 5, 'start': cross[1], 'end': cross[4], 'time_s': round(cross[4] - cross[1], 3), 'sectors': [], 'snapped': True},
+                {'lap': 6, 'start': cross[4], 'end': cross[5], 'time_s': round(cross[5] - cross[4], 3), 'sectors': [9.0], 'snapped': True},
+                {'lap': 1, 'start': cross[6], 'end': cross[8], 'time_s': round(cross[8] - cross[6], 3), 'sectors': [], 'snapped': True}]
+        self.assertEqual(ex.split_laps(laps, ex.np.array(cross), g, SHORT_LINE), 3)
+        self.assertEqual([x['lap'] for x in laps], [5, 6, 7, 8, 1, 2])  # 0周に戻したあとはずらさない
+        self.assertNotIn('split', laps[3])
+        self.assertEqual(laps[3]['sectors'], [9.0])                    # 分けなかった周はそのまま
+
+    def test_normal_laps_and_unsnapped_laps_are_kept(self):
+        g = short_gnss(START + 137)
+        cross = ex.line_crossings(g, SHORT_LINE)
+        laps = body_laps(list(cross), 1)
+        before = [dict(x) for x in laps]
+        self.assertEqual(ex.split_laps(laps, cross, g, SHORT_LINE), 0)  # 本体が全部数えていれば何もしない
+        self.assertEqual(laps, before)
+        laps = body_laps(list(cross), 2)
+        for x in laps:
+            del x['snapped']                                           # 線が本体と合っていない周は分けない
+        before = [dict(x) for x in laps]
+        self.assertEqual(ex.split_laps(laps, cross, g, SHORT_LINE), 0)
+        self.assertEqual(laps, before)
+        self.assertEqual(ex.split_laps(laps, ex.np.array([]), g, SHORT_LINE), 0)
+
+    def test_standing_on_the_line_does_not_split(self):
+        # 線を越えた所で20秒止まり、測位が線の手前と先を行き来する（前向きに越えた形が何度も出る）。本体は1周（35秒）に数える
+        g = short_gnss(START + 70, stop=(START + 15, 20.0))
+        cross = ex.line_crossings(g, SHORT_LINE)
+        self.assertGreater(len(cross), 5)
+        end = START + 15 + 20 + SHORT_S
+        start = START + 15
+        lap = {'lap': 2, 'start': start, 'end': end, 'time_s': end - start, 'sectors': [], 'snapped': True}
+        laps = [lap]
+        self.assertEqual(ex.split_laps(laps, cross, g, SHORT_LINE), 0)
+        self.assertEqual(laps[0]['time_s'], 35.0)
+
+    def test_export_writes_split_laps_with_a_note(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            log = write_short_log(tmp)
+            course = {'name': 'ショート', 'line': SHORT_LINE}
+            with mock.patch.object(ex, 'course_info', lambda lat, lon: ('short', course)):
+                _, s = ex.export(log, Path(tmp) / 'short.ecorun', log=lambda *a: None)
+                _, part = ex.export(log, Path(tmp) / 'part.ecorun', laps=(2, 3), log=lambda *a: None)
+        self.assertEqual([x['lap'] for x in s['laps']], list(range(1, 9)))
+        self.assertTrue(all(x['split'] and abs(x['time_s'] - SHORT_S) < 0.01 for x in s['laps']))
+        for a, b in zip(s['laps'], s['laps'][1:]):
+            self.assertEqual(a['end'], b['start'])
+        note = next(n for n in s['notes'] if '分けた' in n)
+        self.assertIn('本体の1周目→1〜2周目', note)
+        self.assertIn('本体の4周目→7〜8周目', note)
+        self.assertEqual([x['lap'] for x in part['laps']], [3, 4, 5, 6])  # --laps は本体の番号で選ぶ
+
+
+def write_short_log(folder):
+    """本体が min_lap_s 20秒で数えた走行記録：15秒ごとに線を越え、2回に1回だけ周が増える（周のタイム30秒）"""
+    path = Path(folder) / 'LOG_20261108T030000Z_short.csv'
+    cross = [START + SHORT_S * k for k in range(1, 10)]              # 越えた時刻。最初の通過で周が始まる
+    counted = cross[2::2]                                             # 本体が周を数えた通過
+    rows = [HEADER]
+    for k in range(int((cross[-1] + 4.0 - START) * 100)):
+        t = START + k / 100
+        fix_t = math.floor((t - 0.04) * 10) / 10
+        has_fix = fix_t >= START
+        lap = sum(1 for c in counted if t >= c + 0.05)
+        lat, lon = short_position(fix_t)
+        itow = round((fix_t + ex.LEAP - ex.GPS_EPOCH) % 604800 * 1000)
+        rows.append(['1', iso(t + HOST_AHEAD), str(k * 10), '75', '3000', '0.1', '0',
+                     *((f'{lat:.8f}', f'{lon:.8f}', '120.5', '75.0', '90.0', '3', '12') if has_fix else ('',) * 7),
+                     iso(math.floor(fix_t), frac=False) if has_fix else '', str(itow) if has_fix else '', '1.0' if has_fix else '',
+                     str(lap), '' if lap == 0 else f'{30.0 / 60:.8f}', '', '', '4'])
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        csv.writer(f).writerows(rows)
+    Path(str(path) + '.meta.json').write_text(json.dumps({'units': UNITS, 'config': {'device_name': 'EcoLogger V2'}}), encoding='utf-8')
+    return path
+
 
 if __name__ == '__main__':
     unittest.main()

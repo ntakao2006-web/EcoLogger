@@ -49,7 +49,9 @@ COURSES_KEEP_S = 5
 _courses = (0.0, [])
 BACKUPS = Path.home() / '.ecologger' / 'course-backups'   # PCのコースの設定を書き換える前の控え
 SAVE_GATE_KEYS = ('lat', 'lon', 'bearing', 'width_m', 'start', 'goal', 'sectors')   # 設定に残すときに書き換える所（線だけ）
-NEW_COURSE_LINE = {'min_lap_s': 20.0, 'max_lap_s': 3600.0, 'total_laps': None, 'time_limit_s': None, 'margin_s': None,
+# 新しいコースの仮の値。1周の最短は本体の下限の5秒（SP-15-1）：同じ通過を2度数えないのは本体の Watch（線の幅より離れるまで
+# 次を取らない）が受け持つので、最短を長くしておく意味が無く、1周がそれより短いショートコースで2周が1周にまとまる事故だけが残る
+NEW_COURSE_LINE = {'min_lap_s': 5.0, 'max_lap_s': 3600.0, 'total_laps': None, 'time_limit_s': None, 'margin_s': None,
                    'pit_offset_m': None, 'pit_max_kmh': None}
 
 
