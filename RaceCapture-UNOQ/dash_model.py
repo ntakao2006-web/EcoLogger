@@ -105,7 +105,7 @@ DEFAULTS = {
     # of range for batt_hold_s. Running (rpm at batt_run_rpm or more) the alternator holds about 13.7-13.8 V
     # at the ECU (NCEC 2026-12-03); under batt_low_run_v it is not charging, and the car runs on the battery
     # until it stops. Engine off, under batt_low_off_v the battery is low (a rested battery is about 12.6 V).
-    # Over batt_high_v the regulator has failed. The numbers are a proposal for the user to settle.
+    # Over batt_high_v the regulator has failed. Settled by the user 2026-12-04 (the 12/4 drive ran 13.13-13.92 V).
     'batt_low_run_v': 12.8,
     'batt_low_off_v': 12.0,
     'batt_high_v': 15.0,
