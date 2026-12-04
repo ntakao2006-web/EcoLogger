@@ -526,6 +526,10 @@
     - **2026-12-04 21時台 版0.1を置いた**：https://github.com/ntakao2006-web/EcoLogger/releases/tag/operate-v0.1 （落とし直してSHA-256が作ったものと同じ）
     - 作って置くのは`android-logger/operate/release.sh`（試験 → release版 → 署名の鍵の指紋が前と同じか → リリース。同じ版のタグがあれば止まる）。**直したら`versionName`・`versionCode`を上げてから流す**
     - 署名は今までどおりこのPCのdebugの鍵（スマホに入れた版と同じ鍵なので、上から入る）。鍵を無くすと配った版を上書きできなくなるので、NASの`general\RaceCapture\android_signing\debug.keystore`へ写した（SHA-256で照合、NASの`README.txt`に戻し方）
+  - [x] SP-16-5 **PCのEcoLoggerにアプリを落とすQRを出す**（2026-12-04 ユーザー「PCのEcoLoggerにダウンロードのQRも出して」）
+    - 「いまの様子」→「詳しい操作・合言葉」に「スマホのアプリを入れる（QR）」を、「スマホへ合言葉を渡す（QR）」の隣に足した。QRの中身はリリースのAPKの直のアドレス（`…/releases/download/operate-v<版>/EcoLogger-Operate-<版>.apk`、版はこのリポジトリの`android-logger/operate/build.gradle.kts`の`versionName`）。秘密が無いので期限は付けない（「QRを閉じる」まで出ている）。作るのは`app_ops.py`の`app_qr`（QRの絵は合言葉と同じ自前の`qr.py`）
+    - 確かめ：試験2件を足してEcoLoggerの試験188件が通った。QRの絵をpyzbarで読み戻してアドレスと一致、そのアドレスから落としたAPKはリリースのものと同じ。画面はブラウザーでページだけを開き、QRと案内の出方を見た。**PCで開いているEcoLogger（12/3 23:40から動いている）は止めていないので、開き直すまで新しいボタンは出ない**
+    - 決まり：版を上げたら、pushの前に`release.sh`を流す（流すまでQRの先が無い）
     - 入れたら確かめる（済み：QR・状態を聞く・周回表・地図。残りは位置の許可）：アプリの中でQRを読む、状態を聞く、本物の5Bで周回表・地図へ行って戻る、線の画面で位置の許可。前にChromeで「ホーム画面に追加」したアイコンは消してよい（アプリと覚える場所が別なので、合言葉はアプリで読み直す）
 
 ## 順番の目安

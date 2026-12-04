@@ -99,7 +99,7 @@ details.more > summary { font-size: 14px; margin: 16px 0 4px; }
 .opres.bad { background: var(--bad-bg); color: var(--bad); }
 input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
 .lapsrow select { font: inherit; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); max-width: 100%; }
-#key-canvas { background: #fff; border-radius: 8px; display: block; margin: 8px 0; }
+#key-canvas, #app-canvas { background: #fff; border-radius: 8px; display: block; margin: 8px 0; }
 .bar > div.busy { width: 30%; animation: busy 1.6s ease-in-out infinite; }
 @keyframes busy { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
 .in { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); min-width: 0; max-width: 100%; }
@@ -171,11 +171,18 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
           <button id="op-dash">HDMIをDASHにする</button>
           <label class="sub"><input type="checkbox" id="op-dash-boot"> 電源を入れたときも、この画面にする</label>
         </div>
-        <div class="sub" style="margin-top:12px">合言葉（LTEの命令に付ける、PCと本体だけが知っている鍵）</div>
+        <div class="sub" style="margin-top:12px">スマホのアプリと合言葉（合言葉はLTEの命令に付ける、PCと本体だけが知っている鍵）</div>
         <div class="row" style="margin-top:6px">
+          <button id="op-app">スマホのアプリを入れる（QR）</button>
           <button id="op-key">スマホへ合言葉を渡す（QR）</button>
           <button id="op-setup">合言葉の準備</button>
           <button id="op-setup-new" class="danger">合言葉を作り直す</button>
+        </div>
+        <div id="app-box" hidden>
+          <canvas id="app-canvas" width="10" height="10"></canvas>
+          <div class="sub">Androidのカメラで読む →「EcoLogger 操作」<span id="app-version"></span>を開いて「インストール」→ アプリで合言葉のQRを読む（iPhoneはアプリが無いので、合言葉のQRをカメラで）</div>
+          <div class="sub" id="app-url" style="word-break:break-all"></div>
+          <div class="row" style="margin-top:6px"><button id="app-hide">QRを閉じる</button></div>
         </div>
         <div id="key-box" hidden>
           <canvas id="key-canvas" width="10" height="10"></canvas>
@@ -644,7 +651,7 @@ function renderNow(s) {
 }
 
 // ---------------------------------------------------------------- 操作（SPEC.md 7-5：同じバー・読み直した値・使えない理由を出す）
-let opPending = null, opCode = '', opShownEnd = 0, keyShown = 0;
+let opPending = null, opCode = '', opShownEnd = 0, keyShown = 0, appShown = '';
 const opNote = (html, bad) => { $('op-out').innerHTML = html ? `<div class="opres ${bad ? 'bad' : ''}">${html}</div>` : ''; };
 async function opPost(path, body = {}) {
   $('op-confirm').hidden = true; opNote('');
@@ -695,6 +702,8 @@ $('op-setup').onclick = () => opAsk('合言葉の準備をします', 'PCと本�
 $('op-setup-new').onclick = () => opAsk('合言葉を作り直します', '新しい合言葉を作って、PCと本体に入れます。<b>前の合言葉を渡したスマホからは送れなくなります</b>（QRを読み直せば、また使えます）。', false, () => opPost('/api/op/setup', {new: true}));
 $('op-key').onclick = () => opPost('/api/op/phone_key');
 $('key-hide').onclick = () => opPost('/api/op/hide_key');
+$('op-app').onclick = () => opPost('/api/op/app_qr');
+$('app-hide').onclick = () => opPost('/api/op/hide_app_qr');
 
 function renderOps(s) {
   const n = s.now, connected = n.phase === 'connected', op = n.op;
@@ -722,6 +731,13 @@ function renderOps(s) {
       key.matrix.forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') g.fillRect((x + quiet) * px, (y + quiet) * px, px, px); }));
     }
   } else if (keyShown) { keyShown = 0; const c = $('key-canvas'); c.width = c.height = 10; }
+  const app = n.app_qr; $('app-box').hidden = !app;   // アプリを落とすQR（公開のアドレスだけ。期限なし）
+  if (app && appShown !== app.url) { appShown = app.url;
+    $('app-version').textContent = ` ${app.version}`; $('app-url').textContent = app.url;
+    const px = 5, quiet = 4, size = app.matrix.length, c = $('app-canvas'), side = (size + quiet * 2) * px;
+    c.width = c.height = side; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, side, side); g.fillStyle = '#000';
+    app.matrix.forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') g.fillRect((x + quiet) * px, (y + quiet) * px, px, px); }));
+  } else if (!app && appShown) { appShown = ''; }
 }
 
 function render(s) {

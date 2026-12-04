@@ -5,6 +5,8 @@
 #   cd android-logger && bash operate/release.sh --dry-run  # 作って確かめるだけ（置かない）
 #
 # - 版は operate/build.gradle.kts の versionName / versionCode。直したら両方を上げてから流す（同じ版のタグがあれば止まる）。
+#   PCのEcoLoggerの「スマホのアプリを入れる（QR）」は、この版のAPKのアドレスを出す（tools/video_collect/app_ops.py）。
+#   版を上げたらpushの前にこれを流す（流すまでQRの先が無い）。
 # - タグは operate-v<versionName>、置くファイルは EcoLogger-Operate-<versionName>.apk。
 # - 署名はこのPCの %USERPROFILE%\.android\debug.keystore（DASHと同じ）。配った版を上書きできるよう、鍵が前と同じかを指紋で確かめる
 #   （鍵の写しはNASの general\RaceCapture\android_signing\。別のPCで作るときはそれを同じ場所へ置く）。

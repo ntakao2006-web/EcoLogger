@@ -2,6 +2,7 @@
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import app_ops
@@ -164,6 +165,34 @@ class OpsTest(unittest.TestCase):
         ops.action('/api/op/phone_key', {})
         ops.action('/api/op/hide_key', {})
         self.assertIsNone(app.now['key'])
+
+
+    def test_app_qr_points_at_the_release_of_this_version(self):
+        import qr
+        app = FakeApp()
+        ops = app_ops.Ops(app)
+        version = app_ops.operate_version()
+        ops.action('/api/op/app_qr', {})
+        shown = app.now['app_qr']
+        self.assertEqual(shown['version'], version)
+        self.assertEqual(shown['url'], f'https://github.com/ntakao2006-web/EcoLogger/releases/download/operate-v{version}/EcoLogger-Operate-{version}.apk')
+        self.assertEqual(shown['matrix'], [''.join(map(str, row)) for row in qr.make(shown['url'].encode())])
+        ops.expire()   # 秘密が無いので、時間では消さない
+        self.assertIsNotNone(app.now['app_qr'])
+        ops.action('/api/op/hide_app_qr', {})
+        self.assertIsNone(app.now['app_qr'])
+
+    def test_operate_version_reads_the_gradle_file(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            gradle = Path(tmp) / 'build.gradle.kts'
+            gradle.write_text('android {\n    defaultConfig {\n        versionCode = 3\n        versionName = "0.3"\n    }\n}\n', encoding='utf-8')
+            self.assertEqual(app_ops.operate_version(gradle), '0.3')
+            gradle.write_text('android {}\n', encoding='utf-8')
+            with self.assertRaises(app_ops.Refused):
+                app_ops.operate_version(gradle)
+            with self.assertRaises(app_ops.Refused):
+                app_ops.operate_version(Path(tmp) / 'none.kts')
 
 
 if __name__ == '__main__':
