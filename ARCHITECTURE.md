@@ -217,6 +217,7 @@
 | `tools/record_sheet`・`ecorun_record_sheet_20261024.xlsx` | `ecorun/record_sheet/` |
 
 ### 日付順の追記（新しいものが上）
+- 2026-12-05（朝）：**停車中だけ、車載画面でSUGO 11/8のベストラップを流すデモを作った（TS-5-4、ユーザー依頼。PCで試験まで、本体と5Bへは未）。** スマホの「EcoLogger 操作」の「ほかの操作…」から送ると、本体のEcoCaptureが状態に`dash_demo`を立て、車載画面DASHが30周目を裏で流し込んでから31周目（1:50.095）を再生する。速さ5 km/h未満・ロガーの値が届いている・本物の警告が出ていない、の間だけで、走り出すとすぐ本物の画面に戻って本体がデモをやめる。下の列と時刻は本物のまま、左下に青い札「デモ SUGO 11/8」。再生用のデータは位置を含むのでリポジトリに入れない。あわせて**STM32の時計がGNSSより約0.27%遅い**ことが分かった（周の長さが公式より0.3秒短い）。詳細と入れる手順は`task_tsukude_20261205_breakdown.md` TS-5-4
 - 2026-12-04（21時台）：**PCのEcoLoggerに、スマホのアプリ「EcoLogger 操作」を落とすQRを出した（SP-16-5、ユーザー「PCのEcoLoggerにダウンロードのQRも出して」）。** 「詳しい操作・合言葉」の「スマホのアプリを入れる（QR）」。中身はリリースのAPKの直のアドレスで、版はリポジトリの`operate/build.gradle.kts`から取る（秘密が無いので期限なし）。QRを読み戻してアドレスと一致、試験188件が通った。開いているEcoLoggerは開き直すまで前のまま。詳細は`task_spec_rebuild_breakdown.md` SP-16-5
 - 2026-12-04（21時台）：**スマホの「EcoLogger 操作」のAPKをチームへ配れるようにした（SP-16-4、ユーザー「チームの人にもAPK渡せるようにして」→ 置き場所は「GitHubのリリース」）。** 公開のリポジトリのリリース`operate-v0.1`に`EcoLogger-Operate-0.1.apk`を置いた（落とし直して同じファイルと確認。合言葉・5Bのアドレスは入っていない）。チームの人はスマホのChromeでリリースのページを開いて入れ、ロガー担当のPCの合言葉のQRを読む（`docs/manual/pit_cover_phone.md` 0章）。次の版は`versionName`・`versionCode`を上げて`android-logger/operate/release.sh`。署名は今までどおりこのPCのdebugの鍵で、写しをNASへ置いた。詳細は`task_spec_rebuild_breakdown.md` SP-16-4
 - 2026-12-04（20時台）：**スマホの「EcoLogger 操作」のアプリが実物で動いた（SP-16-3）。** ユーザーがPCのEcoLoggerの合言葉のQRをアプリで読み、その場で本物のロガーへ「状態を聞く」が通った（合言葉が合っていた）。アプリが覚えたのはページのアドレスだけ。本物の5Bのページがアプリの中で開き、題の行は1つ。詳細は`task_spec_rebuild_breakdown.md` SP-16-3

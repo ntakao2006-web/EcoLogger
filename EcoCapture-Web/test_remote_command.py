@@ -323,6 +323,65 @@ class LineCommandTests(RemoteCommandTests):
         self.assertTrue(self.run_command(cmd)['ok'])
 
 
+class DashDemoTests(unittest.TestCase):
+    """The parked demo (2026-12-05): on only while the car stands, off by itself when it moves."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        write_private(self.root / 'private' / 'remote_command.json', {'secret': SECRET})
+        self.speed = 0.3
+        self.remote = RemoteCommands(self.root, FakeRuntime(self.root), lambda: NOW_MS, lambda: self.speed)
+        self.n = 0
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def send(self, arg):
+        self.n += 1
+        return asyncio.run(self.remote.run(command('dash_demo', arg, command_id=f'{self.n:016x}')))
+
+    def test_on_and_off_while_standing(self):
+        result = self.send({'on': True})
+        self.assertTrue(result['ok'], result)
+        self.assertTrue(self.remote.dash_demo)
+        self.assertTrue(result['status']['demo'])
+        result = self.send({'on': False})
+        self.assertTrue(result['ok'])
+        self.assertFalse(self.remote.dash_demo)
+        self.assertFalse(result['status']['demo'])
+
+    def test_refused_while_moving_or_speed_unknown(self):
+        self.speed = 42.0
+        result = self.send({'on': True})
+        self.assertFalse(result['ok'])
+        self.assertIn('moving', result['message'])
+        self.speed = None
+        self.assertFalse(self.send({'on': True})['ok'])
+        self.assertFalse(self.remote.dash_demo)
+        self.assertTrue(self.send({'on': False})['ok'])  # switching off is never refused
+
+    def test_bad_arg(self):
+        for arg in (None, True, {'on': 1}, {'on': True, 'x': 1}):
+            self.assertFalse(self.send(arg)['ok'], arg)
+        self.assertFalse(self.remote.dash_demo)
+
+    def test_moving_switches_it_off_for_good(self):
+        self.send({'on': True})
+        self.speed = 3.0
+        self.remote.watch_speed()
+        self.assertTrue(self.remote.dash_demo)  # GNSS jitter while parked
+        self.speed = None
+        self.remote.watch_speed()
+        self.assertTrue(self.remote.dash_demo)  # a gap in the speed is not moving
+        self.speed = 12.0
+        self.remote.watch_speed()
+        self.assertFalse(self.remote.dash_demo)
+        self.speed = 0.0
+        self.remote.watch_speed()
+        self.assertFalse(self.remote.dash_demo)  # stopping again does not bring it back
+
+
 class PodiumRelayTests(unittest.TestCase):
     def test_command_goes_through_the_relay_and_the_answer_comes_back(self):
         from podium import PodiumSender

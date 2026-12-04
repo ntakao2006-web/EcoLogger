@@ -327,6 +327,20 @@ class ServerTests(unittest.TestCase):
         self.assertIsNone(self.client.get("/api/telemetry").json()["sample"])
         self.assertEqual(self.client.post("/api/log/start", headers=self.headers).status_code, 409)
 
+    def test_parked_demo_flag_reaches_the_dash_and_moving_clears_it(self):
+        self.connected()
+        runtime = self.s.runtime
+        self.assertEqual(runtime.speed_now(), 0.0)
+        self.assertFalse(self.client.get("/api/telemetry").json()["status"]["dash_demo"])
+        runtime.remote.dash_demo = True
+        time.sleep(0.06)  # /api/telemetry is made again at most every 50 ms
+        self.assertTrue(self.client.get("/api/telemetry").json()["status"]["dash_demo"])
+        runtime.sample["values"]["GPSSpeed"] = 30.0
+        runtime.remote.watch_speed()
+        self.assertFalse(runtime.remote.dash_demo)
+        runtime.received_at -= 3
+        self.assertIsNone(runtime.speed_now())  # an old sample: the speed is not known
+
     def test_telemetry_next_answers_at_once_when_newer_and_waits_otherwise(self):
         self.connected()
         received=self.s.runtime.received
