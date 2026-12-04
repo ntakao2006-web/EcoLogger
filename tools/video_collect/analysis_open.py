@@ -2,7 +2,9 @@
 
     1. その走行を ecorun の形に書き出す（tools/analysis_export/export_session.py）。置き場は drive_logs/sessions/<走行のid>.ecorun。
        動画も入れるときは <走行のid>_video.ecorun（動画はキーフレームの所で切って写すので、走行の長さぶんの大きさになる）。
-       書き出しが走行記録より新しければ、書き出し直さない。測位はシールドのSD（v2_sd）にその時間の解があればそこから取る
+       書き出しが走行記録より新しく、書き出しに入っているコースの線が今のコースの設定（tools/setups/courses/<コース>.json）と
+       同じなら、書き出し直さない。線が違えば書き出し直す（現地で直した線が、回収のあとでスマホから5B経由でPCの写しへ降りてきたとき。
+       2026-12-04、作手の前）。測位はシールドのSD（v2_sd）にその時間の解があればそこから取る
        （10Hz全部の解）。SDは別の日に回収したカードに残っていることがあるので（SUGO 11/8 の解は 11/11 に回収したSD）、
        その走行のフォルダーのSD、その日より後に回収したSDの順に、書き出しの道具へ渡す（道具が時間の合うものを選ぶ）。
     2. 解析アプリを起こし、書き出した走行を渡す。解析アプリがもう開いていれば、アプリの側でそちらへ渡して窓を前に出す。
@@ -24,6 +26,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+COURSES = REPO / 'tools' / 'setups' / 'courses'
 EXPORTER = REPO / 'tools' / 'analysis_export' / 'export_session.py'
 APP_NAME = 'EcoLogger-Analysis'
 VIDEO_MB_PER_MIN = 76.0          # 焼き込み動画の大きさの目安（SUGO 11/8：443MB／5分48秒）
@@ -79,13 +82,32 @@ def log_path(drive_logs, run):
     return Path(drive_logs) / run['log']
 
 
-def is_fresh(out, csv):
-    """書き出しが走行記録より新しければ True（書き出し直さない）"""
+def line_changed(out, cid, folder=None):
+    """書き出しに入っているコースの線が、今のコースの設定と違えば True。コースが分からない・設定が無ければ False（書き出し直しても同じため）"""
+    if not cid:
+        return False
+    import json
+    import run_index
+    now = run_index.course_block(cid, folder or COURSES)
+    if now is None:
+        return False
+    try:
+        was = json.loads((Path(out) / 'session.json').read_text(encoding='utf-8')).get('course')
+    except (OSError, ValueError, AttributeError):
+        return True
+    dump = lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False)   # noqa: E731
+    return dump(was) != dump(now)
+
+
+def is_fresh(out, csv, cid=None, folder=None):
+    """書き出しが走行記録より新しく、コースの線も今の設定と同じなら True（書き出し直さない）"""
     meta = Path(out) / 'session.json'
     try:
-        return meta.stat().st_mtime >= Path(csv).stat().st_mtime
+        if meta.stat().st_mtime < Path(csv).stat().st_mtime:
+            return False
     except OSError:
         return False
+    return not line_changed(out, cid, folder)
 
 
 def sd_folders(drive_logs, csv, limit=6):
@@ -180,7 +202,7 @@ def export(drive_logs, run, video, on_line=None, python=None):
         raise RuntimeError(f'走行記録が無い：{run["log"]}')
     out = session_dir(drive_logs, run, video)
     exported = False
-    if not is_fresh(out, csv):
+    if not is_fresh(out, csv, run.get('course')):
         need = video_mb(run) * 1.2e6 if video else 0
         free = shutil.disk_usage(drive_logs).free
         if need > free:
@@ -213,7 +235,7 @@ AUTO_MIN_MINUTES = 3   # これより短い走行（車庫で電源を入れた�
 
 
 def auto_targets(drive_logs, runs, now=None, days=AUTO_DAYS):
-    """回収のあと自動で書き出す走行（動画なし）：最近で、まだ書き出していないか、書き出しが古いもの"""
+    """回収のあと自動で書き出す走行（動画なし）：最近で、まだ書き出していないか、書き出しが古い（走行記録・コースの線）もの"""
     import time
     now = time.time() if now is None else now
     out = []
@@ -221,7 +243,7 @@ def auto_targets(drive_logs, runs, now=None, days=AUTO_DAYS):
         if run.get('end', 0) < now - days * 86400 or (run.get('minutes') or 0) < AUTO_MIN_MINUTES:
             continue
         csv = log_path(drive_logs, run)
-        if csv.is_file() and not is_fresh(session_dir(drive_logs, run, False), csv):
+        if csv.is_file() and not is_fresh(session_dir(drive_logs, run, False), csv, run.get('course')):
             out.append(run)
     return out
 
@@ -232,7 +254,7 @@ def run_entry(drive_logs, run, names=None):
     done = {}
     for video in (False, True):
         out = session_dir(drive_logs, run, video)
-        done[video] = str(out) if csv.is_file() and is_fresh(out, csv) else None
+        done[video] = str(out) if csv.is_file() and is_fresh(out, csv, run.get('course')) else None
     return {'id': run['id'], 'day': run.get('day'), 'start': run.get('start'), 'end': run.get('end'), 'minutes': run.get('minutes'),
             'laps': run.get('laps'), 'course': run.get('course'), 'course_name': (names or {}).get(run.get('course')) or run.get('course'),
             'video': run.get('video'), 'video_minutes': run.get('video_minutes'), 'ecorun': done[False], 'ecorun_video': done[True]}

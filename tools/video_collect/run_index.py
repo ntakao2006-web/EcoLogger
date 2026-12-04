@@ -177,6 +177,19 @@ def load_courses():
     return out
 
 
+def course_block(cid, folder=None):
+    """走行の書き出し（ecorun の session.json の course）に入れるコースの線 {name, line, sectors}。設定が無い・読めなければ None。
+    書き出し（export_session.course_info）と、書き出しが今の線と同じかの見比べ（analysis_open.is_fresh）が同じものを使う"""
+    folder = Path(folder) if folder else Path(__file__).resolve().parents[1] / 'setups' / 'courses'
+    try:
+        c = json.loads((folder / f'{cid}.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError, TypeError):
+        return None
+    pick = lambda x: {k: x[k] for k in ('lat', 'lon', 'bearing', 'width_m') if k in x}   # noqa: E731
+    line = c.get('line') or {}
+    return {'name': c.get('name', cid), 'line': pick(line), 'sectors': [pick(s) for s in line.get('sectors') or []]}
+
+
 def course_names():
     """コースの設定の {名前: 画面に出す名前}"""
     folder = Path(__file__).resolve().parents[1] / 'setups' / 'courses'

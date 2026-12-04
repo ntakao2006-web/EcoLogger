@@ -140,6 +140,19 @@ class SyncTest(unittest.TestCase):
         v = cs.run_once(app, self.dir, Path(self.tmp.name) / 'state.json', self.remote)
         self.assertTrue(v['ok'])
 
+    def test_line_coming_down_rewrites_runs_list(self):
+        """線が降りてきたら、解析アプリの「ロガーの走行」の一覧を書き直させる（書き出しの線が古い走行を書き出し直すため。2026-12-04）"""
+        made = []
+        app = types.SimpleNamespace(now={}, runs_cache=(99.0, ['old']))
+        app.runs = lambda: made.append(app.runs_cache)
+        state = Path(self.tmp.name) / 'state.json'
+        cs.run_once(app, self.dir, state, self.remote)
+        self.assertEqual(made, [])                                   # 降りてくるものが無ければ何もしない
+        self.remote.store['tsukude'] = {'setting': setting('tsukude'), 'updated': 10, 'by': 'phone', 'put': False}
+        cs.run_once(app, self.dir, state, self.remote)
+        self.assertEqual(made, [(0.0, [])])                          # 覚えていた一覧を捨てて作り直した
+        cs.refresh_runs(types.SimpleNamespace())                     # 一覧を持たない app（dev_app・試験）でも落ちない
+
 
 if __name__ == '__main__':
     unittest.main()
