@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sd_storage import SDStorage
@@ -47,6 +47,9 @@ KEEP_FREE_BYTES = int(os.environ.get("ECOCAPTURE_KEEP_FREE_BYTES", 1024 * 1024 *
 VIDEOS = ROOT / "video"
 LOG_BYTES_PER_MIN = 5e6  # measured 2026-11-03: about 0.3 GB/h of CSV and CAN log while recording
 PUBLIC_DIR=ROOT/'public'
+# Shortest gap between two logger.take calls: the dash reads at 10 Hz and the overlay at 25 Hz; quicker
+# takes only add calls on the router.
+TAKE_MIN_S=0.03
 PUBLIC_DIR.mkdir(exist_ok=True)
 
 
@@ -232,6 +235,8 @@ class Runtime:
         self.error = None
         self.resets = 0
         self.times = deque(maxlen=20)
+        self.loop = deque(maxlen=50)  # the collect loop's last turns: (all, status, take, decode, samples s, count)
+        self.profiler, self.profile_until = None, 0.0
         self.recorder = Recorder()
         self.sd = SDStorage(ROOT / "sd-journals")
         self.hardware = {}
@@ -243,6 +248,9 @@ class Runtime:
         self.auto_start_task = None
         self._frame_at = -1.0
         self._frame_text = ''
+        self._telemetry_key, self._telemetry_text = None, ''
+        self._free_at, self._free = -1.0, 0
+        self.new_samples = asyncio.Event()
         self.podium = PodiumSender(ROOT,self)
         self.laps = LapTimer(ROOT)
         # Signed commands from the pit over LTE (remote_command.py); log_start is added below start_log.
@@ -266,11 +274,19 @@ class Runtime:
                 "mcu_generation_hz": 100, "poll_target_hz": 4 if self.sd.status.get('active') else 20, "received": self.received,
                 "bridge_errors": self.bridge_errors, "mcu_resets": self.resets, "error": self.error,
                 "config_error": self.config_error, "storage": "internal-emmc",
-                "storage_free_bytes": shutil.disk_usage(ROOT).free,
+                "storage_free_bytes": self.storage_free(),
                 "video": video_status(self.recorder.file is not None),
                 "sensors": self.sensors if fresh else {k:"通信待ち" for k in self.sensors}, "hardware": self.hardware,
                 "logging": {**self.recorder.status(),"sd_warning":self.sd_warning()}, "sd_copy": self.sd.status, "podium":self.podium.status(),
-                "imu_mount": self.mount.public()}
+                "imu_mount": self.mount.public(), "loop": self.loop_summary()}
+
+    def loop_summary(self):
+        """Medians (ms) of the collect loop's last turns, and the samples a turn takes."""
+        turns=list(self.loop)
+        if not turns:return None
+        mid=lambda i:round(sorted(t[i] for t in turns)[len(turns)//2]*(1000 if i<5 else 1),1)  # take_ms: the wait for the take already on the wire
+        return {"turn_ms":mid(0),"status_ms":mid(1),"take_ms":mid(2),"decode_ms":mid(3),"samples_ms":mid(4),"samples":mid(5),"take_bytes":mid(6),"turns":len(turns),
+                "bridge":getattr(getattr(self,"bridge",None),"usage",lambda:None)()}
 
     async def wifi_connected(self):
         """NetworkManager state of wlan0 via the host agent (Podium automatic link). None if unknown."""
@@ -295,6 +311,23 @@ class Runtime:
         status = self.status()
         return {"type": "telemetry", "status": status, "sample": self.sample if status["connected"] else None}
 
+    def storage_free(self):
+        now = time.monotonic()
+        if now - self._free_at >= 1:
+            self._free_at, self._free = now, shutil.disk_usage(ROOT).free
+        return self._free
+
+    def telemetry_text(self):
+        """/api/telemetry as text, made once per new sample (and at most every 50 ms for the status's age).
+        The recorded video asks 25 times a second, the dash and the RaceCapture bridge 10 times each; FastAPI's
+        own encoding took about 16 ms a reply and half of this process's time went on it, so a new batch from
+        the MCU waited behind the replies (2026-12-04, the dash's shift lights 0.3 s behind)."""
+        key = (self.received, self.received_at, int(time.monotonic() * 20))
+        if key != self._telemetry_key:
+            self._telemetry_text = json.dumps(self.envelope(), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+            self._telemetry_key = key
+        return self._telemetry_text
+
     def websocket_frame(self):
         # Reuse one serialization across browsers within a display frame.
         now = time.monotonic()
@@ -309,18 +342,45 @@ class Runtime:
         self.bridge=bridge=TelemetryBridge();decoder=HardwareDecoder(self.mount)
         configured=False
         status_at=0.0
+        # The next logger.take is already on the wire while this turn decodes and records the last one
+        # (2026-12-04). Taking, then decoding (~65 ms with vehicle CAN), then taking again let the UART
+        # (921600, ~70% busy with CAN and IMU rows) fill up during the decode: each take grew, the turn
+        # grew to ~240 ms, and the dash and the MCU queues (can_overflow) waited on it.
+        pending=None;last_take=0.0
+        async def take_after(delay):
+            if delay>0:await asyncio.sleep(delay)
+            return await bridge.call('logger.take',urgent=True)
+        def next_take():
+            nonlocal last_take
+            delay=max(0.0,last_take+TAKE_MIN_S-time.monotonic());last_take=time.monotonic()+delay
+            return asyncio.create_task(take_after(delay))
         while True:
             tick=time.monotonic()
+            prof=self.profiler if self.profile_until>tick else None
+            if prof:prof.enable()
+            sd_active=bool(self.sd.status.get('active'))
             try:
                 if not configured:
                     await bridge.command('C'+str(self.config.can_bitrate));configured=True
                 # GNSS updates at 10 Hz. Repeating this large snapshot at 20 Hz
                 # consumes UART bandwidth needed by vehicle CAN and IMU batches.
+                t0=time.monotonic()
                 if time.monotonic()-status_at>=.1:
                     self.hardware=json.loads(await bridge.call('logger.status'))
                     status_at=time.monotonic()
-                batch=json.loads(await bridge.call('logger.take'))
+                t1=time.monotonic()
+                if pending is None:pending=next_take()
+                task,pending=pending,None
+                raw=await task
+                # SD transfers (recording stopped) keep the slow, one-at-a-time turn below.
+                if not sd_active:
+                    pending=next_take()
+                    # Let it put its request on the wire before the decode below holds the event loop.
+                    await asyncio.sleep(0)
+                batch=json.loads(raw)
+                t2=time.monotonic()
                 samples,self.sensors=decoder.decode(self.hardware,batch,self.config)
+                t3=time.monotonic()
                 self.sensors['lte']=self.podium.status()['message']
                 if self.recorder.can_file:
                     for frame in decoder.last_can:self.recorder.can_file.write(json.dumps(frame)+"\n")
@@ -334,19 +394,30 @@ class Runtime:
                         self.auto_started=True
                         self.auto_start_task=asyncio.create_task(self.start_on_boot())
                     self.recorder.append(sample)
-                if samples:self.times.append((self.received_at,len(samples)))
+                if samples:
+                    self.times.append((self.received_at,len(samples)))
+                    # Wake the readers waiting in /api/telemetry/next (the dash) now, not at their next poll.
+                    self.new_samples.set();self.new_samples=asyncio.Event()
+                t4=time.monotonic()
+                # Where one turn of this loop goes (2026-12-04: the dash waits on it; /api/status 'loop')
+                self.loop.append((t4-tick,t1-t0,t2-t1,t3-t2,t4-t3,len(samples),len(raw)))
                 # Stops re-take 1 G every 2 s and driving learns forward: keep it across power cuts.
                 if self.mount.dirty and time.monotonic()-self.mount_saved_at>=30:
                     self.mount.save();self.mount_saved_at=time.monotonic()
                 self.error=None
             except Exception as exc:
                 self.error=str(exc);self.bridge_errors+=1
+                # A cancelled call closes the router socket (telemetry_bridge._call); the next one reopens it.
+                if pending is not None:pending.cancel();pending=None
                 await asyncio.sleep(.5)
+            if prof:prof.disable()
             # SD transfers are only allowed with recording stopped. Drain live
             # samples in 25-sample batches so telemetry status requests leave
             # bandwidth for the card, without stopping sensor acquisition.
-            interval=.25 if self.sd.status.get('active') else .05
-            await asyncio.sleep(max(0,interval-(time.monotonic()-tick)))
+            if sd_active or pending is None:
+                await asyncio.sleep(max(0,.25-(time.monotonic()-tick)) if sd_active else 0)
+            else:
+                await asyncio.sleep(0)
 
     async def start_on_boot(self):
         try:
@@ -580,8 +651,23 @@ async def check_podium(watchdog:bool=False):
 
 
 @app.get("/api/telemetry")
-def telemetry():
-    return runtime.envelope()
+async def telemetry():
+    return Response(runtime.telemetry_text(), media_type="application/json")
+
+
+@app.get("/api/debug/profile")
+async def debug_profile(request: Request, seconds: float = 10):
+    """Profiles the collect loop for a few seconds (this machine only) and answers the top functions."""
+    # 8080 is published on the UNO Q's loopback only; the client seen here is docker's gateway
+    if urlparse('//'+request.headers.get('host','')).hostname not in ('127.0.0.1','localhost','::1','testserver'):
+        raise HTTPException(403, "local only")
+    import cProfile, pstats, io
+    runtime.profiler=cProfile.Profile();runtime.profile_until=time.monotonic()+min(max(seconds,1),30)
+    await asyncio.sleep(runtime.profile_until-time.monotonic()+0.5)
+    out=io.StringIO();stats=pstats.Stats(runtime.profiler,stream=out);stats.sort_stats('cumulative').print_stats(45)
+    stats.sort_stats('tottime').print_stats(30)
+    runtime.profiler=None
+    return JSONResponse({"text":out.getvalue()})
 
 
 @app.get("/api/config")
@@ -868,6 +954,16 @@ async def log_collected(name: str, body: Collected):
     temp.write_text(f"{size} {got} {can_size} {got_can or '-'} {utc}\n", encoding="utf-8")
     temp.replace(path.with_name(path.name + ".ok"))
     return {"collected": name, "size": size}
+
+
+@app.get("/api/telemetry/next")
+async def telemetry_next(after: int = -1):
+    """The telemetry as soon as a sample newer than status.received == after has come in (at most
+    0.5 s of waiting). The dash read /api/telemetry 10 times a second, 50 ms late on average (2026-12-04)."""
+    if runtime.received <= after:
+        with suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(runtime.new_samples.wait(), 0.5)
+    return Response(runtime.telemetry_text(), media_type="application/json")
 
 
 @app.websocket("/ws")

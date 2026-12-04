@@ -55,6 +55,8 @@ SEG_DARK = '#3a0606'
 DIGITS = '0123456789'
 SEG_FILL = 0.893  # a segment's width over its pitch (the gap is the rest), as the 30-segment bar had
 WARN_SCALE = {1: 1.0, 2: 0.75, 3: 0.55}  # the warnings in the band, by how many are on (they share its width)
+POLL_S = 0.1  # how often the dash reads EcoCapture's /api/telemetry (25 a second slowed its collect loop: 2026-12-04)
+WAIT_GAP_S = 0.02  # shortest gap between two /api/telemetry/next answers (they come with the MCU batches, ~8 a second)
 FLASH_PERIOD_S = 0.5  # bright and dark red twice a second while flashing (under 3 a second: photosensitivity)
 
 
@@ -99,9 +101,9 @@ class Sound:
         return self.proc
 
 
-def fetch(url):
+def fetch(url, timeout=1.0):
     try:
-        with urllib.request.urlopen(url, timeout=1.0) as response:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
             return json.loads(response.read())
     except (OSError, ValueError):
         return None
@@ -642,9 +644,25 @@ def run_gui(args, config):
 
         def poll():
             seen = None
+            # EcoCapture answers /api/telemetry/next as soon as a newer sample is in (2026-12-04): the bar
+            # moves with each batch from the MCU, not up to POLL_S later. An older EcoCapture: polling.
+            api = config['api']
+            wait_url = api + '/next' if api.rstrip('/').endswith('/api/telemetry') and not demo else None
+            after, plain_until = -1, 0.0
             while True:
                 started = time.monotonic()
-                frame = demo.frame(started) if demo else fetch(config['api'])
+                waiting = wait_url and started >= plain_until
+                if demo:
+                    frame = demo.frame(started)
+                elif waiting:
+                    frame = fetch(f'{wait_url}?after={after}', timeout=2.0)
+                    if frame is None:
+                        plain_until = started + 10.0
+                else:
+                    frame = fetch(api)
+                received = ((frame or {}).get('status') or {}).get('received')
+                if isinstance(received, int):
+                    after = received
                 state, kind = model.update(frame, time.monotonic())
                 if kind and sound:
                     sound.play(kind)
@@ -654,7 +672,8 @@ def run_gui(args, config):
                 if bar != seen:  # a new engine speed: the bar now, not at the next tick (the rest waits for it)
                     seen = bar
                     GLib.idle_add(draw, False)
-                time.sleep(max(.02, .1 - (time.monotonic() - started)))
+                gap = WAIT_GAP_S if waiting and frame is not None else POLL_S
+                time.sleep(max(.005, gap - (time.monotonic() - started)))
         threading.Thread(target=poll, daemon=True).start()
 
     if not args.no_pause:  # the covered admin window, as touch_launcher.py does
