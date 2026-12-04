@@ -67,7 +67,7 @@
 
 - `docs/manual/day_manual_template.html`：**当日用A4手順書のひな形**（SP-8-1、2026-11-13。2026-12-03にSP-14-9で4つのアプリの名前と新しい線の流れに書き直した）。新しい大会の手順書は、これを写して【 】の所を書き換える
 - `docs/manual/unoq_return_install_202612.md`：**本体が貸し出しから戻ったら開く**。今の形を確かめる・控える・「まとめて入れる」分（EcoCapture・DASH・針の補間・SP-7-8のファーム・コースの設定）を1つずつ入れる・戻す（2026-11-19、TS-2。ファームはSP-7-8＋SP-11のmasterを入れ、SP-11だけ外す戻し先として`9b5ec57`の像も組んでおく）
-- `docs/manual/pit_cover_phone.md`：スマホの操作アプリ「EcoLogger 操作」（もとのピットの表紙）を使う手順（開く・ホーム画面に置く・合言葉をQRで入れる・操作を送る・コースを替える・線を作る・直す。SP-6-4、2026-11-13。2026-12-03にSP-14-9で書き直した。アドレスは書いていない）
+- `docs/manual/pit_cover_phone.md`：スマホの操作アプリ「EcoLogger 操作」（もとのピットの表紙）を使う手順（Androidのアプリを入れる・開く・ホーム画面に置く・合言葉をQRで入れる・操作を送る・コースを替える・線を作る・直す。SP-6-4、2026-11-13。2026-12-03にSP-14-9で書き直し、2026-12-04にSP-16でAndroidのアプリを足した。アドレスは書いていない）
 - `docs/manual/ecorun_day_manual_20261024.html`：エコラン大会の当日用A4手順書（取付・記録の確認・コースウォーク・停止・回収・困ったとき）。ブラウザでA4縦に印刷する。回収は`tools/collect_logs/Collect-Logs.cmd`
 - `docs/manual/tsukude_day_manual_20261205.html`：オートランド作手の走行会の当日用A4手順書（TS-5-1、**2026-11-19の下書き**。12/4の通し確認のあとに予定・ピットのライブ表示・本体の更新の有無を入れて仕上げる）。2026-12-03（SP-14-9）に4つのアプリの名前と、線をスマホの「EcoLogger 操作」で直す流れに書き直した
 - `docs/manual/sugo_day_manual_20261108.html`：SUGOの当日用A4手順書（SG-5-1、**10/30の下書き**。11/5に警告の数値などを入れて仕上げる）。Ver.2をSUGO用の設定へ切り替える道具とラップのリセットは`tools/sugo_setup/`（`sugo_setup.py`・`Reset-Laps.cmd`）。PIC v8の電圧（`PressVolt`・`Temp1Volt`・`Temp2Volt`、0x580）を信号に登録する道具も同じ場所の`defi_volt_setup.py`（既定は確かめるだけ、`--apply`で登録）。その電圧からDefiの油温・水温を℃にする（`OilTemp`をTEMP2へ差し替え、`WaterTempDefi`を足す）のは`defi_temp_setup.py`（`--pullup`でDefi内部の抵抗を変える）。セクターのタイム（2026-11-07）を本体（`lap.py`・DASH）と5B（タイム表）へ入れるのは`install_sectors.py`（既定は確かめるだけ、`--apply`で本体、`--server`で5B）

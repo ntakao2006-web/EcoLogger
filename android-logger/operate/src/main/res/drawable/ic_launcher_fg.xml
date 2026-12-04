@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1周を表す輪と矢印、真ん中に送る点（DASHの地図の印とは別の形）。108の枠の中央66に収める -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 輪（上の右側を開けて矢印にする） -->
+    <path
+        android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M62,33 A22,22 0 1,1 40.6,36.4" />
+    <!-- 矢じり -->
+    <path android:fillColor="#FFFFFF" android:pathData="M40,24 L55,33 L40,42 Z" />
+    <!-- 真ん中の点 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,48 a6,6 0 1,1 0,12 a6,6 0 1,1 0,-12 Z" />
+</vector>

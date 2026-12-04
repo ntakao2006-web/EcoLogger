@@ -11,7 +11,7 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 | PC | **EcoLogger**（デスクトップのアイコン） | ロガーの世話：いまの様子（コースを替える・ラップを0周に戻す・スマホで直した線を本体へ入れる）・回収・ピットの画面・設定 | `video_collect/`（`ecologger_window.py`・`EcoLogger-App.cmd`）。保存してある線を5Bと合わせるのも裏でここ（`course_sync.py`） |
 | PC | **EcoLogger Analysis**（デスクトップのアイコン） | 準備と見返し：走行を見る・線を直す・「本体へ入れる…」（EcoLoggerに頼む） | 別のリポジトリ（`../EcoLogger-Analysis`）。開き方は`video_collect/analysis_open.py` |
 | スマホ | **EcoLogger DASH** | 車の中の画面：エコランの面と、本体のモニターのDASHと同じサーキットの面 | `android-logger/`（Androidアプリ） |
-| スマホ | **EcoLogger 操作**（ホーム画面に置くページ） | ピットと現地：いまの要点・周回表・地図・G-G、ラップを0周に戻す・コースを替える・線を作る・直す（LTE、4桁で確かめる） | `home_telemetry/home.html`（5Bの`live_bridge.py`が出す） |
+| スマホ | **EcoLogger 操作**（Androidのアプリ。iPhoneはページをホーム画面に置く） | ピットと現地：いまの要点・周回表・地図・G-G、ラップを0周に戻す・コースを替える・線を作る・直す（LTE、4桁で確かめる） | 中身は`home_telemetry/home.html`（5Bの`live_bridge.py`が出す）。Androidのアプリ`android-logger/operate/`はそれを中で開く殻（初めにPCのEcoLoggerの合言葉のQRを読む。2026-12-04、SP-16） |
 
 - 本体とつなぐのはPCのEcoLoggerとスマホのEcoLogger 操作だけ。線を直す・走行を見るは1か所ずつ（線はAnalysisか操作アプリ、走行はAnalysis）。
 - 保存してある線（コースの設定）は5Bの1か所。`setups/courses/*.json`はEcoLoggerが2分ごとに合わせる写しで、手で直したら次に合わせるときに5Bへ上がる（両方で直したら5Bを取り、PCの分は`~/.ecologger/course_backups/`へ控える）。
@@ -55,4 +55,4 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 - `tools/dev/imagery_check/imagery_check.py`：航空写真の位置の正しさを、走った跡を重ねて測る（SP-4-12）。SDの10Hzの解（`sd_gnss.py`が作る`sd_nav.pkl`）を国土地理院とEsriの写真に重ね、舗装とのずれを数える。出力は位置を含むので`drive_logs/`の下へ出す
 - `tools/dev/dash_fonts/compare_fonts.py`：車載画面DASHの数字の書体の候補を、本物のDASHの描き方で描いて一覧にする（SP-12-2）。WSLで動かす（`python3-gi-cairo`が要る）。候補の書体は`~/.fonts`に置く。出すのは書体ごとの画面・一覧`sheet.png`・数字の幅の`result.txt`
 - `tools/home_telemetry/live_bridge.py`の線の置き場（SP-14-6、2026-12-03）：保存してある線（コースの設定）と、ルームごとの「本体に入っている線」の1か所。読むのは`/live/courses`・`/live/line?room=`、書くのは合言葉から作った別の鍵（5Bの`~/home_telemetry/store_key`）で署名したものだけ。PCの`tools/setups/courses/`は`tools/video_collect/course_sync.py`（EcoLoggerアプリの裏で2分ごと）が合わせる写し。地図`map.html`は本体の線を描き、周回表`laps.html`はどの線かを出す
-- `tools/home_telemetry/home.html`：**スマホの操作アプリ「EcoLogger 操作」**（2026-12-03 SP-14-7。もとはピットの表紙、SP-6-1・SP-6-3）。ホーム画面に置くページ。いまの要点・ほかの画面への入口・合言葉を入れた人のロガーへの操作（ラップを0周・コースを替える・線を作る・直す、4桁の確認）。線は航空写真の上で指で動かし、5Bの1か所へ保存、本体へはLTEの`line_set`。`live_bridge.py`が`/home`と`/`で出す。5Bに入れてある。PCの中だけで確かめるのは`tools/home_telemetry/dev_home.py`（作りものの車と中継。`websockets`と`pydantic`が要る）
+- `tools/home_telemetry/home.html`：**スマホの操作アプリ「EcoLogger 操作」**（2026-12-03 SP-14-7。もとはピットの表紙、SP-6-1・SP-6-3）。Androidではアプリ「EcoLogger 操作」（`android-logger/operate/`、SP-16）の中で開き、iPhoneはホーム画面に置く。いまの要点・ほかの画面への入口・合言葉を入れた人のロガーへの操作（ラップを0周・コースを替える・線を作る・直す、4桁の確認）。線は航空写真の上で指で動かし、5Bの1か所へ保存、本体へはLTEの`line_set`。`live_bridge.py`が`/home`と`/`で出す。5Bに入れてある。PCの中だけで確かめるのは`tools/home_telemetry/dev_home.py`（作りものの車と中継。`websockets`と`pydantic`が要る）
