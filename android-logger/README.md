@@ -132,4 +132,8 @@ EcoLogger 操作だけを作るとき：
 cd android-logger && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ./gradlew :operate:testDebugUnitTest :operate:assembleDebug
 ```
 
-APKは`operate/build/outputs/apk/debug/operate-debug.apk`。QRの読み取りはGoogle Play開発者サービスの部品（`play-services-code-scanner`）で、初めて押したときに部品を落とすので数秒かかることがある（エミュレーターでは落ちてこないことがあり、そのときは貼り付けで試す）。
+APKは`operate/build/outputs/apk/debug/operate-debug.apk`。
+
+**チームへ配る**（2026-12-04、SP-16-4）：GitHubのリリース（https://github.com/ntakao2006-web/EcoLogger/releases、タグ`operate-v<版>`）に置き、チームの人はスマホのChromeでそのページを開いて入れる。直したら`operate/build.gradle.kts`の`versionName`と`versionCode`を上げて、`bash operate/release.sh`（試験・release版を作る・鍵が前と同じかを指紋で確かめる・リリースを作る。`--dry-run`で置かずに確かめるだけ）。前の版の上から入り、覚えたアドレス・合言葉は残る。署名はこのPCの`~/.android/debug.keystore`で、写しはNASの`general\RaceCapture\android_signing\`（別のPCで作るときはそれを同じ場所へ置く。鍵が違うと配った版を上書きできない）。APKに合言葉・5Bのアドレスは入らない。
+
+QRの読み取りはGoogle Play開発者サービスの部品（`play-services-code-scanner`）で、初めて押したときに部品を落とすので数秒かかることがある（エミュレーターでは落ちてこないことがあり、そのときは貼り付けで試す）。
