@@ -125,6 +125,7 @@ button.b:focus-visible, .go a:focus-visible, .in:focus-visible { outline: 2px so
         <button class="b" data-op="lap_count">周回数を直す…</button>
         <button class="b" data-op="lap_start">いまから計測を始める…</button>
         <button class="b" data-op="log_start">記録を始める…</button>
+        <div class="go"><button class="b" data-op="dash_demo_on">車載画面でデモを流す…</button><button class="b" data-op="dash_demo_off">デモをやめる</button></div>
       </div>
       <div id="ed" class="col" hidden>
         <h2 style="margin:4px 0 0">線を作る・直す</h2>
@@ -236,7 +237,7 @@ const KEY = 'ecologger.secret.' + room;
 const store = { get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, set(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); return true; } catch (e) { return false; } } };
 let secret = store.get();
 const OP_LABEL = { status: '状態を聞く', lap_reset: 'ラップを0周に戻す', lap_count: '周回数を直す', lap_start: 'いまから計測を始める', log_start: '記録を始める',
-  course_list: 'ロガーに入っているコースを聞く', course_select: 'コースを選ぶ', line_set: '線を入れる' };
+  course_list: 'ロガーに入っているコースを聞く', course_select: 'コースを選ぶ', line_set: '線を入れる', dash_demo_on: '車載画面でデモを流す', dash_demo_off: 'デモをやめる' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const REFUSED = { 'bad signature': '合言葉が違います（ロガーの合言葉と合いません）', 'no secret on the logger': 'ロガーに合言葉が入っていません（PCで準備をします）',
   'already used': 'この命令はもう使われています', 'too old or from the future': '命令の時刻が、ロガーの時刻と10分以上ずれています（この機器の時計を確かめてください）',
@@ -249,6 +250,8 @@ function refusedText(message) {
   if (/^course .* (cannot be read|is not a course file)$/.test(message) || message === 'bad course name') return 'ロガーにあるそのコースの設定が読めません。PCのアプリから入れ直します。線は変えていません。';
   if (/^bad line/.test(message)) return 'そのコースの線の値を、ロガーが受け付けませんでした。線は変えていません。（' + esc(message) + '）';
   if (/could not be kept/.test(message)) return '変える前の線をロガーに控えられなかったので、何も変えていません。';
+  if (/^the car is moving/.test(message)) return '車が動いているので、デモは流せません。止まっているときだけ流せます。';
+  if (/^the speed is not known/.test(message)) return 'ロガーが速さをつかめていない（測位も車の速さも無い）ので、デモは流せません。止まっていることが分かるときだけ流せます。';
   if (/could not be read back/.test(message)) return '線は入れましたが、ロガーから読み直せませんでした。「コースを選ぶ」でいまの線を確かめてください。';
   return esc(message);
 }
@@ -288,7 +291,7 @@ async function sendCommand(sec, op, arg) {
   });
 }
 function statusLines(s) {
-  const lap = s.lap || {}, lines = [`記録 ${s.logging ? '中（' + Math.floor((s.log_s || 0) / 60) + '分）' : '★止まっている'}・SD ${s.sd ? '記録中' : '★記録していない'}・受信 ${s.hz} Hz・測位 ${s.gnss ? 'あり' : '★なし'}・録画 ${s.video ? '中' : 'していない'}`];
+  const lap = s.lap || {}, lines = [`記録 ${s.logging ? '中（' + Math.floor((s.log_s || 0) / 60) + '分）' : '★止まっている'}・SD ${s.sd ? '記録中' : '★記録していない'}・受信 ${s.hz} Hz・測位 ${s.gnss ? 'あり' : '★なし'}・録画 ${s.video ? '中' : 'していない'}${s.demo ? '・車載画面はデモ中' : ''}`];
   lines.push(lap.enabled ? `ラップ 完了${lap.count}周・いま${lap.current}周目（${lap.running ? '計測中' : lap.finished ? '終了' : lap.count > 0 ? '★次に線を通るまで計っていません' : '★スタート前'}）${lap.race_min == null ? '' : '・レース経過 ' + lap.race_min + '分'}` : 'ラップ ★線がありません');
   return lines;
 }
@@ -366,6 +369,11 @@ $('unlocked').addEventListener('click', async e => {
   if (op === 'lap_count') ask('周回数を直します', `直したあとの周回数：<input class="in" id="c-n" type="number" min="0" max="999" value="${home && home.count != null ? Math.round(home.count) : 0}" style="width:6em" aria-label="直したあとの周回数"> 周`,
     async () => { const n = Number($('c-n').value); if (!Number.isInteger(n) || n < 0 || n > 999) { $('c-err').textContent = '0〜999の数を入れてください。'; return; } showResult(await run(secret, 'lap_count', n), 'lap_count'); });
   if (op === 'lap_start') ask('いまから計測を始めます', '線を通らなくても、いまをスタートとして数え始めます。すでに計測中のときは、ロガーが断ります。', async () => showResult(await run(secret, 'lap_start'), 'lap_start'));
+  // 車載画面のデモ（2026-12-05、RaceCapture-UNOQ/dash_demo.py）：止まっている間だけ。走り出すと本体が自分でやめる
+  if (op === 'dash_demo_on') { if (moving()) { $('out').innerHTML = `<div class="refuse"><b>できません：車載画面でデモを流す</b><br>車が走っています（${Math.round(home.speed)} km/h）。止まっているときだけ流せます。</div>`; return; }
+    ask('車載画面でデモを流します', '止まっている間だけ、車載画面（モニター）で前に走った周（SUGO 11/8 のベストラップ）を流します。記録・録画・送信はそのまま続きます。<br>車が走り出すか、本物の警告（油圧・油温・水温）が出たら、すぐ本物の画面に戻り、デモは終わります。',
+      async () => showResult(await run(secret, 'dash_demo', { on: true }), 'dash_demo_on')); return; }
+  if (op === 'dash_demo_off') { showResult(await run(secret, 'dash_demo', { on: false }), 'dash_demo_off'); return; }
   if (op === 'log_start') ask('記録を始めます', 'ロガーが記録していないときに使います。記録中なら何も変わりません。', async () => showResult(await run(secret, 'log_start'), 'log_start'));
 });
 

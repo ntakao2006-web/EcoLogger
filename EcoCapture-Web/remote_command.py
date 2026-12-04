@@ -21,6 +21,12 @@ confirm is the sending screen's job. The lap.json from before the change is kept
 line, and the answer carries `line`, read back from lap.json. `course_list` changes nothing: it
 answers with the names of the course files on the logger (`courses`, with `titles` for people) and the line now (`line`, or
 null when there is none), so that a phone in the pit can offer the choice (2026-11-14).
+
+`dash_demo` (2026-12-05) asks the driver's screen for the parked demo (RaceCapture-UNOQ/dash_demo.py: laps
+really driven, played on the dash): arg {"on": true} or {"on": false}. Switching it on is refused unless the
+car stands (a live speed under DEMO_MAX_KMH); it goes off by itself as soon as the car moves (watch_speed),
+and with a restart. It only puts `dash_demo` in the status that the dash reads: nothing is recorded or
+changed, and the dash shows the real screen again whenever the car moves or a warning comes on.
 """
 import hashlib
 import hmac
@@ -29,13 +35,14 @@ import os
 import re
 from pathlib import Path
 
-OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start', 'course_select', 'line_set', 'course_list')
+OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start', 'course_select', 'line_set', 'course_list', 'dash_demo')
 LINE_OPS = ('course_select', 'line_set')
 COMMAND_WINDOW_MS = 10 * 60 * 1000
 SEEN_KEEP = 500
 ID_RE = re.compile(r'^[0-9a-f]{8,64}$')
 NAME_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,31}$')  # a course name: nothing that could leave the folder
 PREVIOUS_LAP = 'lap.json.bak-remote'
+DEMO_MAX_KMH = 5.0  # as dash_demo.py: the car stands under this
 
 
 class Refused(ValueError):
@@ -65,7 +72,7 @@ def write_private(path, data):
 
 
 class RemoteCommands:
-    def __init__(self, root, runtime, gnss_ms=None):
+    def __init__(self, root, runtime, gnss_ms=None, speed=None):
         private = Path(root) / 'private'
         self.secret_path = private / 'remote_command.json'
         self.seen_path = private / 'remote_command_seen.json'
@@ -73,6 +80,8 @@ class RemoteCommands:
         self.changed = False  # whether the last line command changed anything
         self.runtime = runtime
         self.gnss_ms = gnss_ms or (lambda: None)  # GNSS UTC now (ms) or None
+        self.speed = speed or (lambda: None)  # km/h now (GNSS, else the car's) or None
+        self.dash_demo = False  # the parked demo asked for (dash_demo); not kept across a restart
         self.actions = {}  # 'log_start' -> async function, filled in by server.py
         try:
             self.seen = json.loads(self.seen_path.read_text(encoding='utf-8'))
@@ -125,7 +134,7 @@ class RemoteCommands:
         return {
             'logging': bool(logging.get('active')), 'log_s': round(logging.get('elapsed_s') or 0),
             'hz': state.get('receive_hz'), 'gnss': self.gnss_ms() is not None,
-            'sd': bool((state.get('hardware') or {}).get('sd_logging')),
+            'sd': bool((state.get('hardware') or {}).get('sd_logging')), 'demo': self.dash_demo,
             'video': bool((state.get('video') or {}).get('recording')),
             'lap': {'enabled': laps.line.enabled, 'count': values.get('LapCount'), 'current': values.get('CurrentLap'),
                     'running': laps.state.get('lap_start_ms') is not None, 'finished': bool(laps.state.get('finished')),
@@ -195,7 +204,27 @@ class RemoteCommands:
         if op == 'line_set':
             self.change_line(self.typed_line(arg))
             return 'line set' if self.changed else 'line was already set'
+        if op == 'dash_demo':
+            on = arg.get('on') if isinstance(arg, dict) and len(arg) == 1 else None
+            if type(on) is not bool:
+                raise Refused('bad dash_demo: {"on": true} or {"on": false}')
+            if on:
+                speed = self.speed()
+                if speed is None:
+                    raise Refused('the speed is not known: the demo needs the car to be seen standing')
+                if speed >= DEMO_MAX_KMH:
+                    raise Refused(f'the car is moving ({speed:.0f} km/h): the demo is only for a standing car')
+            self.dash_demo = on
+            return 'demo on' if on else 'demo off'
         raise ValueError(f'unknown op {op}')
+
+    def watch_speed(self):
+        """Called with each new batch: the car moving switches the parked demo off (so stopping again
+        later does not bring it back by itself)."""
+        if self.dash_demo:
+            speed = self.speed()
+            if speed is not None and speed >= DEMO_MAX_KMH:
+                self.dash_demo = False
 
     # ---- the lap lines (course_select, line_set)
     def course_names(self):

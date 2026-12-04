@@ -3,6 +3,7 @@ import asyncio
 import csv
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -254,7 +255,8 @@ class Runtime:
         self.podium = PodiumSender(ROOT,self)
         self.laps = LapTimer(ROOT)
         # Signed commands from the pit over LTE (remote_command.py); log_start is added below start_log.
-        self.remote = RemoteCommands(ROOT, self, lambda: utc_milliseconds(self.sample) if self.sample and time.monotonic() - self.received_at < 2 else None)
+        self.remote = RemoteCommands(ROOT, self, lambda: utc_milliseconds(self.sample) if self.sample and time.monotonic() - self.received_at < 2 else None,
+                                     self.speed_now)
         self.mount = ImuMount(ROOT / "imu_mount.json")
         self.mount_saved_at = time.monotonic()
         self.podium_task = None
@@ -262,6 +264,17 @@ class Runtime:
         self.record_lock = asyncio.Lock()
         self.record_sd_first = None
         self.sd_note = None
+
+    def speed_now(self):
+        """km/h of a sample under 2 s old: GNSS, else the car's; None when not known (the parked demo)."""
+        if not self.sample or time.monotonic() - self.received_at >= 2:
+            return None
+        values = self.sample.get('values') or {}
+        for name in ('GPSSpeed', 'Speed'):
+            value = values.get(name)
+            if isinstance(value, (int, float)) and math.isfinite(value):
+                return float(value)
+        return None
 
     def status(self):
         age = time.monotonic() - self.received_at if self.sample else None
@@ -278,7 +291,8 @@ class Runtime:
                 "video": video_status(self.recorder.file is not None),
                 "sensors": self.sensors if fresh else {k:"通信待ち" for k in self.sensors}, "hardware": self.hardware,
                 "logging": {**self.recorder.status(),"sd_warning":self.sd_warning()}, "sd_copy": self.sd.status, "podium":self.podium.status(),
-                "imu_mount": self.mount.public(), "loop": self.loop_summary()}
+                "imu_mount": self.mount.public(), "loop": self.loop_summary(),
+                "dash_demo": self.remote.dash_demo}  # the parked demo asked for from the phone (remote_command.py)
 
     def loop_summary(self):
         """Medians (ms) of the collect loop's last turns, and the samples a turn takes."""
@@ -395,6 +409,7 @@ class Runtime:
                         self.auto_start_task=asyncio.create_task(self.start_on_boot())
                     self.recorder.append(sample)
                 if samples:
+                    self.remote.watch_speed()  # moving switches the parked demo off
                     self.times.append((self.received_at,len(samples)))
                     # Wake the readers waiting in /api/telemetry/next (the dash) now, not at their next poll.
                     self.new_samples.set();self.new_samples=asyncio.Event()

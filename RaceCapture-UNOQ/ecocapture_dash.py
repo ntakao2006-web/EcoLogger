@@ -14,6 +14,9 @@ shown is worked out in dash_model.py. Settings: ~/.config/ecocapture-dash.json (
                                         + oil, warn3: all three warnings; pitlane: 63 km/h after the line in
                                         the pit lane; sendwait: sending on but nothing going out, sendoff: off)
   ecocapture_dash.py --sound warn       play the warning sound once and exit (--volume 0.3)
+  --snapshot out.png --demo-at 150      the parked demo (dash_demo.py) 150 s in, from --demo-laps (default
+                                        ~/.config/ecocapture-dash-demo.json); the real screen shows it only when
+                                        EcoCapture asks (status.dash_demo, from the phone) and the car stands
   --size 1920x1080 --snapshot out.png   window size; --snapshot paints the screen into a PNG and exits
                                         (no window; --flash-dark: the dark half of the flashing)
   --no-pause                            leave the other display apps alone (checking on a running UNO Q)
@@ -37,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dash_model import DashModel, lap_now, load_config, rpm_segments, segment_colours, tone_wav  # noqa: E402
+from dash_demo import DEMO_PATH, DemoMode  # noqa: E402
 
 CONFIG_PATH = Path.home() / '.config' / 'ecocapture-dash.json'
 LAPREF_PATH = Path.home() / '.cache' / 'ecocapture-dash' / 'lapref.json'
@@ -199,6 +203,23 @@ def fixed_state(config, name, rpm=None):
         state.update(delta='+1.27', delta_kind='slower', delta_frac=0.635)
     elif name not in ('start', 'stale', 'pit', 'pitbox', 'pitlane'):
         state.update(delta='−0.84', delta_kind='faster', delta_frac=-0.42)
+    return state
+
+
+def demo_state(config, path, at_s):
+    """The parked demo's screen at_s seconds in, played at 10 a second beside a standing, recording logger."""
+    real = {'status': {'connected': True, 'dash_demo': True, 'logging': {'active': True},
+                       'video': {'recording': True, 'minutes_left': 150},
+                       'podium': {'enabled': True, 'state': 'streaming', 'last_sent_age_ms': 120}},
+            'sample': {'values': {'Lat': 35.0, 'Lon': 137.5, 'GPSSpeed': 0.4, 'RPM': 850.0}, 'can_signals': {}, 'lap': {}}}
+    model, demo = DashModel(config), DemoMode(config, path)
+    state = None
+    for k in range(int(at_s * 10) + 1):
+        now = 100.0 + k / 10
+        real_state, _ = model.update(real, now)
+        state = demo.state(real, real_state, now)
+    if state is None:
+        raise SystemExit(f'no demo laps in {path}')
     return state
 
 
@@ -481,6 +502,10 @@ def paint(ctx, p, s, W, seg_colours, now):
             p.text(ctx, x, 782, 22, words, GREY, 'end', jp=True)
             rect(x - width - 20, 766, 10, 10, GREEN if kind == 'ok' else DIM)
             x -= width + 20 + 32
+    if s.get('demo'):  # the parked demo (dash_demo.py): blue, as information, at the left of the row
+        width = p.width(ctx, s['demo'], 22, jp=True)
+        rect(left, 757, width + 24, 33, BLUE)
+        p.text(ctx, left + 12, 782, 22, s['demo'], '#ffffff', jp=True)
 
 
 def snapshot(args, config):
@@ -503,6 +528,8 @@ def snapshot(args, config):
             w, h = int(DESIGN_W), int(DESIGN_H)
     if args.state:
         state = fixed_state(config, args.state, args.rpm)
+    elif args.demo_at is not None:
+        state = demo_state(config, args.demo_laps, args.demo_at)
     else:
         state, _ = DashModel(config, LAPREF_PATH).update(fetch(config['api']), time.monotonic())
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
@@ -641,6 +668,7 @@ def run_gui(args, config):
     else:
         model = DashModel(config, None if args.demo else LAPREF_PATH)
         demo = DemoFeed(time.monotonic()) if args.demo else None
+        parked_demo = None if args.demo else DemoMode(config, args.demo_laps)  # asked for from the phone
 
         def poll():
             seen = None
@@ -663,9 +691,12 @@ def run_gui(args, config):
                 received = ((frame or {}).get('status') or {}).get('received')
                 if isinstance(received, int):
                     after = received
-                state, kind = model.update(frame, time.monotonic())
+                now = time.monotonic()
+                state, kind = model.update(frame, now)
                 if kind and sound:
-                    sound.play(kind)
+                    sound.play(kind)  # the real warnings only (one being on ends the parked demo too)
+                if parked_demo:
+                    state = parked_demo.state(frame, state, now) or state
                 with lock:
                     latest['state'] = state
                 bar = (state.get('rpm_lit'), state.get('rpm_mode'))
@@ -706,6 +737,8 @@ def main(argv=None):
     parser.add_argument('--no-pause', action='store_true')
     parser.add_argument('--flash-dark', action='store_true', help='with --snapshot: the dark half of the flashing')
     parser.add_argument('--volume', type=float, help='with --sound: 0 (silent, checks the path) to 1')
+    parser.add_argument('--demo-laps', default=str(DEMO_PATH), help='the laps of the parked demo (dash_demo.py)')
+    parser.add_argument('--demo-at', type=float, help='with --snapshot: the parked demo this many seconds in')
     args = parser.parse_args(argv)
     config = load_config(args.config)
     if args.sound:

@@ -33,7 +33,7 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 | `home_telemetry/` | 自宅のサーバーに入れるもの（LTEの値の受け取り・ピットのページ・スマホの操作アプリ「EcoLogger 操作」・保存してある線の置き場）。`deploy/`の説明は`server_deploy_grafana_x86.md` |
 | `vehicle_health/` | **車の部品の具合を、記録に残っている車載CANから見る**（2026-11-17）。下に説明 |
 | `analysis_export/` | 走行記録を解析アプリ（別リポジトリ`ecologger-analysis`）用の形式「ecorun」に書き出す。下に説明 |
-| `dev/` | 開発・調べもの用：`race_replay`（エミュレーターでの走行の再生）・`podium_replay`・`unoq_spi_sd_test`（E-6の試験）・`lte_antenna`（電波の記録。EcoLoggerアプリの「設定」→「道具」から呼ぶ）・`can1_loss`（車載CANの取りこぼしを数える）・`phone_lap_study`（スマホの1Hzの周のタイムの正しさを測る。SP-7-7）・`lte_reconnect`（LTEのつなぎ直しを本体へ入れる・戻す・わざと切って秒数を測る。TS-2-2） |
+| `dev/` | 開発・調べもの用：`race_replay`（エミュレーターでの走行の再生）・`podium_replay`・`unoq_spi_sd_test`（E-6の試験）・`lte_antenna`（電波の記録。EcoLoggerアプリの「設定」→「道具」から呼ぶ）・`can1_loss`（車載CANの取りこぼしを数える）・`phone_lap_study`（スマホの1Hzの周のタイムの正しさを測る。SP-7-7）・`lte_reconnect`（LTEのつなぎ直しを本体へ入れる・戻す・わざと切って秒数を測る。TS-2-2）・`dash_demo`（車載画面の停車中のデモで流す周を作る。TS-5-4） |
 
 通話の道具（`voice_gate`・`discord_bridge`）は`archive/voice/`、エコランの記録表は`ecorun/record_sheet/`へ移した（2026-11-13）。
 
@@ -54,5 +54,6 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 - `tools/lap_video/`：**走行映像から1周だけを切り出し、風切りを下げた公開用のMP4を作る**（PCで動かす。`lap_video.py laps <日付>`で周の一覧、`clip <日付> --best`か`--lap N`）。周の数え方は`tools/race_analysis`と同じ。風切りは記録の回転数でエンジンの倍音だけを残し、間を下げる（`wind_reduce.py`、ユーザーが聴き比べて決めた「8番」の設定。ふつうの雑音取りは効かなかった）。出力は`drive_logs/v2_video/laps/`。ffmpegはwingetの`Gyan.FFmpeg`。手順は`unoq_video_check_procedure.md` 5-25。**スピン・コースアウト・後ろが出た所の切り抜きを1本につなぐ**のは同じ場所の`incidents.py`（`find`で候補→`sheet`のコマで本物を選んで設定の`clips`へ→`build`。例`incidents_sugo_20261107-08.json`、出力`drive_logs/v2_video/incidents/`、手順5-26）
 - `tools/dev/imagery_check/imagery_check.py`：航空写真の位置の正しさを、走った跡を重ねて測る（SP-4-12）。SDの10Hzの解（`sd_gnss.py`が作る`sd_nav.pkl`）を国土地理院とEsriの写真に重ね、舗装とのずれを数える。出力は位置を含むので`drive_logs/`の下へ出す
 - `tools/dev/dash_fonts/compare_fonts.py`：車載画面DASHの数字の書体の候補を、本物のDASHの描き方で描いて一覧にする（SP-12-2）。WSLで動かす（`python3-gi-cairo`が要る）。候補の書体は`~/.fonts`に置く。出すのは書体ごとの画面・一覧`sheet.png`・数字の幅の`result.txt`
+- `tools/dev/dash_demo/make_demo_laps.py`：車載画面DASHの「停車中のデモ」で流す周を、eMMCの走行記録（`LOG_*.csv`）から抜き出す（TS-5-4）。`--laps 30 31`のように並べた周を順に1本にし、公式のラップタイムの長さにそろえて10 Hzに間引く。出力は位置を含むので`drive_logs/`の下へ出し、本体の`~/.config/ecocapture-dash-demo.json`へ置く。画面の確かめはWSLで`ecocapture_dash.py --snapshot out.png --demo-at 60 --demo-laps <出力>`
 - `tools/home_telemetry/live_bridge.py`の線の置き場（SP-14-6、2026-12-03）：保存してある線（コースの設定）と、ルームごとの「本体に入っている線」の1か所。読むのは`/live/courses`・`/live/line?room=`、書くのは合言葉から作った別の鍵（5Bの`~/home_telemetry/store_key`）で署名したものだけ。PCの`tools/setups/courses/`は`tools/video_collect/course_sync.py`（EcoLoggerアプリの裏で2分ごと）が合わせる写し。地図`map.html`は本体の線を描き、周回表`laps.html`はどの線かを出す
 - `tools/home_telemetry/home.html`：**スマホの操作アプリ「EcoLogger 操作」**（2026-12-03 SP-14-7。もとはピットの表紙、SP-6-1・SP-6-3）。Androidではアプリ「EcoLogger 操作」（`android-logger/operate/`、SP-16）の中で開き、iPhoneはホーム画面に置く。いまの要点・ほかの画面への入口・合言葉を入れた人のロガーへの操作（ラップを0周・コースを替える・線を作る・直す、4桁の確認）。線は航空写真の上で指で動かし、5Bの1か所へ保存、本体へはLTEの`line_set`。`live_bridge.py`が`/home`と`/`で出す。5Bに入れてある。PCの中だけで確かめるのは`tools/home_telemetry/dev_home.py`（作りものの車と中継。`websockets`と`pydantic`が要る）
