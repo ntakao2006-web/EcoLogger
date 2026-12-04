@@ -1,6 +1,6 @@
 """PCからスマホへ、LTEの命令の合言葉を渡すQRを出す（2026-11-13、SP-3・SP-6-3）。
 
-  python phone_key.py        # 窓にQRを出す。スマホのカメラで読むと、ピットの表紙が開いて合言葉が入る
+  python phone_key.py        # 窓にQRを出す。Androidはアプリ「EcoLogger 操作」で、iPhoneはカメラで読むと、操作のページが開いて合言葉が入る
 
 QRの中身は「ピットの表紙のアドレス ＋ #k=<合言葉>」。# のあとはサーバーへ送られず、表紙（home.html）が読んですぐ
 アドレスから消し、ロガーに「状態を聞く」を送って合っているかを確かめてから、そのスマホの中にだけ覚える。
@@ -65,9 +65,10 @@ def show():
         ttk.Button(frame, text='閉じる', command=root.destroy).pack(pady=(12, 0))
         root.mainloop()
         return 1
-    ttk.Label(frame, text='スマホのカメラで読み取ってください', font=('', 13, 'bold')).pack(anchor='w')
+    ttk.Label(frame, text='スマホで読み取ってください', font=('', 13, 'bold')).pack(anchor='w')
     ttk.Label(frame, wraplength=420, justify='left', text=(
-        'ピットの表紙が開き、合言葉が入ります。ロガーが動いていれば、その場で合っているかを確かめて、'
+        'Androidはアプリ「EcoLogger 操作」の「QRを読む」で、iPhoneはカメラで読みます。'
+        'EcoLogger 操作が開き、合言葉が入ります。ロガーが動いていれば、その場で合っているかを確かめて、'
         'そのスマホに覚えます。動いていないときは「確かめずに覚える」を選べます。')).pack(anchor='w', pady=(4, 10))
     side = (len(matrix) + QUIET * 2) * MODULE_PX
     canvas = tk.Canvas(frame, width=side, height=side, background='white', highlightthickness=0)

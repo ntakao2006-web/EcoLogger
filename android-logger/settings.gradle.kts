@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ecologger-android"
 include(":app")
+include(":operate")

@@ -8,6 +8,22 @@
 
 設定の一番上の「面（エコラン・サーキット）」で**エコラン**（下の「使い方」）と**サーキット**（次の節）を選ぶ。切り替えは記録を止めているときだけ。
 
+このフォルダーにはもう1つ、別のアプリ「EcoLogger 操作」（`operate/`）がある（次の節）。DASHとはアイコンも中の名前も別で、どちらか一方だけ入れてもよい。
+
+## EcoLogger 操作（`operate/`、2026-12-04、SP-16）
+
+ピットと現地でロガーを操作するアプリ（`SPEC.md` 7-7）。中の名前は`jp.ecorun.logger.operate`。
+**中身は自宅のサーバー（5B）のページ`tools/home_telemetry/home.html`そのもの**で、アプリはそれを中で開く殻（操作・画面を直すのはページの側。直したらアプリを入れ直さなくても全員に届く）。iPhoneは今までどおりそのページをホーム画面に置く。
+
+- 初めて開くと「合言葉のQRを読む」が出る。PCのEcoLogger →「詳しい操作・合言葉」→「スマホへ合言葉を渡す（QR）」のQRを「QRを読む」で読む。読めないときは「アドレスを貼り付ける」でQRの中身（`https://…/home?room=…#k=…`）を貼る
+- アプリが覚えるのは**ページのアドレスだけ**。合言葉はページへ1度渡し、ページがこのスマホの中（ページの保存場所）にだけ置く（サーバーへは送らない。ページを直接開いたときと同じ）
+- 右上の「⋮」：読み込み直す・合言葉のQRを読み直す（別の5B・別のルームへ替えるときも）・このスマホから消す（アドレスと合言葉を消して初めの画面へ）
+- サーバーにつながらないときは「自宅のサーバーにつながりません」と理由を出す（「もう一度」で読み直す）。同じホストの画面（周回表・地図など）はアプリの中で開き、戻るボタンで戻る。ほかのホストへのリンクはブラウザーで開く
+- 線を作る画面で「ここにする」「いまの位置」を押したときだけ位置情報の許可を聞く
+- ページの確かめの4桁・確認は日本語の窓で出る。アプリの中ではページの題の行を隠す（アプリの上の帯に題とルームを出すため。ページはブラウザーの名乗りの`EcoLoggerOperate/<版>`で見分ける）
+- QRは`https://`のアドレスで、道の終わりが`/home`のものだけ受ける（ほかのQRを読み違えないように）。PCの中で試すときの`http://localhost`・`http://127.0.0.1`だけはhttpも通す。形は`PairCode.kt`（試験は`PairCodeTest.kt`）
+- PCの中だけで確かめるとき：`tools/home_telemetry/dev_home.py`（作りものの車と中継、:3010）と`live_bridge.py`（:3002）を起動し、`adb reverse tcp:3002 tcp:3002`・`adb reverse tcp:3010 tcp:3010`のうえで「アドレスを貼り付ける」に`http://localhost:3002/home?room=dev&relay=ws://localhost:3010/ws/audio/dev#k=<dev_homeの合言葉>`を入れる
+
 ## サーキット（本体のモニターのDASHと同じ画面）
 
 SUGO 120分耐久（2026-11-08）で、車載モニターのEcoCapture DASH（`RaceCapture-UNOQ/ecocapture_dash.py`）が映らないときの予備（`task_sugo_20261108_breakdown.md` SG-2-8）。
@@ -109,3 +125,11 @@ cd android-logger && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ./g
 ```
 
 APKは`app/build/outputs/apk/debug/app-debug.apk`。端末へは`adb install -r`で入れる。
+
+EcoLogger 操作だけを作るとき：
+
+```bash
+cd android-logger && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ./gradlew :operate:testDebugUnitTest :operate:assembleDebug
+```
+
+APKは`operate/build/outputs/apk/debug/operate-debug.apk`。QRの読み取りはGoogle Play開発者サービスの部品（`play-services-code-scanner`）で、初めて押したときに部品を落とすので数秒かかることがある（エミュレーターでは落ちてこないことがあり、そのときは貼り付けで試す）。

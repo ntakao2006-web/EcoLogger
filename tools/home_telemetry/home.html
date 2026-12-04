@@ -25,6 +25,10 @@
   操作は、ロガーがLTEでつないでいる中継（ecorun-logger-server の /ws/audio/<ルーム>）へ、本体と同じ署名つきの命令を送る
   （EcoCapture-Web/remote_command.py：HMAC-SHA256、id|t|op|arg）。合言葉はこの機器の中（localStorage）にだけ置き、サーバーへは送らない。
   合言葉は、ページのURLの # のあと（#k=<合言葉>）で渡すこともできる。# のあとはサーバーへ送られない。読んだらURLから消す。
+
+  Androidのアプリ「EcoLogger 操作」（android-logger/operate、SP-16）は、このページを中で開く薄い殻。合言葉のQRを読んで
+  このページを #k= つきで1度だけ開く。アプリの中では、アプリの上の帯が題とルームを出すので、ページの題の行は隠す
+  （アプリはブラウザーの名乗り（User-Agent）の終わりに EcoLoggerOperate/<版> を付けている）。
 -->
 <style>
 :root {
@@ -41,6 +45,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.in-app #title-row { display: none; }   /* アプリ「EcoLogger 操作」の中では、アプリの帯が題を出す */
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 "Yu Gothic UI", "Hiragino Sans", "Meiryo", system-ui, sans-serif; }
 main { max-width: 440px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 10px; }
 h1 { font-size: 19px; margin: 0; } h2 { font-size: 15px; margin: 0 0 8px; }
@@ -82,7 +87,7 @@ button.b:focus-visible, .go a:focus-visible, .in:focus-visible { outline: 2px so
 </head>
 <body>
 <main>
-  <div class="row"><h1>EcoLogger 操作</h1><span class="sub" id="room-name"></span></div>
+  <div class="row" id="title-row"><h1>EcoLogger 操作</h1><span class="sub" id="room-name"></span></div>
 
   <div class="link wait" id="link"><span class="dot"></span><div><b id="link-title">サーバーにつないでいます…</b><small id="link-sub"></small></div></div>
 
@@ -152,6 +157,7 @@ button.b:focus-visible, .go a:focus-visible, .in:focus-visible { outline: 2px so
 
 <script>
 const $ = id => document.getElementById(id);
+if (/EcoLoggerOperate\//.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
 const params = new URLSearchParams(location.search);
 const room = params.get('room') || 'home-test';
 const STALE_S = 10;              // laps.html・clock.html と同じ

@@ -277,7 +277,7 @@ footer { font-size: 13px; color: var(--muted); }
     <li><b>走っている間</b>は③LTEだけ。ピットで値を見て、困ったときは周回数の直しや記録の開始を命令で送ります。LTEの命令は「状態・ラップのリセット・周回数・ラップの開始・記録の開始・コースの一覧・コースを替える・線を入れる」の8つだけで（線の2つは2026-11-13から）、設定を変えたりファイルを取ったりはできません（なりすまし対策で署名も要ります）。</li>
     <li><b>走行の合間・ピット</b>では②テザリング。画面と録画を止めずに、状態の確認・ラップのリセット・焼き込みの設定・小さい記録の回収ができます。</li>
     <li><b>大会の後・家</b>では①USBのadb。動画の回収とソフトの更新はこれで行います。ドックを外すので、終わったらドックをつなぎ直してから電源を入れ直します（動いたまま差し替えるとドックを認識しない）。</li>
-    <li><b>どの道でつなぐかは、PCの側が自分で探します</b>（2026-11-13から。USB → テザリングの順。つながらないときは、道ごとの理由と直し方を出す）。スマホからの操作は、ホーム画面に置くページ<b>EcoLogger 操作</b>から③LTEで送ります（合言葉は、PCのEcoLoggerが出すQRで渡す）。</li>
+    <li><b>どの道でつなぐかは、PCの側が自分で探します</b>（2026-11-13から。USB → テザリングの順。つながらないときは、道ごとの理由と直し方を出す）。スマホからの操作は、<b>EcoLogger 操作</b>（Androidはアプリ、iPhoneはホーム画面に置くページ。中身は同じ自宅のサーバーのページ）から③LTEで送ります（合言葉は、PCのEcoLoggerが出すQRで渡す）。</li>
     <li>シールドのmicroSD（控えの記録）はどの道でも取らず、本体の電源を切ってカードを抜き、PCのカードリーダーで回収します。</li>
   </ul>
 </section>
@@ -381,7 +381,7 @@ footer { font-size: 13px; color: var(--muted); }
   <h2>本体の外のソフト</h2>
   <p>ロガーから出た値は自宅のサーバーでグラフと地図になります。PCの道具は、本体の操作・回収・設定と、大会後の解析に使います。</p>
   <div class="fig">
-<svg viewBox="0 0 960 500" role="img"><title>本体の外のソフト</title><desc>自宅のROCK 5Bでは、公開の入口からecorun-logger-serverが値を受け、live_bridge.pyがVictoriaMetricsへ保存し、地図・周回表・時計のページとGrafanaのグラフをピットへ出す。ブリッジは保存してある線の置き場も持つ。PCはEcoLogger（いまの様子・回収・ピットの画面・設定）とEcoLogger Analysis（走行を見る・線を直す）の2つ。スマホはEcoLogger 操作（自宅のサーバーのページ）、コースウォーク画面、EcoLogger DASH（車の中の画面）を使う。</desc>
+<svg viewBox="0 0 960 500" role="img"><title>本体の外のソフト</title><desc>自宅のROCK 5Bでは、公開の入口からecorun-logger-serverが値を受け、live_bridge.pyがVictoriaMetricsへ保存し、地図・周回表・時計のページとGrafanaのグラフをピットへ出す。ブリッジは保存してある線の置き場も持つ。PCはEcoLogger（いまの様子・回収・ピットの画面・設定）とEcoLogger Analysis（走行を見る・線を直す）の2つ。スマホはEcoLogger 操作（Androidのアプリ。中身は自宅のサーバーのページ）、コースウォーク画面、EcoLogger DASH（車の中の画面）を使う。</desc>
 <defs>
 <marker id="dm" class="mk-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
@@ -419,7 +419,7 @@ footer { font-size: 13px; color: var(--muted); }
 <g class="b-car"><rect x="588" y="236" width="352" height="250" rx="12"/></g>
 <text class="ts" x="604" y="254">スマホ（ピット・車の中）</text>
 <g class="b-chip"><rect x="604" y="270" width="320" height="44" rx="4"/><rect x="604" y="322" width="320" height="44" rx="4"/><rect x="604" y="374" width="320" height="44" rx="4"/></g>
-<text class="th" x="764" y="285" text-anchor="middle">EcoLogger 操作</text><text class="ts" x="764" y="302" text-anchor="middle">ホーム画面のページ：要点・周回表・地図・線</text>
+<text class="th" x="764" y="285" text-anchor="middle">EcoLogger 操作</text><text class="ts" x="764" y="302" text-anchor="middle">アプリ：要点・周回表・地図・線</text>
 <text class="th" x="764" y="337" text-anchor="middle">コースウォーク画面</text><text class="ts" x="764" y="354" text-anchor="middle">本体のfield.pyをブラウザで開く</text>
 <text class="th" x="764" y="389" text-anchor="middle">EcoLogger DASH</text><text class="ts" x="764" y="406" text-anchor="middle">Androidアプリ（サーキットの面＝本体のDASH）</text>
 <text class="ts" x="604" y="446">下の2つは車の中のWi-Fiで本体とつながる</text>
@@ -431,7 +431,7 @@ footer { font-size: 13px; color: var(--muted); }
   <ul>
     <li>受け口の<span class="mono">ecorun-logger-server</span>はチーム（Maruo.Sさん）が作ったサーバーで、Dockerで動かしています。届いた値を部屋（車）ごとのファイルに書き、<span class="mono">live_bridge.py</span>がそれを追いかけて、保存（VictoriaMetrics）と、地図・周回表へのなめらかな配信をします。</li>
     <li>PCからの命令（周回数の直し・記録の開始など）は、自宅のサーバーを通って同じLTEの道でロガーへ届きます。命令には合言葉の署名を付け、ロガーは決まった命令しか受け付けません。</li>
-    <li>使う人から見えるアプリは4つです（2026-12-03）：PCはデスクトップの<b>EcoLogger</b>（いまの様子・回収・ピットの画面・設定）と<b>EcoLogger Analysis</b>（走行を見る・線を直す）、スマホは<b>EcoLogger 操作</b>（ホーム画面に置くページ）と<b>EcoLogger DASH</b>（車の中の画面）。本体とつなぐのはPCのEcoLogger（USBのadbか、スマホのテザリング経由のssh）とスマホのEcoLogger 操作（LTE）だけです。</li>
+    <li>使う人から見えるアプリは4つです（2026-12-03）：PCはデスクトップの<b>EcoLogger</b>（いまの様子・回収・ピットの画面・設定）と<b>EcoLogger Analysis</b>（走行を見る・線を直す）、スマホは<b>EcoLogger 操作</b>（Androidのアプリ。中身は自宅のサーバーのページで、iPhoneはそのページをホーム画面に置く。2026-12-04）と<b>EcoLogger DASH</b>（車の中の画面）。本体とつなぐのはPCのEcoLogger（USBのadbか、スマホのテザリング経由のssh）とスマホのEcoLogger 操作（LTE）だけです。</li>
     <li>保存してあるコースの線は自宅のサーバーの1か所に置き、PCのファイルはEcoLoggerが合わせる写しです。いま効いている線は本体の中の1本で、ピットの地図・周回表にも出ます。</li>
   </ul>
 </section>
