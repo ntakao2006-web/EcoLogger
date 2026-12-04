@@ -19,7 +19,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            // チームのスマホへ直接入れるだけなので、debugの鍵で足りる（DASHと同じ）
+            // チームへはGitHubのリリースで配る（operate/release.sh）。鍵はこのPCのdebugの鍵（DASHと同じ）。
+            // 配った版を上書きできるよう、鍵を変えない（写しはNAS。release.shが指紋で確かめる）
             signingConfig = signingConfigs.getByName("debug")
         }
     }
