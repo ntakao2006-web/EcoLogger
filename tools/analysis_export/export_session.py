@@ -20,6 +20,8 @@ LapCount が増えた行で見つけ、タイムは本体の LapTime を使う�
 周ごとに −20〜+190ms 遅れる（SUGO 11/8）。そこで周の始まり・終わりは、測位の点からコースの線を越えた時刻を
 本体（EcoCapture-Web/lap.py）と同じ計算で出し直して置く。続いた周は境目が同じ時刻になる。出し直したタイムが
 本体のタイムと SNAP_TOL 以上違う周（線が本体と違う・測位が抜けた）は、周が増えた行の時刻のまま残す。
+本体が1周の最短（line.min_lap_s）より短い通過を捨てて2周を1周に数えた周は、線を越えた時刻で分けて書く（SP-15-2、
+split_laps）。分けた周のタイムは越えた時刻の差で、印 split をつけ、後ろの周の番号をずらす（--laps は本体の番号のまま）。
 """
 import argparse
 import gzip
@@ -51,6 +53,7 @@ EARTH_M_PER_DEG = 111320.0   # EcoCapture-Web/lap.py と同じ
 MAX_FIX_GAP_S = 1.0     # これより離れた2点のあいだでは線を越えたと見ない（lap.py と同じ）
 SNAP_BEFORE, SNAP_AFTER = 1.0, 0.5   # 周が増えた行のこれだけ前〜後の、線を越えた時刻を探す
 SNAP_TOL = 0.02         # 出し直したタイムと本体のタイムの差がこれ以内なら、出し直した時刻を使う（秒）
+SPLIT_EDGE_S = 5.0      # 本体の周を分けるとき、周の両端・前の境目からこれだけ離れた通過だけを使う（本体の min_lap_s の下限）
 
 # 書き出さない列：位置と周（測位・周は別に書く）、本体の中の数え方・状態、生のバイト列
 SKIP = {
@@ -189,6 +192,49 @@ def snap_laps(laps, crossings):
             x['start'], x['end'], x['snapped'] = cs, ce, True
             done += 1
     return done
+
+
+def split_laps(laps, crossings, g, line):
+    """本体が1周に数えた周の中で線を前向きに越えていたら、そこで分ける（本体が min_lap_s より短い通過を捨てたとき。
+    1周がそれより短いショートコースで、2周が1周にまとまる）。返す値は分けて増えた周の数。
+
+    分けるのは、両端を線を越えた時刻に置けた周（snapped＝書き出しの線が本体の線と合っている）だけ。使う通過は、
+    周の両端と前の境目から SPLIT_EDGE_S 以上離れ、前の境目のあと線の中心から線の幅より遠くへ離れてから越えたもの
+    （本体の Watch と同じ。止まって線の上でふらついた分は使わない）。最後の通過のあとも幅より遠くへ離れていなければ使わない。
+    分けた周：タイムは越えた時刻の差、sectors は空（本体のセクターは1周にまとめた周のもの）、split=True、
+    logger_lap に本体の番号。番号は分けた所から後ろへずらす（ラップを0周に戻して番号が戻った所で、ずらしをやめる）"""
+    if not len(crossings) or not len(g) or not line or not all(k in line for k in ('lat', 'lon', 'bearing', 'width_m')):
+        return 0
+    x = (g.lon.values - line['lon']) * EARTH_M_PER_DEG * math.cos(math.radians(line['lat']))
+    y = (g.lat.values - line['lat']) * EARTH_M_PER_DEG
+    far_t = g.utc.values[np.hypot(x, y) > line['width_m']]   # 線の中心から幅より遠くにいた測位の時刻
+
+    def went_far(a, b):
+        return bool(np.any((far_t > a) & (far_t < b)))
+
+    out, added, offset, prev = [], 0, 0, None
+    for lap in laps:
+        if prev is not None and lap['lap'] <= prev:
+            offset = 0                                     # ラップを0周に戻した
+        prev = lap['lap']
+        bounds = [lap['start']]
+        if lap.get('snapped'):
+            for c in crossings[(crossings > lap['start'] + SPLIT_EDGE_S) & (crossings < lap['end'] - SPLIT_EDGE_S)]:
+                if c - bounds[-1] >= SPLIT_EDGE_S and went_far(bounds[-1], c):
+                    bounds.append(float(c))
+            while len(bounds) > 1 and not went_far(bounds[-1], lap['end']):
+                bounds.pop()
+        if len(bounds) == 1:
+            out.append({**lap, 'lap': lap['lap'] + offset})
+            continue
+        bounds.append(lap['end'])
+        for k, (a, b) in enumerate(zip(bounds, bounds[1:])):
+            out.append({**lap, 'lap': lap['lap'] + offset + k, 'start': a, 'end': b, 'time_s': round(b - a, 3),
+                        'sectors': [], 'split': True, 'logger_lap': lap['lap']})
+        offset += len(bounds) - 2
+        added += len(bounds) - 2
+    laps[:] = out
+    return added
 
 
 def parse_laps(text):
@@ -364,8 +410,8 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
     t0 = math.floor(t_start * 1000) / 1000
     grid = np.arange(0.0, t_end - t0 + 1e-9, 1.0 / rate)
 
-    g = gnss_from_log(df)
-    g = g[(g.utc >= t_start) & (g.utc <= t_end)] if len(g) else g
+    g_log = gnss_from_log(df)
+    g = g_log[(g_log.utc >= t_start) & (g_log.utc <= t_end)] if len(g_log) else g_log
     gsrc = 'logger'
     # SDは別の日に回収したカードに前の走行が残っていることがある（SUGO 11/8 の解は 11/11 に回収したSDにあった）。
     # 渡された順に見て、本体の記録の測位の半分以上の点がその時間にあるSDを使う。どれも足りなければ本体の記録のまま
@@ -383,7 +429,14 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
         log(f'  SD {folder} にはこの時間の測位が足りない（{len(gs)}点）')
 
     cid, course = course_info(*(g[['lat', 'lon']].iloc[-1].tolist() if len(g) else (None, None)))
-    snap_laps(all_laps, line_crossings(g, course and course.get('line')))
+    line = course and course.get('line')
+    # 本体の周を分けると後ろの周の番号がずれる。一部の周だけ書くときも全部を書いたときと同じ番号になるよう、
+    # 書く範囲より前の周は本体の記録の測位で同じように置き直し・分けて数える（書く範囲の周は書く範囲の測位で決まる）
+    g_pre = g_log[g_log.utc < t_start] if len(g_log) else g_log
+    g_line = pd.concat([g_pre[['utc', 'lat', 'lon']], g[['utc', 'lat', 'lon']]]) if len(g_pre) and len(g) else (g if len(g) else g_pre)
+    crossed = np.concatenate([line_crossings(g_pre, line), line_crossings(g, line)])
+    snap_laps(all_laps, crossed)
+    split_laps(all_laps, crossed, g_line, line)
     day = datetime.fromtimestamp(t0, run_index.JST).strftime('%Y%m%d')
     name = f"{cid or 'run'}_{day}_{f'{laps[0]}-{laps[1]}' if laps else 'all'}"
     out_dir = Path(out) if out else ROOT / 'drive_logs' / 'sessions' / f'{name}.ecorun'
@@ -413,7 +466,8 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
         meta_gnss = {'source': gsrc, 'rate_hz': round(float(1 / np.median(dt)), 1) if len(dt) else None}
 
     lap_out = [{'lap': x['lap'], 'start': round(x['start'] - t0, 3), 'end': round(x['end'] - t0, 3), 'time_s': x['time_s'],
-                'sectors': x['sectors']} for x in all_laps if x['start'] >= t_start - 1e-6 and x['end'] <= t_end + 1e-6]
+                'sectors': x['sectors'], **({'split': True} if x.get('split') else {})}
+               for x in all_laps if x['start'] >= t_start - 1e-6 and x['end'] <= t_end + 1e-6]
     vids = export_videos(out_dir, t_start, t_end, t0) if video else []
     kept = [x for x in all_laps if x['start'] >= t_start - 1e-6 and x['end'] <= t_end + 1e-6]
     unsnapped = [x['lap'] for x in kept if not x.get('snapped')]
@@ -424,6 +478,15 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
     else:
         lap_note = [f'周の始まり・終わりは、測位からコースの線を越えた時刻を出し直したもの。ただし {", ".join(map(str, unsnapped))}周目は'
                     '出し直せず（線が本体と違う・測位が抜けた）、本体が周を数えた時刻のまま（数十〜百数十ms遅い）']
+    split = {}
+    for x in kept:
+        if x.get('split'):
+            split.setdefault(x['logger_lap'], []).append(x['lap'])
+    if split:
+        lap_note.append('本体が1周に数えた周を、線を越えた時刻で分けた（1周の最短より短い通過を本体が捨てたため。'
+                        'タイムは越えた時刻の差で、本体の値ではない）：' +
+                        '、'.join(f'本体の{n}周目→{v[0]}〜{v[-1]}周目' for n, v in split.items()) +
+                        '。それより後の周は、番号を本体の番号からずらしてある')
 
     title = f"{course['name'] if course else '走行'} {datetime.fromtimestamp(t0, run_index.JST).strftime('%Y-%m-%d')}"
     title += f' {laps[0]}〜{laps[1]}周' if laps else ''
@@ -442,7 +505,7 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
     (out_dir / 'session.json').write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding='utf-8')
     log(f'書き出し：{out_dir}')
     log(f'  {len(grid)}行×{len(chans)}チャンネル、測位 {len(g)}点（{gsrc}）、周 {len(lap_out)}'
-        f'（線を越えた時刻に置いた周 {len(lap_out) - len(unsnapped)}）、動画 {len(vids)}本、時計 {clock}')
+        f'（線を越えた時刻に置いた周 {len(lap_out) - len(unsnapped)}、本体の周を分けた周 {sum(map(len, split.values()))}）、動画 {len(vids)}本、時計 {clock}')
     return out_dir, session
 
 

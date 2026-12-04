@@ -416,7 +416,7 @@ function loadLeaflet() {
 }
 function edMsg(html, bad) { $('ed-msg').innerHTML = html ? `<div class="${bad ? 'refuse' : 'result'}">${html}</div>` : ''; }
 function newSetting(id, name, at) {
-  return { format: 1, id, name, line: { enabled: true, lat: at.lat, lon: at.lon, bearing: 0, width_m: 30, start: null, goal: null, sectors: [], min_lap_s: 20, max_lap_s: 3600,
+  return { format: 1, id, name, line: { enabled: true, lat: at.lat, lon: at.lon, bearing: 0, width_m: 30, start: null, goal: null, sectors: [], min_lap_s: 5, max_lap_s: 3600,
     total_laps: null, time_limit_s: null, margin_s: null, pit_offset_m: null, pit_max_kmh: null },
     dash: { pit_speed_limit_kmh: null, pit_speed_warn_kmh: null, pit_lane_max_kmh: null }, confirm: { racing_speed_kmh: 60 },
     notes: [`line（${new Date().toISOString().slice(0, 10)}）：スマホの操作アプリで作った（航空写真の上で合わせた）。公式の計測の位置かは確かめていない`] };

@@ -491,7 +491,7 @@ class SaveTest(unittest.TestCase):
         self.assertTrue(plan['new'])
         cl.save(line, 'fuji', '富士スピードウェイ')
         made = setups.load('course', 'fuji')   # 形が合っていなければここで落ちる
-        self.assertEqual((made['name'], made['line']['lat'], made['line']['min_lap_s']), ('富士スピードウェイ', 35.37, 20.0))
+        self.assertEqual((made['name'], made['line']['lat'], made['line']['min_lap_s']), ('富士スピードウェイ', 35.37, 5.0))
         self.assertIsNone(made['line']['pit_offset_m'])
         self.assertEqual(cl.match(cl.clean(made['line']), cl.pc_courses()), 'fuji')
 
