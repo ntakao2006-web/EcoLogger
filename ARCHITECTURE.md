@@ -217,6 +217,7 @@
 | `tools/record_sheet`・`ecorun_record_sheet_20261024.xlsx` | `ecorun/record_sheet/` |
 
 ### 日付順の追記（新しいものが上）
+- 2026-12-04（21時台）：**PCのEcoLoggerに、スマホのアプリ「EcoLogger 操作」を落とすQRを出した（SP-16-5、ユーザー「PCのEcoLoggerにダウンロードのQRも出して」）。** 「詳しい操作・合言葉」の「スマホのアプリを入れる（QR）」。中身はリリースのAPKの直のアドレスで、版はリポジトリの`operate/build.gradle.kts`から取る（秘密が無いので期限なし）。QRを読み戻してアドレスと一致、試験188件が通った。開いているEcoLoggerは開き直すまで前のまま。詳細は`task_spec_rebuild_breakdown.md` SP-16-5
 - 2026-12-04（21時台）：**スマホの「EcoLogger 操作」のAPKをチームへ配れるようにした（SP-16-4、ユーザー「チームの人にもAPK渡せるようにして」→ 置き場所は「GitHubのリリース」）。** 公開のリポジトリのリリース`operate-v0.1`に`EcoLogger-Operate-0.1.apk`を置いた（落とし直して同じファイルと確認。合言葉・5Bのアドレスは入っていない）。チームの人はスマホのChromeでリリースのページを開いて入れ、ロガー担当のPCの合言葉のQRを読む（`docs/manual/pit_cover_phone.md` 0章）。次の版は`versionName`・`versionCode`を上げて`android-logger/operate/release.sh`。署名は今までどおりこのPCのdebugの鍵で、写しをNASへ置いた。詳細は`task_spec_rebuild_breakdown.md` SP-16-4
 - 2026-12-04（20時台）：**スマホの「EcoLogger 操作」のアプリが実物で動いた（SP-16-3）。** ユーザーがPCのEcoLoggerの合言葉のQRをアプリで読み、その場で本物のロガーへ「状態を聞く」が通った（合言葉が合っていた）。アプリが覚えたのはページのアドレスだけ。本物の5Bのページがアプリの中で開き、題の行は1つ。詳細は`task_spec_rebuild_breakdown.md` SP-16-3
 - 2026-12-04（20時台）：**スマホの「EcoLogger 操作」のアプリと5Bの`home.html`を入れた（SP-16-3・SP-15-1、ユーザー「今入れて」）。** 5Bの`home.html`は入れる前がSP-15の前の版と同じことを確かめ、前の版を`home.html.20261204-before-sp15-sp16`に控えて入れ替えた（新しいコースの仮の1周の最短5秒と、アプリの中で題の行を隠す1点。ブリッジは止めていない）。Pixel 9aへアプリを入れ、初めての画面が出ることまで見た。**まだ：実物のスマホでPCのEcoLoggerの合言葉のQRを読むところから先**。詳細は`task_spec_rebuild_breakdown.md` SP-15-1・SP-16-3

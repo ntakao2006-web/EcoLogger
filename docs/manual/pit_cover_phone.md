@@ -9,7 +9,7 @@ EcoLogger 操作の中身は自宅のサーバーにあるページ（ロガー�
 
 ## 0. Androidはアプリを入れる
 
-1. スマホのChromeで https://github.com/ntakao2006-web/EcoLogger/releases を開き、いちばん新しい「EcoLogger 操作（Android）」の「Assets」の`EcoLogger-Operate-<版>.apk`を押して落とす。落としたファイルを開き、「この提供元のアプリを許可」を聞かれたらChromeに許可して「インストール」。ホーム画面に青い丸のアイコン「EcoLogger 操作」が出る（EcoLogger DASHとは別のアプリ）。新しい版も同じやり方で上から入れる（覚えたアドレス・合言葉は残る）。
+1. ロガー担当のPCのEcoLoggerの「いまの様子」→「詳しい操作・合言葉」→ **「スマホのアプリを入れる（QR）」** のQRをスマホのカメラで読むと、APKが落ちてくる。または、スマホのChromeで https://github.com/ntakao2006-web/EcoLogger/releases を開き、いちばん新しい「EcoLogger 操作（Android）」の「Assets」の`EcoLogger-Operate-<版>.apk`を押して落とす。落としたファイルを開き、「この提供元のアプリを許可」を聞かれたらChromeに許可して「インストール」。ホーム画面に青い丸のアイコン「EcoLogger 操作」が出る（EcoLogger DASHとは別のアプリ）。新しい版も同じやり方で上から入れる（覚えたアドレス・合言葉は残る）。
 2. 開くと「合言葉のQRを読む」が出る。操作を送る係の人は、3章のPCのQRを「QRを読む」で読む。読めないときは「読み取れないとき：アドレスを貼り付ける」に、QRの中身（ロガー担当から受け取ったアドレス）を貼る。
 3. 1章と同じ帯が出れば終わり。アプリはアドレスを覚えるので、次からはアイコンを押すだけ（2章は要らない）。
 

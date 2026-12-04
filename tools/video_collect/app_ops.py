@@ -35,10 +35,25 @@ sys.path.insert(0, str(REPO / 'tools' / 'collect_logs'))
 API = 'http://127.0.0.1:8080'
 LTE_WAIT_S = 30
 KEY_SHOW_S = 120          # QRを画面に出しておく長さ（出しっぱなしにしない）
+# スマホのアプリ「EcoLogger 操作」のAPK（GitHubのリリース。android-logger/operate/release.sh が置く。SP-16-5）
+OPERATE_GRADLE = REPO / 'android-logger' / 'operate' / 'build.gradle.kts'
+OPERATE_APK_URL = 'https://github.com/ntakao2006-web/EcoLogger/releases/download/operate-v{v}/EcoLogger-Operate-{v}.apk'
 LINE_WAIT_S = 40          # 直接、線を入れるときの最大（控える・送る・読み直す）
 LTE_OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start')
 NEED_SETUP = 'PCに合言葉がありません。本体をUSBかテザリングでつないで、下の「合言葉の準備」を1回してください'
 
+
+
+def operate_version(path=None):
+    """スマホのアプリ「EcoLogger 操作」の版（operate/build.gradle.kts の versionName）"""
+    import re
+    try:
+        found = re.search(r'versionName\s*=\s*"([0-9A-Za-z.\-]+)"', Path(path or OPERATE_GRADLE).read_text(encoding='utf-8'))
+    except OSError:
+        found = None
+    if not found:
+        raise Refused('スマホのアプリの版が分かりません（android-logger/operate/build.gradle.kts）')
+    return found.group(1)
 
 class Refused(RuntimeError):
     """いまは使えない。str() が理由と、どうすれば使えるか"""
@@ -171,6 +186,18 @@ class Ops:
 
     def hide_key(self):
         self.app.now['key'] = None
+
+    def app_qr(self):
+        """スマホのアプリ「EcoLogger 操作」を落とすQRの絵を app.now['app_qr'] に置く（SP-16-5）。
+        版はこのリポジトリの operate/build.gradle.kts の versionName（release.sh が同じ版でリリースを置く）。
+        中身は公開のAPKのアドレスだけで、秘密は無いので期限は付けない"""
+        import qr
+        version = operate_version()
+        url = OPERATE_APK_URL.format(v=version)
+        self.app.now['app_qr'] = {'matrix': [''.join(map(str, row)) for row in qr.make(url.encode())], 'url': url, 'version': version}
+
+    def hide_app_qr(self):
+        self.app.now['app_qr'] = None
 
     def expire(self):
         """時間の過ぎたQRを消す（画面が読むたびに呼ぶ）"""
@@ -413,6 +440,10 @@ class Ops:
             self.phone_key()
         elif path == '/api/op/hide_key':
             self.hide_key()
+        elif path == '/api/op/app_qr':
+            self.app_qr()
+        elif path == '/api/op/hide_app_qr':
+            self.hide_app_qr()
         elif path == '/api/op/screen_dash':
             self.screen_dash(boot=bool(body.get('boot')))
         else:
