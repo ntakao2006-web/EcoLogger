@@ -426,15 +426,18 @@ function sdHtml(c, checked, busy) {
 
 function where(s, busy) {
   const d = s.device, cards = (s.sd && s.sd.cards) || [];
+  // 回収で取っている間は、上の数は始める前のもの（取り終えたら「本体を数え直す」で数え直す）
+  const collecting = s.job && s.job.running && s.job.name === '回収' && !/^(本体を数え直す|解析用の書き出し)/.test(s.job.step || '');
   $('dev-mark').className = 'mark' + (d ? ' ok' : ''); $('dev-mark').textContent = d ? '○' : '—';
   if (d) {
     const logs = d.logs_files - d.logs_collected - (d.logs_recording ? 1 : 0);  // 記録中の1本は取らない
     $('dev-text').textContent = `${d.kind === 'USB' ? 'USBでつながっている' : 'テザリングでつながっている（動画はUSBのときだけ取る）'}・` +
       `まだPCに無いもの：走行記録 ${logs} 本・動画 ${d.videos_uncollected} 本`;
+    if (collecting) $('dev-text').textContent += '（回収を始める前の数。取り終えたら数え直します）';
     if (d.usb_blocked) $('dev-text').textContent += '。★この本体は、ドックをつないだまま起動したので、いまはUSBでつながりません（動画を取るには、ドックを外し、PCとつないだまま本体の電源を入れ直す）';
   } else $('dev-text').textContent = 'つながっていない（ドックを外し、本体のUSB-CをPCへ直接つなぐ）';
   const ev = d && d.evict;
-  $('evict').innerHTML = ev && ev.safe_minutes < 120 ? `<div class="banner ${ev.safe_minutes < 30 ? 'bad' : 'warn'}">まだ回収していないものが本体に ${ev.count} 本（${gb(ev.bytes)}）あります。このまま録り続けると、<b>あと約${ev.safe_minutes}分</b>で古い順に消え始めます。走る前に回収してください。</div>` : '';
+  $('evict').innerHTML = ev && ev.safe_minutes < 120 && !collecting ? `<div class="banner ${ev.safe_minutes < 30 ? 'bad' : 'warn'}">まだ回収していないものが本体に ${ev.count} 本（${gb(ev.bytes)}）あります。このまま録り続けると、<b>あと約${ev.safe_minutes}分</b>で古い順に消え始めます。走る前に回収してください。</div>` : '';
   const sdCards = cards.filter(c => c.files);
   $('sd-mark').className = 'mark' + (sdCards.length ? ' ok' : ''); $('sd-mark').textContent = sdCards.length ? '○' : '—';
   $('sd-text').textContent = sdCards.length ? sdCards.map(c => {
@@ -756,7 +759,9 @@ function render(s) {
     $('job-file').textContent = job.running ? [job.step, job.file].filter(Boolean).join('：') : '';
     $('job-result').innerHTML = job.running ? '' : resultHtml(job.result);
     $('job-bar').style.width = job.total ? `${Math.min(100, job.done / job.total * 100)}%` : (job.running ? '0' : '100%');
-    $('job-rate').textContent = job.total ? `${gb(job.done)} / ${gb(job.total)}` + (job.rate ? `・${(job.rate / 1e6).toFixed(0)}MB/s` : '') +
+    const counted = job.unit && job.unit !== 'bytes';   // 本数で数える段（解析用の書き出しなど）：GB・MB/sは出さない
+    $('job-rate').textContent = job.total ? (counted ? `${job.done} / ${job.total} ${job.unit}`
+      : `${gb(job.done)} / ${gb(job.total)}` + (job.rate ? `・${(job.rate / 1e6).toFixed(0)}MB/s` : '')) +
       (job.running && job.eta ? `・残り約${Math.ceil(job.eta / 60)}分` : '') : '';
     $('job-problems').innerHTML = job.problems.map(p => `<div>【要確認】${esc(p)}</div>`).join('');
     $('job-log').textContent = job.messages.join('\n');
