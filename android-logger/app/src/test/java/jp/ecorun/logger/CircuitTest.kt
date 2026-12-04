@@ -285,12 +285,12 @@ class CircuitTest {
         var s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 120.0), 0.0).first
         assertEquals(Triple("+41.5", Kind.SLOWER, ""), Triple(s.delta, s.deltaKind, s.notice))
         s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 0.0, startPit = true, lastPit = true), 0.1).first // stopped in the box, past the line
-        assertEquals("--" to "PIT IN", s.delta to s.notice)
+        assertEquals("+41.5" to "PIT IN", s.delta to s.notice)
         s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 120.0, startPit = true, lastPit = true), 0.2).first // the out lap
-        assertEquals(listOf("--", null, null, "PIT OUT"), listOf(s.delta, s.deltaKind, s.deltaFrac, s.notice))
+        assertEquals(listOf<Any?>("+41.5", Kind.SLOWER, "PIT OUT"), listOf(s.delta, s.deltaKind, s.notice))
         assertEquals(Triple("PIT", Kind.PIT, false), Triple(s.lastNote, s.lastNoteKind, s.warn))
-        s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 3.0), 0.3).first // stopped on the in lap: nothing known yet
-        assertEquals("--" to "", s.delta to s.notice)
+        s = m.update(frame(currentLap = 9.0, elapsed = 0.5, speed = 3.0), 0.3).first // stopped on the in lap: the gap stays
+        assertEquals("+41.5" to "", s.delta to s.notice)
     }
 
     @Test

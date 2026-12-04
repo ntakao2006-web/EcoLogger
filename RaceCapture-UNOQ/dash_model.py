@@ -7,8 +7,14 @@ lap reset, the clock, and small lights for recording, GNSS, sending (SPEC.md M-2
 water temperatures are not shown as gauges (the Defi meters are there): only their warnings are.
 
 A normal pit stop is not a warning: the lap begun in the pit lane gets a blue strip (PIT IN while
-stopped, PIT OUT once moving) and a pit lap PIT in blue; and the gap to the best lap is not shown on the out lap or while stopped (it would be a big red
-number that looks like an alarm). Red is only for the slower gap and the temperature warnings.
+stopped, PIT OUT once moving) and a pit lap PIT in blue. The gap to the best lap is shown whenever it can be
+worked out, stopped and on the out lap too (2026-12-04, the user: a gap that goes away when the car stops makes
+one doubt the screen; the simpler the dash, the better). Red is only for the slower gap and the temperature warnings.
+
+The running lap is a clock the screen reads at every frame (lap_clock, lap_now): EcoCapture's values come in
+bursts, 2 to 3 a second on the UNO Q (2026-12-04), and shown as they came the tenths jumped and a second on the
+screen lasted 0.6 to 1.4 s. Between bursts the clock runs on its own; a burst only nudges it (it snaps on a new
+lap or a jump), and it stops with the lap time when that stops (the race finished).
 
 Three warnings, not tied to what to do about them (the driver decides), each on or off by itself:
 - oil pressure (OilPress, kPa) low for the engine speed: below the line of oil_press_warn, judged only
@@ -129,7 +135,10 @@ def segment_colours(n):
     shift lights; twenty: 8-6-6)."""
     green, yellow = max(1, round(n * 0.4)), max(1, round(n * 0.3))
     return ('g',) * green + ('y',) * yellow + ('r',) * (n - green - yellow)
-STOPPED_KMH = 10.0  # slower than this the gap to the best lap means nothing (in the pit, on the grid)
+STOPPED_KMH = 10.0  # slower than this the car is stopped (PIT IN on a lap begun in the pit lane)
+CLOCK_SNAP_S = 0.5     # the running lap further than this from the logger's: jump to it, else nudge
+CLOCK_NUDGE_S = 0.05   # at most this much of a nudge per burst (a tenth never shows twice as long)
+CLOCK_RUN_S = 1.0      # the clock runs on its own at most this long after the last burst
 
 # lap_ref.h
 LR_MAX = 8192        # points kept per lap (13 min at 10 Hz; a longer lap is never the reference)
@@ -164,6 +173,15 @@ def fmt_lap(seconds, digits=2):
     total = math.floor(seconds * scale + 1e-6)
     minutes, rest = divmod(total, 60 * scale)
     return f'{minutes}:{rest // scale:02d}.{rest % scale:0{digits}d}'
+
+
+def lap_now(state, now):
+    """The running lap as text at monotonic time `now` (the screen calls this at every frame)."""
+    clock = state.get('lap_clock')
+    if not clock:
+        return state.get('lap_now', '--')
+    elapsed, at, runs = clock
+    return fmt_lap(elapsed + (min(max(now - at, 0.0), CLOCK_RUN_S) if runs else 0.0), 1)
 
 
 def fmt_hms(seconds):
@@ -372,6 +390,28 @@ class DashModel:
         self.press_seen = False  # the oil pressure has come at least once (until then its light says nothing)
         self.pit_lane, self.pit_lap = False, None  # still in the pit lane on the lap begun there
         self.batt = Alarm('電圧', 'V', config['batt_hold_s'], config['batt_hold_s'])
+        self.clock = None  # the running lap: {'elapsed', 'at', 'runs', 'lap', 'body', 'mcu'} (see the module notes)
+
+    def lap_clock(self, elapsed, lap_no, age_ms, mcu_ms, now):
+        """(elapsed s at `at`, at, runs) for lap_now, from the logger's running lap of the newest sample."""
+        if elapsed is None:
+            self.clock = None
+            return None
+        c = self.clock
+        if c is not None and mcu_ms is not None and mcu_ms == c['mcu']:
+            return c['elapsed'], c['at'], c['runs']  # the same sample again: nothing new
+        target = elapsed + max(age_ms or 0.0, 0.0) / 1000  # the sample was this old when it was read
+        if c is None or lap_no != c['lap'] or elapsed < c['body']:
+            runs, shown = True, target  # a new lap (or the laps were reset): from the logger's value
+        elif elapsed == c['body']:
+            runs, shown = False, elapsed  # newer samples, the same lap time: it has stopped (finished)
+        else:
+            runs = True
+            guess = c['elapsed'] + (min(now - c['at'], CLOCK_RUN_S) if c['runs'] else 0.0)
+            miss = target - guess
+            shown = target if abs(miss) > CLOCK_SNAP_S or not c['runs'] else guess + max(-CLOCK_NUDGE_S, min(CLOCK_NUDGE_S, miss / 2))
+        self.clock = {'elapsed': shown, 'at': now, 'runs': runs, 'lap': lap_no, 'body': elapsed, 'mcu': mcu_ms}
+        return shown, now, runs
 
     def pit_speed(self, out_lap, lap_no, speed):
         """'warn' / 'over' / None for the speed in the pit lane after the line (see the module notes)."""
@@ -414,8 +454,8 @@ class DashModel:
         speed_kind = self.pit_speed(out_lap, number(lap.get('CurrentLap')), speed if live else None)
         lit, rpm_mode = rpm_bar(self.config, rpm)
         stopped = speed is not None and speed < STOPPED_KMH
-        if out_lap or stopped:
-            delta = None  # still tracked above, so the reference keeps its place
+        running = self.lap_clock(elapsed, number(lap.get('CurrentLap')), number(status.get('age_ms')),
+                               number(sample.get('mcu_ms')), now) if live else None
         # The strip under the running lap: the pit stop first (the temperature has its own band), else the
         # sector just completed against that sector's best (lap.py, 2026-11-07), until the next one ends
         sector_no, sector_diff = number(lap.get('LastSector')), number(lap.get('SectorDiffS'))
@@ -457,7 +497,7 @@ class DashModel:
             'speed': '--' if speed is None or not live else f'{int(round(speed))}',
             'speed_kind': speed_kind,
             'stale_s': None if self.last_good is None else now - self.last_good,
-            'lap_now': fmt_lap(elapsed, 1),
+            'lap_now': fmt_lap(elapsed, 1), 'lap_clock': running,
             'notice': notice, 'notice_kind': notice_kind,
             'delta': fmt_signed(delta),
             'delta_kind': None if delta is None else 'slower' if delta > 0.005 else 'faster' if delta < -0.005 else 'even',

@@ -428,13 +428,13 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
         val sound = warning.update(now, oil, water, press, rpm)
         val battV = if (live) f?.batt else null
         batt.update(now, battBad(config, battV, rpm), battV)
-        var delta = if (live) lapRef.update(f?.lat, f?.lon, f?.currentLap, elapsed, last, best) else null
+        val delta = if (live) lapRef.update(f?.lat, f?.lon, f?.currentLap, elapsed, last, best) else null
         val stopped = f?.speedKmh?.let { it < STOPPED_KMH } ?: false
         val outLap = f?.startPit == true
         val speed = if (live) f?.speedKmh else null
         val speedKind = pitSpeed(outLap, f?.currentLap, speed)
         val (lit, rpmMode) = rpmBar(config, rpm)
-        if (outLap || stopped) delta = null // still tracked above, so the reference keeps its place
+        // The gap stays when stopped and on the out lap (2026-12-04, the user: a gap that goes away makes one doubt the screen)
         // The pit stop first (the temperature has its own band), else the sector just completed against that
         // sector's best (lap.py, 2026-11-07), until the next one ends
         val sectorNo = f?.sector; val sectorDiff = f?.sectorDiffS
@@ -497,7 +497,7 @@ class CircuitModel(val config: CircuitConfig = CircuitConfig(), val lapRef: LapR
     private fun kind(s: Double) = if (s > 0.005) Kind.SLOWER else if (s < -0.005) Kind.FASTER else Kind.EVEN
 
     companion object {
-        const val STOPPED_KMH = 10.0 // slower than this the gap to the best lap means nothing (in the pit, on the grid)
+        const val STOPPED_KMH = 10.0 // slower than this the car is stopped (PIT IN on a lap begun in the pit lane)
     }
 }
 

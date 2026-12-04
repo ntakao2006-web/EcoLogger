@@ -36,7 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dash_model import DashModel, load_config, rpm_segments, segment_colours, tone_wav  # noqa: E402
+from dash_model import DashModel, lap_now, load_config, rpm_segments, segment_colours, tone_wav  # noqa: E402
 
 CONFIG_PATH = Path.home() / '.config' / 'ecocapture-dash.json'
 LAPREF_PATH = Path.home() / '.cache' / 'ecocapture-dash' / 'lapref.json'
@@ -401,7 +401,7 @@ def paint(ctx, p, s, W, seg_colours, now):
                    {'pit': BLUE, 'slower': RED, 'faster': GREEN}.get(s.get('last_note_kind'), WHITE))
         p.num(ctx, left, 574, 100, s['last'], WHITE, fit=column)
         p.text(ctx, cx, 476, 24, '今の周', GREY, 'middle', jp=True)
-        p.num(ctx, cx, 574, 100, s['lap_now'], WHITE, 'middle', fit=column)
+        p.num(ctx, cx, 574, 100, lap_now(s, now), WHITE, 'middle', fit=column)
         p.text(ctx, right, 476, 24, 'ベスト', GREY, 'end', jp=True)
         p.num(ctx, right, 574, 100, s['best'], WHITE, 'end', fit=column)
 
@@ -565,6 +565,27 @@ def run_gui(args, config):
     lock = threading.Lock()
     latest = {}
 
+    def draw():
+        with lock:
+            state = latest.get('state')
+        if state:
+            dash.show_state(state)
+        return False
+
+    def tick():
+        """About ten times a second, timed to the running lap's tenths so that each tenth is on the screen for
+        0.1 s and a second for 1 s (a fixed 100 ms timer drifts against them and skips or doubles a tenth)."""
+        draw()
+        with lock:
+            clock = (latest.get('state') or {}).get('lap_clock')
+        delay = 100
+        if clock and clock[2]:
+            shown = clock[0] + time.monotonic() - clock[1]
+            delay = int((1 - (shown * 10) % 1) * 100) + 5  # just after the next tenth
+            delay = delay + 100 if delay < 25 else delay
+        GLib.timeout_add(delay, tick)
+        return False
+
     if args.state:
         latest['state'] = fixed_state(config, args.state, args.rpm)
     else:
@@ -572,6 +593,7 @@ def run_gui(args, config):
         demo = DemoFeed(time.monotonic()) if args.demo else None
 
         def poll():
+            seen = None
             while True:
                 started = time.monotonic()
                 frame = demo.frame(started) if demo else fetch(config['api'])
@@ -580,15 +602,12 @@ def run_gui(args, config):
                     sound.play(kind)
                 with lock:
                     latest['state'] = state
+                mark = ((frame or {}).get('sample') or {}).get('mcu_ms')
+                if mark != seen:  # new values: on the screen now, not at the next tick (up to 0.1 s later)
+                    seen = mark
+                    GLib.idle_add(draw)
                 time.sleep(max(.02, .1 - (time.monotonic() - started)))
         threading.Thread(target=poll, daemon=True).start()
-
-    def tick():
-        with lock:
-            state = latest.get('state')
-        if state:
-            dash.show_state(state)
-        return True
 
     if not args.no_pause:  # the covered admin window, as touch_launcher.py does
         try:
@@ -602,7 +621,7 @@ def run_gui(args, config):
         GLib.idle_add(Gtk.main_quit)
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    GLib.timeout_add(100, tick)  # the values come at most 10 times a second
+    GLib.timeout_add(100, tick)  # then tick() sets its own next time
     GLib.timeout_add(1000, dash.keep_above)
     Gtk.main()
 
