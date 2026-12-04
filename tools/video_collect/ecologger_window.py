@@ -113,7 +113,31 @@ def remember_launcher(where=LAUNCHER):
         pass
 
 
+def hide_child_consoles(has_console=None):
+    """黒い窓を持たずに動いているとき（デスクトップのアイコン＝pythonw）、裏で呼ぶ ssh・adb などに窓を出させない。
+    放っておくと、本体を探す・読むたびに（数秒ごとに）黒い窓が開いては閉じる（2026-12-04）。
+    やめた操作メニューの ecologger_menu.py と同じやり方。窓を出すと決めて呼ぶもの（CREATE_NEW_CONSOLE）はそのまま"""
+    if os.name != 'nt' or getattr(subprocess.Popen, 'no_window', False):
+        return
+    if has_console is None:
+        has_console = bool(ctypes.windll.kernel32.GetConsoleWindow())
+    if has_console:      # 黒い窓から動かしたときは、呼んだものもその窓を借りるので出ない
+        return
+    base = subprocess.Popen
+
+    class NoWindowPopen(base):
+        no_window = True
+
+        def __init__(self, *args, **kwargs):
+            if not kwargs.get('creationflags'):
+                kwargs['creationflags'] = subprocess.CREATE_NO_WINDOW
+            super().__init__(*args, **kwargs)
+
+    subprocess.Popen = NoWindowPopen
+
+
 def main(argv=None):
+    hide_child_consoles()
     remember_launcher()
     tab = (argv or sys.argv[1:] or ['now'])[0].lstrip('-') or 'now'
     tab = {'lines': 'now', 'runs': 'collect'}.get(tab, tab)   # 2026-12-03 に畳んだ段（SP-14-2）
