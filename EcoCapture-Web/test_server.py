@@ -327,6 +327,16 @@ class ServerTests(unittest.TestCase):
         self.assertIsNone(self.client.get("/api/telemetry").json()["sample"])
         self.assertEqual(self.client.post("/api/log/start", headers=self.headers).status_code, 409)
 
+    def test_telemetry_next_answers_at_once_when_newer_and_waits_otherwise(self):
+        self.connected()
+        received=self.s.runtime.received
+        started=time.monotonic()
+        self.assertEqual(self.client.get(f"/api/telemetry/next?after={received-1}").json()["status"]["received"],received)
+        self.assertLess(time.monotonic()-started,0.3)
+        started=time.monotonic()
+        self.assertEqual(self.client.get(f"/api/telemetry/next?after={received}").json()["status"]["received"],received)
+        self.assertGreaterEqual(time.monotonic()-started,0.45)
+
     def test_csv_lifecycle_active_protection_and_metadata(self):
         self.connected()
         response = self.client.post("/api/log/start", headers=self.headers)

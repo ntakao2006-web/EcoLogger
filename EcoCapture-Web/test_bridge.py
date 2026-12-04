@@ -30,6 +30,18 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
   out=await client.call_many('logger.ltex',[['a'],['b'],['c'],['d']],stop=lambda rc:rc!=0)
   self.assertEqual(out,[0,0,-1]);self.assertEqual(client.calls,['a','b','c']);self.assertTrue(all(client.held))
   self.assertEqual(len(msgpack.packb([0,0xffffffff,'logger.ltex',['ff'*18]])),58)
+ async def test_call_many_gives_way_to_a_waiting_urgent_call(self):
+  # The collect loop's logger.take cuts into a burst of LTE writes after URGENT_AFTER of them.
+  class Fake(TelemetryBridge):
+   async def _call(self,method,args):
+    self.calls.append(args[0] if args else method);await asyncio.sleep(.01);return 0
+  client=Fake('/unused');client.calls=[]
+  burst=asyncio.create_task(client.call_many('logger.ltex',[['a'],['b'],['c'],['d']]))
+  await asyncio.sleep(.001)
+  take=asyncio.create_task(client.call('logger.take',urgent=True))
+  out=await burst;await take
+  self.assertEqual(out,[0,0]);self.assertEqual(client.calls,['a','b','logger.take'])
+  self.assertEqual(client.urgent,0)
  async def test_timeout(self):
   client=TelemetryBridge('/no-such-ecocapture-socket')
   with self.assertRaises(OSError):await client.read()

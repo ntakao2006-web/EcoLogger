@@ -2,6 +2,9 @@
 import asyncio
 import msgpack
 import json
+import time
+
+URGENT_AFTER = 2  # calls of a call_many before it gives way to a waiting urgent call
 
 
 class TelemetryBridge:
@@ -12,6 +15,27 @@ class TelemetryBridge:
         self.lock = asyncio.Lock()
         self.command_lock = asyncio.Lock()
         self.next_sector = None
+        # Calls and seconds the lock was held, per method, since the last usage() (2026-12-04: the
+        # collect loop's logger.take waits behind the LTE polls).
+        self.usage_by = {}
+        self.urgent = 0  # urgent calls waiting for the lock (call(..., urgent=True))
+        self.usage_since = time.monotonic()
+
+    def _count(self, method, started, n=1):
+        entry = self.usage_by.setdefault(method, [0, 0.0])
+        entry[0] += n
+        entry[1] += time.monotonic() - started
+
+    def usage(self, window=5.0):
+        """Per method: calls a second and the share of time it held the lock, over the last full
+        window (any number of readers can ask; the counts restart once a window is over)."""
+        now = time.monotonic()
+        if now - self.usage_since >= window:
+            span = now - self.usage_since
+            self.usage_last = {m: {'per_s': round(n / span, 1), 'busy': round(s / span, 3)}
+                               for m, (n, s) in self.usage_by.items()}
+            self.usage_by, self.usage_since = {}, now
+        return getattr(self, 'usage_last', {})
 
     async def close(self):
         if self.writer:
@@ -25,19 +49,41 @@ class TelemetryBridge:
     async def call_many(self, method, arglists, stop=None):
         """Several calls of one method under one hold of the lock, in order. Stops after a result for
         which stop(result) is true. For the LTE writes (sim7070.py): one 18-byte call per turn of the
-        lock gave one call per collect loop (~70 ms with vehicle CAN flowing, 2026-12-03)."""
+        lock gave one call per collect loop (~70 ms with vehicle CAN flowing, 2026-12-03).
+        Hands the lock over after URGENT_AFTER calls when an urgent call (the collect loop's
+        logger.take) is waiting: an LTE call takes ~17 ms on the MCU, four held the take back ~70 ms
+        (2026-12-04). The caller gets the results so far and goes on with the rest."""
         out = []
         async with self.lock:
-            for args in arglists:
-                result = await self._call(method, args)
-                out.append(result)
-                if stop and stop(result):
-                    break
+            started = time.monotonic()
+            try:
+                for args in arglists:
+                    result = await self._call(method, args)
+                    out.append(result)
+                    if stop and stop(result):
+                        break
+                    if self.urgent and len(out) >= URGENT_AFTER:
+                        break
+            finally:
+                self._count(method, started, len(out))
         return out
 
-    async def call(self, method, args=None):
-        async with self.lock:
-            return await self._call(method, args or [])
+    async def call(self, method, args=None, urgent=False):
+        if urgent:
+            self.urgent += 1
+        try:
+            await self.lock.acquire()
+        finally:
+            if urgent:
+                self.urgent -= 1
+        try:
+            started = time.monotonic()
+            try:
+                return await self._call(method, args or [])
+            finally:
+                self._count(method, started)
+        finally:
+            self.lock.release()
 
     async def _call(self, method, args):
         try:
