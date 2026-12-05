@@ -263,7 +263,8 @@ def main(argv=None):
         cands, _ = find(cfg)
         OUTDIR.mkdir(parents=True, exist_ok=True)
         jp = OUTDIR / (Path(a.config).stem + '_candidates.json')
-        jp.write_text(json.dumps(cands, ensure_ascii=False, indent=1), encoding='utf-8')
+        # numpy の数（周の番号が int64 で来ることがある。2026-12-05）は Python の数にして書く
+        jp.write_text(json.dumps(cands, ensure_ascii=False, indent=1, default=lambda o: o.item()), encoding='utf-8')
         for c in cands:
             print(f"{c['session']}  {c['at'][11:]}  {c['lap']}周目  {c['guess']:8s}  横滑り角{c['beta_max']:+6.1f}°  "
                   f"{c['v0']}→{c['vmin']}km/h  [{c['kinds']}]")
