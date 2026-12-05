@@ -56,6 +56,17 @@ def payload(command_id, t, op, arg):
     return f'{command_id}|{t}|{op}|{json.dumps(arg, separators=(",", ":"), sort_keys=True)}'.encode()
 
 
+def log_error_code(text):
+    """Why the eMMC is not recording, short for the LTE reply (send_json escapes Japanese 6x).
+    The phone (home.html) and the PC (remote_command_pc.py) say it in words."""
+    if not text:
+        return None
+    for code, mark in (('storage', '空き容量'), ('mcu', 'MCU'), ('sd', 'SD')):
+        if mark in text:
+            return code
+    return text[:40]
+
+
 def sign(secret, command_id, t, op, arg=None):
     return hmac.new(bytes.fromhex(secret), payload(command_id, t, op, arg), hashlib.sha256).hexdigest()
 
@@ -133,6 +144,7 @@ class RemoteCommands:
         values = laps.values()
         return {
             'logging': bool(logging.get('active')), 'log_s': round(logging.get('elapsed_s') or 0),
+            'log_error': None if logging.get('active') else log_error_code(logging.get('error')),
             'hz': state.get('receive_hz'), 'gnss': self.gnss_ms() is not None,
             'sd': bool((state.get('hardware') or {}).get('sd_logging')), 'demo': self.dash_demo,
             'video': bool((state.get('video') or {}).get('recording')),

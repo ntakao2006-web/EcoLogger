@@ -46,6 +46,7 @@ KEEP_FREE_BYTES = int(os.environ.get("ECOCAPTURE_KEEP_FREE_BYTES", 1024 * 1024 *
 # with the recorder's state in .recording (unoq_video_check_procedure.md 5-17). The log
 # being written is named in LOGS/.recording the same way, so the recorder leaves it alone.
 VIDEOS = ROOT / "video"
+AUTO_START_RETRY_S = 5.0  # power-on recording: wait between tries while it is refused
 LOG_BYTES_PER_MIN = 5e6  # measured 2026-11-03: about 0.3 GB/h of CSV and CAN log while recording
 PUBLIC_DIR=ROOT/'public'
 # Shortest gap between two logger.take calls: the dash reads at 10 Hz and the overlay at 25 Hz; quicker
@@ -247,6 +248,7 @@ class Runtime:
         self.sd_files_key = None
         self.auto_started = False
         self.auto_start_task = None
+        self.stopped_by_hand = False  # /api/log/stop: the power-on start stops trying
         self._frame_at = -1.0
         self._frame_text = ''
         self._telemetry_key, self._telemetry_text = None, ''
@@ -435,10 +437,19 @@ class Runtime:
                 await asyncio.sleep(0)
 
     async def start_on_boot(self):
-        try:
-            await start_log()
-        except Exception as exc:
-            self.recorder.error=getattr(exc,'detail',None) or str(exc)
+        # Keep trying until the log is open (2026-12-05: one refused start at power-on left the
+        # eMMC unrecorded for the whole drive, laps 52-58 at Tsukude, while video and LTE ran).
+        # Stops only when it is open, auto_record is off, or someone stopped the log by hand.
+        said=None
+        while not self.recorder.file and self.config.auto_record and not self.stopped_by_hand:
+            try:
+                await start_log()
+            except Exception as exc:
+                self.recorder.error=getattr(exc,'detail',None) or str(exc)
+                if self.recorder.error!=said:  # once per reason, for the journal (incident_monitor keeps it)
+                    said=self.recorder.error;print(f'auto record: not started, retrying every {AUTO_START_RETRY_S:g} s: {said}',flush=True)
+                await asyncio.sleep(AUTO_START_RETRY_S)
+        if said and self.recorder.file:print(f'auto record: started {self.recorder.name}',flush=True)
 
 
 runtime = Runtime()
@@ -856,7 +867,7 @@ runtime.remote.actions['log_start'] = start_log
 @app.post("/api/log/stop")
 async def stop_log():
     async with runtime.record_lock:
-        runtime.auto_started=True
+        runtime.auto_started=True;runtime.stopped_by_hand=True
         state={}
         if runtime.bridge and runtime.record_sd_first is None and not runtime.hardware.get('sd_logging'):
             # SD never started for this recording: closing the eMMC CSV must not wait on it.

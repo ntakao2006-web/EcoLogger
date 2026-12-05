@@ -117,6 +117,33 @@ class ServerTests(unittest.TestCase):
         self.assertIsNotNone(self.s.runtime.recorder.file)
         self.assertEqual(self.s.runtime.record_sd_first,7)
 
+    def test_boot_start_keeps_trying_until_the_log_opens(self):
+        # 2026-12-05 Tsukude: one refused start at power-on left the eMMC unrecorded for a whole drive
+        self.connected()
+        self.s.AUTO_START_RETRY_S=0.01
+        free=iter([0,0,0])  # refused three times for space, then there is room
+        real=self.s.Recorder.make_room
+        def room(rec):
+            value=next(free,None)
+            return real(rec) if value is None else value
+        with patch.object(self.s.Recorder,'make_room',room):
+            asyncio.run(asyncio.wait_for(self.s.runtime.start_on_boot(),5))
+        self.assertIsNotNone(self.s.runtime.recorder.file)
+        self.assertIsNone(self.s.runtime.recorder.error)
+
+    def test_boot_start_gives_up_after_a_stop_by_hand(self):
+        self.s.AUTO_START_RETRY_S=0.01  # never connected: every try is refused
+        async def run():
+            task=asyncio.create_task(self.s.runtime.start_on_boot())
+            await asyncio.sleep(.05)
+            self.assertFalse(task.done())
+            self.assertIn('MCU',self.s.runtime.recorder.error)
+            await self.s.stop_log()
+            await asyncio.wait_for(task,2)
+        asyncio.run(run())
+        self.assertIsNone(self.s.runtime.recorder.file)
+        self.assertTrue(self.s.runtime.stopped_by_hand)
+
     def test_wifi_state_from_host_agent(self):
         class Response:
             def __init__(self,data,code=200):self.data=data;self.status_code=code

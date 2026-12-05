@@ -289,6 +289,12 @@
     - 試験：DASHの側11件（`test_dash_demo.py`）とDASHの今までの試験が通った。命令の試験4件を足して40件が通った。`test_server.py`に1件足した（fastapiがPCに無いので、本体の`deploy.sh`の中で通す）。WSLで画面を絵に描き、31周目の始め・途中・走り終えたあとを目で見た
   - 入れる手順（本体の記録が約20秒途切れるので、走っていない時間に）：①`~/.config/ecocapture-dash-demo.json`を置く ②`EcoCapture-Web`の`deploy.sh` ③`RaceCapture-UNOQ`の`install-dash.sh`（DASHの起動し直しだけ、記録は止まらない） ④5Bの`home.html`を控えてから入れ替える ⑤スマホから「デモを流す」→ 車載画面に出る、少し動かすと戻る、を見る
   - スマホのEcoLogger DASH（`Circuit.kt`）には入れない（車載モニターだけの機能。`dash_model.py`は変えていない）
+- [ ] TS-5-5 **電源を入れたときの記録の開始が1回断られると、その電源のあいだずっと本体（eMMC）に記録しなかったのを直す**（2026-12-05 夜。ベストラップの切り抜きで52〜58周目が本体の記録に無いのに気づき、ユーザー「調べて」→「そうして」）
+  - 分かったこと：15:02ごろ入れ直した電源で、15:03〜15:10に52〜58周目（その日のベスト57周目 0'33.2）を走ったのに、本体の記録が無かった。動画・LTEの送信・周の計測は動いていた（5Bの受信記録`20261205-060327Z.jsonl`）。14:37:21は電源が切れて記録が途中で終わった（`state: interrupted`）、14:40〜14:59は止まってエンジン停止（回収）、15:31からの記録は走っている途中の66 km/hから始まった
+  - 仕組み：EcoCaptureは最初の値が届いたときに記録の開始を1回だけ試し、断られると理由を`recorder.error`に置くだけで、次に電源を入れるまで試さなかった（`server.py`の`start_on_boot`）
+  - 断られた理由はまだ確かめていない。いちばんの候補は空き容量（256 MB未満で断る。朝9時に空きが1 GiBを切っていて、動画は16時の回収まで本体に溜まっていた）。**次に本体をつないだら`/var/lib/logger-v2-incident/`の15:02の起動の分を読む**
+  - 2026-12-05 夜 リポジトリで直した（本体へはまだ）：断られたら5秒おきに試し直す（開いたら・`auto_record`を切ったら・人が止めたらやめる）。理由が変わるたびに1行だけjournalへ出す。LTEの「状態を聞く」に`log_error`（短い記号`storage`・`mcu`・`sd`、ほかは先頭40字）を足し、スマホの「EcoLogger 操作」とPCの`remote_command_pc.py`が「記録が止まっている理由」を言葉で出す。障害記録（`incident_monitor.py`）に`logging_error`と`storage_free_bytes`を足した。車載画面の「記録停止」の赤はもとからある。試験：`test_server`・`test_remote_command`（足した3件を含む74件）、`test_public`、`test_remote_command_pc`が通った。`test_podium`の1件と`test_incident_monitor`の1件はWindowsでだけ落ちる（ファイルの権限・フォルダーを開けない。変更と関係なし、`test_incident_monitor`はWSLで通った）
+  - 残り：本体へ入れる（EcoCaptureは`deploy.sh`、障害記録は`install-incident-mitigation.sh`の形を確かめてから）、5Bの`home.html`を入れ替える（控えを取ってから）
 
 ## 判断が必要なこと（ユーザー）
 

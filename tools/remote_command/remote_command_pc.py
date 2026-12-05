@@ -56,6 +56,8 @@ from remote_command import sign  # noqa: E402  本体と同じ署名の作り方
 LOCAL = Path.home() / '.ecologger' / 'remote_command.json'
 OLD_LOCALS = [Path(os.environ.get('LOCALAPPDATA') or Path.home()) / 'EcoLogger' / 'remote_command.json']
 DEVICE_PRIVATE = '/home/arduino/ecocapture-v2-data/private'
+# 本体の記録が止まっている理由（本体のremote_command.log_error_code）
+LOG_ERRORS = {'storage': '本体の空き容量が足りない', 'mcu': 'STM32から値が届いていない', 'sd': 'SDの操作の途中'}
 OPS = {'status': 'status', 'lap-reset': 'lap_reset', 'lap-count': 'lap_count', 'lap-start': 'lap_start', 'log-start': 'log_start',
        'course-select': 'course_select', 'line-set': 'line_set', 'demo-on': 'dash_demo', 'demo-off': 'dash_demo'}
 OP_LABEL = {'status': '状態を聞く', 'lap_reset': 'ラップを0周に戻す', 'lap_count': '周回数を直す',
@@ -316,6 +318,8 @@ def describe(result):
         lines.append(f"  記録 {'中 ' + f'{log_s // 60}分' if s.get('logging') else '★止まっている'}"
                      f"・SD {'記録中' if s.get('sd') else '★記録していない'}・受信 {s.get('hz')} Hz"
                      f"・測位 {'あり' if s.get('gnss') else '★なし'}・録画 {'中' if s.get('video') else 'していない'}")
+        if not s.get('logging') and s.get('log_error'):
+            lines.append(f"  記録が止まっている理由：{LOG_ERRORS.get(s['log_error'], s['log_error'])}")
         if lap.get('enabled'):
             race = '' if lap.get('race_min') is None else f"・レース経過 {lap['race_min']}分"
             lines.append(f"  ラップ 完了{lap.get('count')}周・いま{lap.get('current')}周目"

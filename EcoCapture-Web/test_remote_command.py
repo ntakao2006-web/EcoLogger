@@ -17,9 +17,10 @@ class FakeRuntime:
         self.laps = LapTimer(root)
         self.laps.configure(LapLine(enabled=True, lat=38.14, lon=140.77, bearing=97.5, width_m=50))
         self.logging = False
+        self.log_error = None
 
     def status(self):
-        return {'logging': {'active': self.logging, 'elapsed_s': 12.4 if self.logging else 0}, 'receive_hz': 99.5,
+        return {'logging': {'active': self.logging, 'elapsed_s': 12.4 if self.logging else 0, 'error': self.log_error}, 'receive_hz': 99.5,
                 'hardware': {'sd_logging': self.logging}, 'video': {'recording': True}}
 
 
@@ -52,6 +53,14 @@ class RemoteCommandTests(unittest.TestCase):
         self.assertEqual(result['status']['lap']['count'], 0)
         self.assertFalse(result['status']['logging'])
         self.assertLess(len(json.dumps(result)), 400)  # small: it goes back up the LTE link
+        self.assertIsNone(result['status']['log_error'])
+
+    def test_status_says_why_it_is_not_recording(self):
+        self.runtime.logging = False
+        self.runtime.log_error = '内蔵ストレージの空き容量が不足しています'
+        result = self.run_command(command('status'))
+        self.assertEqual(result['status']['log_error'], 'storage')
+        self.assertLess(len(json.dumps(result)), 400)
 
     def test_lap_count_is_corrected_and_kept(self):
         result = self.run_command(command('lap_count', 7))
