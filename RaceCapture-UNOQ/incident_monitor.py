@@ -143,6 +143,8 @@ def read_api_status() -> dict[str, Any] | None:
         "logging_active": logging.get("active"),
         "logging_name": logging.get("name"),
         "logging_rows": logging.get("rows"),
+        "logging_error": logging.get("error"),
+        "storage_free_bytes": status.get("storage_free_bytes"),
         "sd_ready": hardware.get("sd_ready"),
         "sd_mounted": hardware.get("sd_mounted"),
         "sd_logging": hardware.get("sd_logging"),
