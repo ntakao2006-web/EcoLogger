@@ -272,7 +272,14 @@
     **実際のデータでの表示は見ていない**。12/4の公道の通し確認（TS-1-7）で、位置と周回が出るかを見る
 - [ ] TS-5-3 走り終えたら回収し、解析アプリで見る
 - [ ] TS-5-4 **停車中だけ、車載画面でデモを流す**（2026-12-05 当日の朝のユーザー依頼「停車している間だけ使えるデモモードみたいなの作れないかな？」→ 中身は「SUGOの時のベストラップ」、画面は車載モニター、入れ方はスマホの操作アプリから、使うのは今日の作手）
-  - 2026-12-05 **PCで作って試験まで済んだ。本体と5Bへは未**（入れる前にユーザーに聞く）
+  - 2026-12-05 9時ごろ **本体と5Bへ入れた（ユーザー「入れていい」「すぐ入れちゃっていいよ」）。まだ：止まった車で、車載画面にデモが出て、動くと戻ることを見る**
+    - 入れる前に、本体のEcoCaptureの4ファイルと`/opt`のDASHの2つ、5Bの`home.html`が、どれも変える前のリポジトリと同じ（改行だけ違う）ことを確かめた。本体の`~/RaceCapture-UNOQ`の写しは古いので`install-dash.sh`は使わず、`ecocapture_dash.py`・`dash_demo.py`だけをDocker（root）で`/opt/logger-v2-racecapture/`へ置き、`sudo systemctl stop/start ecocapture-dash.service`で起動し直した
+    - 控え：本体`~/backup_demo_20261205/`（`eco/`にEcoCaptureの4ファイル、`dash/`にDASHの2つ）、Docker像`ecocapture-web:pre-demo-20261205`、5B`~/home_telemetry/home.html.20261205-before-demo`
+    - 戻すとき：EcoCaptureは`docker tag ecocapture-web:pre-demo-20261205 ecocapture-web:0.2.0`のあと`deploy.sh`の33行目から先（起動の部分）。DASHは`~/backup_demo_20261205/dash/ecocapture_dash.py`を同じやり方で`/opt`へ戻して起動し直す（`dash_demo.py`は残っていても読まれない）。5Bは控えの`home.html`を戻すだけ（ページは開くたびに読み直す）
+    - `deploy.sh`：server.pyの試験はeMMCの片づけの2件だけ落ちた（本体の空きが1 GiBを切っていると落ちる。12/4と同じで変更とは関係なし）。足した1件を含むほかは全部通り、残りの試験（public・bridge・podium・remote_command・lap・field・ncec・hardware・sd_decode・imu_mount）も手で流して全部通ったので、起動の部分を手で動かした
+    - **EcoCaptureの起動し直しで、eMMCの記録が約16秒途切れた**（`LOG_20261204T232056Z_ca6df299.csv`の最後が08:45:58、次の`LOG_20261204T234614Z_c1b4a85b.csv`が08:46:14から）。そのとき記録の値は約189 km/hだった（ユーザー：走行中ではない）。ラップは前から0周のままで、消えたものは無い。記録・SD・LTEの送信は自動で戻った
+    - LTEの道の確かめ：PCから`dash_demo`を送ると、本体が「車が動いている（41 km/h）」で断った（GPSでも車の速さでも約40 km/hだった）。状態の返事に`demo`が載る。5Bのブリッジが新しいページを返すことも見た。PCの`tools/remote_command/remote_command_pc.py`に`demo-on`・`demo-off`を足した
+    - 本体のモニターの画面は`DISPLAY=:2`でGdkから撮れる（1920×1080）。入れたあとのDASHが本物の画面をふつうに出していることを見た
     - 流すもの：SUGO 11/8の決勝の30周目（1:52.078）と31周目（ベストラップ 1:50.095）。30周目は見せずに一気に流し込み、画面は31周目から始まる（ベスト比が最初から緑で伸びる）。走り終えると前周の横に「-1.98」が出て、10秒後に頭へ戻る。再生用のデータは`tools/dev/dash_demo/make_demo_laps.py`がeMMCの走行記録から作る（位置を含むのでリポジトリに入れない。PCの置き場は`drive_logs/dash_demo/demo_sugo_20261108.json`、本体の置き場は`~/.config/ecocapture-dash-demo.json`）
     - 分かったこと：**STM32の時計（`mcu_ms`）はGNSSより約0.27%遅い**（30・31周目とも、`mcu_ms`の差が公式のタイムより0.3秒短い）。`host_utc`は束の届いた時刻なので1行ごとの時刻には使えない。道具は周の長さを公式のタイムへ伸ばしてから10 Hzに間引く
     - 動き（`RaceCapture-UNOQ/dash_demo.py`）：EcoCaptureの状態に`dash_demo: true`があり、ロガーの値が届いていて、速さ（GNSS、無ければ車の速さ）が5 km/h未満で、本物の警告が出ていないときだけデモの画面にする。どれか1つ崩れたらすぐ本物の画面へ戻る。デモは別のDashModelに流すので、本物のベストの線・警告・ラップの時計には触らない。下の列（記録・録画・送信・GNSS・センサー・電圧）と時刻は本物のまま。左下に青い札「デモ SUGO 11/8」
