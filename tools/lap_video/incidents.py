@@ -193,7 +193,8 @@ def build(cfg, cfg_path):
                 plan, st = lv.cut_plan(chs, t0 - 1, t1 + 1)
                 tsf = Path(tmp) / f'c{no}.ts'
                 lv.write_cut(plan, tsf)
-                line1 = f"No.{no}（全{n_all}）　{c['session']}　{lap}周目　{at:%H:%M:%S}　{c['label']}"
+                shown = c.get('shown', c['session'])   # 記録の無い時間の場面に、別の区分の名前を出す（2026-12-05）
+                line1 = f"No.{no}（全{n_all}）　{shown}　{lap}周目　{at:%H:%M:%S}　{c['label']}"
                 line2 = c.get('note') or (f"横滑り角 最大{fx['beta_max']:.0f}°　速度 {fx['v0']}→{fx['vmin']} km/h" if fx else '')
                 (Path(tmp) / f'c{no}_1.txt').write_text(line1, encoding='utf-8')
                 (Path(tmp) / f'c{no}_2.txt').write_text(line2, encoding='utf-8')
@@ -205,7 +206,7 @@ def build(cfg, cfg_path):
                    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '1', f'c{no}.mp4', cwd=tmp)
                 tsf.unlink()
                 parts.append(Path(tmp) / f'c{no}.mp4')
-                chapters.append((pos, f"{no}. {c['session']} {lap}周目 {c['label']}"))
+                chapters.append((pos, f"{no}. {shown} {lap}周目 {c['label']}"))
                 pos += pre + post
                 print(f'  {line1}　{line2}')
         (Path(tmp) / 'list.txt').write_text(''.join(f"file '{p.name}'\n" for p in parts), encoding='utf-8')
