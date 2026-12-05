@@ -59,3 +59,6 @@ outputs/audio_check_*/
 
 # 自宅の近くの試験用のコース（場所を含むので入れない。5BとPCの間では合わせる）
 tools/setups/courses/local-*.json
+
+# 作手の内輪の解析：走行ログの写し（位置情報を含む）
+outputs/tsukude_inner_rear_hop_20261205/cache/
