@@ -193,6 +193,16 @@ class LineTests(unittest.TestCase):
         self.assertIn('次に通った所からラップを数え直します', text)
         self.assertIn('記録 中 10分', text)   # 記録は止まっていない
 
+    def test_demo_on_and_off_send_the_switch(self):
+        logger = self.canned(ok=True, message='demo on', status=STATUS)
+        code, text = self.main(['demo-on'])
+        self.assertEqual(code, 0)
+        self.assertEqual((logger.commands[0]['op'], logger.commands[0]['arg']), ('dash_demo', {'on': True}))
+        self.assertIn('車載画面のデモ', text)
+        logger = self.canned(ok=True, message='demo off', status=STATUS)
+        self.main(['demo-off'])
+        self.assertEqual(logger.commands[0]['arg'], {'on': False})
+
     def test_line_set_sends_the_line_of_the_pc_course_file(self):
         logger = self.canned(ok=True, message='line set', line={**SUGO_LINE, 'name': None}, status=STATUS)
         course = json.loads((pc.REPO / 'tools' / 'setups' / 'courses' / 'sugo.json').read_text(encoding='utf-8'))

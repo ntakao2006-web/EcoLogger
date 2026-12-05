@@ -4,7 +4,7 @@
 `logger.config` に署名つきの命令を載せて送る。本体は EcoCapture-Web/remote_command.py で
 署名を確かめて実行し、結果と今の状態を中継経由で返す。中継サーバーは変えていない。
 
-命令は次の7つだけ（シェルは動かせない。設定のうち変えられるのはラップの線だけ）:
+命令は次の9つだけ（シェルは動かせない。設定のうち変えられるのはラップの線だけ）:
     python remote_command_pc.py status          # 状態を聞く（記録・周回・測位など）
     python remote_command_pc.py lap-reset       # ラップを0周に戻す（ラインはそのまま）
     python remote_command_pc.py lap-count 12    # 完了した周回数を12に直す
@@ -12,6 +12,8 @@
     python remote_command_pc.py log-start       # 記録を始める（記録が始まっていないとき）
     python remote_command_pc.py course-select sugo   # 本体に入れてあるコースの設定を選ぶ（名前だけ送る。記録は止まらない）
     python remote_command_pc.py line-set sugo        # PCの tools/setups/courses/ の線そのものを送る（ファイルの場所でもよい）
+    python remote_command_pc.py demo-on         # 止まっている間だけ、車載画面でデモを流す（走り出すと本体が自分でやめる。TS-5-4）
+    python remote_command_pc.py demo-off        # 車載画面のデモをやめる
 
 線を変える2つは、走っている間も本体は断らない（SPEC.md 7-5）。本体は変える前の lap.json を1つ控え
 （lap.json.bak-remote）、新しい線を次に通った所からラップを数え直し、読み直した線を返事に入れる。
@@ -55,10 +57,10 @@ LOCAL = Path.home() / '.ecologger' / 'remote_command.json'
 OLD_LOCALS = [Path(os.environ.get('LOCALAPPDATA') or Path.home()) / 'EcoLogger' / 'remote_command.json']
 DEVICE_PRIVATE = '/home/arduino/ecocapture-v2-data/private'
 OPS = {'status': 'status', 'lap-reset': 'lap_reset', 'lap-count': 'lap_count', 'lap-start': 'lap_start', 'log-start': 'log_start',
-       'course-select': 'course_select', 'line-set': 'line_set'}
+       'course-select': 'course_select', 'line-set': 'line_set', 'demo-on': 'dash_demo', 'demo-off': 'dash_demo'}
 OP_LABEL = {'status': '状態を聞く', 'lap_reset': 'ラップを0周に戻す', 'lap_count': '周回数を直す',
             'lap_start': 'いまから計測を始める', 'log_start': '記録を始める',
-            'course_select': 'コースを選ぶ', 'line_set': '線を入れる'}
+            'course_select': 'コースを選ぶ', 'line_set': '線を入れる', 'dash_demo': '車載画面のデモ'}
 REFUSED = {'bad signature': '署名が合いません（PCと本体の合言葉が違う。setupをやり直す）',
            'no secret on the logger': '本体に合言葉がありません（setupをする）',
            'already used': 'この命令はもう使われています',
@@ -253,6 +255,8 @@ def arg_label(op, arg):
         return ''
     if op == 'course_select':
         return f"（{arg.get('name')}）"
+    if op == 'dash_demo':
+        return '（流す）' if arg.get('on') else '（やめる）'
     if op == 'line_set':
         return f"（コントロールライン {arg.get('lat')}, {arg.get('lon')}・セクターの線{len(arg.get('sectors') or [])}本）"
     return f'（{arg}）'
@@ -339,6 +343,8 @@ def command_arg(ap, op, value):
             return course_line(value)
         except ValueError as exc:
             ap.error(str(exc))
+    if op in ('demo-on', 'demo-off'):
+        return {'on': op == 'demo-on'}
     return None
 
 
