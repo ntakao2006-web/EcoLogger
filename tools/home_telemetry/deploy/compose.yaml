@@ -12,7 +12,7 @@ services:
     image: victoriametrics/victoria-metrics:v1.154.0
     command:
       - -storageDataPath=/storage
-      - -retentionPeriod=5y
+      - -retentionPeriod=60d
       - -httpListenAddr=:8428
       - -search.latencyOffset=0s        # 書いた点をすぐ検索できるように（既定30秒だとグラフが遅れる）
       - -dedup.minScrapeInterval=1ms    # 同じ時刻の重複だけを落とす（0.1秒間隔の点は残す）

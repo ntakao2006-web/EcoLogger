@@ -192,7 +192,7 @@ G-Gのページ（`/live/gg?room=<room>`）は10/24夜にダッシュボード�
 | Grafanaのプラグイン | 追加なし（同梱のものだけ） | ― |
 | Grafanaの中身（`grafana.db`） | 画面から作ったものは**管理者`admin`と、サービスアカウント`live-bridge`（Editor、トークン1本）だけ**。フォルダ・スター・注釈・ユーザー設定・公開ダッシュボード・アラート・ライブラリパネル・チームはすべて0件。データソースは上の1つ、ダッシュボードはファイルから読んだ1枚だけ（2026-10-25に5BのDBを読んで確認） | 6-3で同じ名前・同じロールで作る |
 | `/etc/ecorun-grafana-token` | 上のサービスアカウントのトークン | `deploy/secrets/grafana-token`（6-3で作る） |
-| `victoria-metrics.service` v1.154.0 | `-retentionPeriod=5y -httpListenAddr=127.0.0.1:8428 -search.latencyOffset=0s -dedup.minScrapeInterval=1ms` | `compose.yaml`の`victoria-metrics.command` |
+| `victoria-metrics.service` v1.154.0 | `-retentionPeriod=60d`（**2026-12-05に5yから変えた**：5BのeMMC 15GBが満杯になり、12:06〜23:14に読み取り専用で値を落とした。画面は直近しか見ず、元の受信記録から`tools/home_telemetry/vm_backfill.py`で入れ直せるので、古い分から消すドラレコ式にした）`-httpListenAddr=127.0.0.1:8428 -search.latencyOffset=0s -dedup.minScrapeInterval=1ms` | `compose.yaml`の`victoria-metrics.command` |
 | `ecorun-vm-bridge.service`（Python 3.13.5、websockets 15.0.1、`Restart=always`） | `live_bridge.py --dir <ECORUN_TELEMETRY_DIR>`（他は既定値。OwnTracksの受け口は`127.0.0.1:3003`で外には出していない） | `compose.yaml`の`bridge.command`（行き先だけコンテナ名に。OwnTracksも同じく外に出ない） |
 | `ecorun-demo-replay.service`（**disabled・停止中**） | `replay_sender.py <大黒埠頭→品川のCSV> ws://127.0.0.1:3000/ws/audio/home-test`、終わったら10秒後に再起動 | `compose.yaml`の`demo-replay`（`--profile demo`のときだけ起動） |
 | Tailscale Funnel | `/`→:3000、`/grafana`→:3001、`/live`→:3002（パスの頭は削られて渡る） | 6-4 |
@@ -201,6 +201,9 @@ G-Gのページ（`/live/gg?room=<room>`）は10/24夜にダッシュボード�
 
 - **microSDへのバックアップ**（`ecorun-backup`）：5BのeMMCが壊れたとき用。先輩のサーバーはディスクが冗長構成なので、
   必要なら8章のボリュームのバックアップを定期実行してください
+- **5BのeMMCの空き**（2026-12-05）：15GBが満杯（空き29MB）になった。受信サーバーのソースを5Bでビルドした跡（`~/ecorun-logger-server/target`・`~/els-dev/target`、計2.7GB）を、
+  できあがった実行ファイル`target/release/ecorun-logger-server`だけ残して消した（受信はDockerの像で動いていて、残した実行ファイルは止めてある`ecorun-logger-server.service`の予備）。
+  VictoriaMetricsの保存期間を60日にした（上の表）。消したあとの空きは2.6GB。受信した元の記録（`data/telemetry/`）は消さず、microSDへの控えも今のまま
 - 地図に描いた図形・OwnTracksの登録（`map.db`）：**どちらも0件**（10/25確認）なので移す物はありません
 - VictoriaMetricsの過去データ（約41MB）：画面は直近5分（たたんだ行の通過時刻の表は24時間）しか見ないので、無くても画面は同じに出ます。
   過去のグラフまで同じにしたいときは6-5で移せます
