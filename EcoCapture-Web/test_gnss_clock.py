@@ -159,6 +159,34 @@ class ClockLoop(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(clock.status()['error'], 'refused')
         self.assertFalse(clock.status()['pulse_rpc'])
 
+    async def test_logger_time_is_asked_again_after_not_available(self):
+        # 12/6: at a cold boot the first handshake with the STM32 failed and the Router had no methods yet
+        class Bridge:
+            calls = 0
+
+            async def call_timed(self, method):
+                self.calls += 1
+                if self.calls == 1:
+                    raise ValueError(f'Arduino Router: method {method} not available')
+                return json.dumps(reply(1000)), 0.0, 0.004, 20, 40
+        bridge = Bridge()
+        clock = gc.GnssClock()
+        t = [0.0]
+
+        def now():
+            t[0] += 1.0     # each now() call moves the clock on a second
+            return t[0]
+
+        async def adjust(mode, offset):
+            return None
+        task = asyncio.create_task(gc.run(clock, bridge, mock.Mock(gps_base=None), adjust, poll_s=0.001, now=now))
+        while bridge.calls < 2:
+            await asyncio.sleep(0.001)
+        task.cancel()
+        self.assertGreaterEqual(t[0], gc.NO_RPC_RETRY_S)
+        self.assertFalse(clock.no_rpc)
+        self.assertTrue(clock.status()['pulse_rpc'])
+
     async def test_call_timed_over_the_router_protocol(self):
         answer = json.dumps(reply(1000))
 
