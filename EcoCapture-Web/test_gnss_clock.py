@@ -109,6 +109,25 @@ class ClockDecisions(unittest.TestCase):
         self.assertIsNone(clock.decide(100))
         self.assertEqual(clock.status()['mode'], 'nav')
 
+    def test_pulse_samples_from_before_a_nav_step_are_dropped(self):
+        # 12/6 power cycle: the boot clock was 2 h 39 min behind; the NAV-PVT way stepped it while the first pulse
+        # window was half full, and that window then stepped it forward again by the same amount
+        behind = -9546.26
+        clock = gc.GnssClock()
+        self.feed(clock, behind, [0.004] * 4, pad=False)
+        for k in range(30):
+            clock.add_nav(ITOW + k * 1000, (BASE, ITOW), UTC + k + behind + 0.06)
+        mode, offset = clock.decide(100)
+        self.assertEqual(mode, 'step')
+        self.assertAlmostEqual(offset, behind + 0.06 - gc.NAV_LATENCY_S, places=6)
+        self.assertEqual(len(clock.samples), 0)
+        self.feed(clock, 0.0003, [0.004] * 4, pad=False)    # after the step
+        self.assertIsNone(clock.decide(102))                # half a window
+        self.feed(clock, 0.0003, [0.005] * 4, pad=False)
+        mode, offset = clock.decide(110)
+        self.assertEqual(mode, 'pll')
+        self.assertAlmostEqual(offset, 0.0003, delta=0.0002)
+
     def test_pulse_keeps_the_nav_way_out(self):
         clock = gc.GnssClock()
         self.feed(clock, 0.0005, [0.004] * 4)

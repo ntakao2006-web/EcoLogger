@@ -136,6 +136,9 @@ class GnssClock:
             self.offset, self.trip, self.mode = offset, None, 'nav'
             if abs(offset) >= NAV_STEP_S:
                 self.navs.clear()
+                # the pulse samples so far were measured against the clock before this step: kept, the next pulse
+                # window would step the clock by the same amount again (12/6 power cycle: +2 h 39 min twice, ~20 s)
+                self.samples.clear()
                 return 'step', offset
         return None
 
