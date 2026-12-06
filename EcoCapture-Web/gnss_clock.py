@@ -8,7 +8,7 @@ each pulse with the NAV-PVT that names it and answers logger.time with
 where base (Unix seconds at the start of the GPS week, on the UTC scale: leap seconds included) comes from a fully
 resolved NAV-PVT (hardware.HardwareDecoder.gps_base). Linux's own time of that moment is taken from the round trip
 of the call, NTP-style: the reply's bytes on the 921600 bps line are taken off and the rest is split in two. Of
-a few calls the one with the shortest round trip is used.
+8 calls (16 s) the one with the shortest round trip is used.
 
 What is done with the error (Linux minus UTC), through the root helper (device_agent.py POST /clock):
 - 0.1 s or more: the clock is stepped (the first time after boot this is usually the hours the clock lost while
@@ -31,7 +31,8 @@ from collections import deque
 WEEK_S = 604800
 UART_S = 10 / 921600       # one byte on the Router's serial line (ecologger-router.conf: 921600 bps, 8N1)
 POLL_S = 2.0               # a logger.time call every 2 s ...
-WINDOW = 4                 # ... and of 4 of them (8 s), the one with the shortest round trip
+WINDOW = 8                 # ... and of 8 of them (16 s), the one with the shortest round trip (4 let the PLL chase
+                           # the trip's noise: +-2 ms on the UNO Q, 12/6)
 RTT_MAX_S = 0.03           # a trip longer than this says nothing useful about the time
 PAIR_MAX_AGE_S = 5.0       # a pair older than this: the pulse is gone
 STEP_S = 0.1

@@ -67,8 +67,8 @@ class ClockMath(unittest.TestCase):
 
 
 class ClockDecisions(unittest.TestCase):
-    def feed(self, clock, linux_minus_utc, trips):
-        for trip in trips:
+    def feed(self, clock, linux_minus_utc, trips, pad=True):
+        for trip in trips + [0.02] * (gc.WINDOW - len(trips)) * pad:  # the rest: long trips, never the shortest
             got = UTC + 1 + linux_minus_utc + trip / 2 + (80 - 20) * gc.UART_S / 2
             self.assertTrue(clock.add_pulse(reply(PERIOD), got - trip, got, 20, 80, (BASE, ITOW)))
 
@@ -89,7 +89,7 @@ class ClockDecisions(unittest.TestCase):
 
     def test_a_long_trip_is_not_used(self):
         clock = gc.GnssClock()
-        self.feed(clock, 0.001, [0.05])
+        self.feed(clock, 0.001, [0.05], pad=False)
         self.assertEqual(len(clock.samples), 0)
 
     def test_nav_pvt_arrival_without_a_pulse(self):
