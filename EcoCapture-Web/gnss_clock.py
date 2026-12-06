@@ -42,6 +42,9 @@ NAV_LATENCY_S = 0.05       # what a NAV-PVT's shortest trip to Linux takes (rece
 NAV_STEP_S = 0.5
 PULSE_FRESH_S = 60.0       # after a pulse-based correction, the NAV-PVT way stays out of it this long
 NTP_BACK_S = 300.0         # systemd-timesyncd is given the clock back after this long without the pulse
+NO_RPC_RETRY_S = 60.0      # logger.time 'not available' is asked again after this long: at a cold boot whose first
+                           # handshake with the STM32 fails, the Router has no methods until the boot check recovers
+                           # it (12/6), so it does not always mean firmware before SP-17
 
 
 def gps_base(nav):
@@ -97,7 +100,8 @@ class GnssClock:
         self.steps = 0
         self.updates = 0
         self.last_error = None
-        self.no_rpc = False                     # firmware before SP-17
+        self.no_rpc = False                     # the Router said logger.time is not available (firmware before SP-17,
+        self.no_rpc_at = None                   # or the STM32 not up yet); monotonic time it said so
         self.ntp_stopped = False
 
     def add_pulse(self, reply, sent, got, request_bytes, reply_bytes, base):
@@ -163,14 +167,19 @@ async def run(clock, bridge, decoder, adjust, ntp=None, poll_s=POLL_S, now=time.
     return an error or None.
     logger.time goes through the same TelemetryBridge (and its lock) as everything else: never a second Router client."""
     while True:
-        if not clock.no_rpc:
+        if not clock.no_rpc or now() - clock.no_rpc_at >= NO_RPC_RETRY_S:
             try:
                 reply, sent, got, request_bytes, reply_bytes = await bridge.call_timed('logger.time')
+                if clock.no_rpc:
+                    clock.no_rpc = False
+                    print('clock: logger.time answers now', flush=True)
                 clock.add_pulse(json.loads(reply), sent, got, request_bytes, reply_bytes, decoder.gps_base)
             except ValueError as exc:
                 if 'not available' in str(exc):
-                    clock.no_rpc = True
-                    print('clock: this STM32 firmware has no logger.time; NAV-PVT arrival only', flush=True)
+                    if not clock.no_rpc:
+                        print('clock: logger.time not available (firmware before SP-17, or the STM32 not up yet); '
+                              'NAV-PVT arrival only, asked again every minute', flush=True)
+                    clock.no_rpc, clock.no_rpc_at = True, now()
             except (OSError, ConnectionError, asyncio.TimeoutError):
                 pass  # collect() reports the bridge's troubles
             except Exception as exc:  # an odd answer must not end the loop
