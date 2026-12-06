@@ -99,13 +99,38 @@ def line_changed(out, cid, folder=None):
     return dump(was) != dump(now)
 
 
+def export_rev(exporter=EXPORTER):
+    """書き出しの道具の作りの版（export_session.EXPORT_REV）。道具を読み込まずに、ファイルの行から読む（pandas を起こさない）"""
+    import re
+    try:
+        m = re.search(r'^EXPORT_REV\s*=\s*(\d+)', Path(exporter).read_text(encoding='utf-8'), re.M)
+    except OSError:
+        return 1
+    return int(m.group(1)) if m else 1
+
+
+def written_rev(out):
+    """書き出しを作った道具の版（session.json の created_by の rev。書いていない前の版は 1）"""
+    import json
+    import re
+    try:
+        by = json.loads((Path(out) / 'session.json').read_text(encoding='utf-8')).get('created_by') or ''
+    except (OSError, ValueError, AttributeError):
+        return 0
+    m = re.search(r'rev(\d+)', str(by))
+    return int(m.group(1)) if m else 1
+
+
 def is_fresh(out, csv, cid=None, folder=None):
-    """書き出しが走行記録より新しく、コースの線も今の設定と同じなら True（書き出し直さない）"""
+    """書き出しが走行記録より新しく、書き出しの道具の版が今と同じで、コースの線も今の設定と同じなら True（書き出し直さない）。
+    道具の版は、車の軸の姿勢と「生データ」の印を足したとき（SP-20、2026-12-06）に入れた：前の版の書き出しは書き出し直す"""
     meta = Path(out) / 'session.json'
     try:
         if meta.stat().st_mtime < Path(csv).stat().st_mtime:
             return False
     except OSError:
+        return False
+    if written_rev(out) < export_rev():
         return False
     return not line_changed(out, cid, folder)
 

@@ -354,3 +354,43 @@ def write_short_log(folder):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AttitudeTest(unittest.TestCase):
+    """車の軸の姿勢（SP-20）。NCECと同じく、ロガーが後ろ向き（センサーの X が車の後ろ）で、上が少し傾いた取付"""
+    MOUNT = json.dumps({'up': [0.0, 0.0, 1.0], 'forward': [-1.0, 0.0, 0.0], 'learned': True})
+
+    def frame(self, quats, gyro_z=0.0, mount_rows=(0,)):
+        import pandas as pd
+        n = len(quats)
+        return pd.DataFrame({
+            'quaternion': [json.dumps(list(q)) for q in quats],
+            'imu_mount': [self.MOUNT if i in mount_rows else '' for i in range(n)],
+            'GyroX': [0.0] * n, 'GyroY': [0.0] * n, 'GyroZ': [gyro_z] * n})
+
+    def test_roll_right_side_down_is_plus(self):
+        a = math.radians(3.0)     # センサーの X（車の前後の軸）まわりに回す：地面の上向きが車の右へ傾く
+        r = ex.car_attitude(self.frame([(math.cos(a / 2), math.sin(a / 2), 0.0, 0.0)] * 3))
+        self.assertAlmostEqual(float(r['CarRoll'][2]), 3.0, places=6)    # 校正は1行目だけ。後の行は前の値のまま
+        self.assertAlmostEqual(float(r['CarPitch'][2]), 0.0, places=6)
+
+    def test_pitch_nose_up_is_plus(self):
+        b = math.radians(2.0)     # センサーの Y まわり：後ろ向きの取付なので、センサーの −X（車の前）が上がる
+        r = ex.car_attitude(self.frame([(math.cos(b / 2), 0.0, math.sin(b / 2), 0.0)]))
+        self.assertAlmostEqual(float(r['CarPitch'][0]), 2.0, places=6)
+        self.assertAlmostEqual(float(r['CarRoll'][0]), 0.0, places=6)
+
+    def test_level_and_yaw_rate_right_turn_is_plus(self):
+        r = ex.car_attitude(self.frame([(1.0, 0.0, 0.0, 0.0)], gyro_z=-10.0))   # 上から見て時計回り＝右へ曲がる
+        self.assertAlmostEqual(float(r['CarRoll'][0]), 0.0)
+        self.assertAlmostEqual(float(r['YawRate'][0]), 10.0)
+
+    def test_no_mount_yet_gives_nan(self):
+        r = ex.car_attitude(self.frame([(1.0, 0.0, 0.0, 0.0)] * 2, mount_rows=(1,)))
+        self.assertTrue(math.isnan(r['CarRoll'][0]))
+        self.assertAlmostEqual(float(r['CarRoll'][1]), 0.0)
+
+    def test_without_quaternion_nothing(self):
+        import pandas as pd
+        self.assertIsNone(ex.car_attitude(pd.DataFrame({'Speed': [1.0]})))
+

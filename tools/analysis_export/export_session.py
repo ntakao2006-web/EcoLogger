@@ -22,6 +22,12 @@ LapCount が増えた行で見つけ、タイムは本体の LapTime を使う�
 本体のタイムと SNAP_TOL 以上違う周（線が本体と違う・測位が抜けた）は、周が増えた行の時刻のまま残す。
 本体が1周の最短（line.min_lap_s）より短い通過を捨てて2周を1周に数えた周は、線を越えた時刻で分けて書く（SP-15-2、
 split_laps）。分けた周のタイムは越えた時刻の差で、印 split をつけ、後ろの周の番号をずらす（--laps は本体の番号のまま）。
+
+車の軸の姿勢（SP-20、car_attitude）：本体の記録の Roll・Pitch は BNO055 が自分で出す角度で、センサーの軸のまま。
+NCECではロガーが後ろ向き（センサーの X が車の後ろ）に付いていて、Roll が車のピッチ、Pitch が車のロールに当たっていた
+（作手12/5で相関 −0.97・0.99）。そこで BNO055 の姿勢（quaternion）を取付の校正（imu_mount の up・forward）で車の軸へ回し、
+CarRoll（右が下がると＋）・CarPitch（前が上がると＋）・YawRate（右回りが＋）を足す。センサーの軸のままの列には
+raw を付け、名前に「生」を付ける（解析アプリが「生データ」の段に分ける）。
 """
 import argparse
 import gzip
@@ -43,7 +49,9 @@ sys.path.insert(0, str(ROOT / 'tools' / 'video_collect'))
 import run_index  # noqa: E402
 
 FORMAT_VERSION = 1
-TOOL = f'EcoLogger export_session {FORMAT_VERSION}'
+EXPORT_REV = 2          # 書き出しの作りの版。上げると、EcoLoggerが前の版の書き出しを書き出し直す（analysis_open.is_fresh）
+                        # 2：車の軸の姿勢と「生データ」の印（SP-20、2026-12-06）
+TOOL = f'EcoLogger export_session {FORMAT_VERSION} rev{EXPORT_REV}'
 GPS_EPOCH = 315964800   # 1980-01-06 のUNIX秒
 LEAP = 18               # GPSとUTCの差（秒）
 MAX_HACC = 25.0         # これより粗い解は捨てる（EcoCapture-Web/lap.py と同じ）
@@ -66,11 +74,20 @@ SKIP = {
 STATE = {'ClutchDisengaged', 'Brake'}
 LABEL = {
     'Speed': '車速', 'RPM': '回転数', 'Throttle': 'スロットル', 'Pedal': 'アクセルペダル', 'Brake': 'ブレーキ', 'BatteryVolt': '電圧',
-    'LongAccel': '前後G', 'LatAccel': '横G', 'VertAccel': '上下G', 'GyroZ': 'ヨーレート',
+    'LongAccel': '前後G', 'LatAccel': '横G', 'VertAccel': '上下G',
     'WaterTemp': '水温', 'OilTemp': '油温', 'IntakeTemp': '吸気温', 'FuelLevelRaw': '燃料',
     'WheelFrontA': '車輪速 前A', 'WheelFrontB': '車輪速 前B', 'WheelRearA': '車輪速 後A', 'WheelRearB': '車輪速 後B',
     'ClutchDisengaged': 'クラッチを切った',
+    'CarRoll': 'ロール（車の軸・右が下がると＋）', 'CarPitch': 'ピッチ（車の軸・前が上がると＋）', 'YawRate': 'ヨーレート（車の軸・右回りが＋）',
 }
+# センサーの軸のまま・換算の前の列（解析アプリで「生データ」の段に分ける）。名前に「生」を付ける
+RAW = {
+    'AccelX': '生 加速度X（センサーの軸）', 'AccelY': '生 加速度Y（センサーの軸）', 'AccelZ': '生 加速度Z（センサーの軸）',
+    'GyroX': '生 角速度X（センサーの軸）', 'GyroY': '生 角速度Y（センサーの軸）', 'GyroZ': '生 角速度Z（センサーの軸）',
+    'Roll': '生 Roll（センサーの軸）', 'Pitch': '生 Pitch（センサーの軸）',
+    'PressVolt': '生 圧力の電圧', 'Temp1Volt': '生 温度1の電圧', 'Temp2Volt': '生 温度2の電圧',
+}
+ATTITUDE = [('CarRoll', '°'), ('CarPitch', '°'), ('YawRate', '°/s')]   # car_attitude が出す列（VertAccel の後に並べる）
 LAP_COLS = ['LapCount', 'LapTime', 'LastSector', 'SectorTime']
 GNSS_COLS = ['gnss_utc', 'gnss_itow_ms', 'Lat', 'Lon', 'Altitude', 'GPSSpeed', 'Yaw', 'GPSFix', 'GPSSats', 'gnss_hacc_m']
 
@@ -95,14 +112,61 @@ def channel_names(header, units):
     return [c for c in header if c in units and c not in SKIP and not c.endswith('State')]
 
 
+TEXT_COLS = ('host_utc', 'gnss_utc', 'quaternion', 'imu_mount')
+
+
 def read_log(csv_path, channels):
     head = pd.read_csv(csv_path, nrows=0).columns.tolist()
-    use = ['host_utc'] + [c for c in GNSS_COLS + LAP_COLS + channels if c in head and c != 'host_utc']
-    df = pd.read_csv(csv_path, usecols=use, low_memory=False, on_bad_lines='skip')
+    want = GNSS_COLS + LAP_COLS + channels + ['GyroX', 'GyroY', 'GyroZ', 'quaternion', 'imu_mount']
+    use = ['host_utc'] + list(dict.fromkeys(c for c in want if c in head and c != 'host_utc'))
+    df = pd.read_csv(csv_path, usecols=use, low_memory=False, on_bad_lines='skip', dtype={'quaternion': str, 'imu_mount': str})
     for c in use:
-        if c not in ('host_utc', 'gnss_utc'):
+        if c not in TEXT_COLS:
             df[c] = pd.to_numeric(df[c], errors='coerce')
     return df
+
+
+# ---------------------------------------------------------------- 車の軸の姿勢（SP-20）
+def car_attitude(df):
+    """BNO055 の姿勢（quaternion、センサー→地面の向き）と取付の校正（imu_mount の up・forward、センサーの軸の単位ベクトル。
+    本体が約1秒に1回書く。間は前の値のまま）から {CarRoll, CarPitch, YawRate}（度・度/秒、行ごと）。
+    作れない行は NaN。quaternion か imu_mount が記録に無ければ None。
+
+    地面の上向きをセンサーの軸で表した g（回転行列の3行目）を、車の前・右・上（forward、forward×up、up）へ射影し、
+    ロール＝atan2(g·右, g·上)（右が下がると＋）、ピッチ＝atan2(g·前, g·上)（前が上がると＋）。停車中の g は校正の up と
+    同じになるので、取付の傾きは消える（作手12/5の停車中で 0.1°）。ヨーレートはジャイロを up へ射影して符号を返す。
+    角度は BNO055 の姿勢の推定そのもので、旋回中のロールは推定の揺れ（±数度）が車のロール（1Gで2〜4°ほど）と同じくらいある"""
+    if 'quaternion' not in df or 'imu_mount' not in df:
+        return None
+    n = len(df)
+    qs = df['quaternion'].fillna('').astype(str).str.strip('[] ')
+    q = qs.str.split(',', expand=True)
+    if q.shape[1] != 4:
+        return None
+    q = q.apply(pd.to_numeric, errors='coerce').values.astype(float)
+    up = np.full((n, 3), np.nan)
+    fw = np.full((n, 3), np.nan)
+    for i, text in df['imu_mount'].dropna().items():
+        if not isinstance(text, str) or not text:
+            continue
+        try:
+            m = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(m, dict) and isinstance(m.get('up'), list) and isinstance(m.get('forward'), list) and len(m['up']) == 3 and len(m['forward']) == 3:
+            k = df.index.get_loc(i)
+            up[k], fw[k] = m['up'], m['forward']
+    up = pd.DataFrame(up).ffill().values
+    fw = pd.DataFrame(fw).ffill().values
+    w, x, y, z = q.T
+    g = np.stack([2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], 1)   # 回転行列の3行目
+    rt = np.cross(fw, up)
+    gf, gr, gu = (np.sum(g * a, 1) for a in (fw, rt, up))
+    out = {'CarRoll': np.degrees(np.arctan2(gr, gu)), 'CarPitch': np.degrees(np.arctan2(gf, gu))}
+    if all(c in df for c in ('GyroX', 'GyroY', 'GyroZ')):
+        gyr = df[['GyroX', 'GyroY', 'GyroZ']].values.astype(float)
+        out['YawRate'] = -np.sum(gyr * up, 1)
+    return out
 
 
 # ---------------------------------------------------------------- 時計
@@ -446,13 +510,23 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
 
     cols = [grid]
     chans = []
-    for c in channels:
-        v = resample(t, df[c].values.astype(float), grid + t0)
+    att = car_attitude(df) or {}
+    att_units = dict(ATTITUDE)
+    order = list(channels)
+    names = [a for a, _ in ATTITUDE if a in att and a not in order]
+    at = order.index('VertAccel') + 1 if 'VertAccel' in order else len(order)
+    order[at:at] = names
+    for c in order:
+        src = att[c] if c in names else df[c].values.astype(float)
+        v = resample(t, src, grid + t0)
         if not np.isfinite(v).any():
             continue
         cols.append(v)
-        ch = {'name': c, 'unit': units.get(c, ''), 'kind': 'state' if c in STATE else 'number'}
-        if c in LABEL:
+        ch = {'name': c, 'unit': att_units[c] if c in names else units.get(c, ''), 'kind': 'state' if c in STATE else 'number'}
+        if c in RAW:
+            ch['label'] = RAW[c]
+            ch['raw'] = True
+        elif c in LABEL:
             ch['label'] = LABEL[c]
         chans.append(ch)
     write_csv_gz(out_dir / 'channels.csv.gz', ['t'] + [c['name'] for c in chans], cols, ['.3f'] + ['.6g'] * len(chans))

@@ -11,6 +11,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analysis_open as ao  # noqa: E402
 
+BY = f"EcoLogger export_session 1 rev{ao.export_rev()}"   # 今の版の道具が書いた書き出し
+
 
 class FindAppTest(unittest.TestCase):
     def setUp(self):
@@ -93,7 +95,7 @@ class OpenRunTest(unittest.TestCase):
                 raise RuntimeError('書き出しに失敗：SD')
             out = Path(argv[argv.index('--out') + 1])
             out.mkdir(parents=True, exist_ok=True)
-            (out / 'session.json').write_text(json.dumps({'gnss': {'source': 'sd' if '--sd' in argv else 'logger'}}), encoding='utf-8')
+            (out / 'session.json').write_text(json.dumps({'gnss': {'source': 'sd' if '--sd' in argv else 'logger'}, 'created_by': BY}), encoding='utf-8')
             if on_line:
                 on_line('書き出し：' + str(out))
             return []
@@ -160,7 +162,7 @@ class OpenRunTest(unittest.TestCase):
                 out = Path(argv[argv.index('--out') + 1])
                 out.mkdir(parents=True, exist_ok=True)
                 (out / 'session.json').write_text(json.dumps(
-                    {'gnss': {'source': 'logger'}, 'course': run_index.course_block('tsukude', self.courses)}), encoding='utf-8')
+                    {'gnss': {'source': 'logger'}, 'course': run_index.course_block('tsukude', self.courses), 'created_by': BY}), encoding='utf-8')
             return run
 
         run = {**self.run, 'course': 'tsukude', 'end': time.time() - 600, 'minutes': 20}
@@ -181,8 +183,11 @@ class OpenRunTest(unittest.TestCase):
         out = ao.session_dir(self.logs, run, False)
         self.assertTrue(ao.is_fresh(out, self.csv, None, self.courses))           # コースが分からない走行は線を見ない
         self.assertTrue(ao.is_fresh(out, self.csv, 'sugo', self.courses))         # 設定の無いコースも見ない（書き出し直しても同じ）
-        (out / 'session.json').write_text(json.dumps({'gnss': {}}), encoding='utf-8')
+        (out / 'session.json').write_text(json.dumps({'gnss': {}, 'created_by': BY}), encoding='utf-8')
         self.assertFalse(ao.is_fresh(out, self.csv, 'tsukude', self.courses))     # 書き出しに線が無く、今は設定がある
+        (out / 'session.json').write_text(json.dumps({'gnss': {}, 'created_by': 'EcoLogger export_session 1'}), encoding='utf-8')
+        self.assertFalse(ao.is_fresh(out, self.csv, None, self.courses))          # 前の版の道具の書き出しは書き出し直す（SP-20）
+        self.assertGreaterEqual(ao.export_rev(), 2)
 
     def test_retry_without_sd(self):
         calls = []
