@@ -285,6 +285,35 @@ class CollectTests(unittest.TestCase):
         finally:
             server.shutdown()
 
+    def test_one_failed_log_does_not_stop_the_others_and_is_named(self):
+        """本体の走行記録の1本が途中で切れても、ほかは写し、切れた1本を名前で【要確認】に出す。経過はファイルにも残す（TS-5-6）"""
+        sys.path.insert(0, str(Path(__file__).parents[1] / 'collect_logs'))
+        import test_collect_logs as tcl
+        t = tcl.EmmcFailureTests
+        tcl.FlakyUnoQ.logs = {t.OLD: b'old,1\n', t.MID: b'mid,2\n', t.NEW: b'new,3\n'}
+        tcl.FlakyUnoQ.broken, tcl.FlakyUnoQ.refuse, tcl.FlakyUnoQ.marked = {t.MID}, set(), []
+        server = vc.ThreadingHTTPServer(('127.0.0.1', 0), tcl.FlakyUnoQ)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        port = server.server_port
+        self.link.open_forward = lambda: (port, lambda: None)
+        try:
+            with patch.object(vc, 'collect', return_value=0):  # 動画はこの試験では取らない
+                job = vc.Job('回収')
+                r = vc.collect_everything(self.link, self.pc, job, [])
+            self.assertEqual(r['logs'], 2)
+            self.assertEqual(len(job.problems), 1)
+            self.assertIn(t.MID, job.problems[0])
+            self.assertIn(f'本体の走行記録 {t.MID}', [m['what'] for m in r['missed']])
+            self.assertTrue(any('もう一度「回収する」' in n for n in r['next']))
+            self.assertTrue((Path(r['folder']) / 'v2_emmc' / t.OLD).is_file())  # 切れた1本より古いものも写す
+            history = (self.pc.root.parent / vc.COLLECT_HISTORY).read_text(encoding='utf-8')
+            self.assertIn(f'【要確認】本体の走行記録 {t.MID}', history)
+            tcl.FlakyUnoQ.broken = set()
+            again = vc.collect_everything(self.link, self.pc, vc.Job('回収'), [])
+            self.assertEqual(again['logs'], 1)  # 次の回収で切れた1本だけを取る
+        finally:
+            server.shutdown()
+
     def test_without_the_logger_only_the_card_is_taken(self):
         card = Path(self.tmp.name) / 'card'
         card.mkdir()

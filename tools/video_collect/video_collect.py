@@ -699,7 +699,8 @@ def collect_everything(link, pc, job, sd_drives=None, usb_blocked=False):
         manifest, before = load_manifest(manifest_path), run.count
         try:
             with link.api_url() as url:
-                collect_logs.collect_emmc(run, manifest, url, job.log)
+                for name, why in collect_logs.collect_emmc(run, manifest, url, job.log):  # 1本ずつ。失敗しても次へ進む（TS-5-6）
+                    job.problems.append(f'本体の走行記録 {name}：写せなかった（{why}）')
         finally:
             save_manifest(manifest_path, {**load_manifest(manifest_path), **manifest})
             result['logs'] = run.count - before
@@ -748,7 +749,23 @@ def collect_everything(link, pc, job, sd_drives=None, usb_blocked=False):
     summarize_result(result, link.kind if link else None, state, list(job.problems), usb_blocked)
     job.result = result
     job.log(f'回収した：走行記録 {result["logs"]} 本・動画 {result["videos"]} 本・SDカード {result["sd"]} 本')
+    keep_job_log(root, job)
     return result
+
+
+COLLECT_HISTORY = 'collect_history.log'
+
+
+def keep_job_log(root, job):
+    """「回収する」の経過と【要確認】を drive_logs/collect_history.log に足す（画面の経過は閉じると消える。
+    12/5の16:09の回収で何が失敗したかを後から読めなかった。TS-5-6）。drive_logs は git に入れない"""
+    lines = [f'==== {datetime.fromtimestamp(job.started):%Y-%m-%d %H:%M:%S} {job.name}', *job.messages,
+             *(f'【要確認】{p}' for p in job.problems), '']
+    try:
+        with open(Path(root) / COLLECT_HISTORY, 'a', encoding='utf-8') as f:
+            f.write('\n'.join(lines) + '\n')
+    except OSError:
+        pass
 
 
 def collect_phones(pc, job):

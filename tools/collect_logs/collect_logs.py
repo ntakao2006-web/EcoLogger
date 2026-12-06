@@ -25,6 +25,7 @@
 import argparse
 import ctypes
 import hashlib
+import http.client
 import json
 import re
 import shutil
@@ -212,6 +213,10 @@ def http_post(url, body, timeout=600):
         return response.read()
 
 
+class MarkRefused(OSError):
+    """本体が回収済みの印を断った（PCの写しと本体の中身が違う等）。届かなかった（OSError・URLError）とは分ける"""
+
+
 def mark_collected(url, name, csv_path, log):
     """本体に「PCに写した」と知らせる。本体が自分のファイルのSHA-256と比べ、同じなら回収済みの印を付ける"""
     can = csv_path.with_name(csv_path.name + '.can.jsonl')
@@ -222,7 +227,7 @@ def mark_collected(url, name, csv_path, log):
     except urllib.error.HTTPError as exc:
         if exc.code == 404:  # 印を付けられない前の版のEcoCapture
             return False
-        raise OSError(f'{name}：本体に回収済みの印を付けられません（{exc.code} {exc.read().decode("utf-8", "replace")[:120]}）')
+        raise MarkRefused(f'{name}：本体に回収済みの印を付けられません（{exc.code} {exc.read().decode("utf-8", "replace")[:120]}）')
 
 
 def find_adb():
@@ -326,8 +331,24 @@ def list_phone_dirs(root):
     return found
 
 
+# 本体から1本取るときに起きうる失敗（届かない・途中で切れた・断られた）。どれもその1本だけの失敗として次へ進む
+EMMC_ERRORS = (urllib.error.URLError, OSError, ValueError, http.client.HTTPException)
+
+
+def error_text(exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        return f'本体が断った（{exc.code}）'
+    reason = getattr(exc, 'reason', None) or exc
+    return f'{type(reason).__name__}: {reason}'[:160]
+
+
 def collect_emmc(run, manifest, url, log):
+    """本体（eMMC）の走行記録のうち、まだPCに無いものを取る。写せなかった走行記録 [(名前, 理由)] を返す。
+    1本で失敗しても次の1本へ進み、最後に本体の一覧を読み直して、まだ写していないものが残っていないか確かめる。
+    （2026-12-05 作手の16:09の回収は、一覧の新しい順に1本目を写したあと、途中の失敗で段ごと終わり、
+    古い2本（ベストラップを含む15:03〜15:15）を写さなかった。前は1本の失敗で残りを全部飛ばしていた。TS-5-6）"""
     logs = json.loads(http_get(urllib.parse.urljoin(url, 'api/logs')))
+    failed = {}
     for item in logs:
         if item.get('active'):
             log(f'  v2_emmc: {item["name"]} は記録中のため回収しません（記録停止後にもう一度実行）')
@@ -338,24 +359,80 @@ def collect_emmc(run, manifest, url, log):
         if key in manifest:
             pc = run.path.parents[1] / manifest[key].replace('\\', '/')
             if not item.get('collected') and 'collected' in item and pc.is_file():
-                if mark_collected(url, item['name'], pc, log):
-                    log(f'  v2_emmc: {item["name"]} 前に回収した写しと同じなので、本体に回収済みの印を付けた')
+                try:
+                    if mark_collected(url, item['name'], pc, log):
+                        log(f'  v2_emmc: {item["name"]} 前に回収した写しと同じなので、本体に回収済みの印を付けた')
+                except EMMC_ERRORS as exc:  # 写しはPCにある。印は次の回収で付け直す
+                    log(f'  v2_emmc: {item["name"]} 本体に回収済みの印を付けられなかった（{error_text(exc)}）。写しはPCにある')
             continue
-        name = urllib.parse.quote(item['name'])
-        target = run.folder('v2_emmc')
-        parts = [(f'api/logs/{name}/download', item['name'], True),
-                 (f'api/logs/{name}/metadata', item['name'] + '.meta.json', False),
-                 (f'api/logs/{name}/can', item['name'] + '.can.jsonl', False)]
+        try:
+            collect_one(run, manifest, url, item, key, log)
+        except EMMC_ERRORS as exc:
+            failed[item['name']] = error_text(exc)
+            log(f'  v2_emmc: {item["name"]} を写せなかった（{failed[item["name"]]}）。次の1本へ進む')
+    for name in leftover_logs(url, manifest, log):
+        failed.setdefault(name, '取ったあとに本体の一覧を読み直すと、まだPCに無かった')
+    return list(failed.items())
+
+
+def collect_one(run, manifest, url, item, key, log):
+    """1本（CSV・メタデータ・CANの生ログ）を .part で受け、そろったら名前を付ける。印を断られたら写しを捨てて失敗にする"""
+    name = urllib.parse.quote(item['name'])
+    target = run.folder('v2_emmc')
+    parts = [(f'api/logs/{name}/download', item['name'], True),
+             (f'api/logs/{name}/metadata', item['name'] + '.meta.json', False),
+             (f'api/logs/{name}/can', item['name'] + '.can.jsonl', False)]
+    got = []
+    try:
         for path, filename, required in parts:
+            part = target / (filename + '.part')
             try:
-                (target / filename).write_bytes(http_get(urllib.parse.urljoin(url, path), timeout=120))
+                part.write_bytes(http_get(urllib.parse.urljoin(url, path), timeout=120))
             except urllib.error.HTTPError:
                 if required:
                     raise
-        manifest[key] = str((target / item['name']).relative_to(run.path.parents[1]))
-        run.count += 1
+                continue
+            got.append((part, target / filename))
+    except BaseException:
+        for part, _ in got:
+            part.unlink(missing_ok=True)
+        drop_empty(target, run.path)
+        raise
+    for part, final in got:
+        part.replace(final)
+    try:
         marked = mark_collected(url, item['name'], target / item['name'], log)
-        log(f'  v2_emmc: {item["name"]}' + ('（本体に回収済みの印）' if marked else ''))
+    except MarkRefused:  # PCの写しと本体の中身が違う：写しは使わず、次の回収で取り直す
+        for _, final in got:
+            final.unlink(missing_ok=True)
+        drop_empty(target, run.path)
+        raise
+    except EMMC_ERRORS as exc:  # 写しはそろっている。印だけ次の回収で付け直す（manifest にあれば印だけ頼む）
+        marked = False
+        log(f'  v2_emmc: {item["name"]} 本体に回収済みの印を付けられなかった（{error_text(exc)}）。写しはPCにある')
+    manifest[key] = str((target / item['name']).relative_to(run.path.parents[1]))
+    run.count += 1
+    log(f'  v2_emmc: {item["name"]}' + ('（本体に回収済みの印）' if marked else ''))
+
+
+def drop_empty(*folders):
+    """取れなかったときに作ったままの空のフォルダーを片付ける（中身があれば残る）"""
+    for folder in folders:
+        try:
+            folder.rmdir()
+        except OSError:
+            pass
+
+
+def leftover_logs(url, manifest, log):
+    """本体の一覧を読み直し、記録中・デモ以外でまだPCに無い走行記録の名前を返す（読めなければ何も言えないので空）"""
+    try:
+        logs = json.loads(http_get(urllib.parse.urljoin(url, 'api/logs')))
+    except EMMC_ERRORS as exc:
+        log(f'  v2_emmc: 取ったあとに本体の一覧を読み直せなかった（{error_text(exc)}）')
+        return []
+    return [g['name'] for g in logs if not g.get('active') and not g.get('demo')
+            and f'v2_emmc/{g["name"]}/{g["size"]}' not in manifest]
 
 
 def main(argv=None):
@@ -395,8 +472,8 @@ def main(argv=None):
             url = reach_uno_q(args.url, log)
             if url:
                 try:
-                    collect_emmc(run, manifest, url, log)
-                except (urllib.error.URLError, OSError, ValueError) as exc:
+                    problems += [f'UNO Q: {name} を写せなかった（{why}）' for name, why in collect_emmc(run, manifest, url, log)]
+                except EMMC_ERRORS as exc:
                     problems.append(f'UNO Q: {exc}')
         if not args.no_video:
             log('Ver.2 本体（走行映像、USBのみ）')
