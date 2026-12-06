@@ -1,5 +1,7 @@
+import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -136,6 +138,115 @@ class CollectTests(unittest.TestCase):
         rc = collect_logs.main(['--drives', str(self.v1), '--url', 'http://127.0.0.1:9/', '--no-phone', '--out', str(self.out)])
         self.assertEqual(rc, 0)
         self.assertTrue(next(self.out.glob('*/run01_*/v1_sd')).is_dir())
+
+
+
+class FlakyUnoQ(BaseHTTPRequestHandler):
+    """本体の走行記録が何本かあり、決めた1本だけ途中で切れる・印を断る（TS-5-6：12/5の16:09の回収）"""
+    logs, broken, refuse, marked = {}, set(), set(), []
+
+    def do_GET(self):
+        if self.path == '/api/status':
+            body = b'{}'
+        elif self.path == '/api/logs':
+            body = json.dumps([{'name': n, 'size': len(b), 'active': False, 'demo': False, 'collected': n in self.marked}
+                               for n, b in sorted(self.logs.items(), reverse=True)]).encode()  # 本体と同じく新しい順
+        else:
+            m = re.fullmatch(r'/api/logs/([^/]+)/(download|metadata)', self.path)
+            name = m and m.group(1)
+            if not m or name not in self.logs:
+                self.send_response(404); self.end_headers(); return
+            if m.group(2) == 'metadata':
+                body = b'{"state":"interrupted"}'
+            elif name in self.broken:  # 途中で切れる（大きさを多めに言って閉じる）
+                self.send_response(200); self.send_header('Content-Length', str(len(self.logs[name]) + 100)); self.end_headers()
+                self.wfile.write(self.logs[name][:3]); self.close_connection = True; return
+            else:
+                body = self.logs[name]
+        self.send_response(200); self.send_header('Content-Length', str(len(body))); self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        name = self.path.split('/')[3]
+        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        ok = name not in self.refuse and body['sha256'] == hashlib.sha256(self.logs[name]).hexdigest()
+        if ok:
+            self.marked.append(name)
+        self.send_response(200 if ok else 409); self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+class EmmcFailureTests(unittest.TestCase):
+    """1本で失敗しても残りを写す。写せなかったものは名前で返し、次の回収で取る（TS-5-6）"""
+    OLD, MID, NEW = ('LOG_20261205T054031Z_5565b940.csv', 'LOG_20261205T060301Z_3b158119.csv',
+                     'LOG_20261205T061555Z_47ec0aaf.csv')
+
+    def setUp(self):
+        FlakyUnoQ.logs = {self.OLD: b'old,1\n', self.MID: b'mid,2\n', self.NEW: b'new,3\n'}
+        FlakyUnoQ.broken, FlakyUnoQ.refuse, FlakyUnoQ.marked = set(), set(), []
+        self.dir = Path(tempfile.mkdtemp())
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), FlakyUnoQ)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f'http://127.0.0.1:{self.server.server_port}/'
+        self.manifest, self.lines = {}, []
+
+    def tearDown(self):
+        self.server.shutdown(); shutil.rmtree(self.dir)
+
+    def collect(self):
+        run = collect_logs.Run(self.dir)
+        failed = collect_logs.collect_emmc(run, self.manifest, self.url, self.lines.append)
+        return run, failed
+
+    def test_a_download_cut_off_midway_does_not_skip_the_older_logs(self):
+        FlakyUnoQ.broken = {self.MID}
+        run, failed = self.collect()
+        self.assertEqual([name for name, _ in failed], [self.MID])
+        self.assertEqual(sorted(p.name for p in (run.path / 'v2_emmc').iterdir()),
+                         sorted([self.OLD, self.OLD + '.meta.json', self.NEW, self.NEW + '.meta.json']))  # 切れた1本の .part も残さない
+        self.assertEqual(run.count, 2)
+        self.assertEqual(sorted(FlakyUnoQ.marked), sorted([self.OLD, self.NEW]))
+        FlakyUnoQ.broken = set()  # つなぎ直してもう一度：切れた1本だけを取る
+        run2, failed = self.collect()
+        self.assertEqual((failed, run2.count), ([], 1))
+        self.assertEqual((run2.path / 'v2_emmc' / self.MID).read_bytes(), b'mid,2\n')
+
+    def test_a_refused_mark_throws_the_copy_away_and_retries_next_time(self):
+        FlakyUnoQ.refuse = {self.NEW}
+        run, failed = self.collect()
+        self.assertEqual([name for name, _ in failed], [self.NEW])
+        self.assertFalse((run.path / 'v2_emmc' / self.NEW).exists())  # 本体と合わない写しは使わない
+        self.assertTrue((run.path / 'v2_emmc' / self.OLD).exists())
+        self.assertNotIn(f'v2_emmc/{self.NEW}/6', self.manifest)
+        FlakyUnoQ.refuse = set()
+        run2, failed = self.collect()
+        self.assertEqual((failed, run2.count), ([], 1))
+
+    def test_nothing_taken_leaves_no_empty_folder(self):
+        FlakyUnoQ.broken = {self.OLD, self.MID, self.NEW}
+        run, failed = self.collect()
+        self.assertEqual(len(failed), 3)
+        self.assertFalse(run.path.exists())
+
+    def test_a_log_missing_from_the_pc_after_collecting_is_reported(self):
+        """一覧を読み直して、まだPCに無いものが残っていれば名前で返す（途中で一覧が変わった等、理由が分からなくても）"""
+        real = collect_logs.collect_one
+        collect_logs.collect_one = lambda run, manifest, url, item, key, log: None if item['name'] == self.MID else real(run, manifest, url, item, key, log)
+        try:
+            _, failed = self.collect()
+        finally:
+            collect_logs.collect_one = real
+        self.assertEqual([name for name, _ in failed], [self.MID])
+
+    def test_the_command_line_reports_the_failed_log(self):
+        FlakyUnoQ.broken = {self.MID}
+        out = self.dir / 'out'
+        rc = collect_logs.main(['--drives', '--url', self.url, '--no-video', '--no-phone', '--out', str(out)])
+        self.assertEqual(rc, 1)
+        manifest = json.loads((out / 'collected.json').read_text(encoding='utf-8'))
+        self.assertEqual(sorted(k.split('/')[1] for k in manifest), sorted([self.OLD, self.NEW]))
 
 
 if __name__ == '__main__':
