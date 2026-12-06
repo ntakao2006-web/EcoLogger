@@ -369,6 +369,7 @@ footer { font-size: 13px; color: var(--muted); }
   </div>
   <ul>
     <li><b>値の流れ</b>：STM32が100Hzで取った値は、microSDへ書くのと同時にArduino Routerを通ってLinuxのEcoCaptureへ渡ります。EcoCaptureが本体への記録・ラップ・LTE送信をまとめ、車載画面（DASH）と焼き込み録画はEcoCaptureから値を読みます（録画は約25Hzで読み、映像の時刻に合わせて補間）。</li>
+    <li><b>時計</b>：受信機の1秒パルスがSTM32のD6へ入り、STM32はそれをGNSSの時刻と組にします。EcoCaptureはSTM32に時刻を聞き、管理用の手伝い（device_agent.py）を通してLinuxの時計をGNSSに合わせます（2026-12-06から。差は多くが±0.5ミリ秒）。パルスが無いときはネットの時刻（NTP）に任せます。</li>
     <li><b>LTEで送る道</b>：送るデータを作るのはLinuxのEcoCaptureですが、モデムをつないでいるのはSTM32です。なので、Linux → Router → STM32 → UART → SIM7070G の順に出ていきます。</li>
     <li><b>止まっても続ける仕組み</b>：STM32はLinuxがいなくても記録を始め、ループが30秒止まると自分で再起動します。STM32が再起動したあとLinuxとの通信が戻らないことがあるので、Linuxの「通信の見張り」が30秒以上の切断を見つけて元に戻します。「障害の記録」は、突然電源が切れたときの直前の様子を残します。</li>
     <li>EcoCaptureはDockerのコンテナの中で動き、PCからはUSBのadbでその設定・ログの画面を開きます。コースウォーク画面だけは車の中のWi-Fiに出していて、スマホから合言葉付きで開きます（ライン登録と、予備の車載画面への値だけ）。</li>
