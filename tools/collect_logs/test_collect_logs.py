@@ -144,8 +144,17 @@ class CollectTests(unittest.TestCase):
 class FlakyUnoQ(BaseHTTPRequestHandler):
     """本体の走行記録が何本かあり、決めた1本だけ途中で切れる・印を断る（TS-5-6：12/5の16:09の回収）"""
     logs, broken, refuse, marked = {}, set(), set(), []
+    restart_on_mark, down_until = False, 0.0  # 最初の印で起こし直しが始まり、しばらく何にも応えない（12/5 16:09:55）
+
+    def down(self):
+        if time.time() < FlakyUnoQ.down_until:
+            self.close_connection = True  # 返事をせずに切る
+            return True
+        return False
 
     def do_GET(self):
+        if self.down():
+            return
         if self.path == '/api/status':
             body = b'{}'
         elif self.path == '/api/logs':
@@ -169,6 +178,12 @@ class FlakyUnoQ(BaseHTTPRequestHandler):
     def do_POST(self):
         name = self.path.split('/')[3]
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.down():
+            return
+        if FlakyUnoQ.restart_on_mark:
+            FlakyUnoQ.restart_on_mark, FlakyUnoQ.down_until = False, time.time() + 2
+            self.close_connection = True
+            return
         ok = name not in self.refuse and body['sha256'] == hashlib.sha256(self.logs[name]).hexdigest()
         if ok:
             self.marked.append(name)
@@ -186,6 +201,7 @@ class EmmcFailureTests(unittest.TestCase):
     def setUp(self):
         FlakyUnoQ.logs = {self.OLD: b'old,1\n', self.MID: b'mid,2\n', self.NEW: b'new,3\n'}
         FlakyUnoQ.broken, FlakyUnoQ.refuse, FlakyUnoQ.marked = set(), set(), []
+        FlakyUnoQ.restart_on_mark, FlakyUnoQ.down_until = False, 0.0
         self.dir = Path(tempfile.mkdtemp())
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), FlakyUnoQ)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -212,6 +228,33 @@ class EmmcFailureTests(unittest.TestCase):
         run2, failed = self.collect()
         self.assertEqual((failed, run2.count), ([], 1))
         self.assertEqual((run2.path / 'v2_emmc' / self.MID).read_bytes(), b'mid,2\n')
+
+    def test_the_logger_restarting_right_after_power_on_is_waited_for(self):
+        """12/5の16:09：電源を入れた直後、1本目を写して印を付けに行ったところで本体がEcoCaptureを起こし直した。
+        戻るのを待って印を付け直し、残りの2本も同じ回収で取る"""
+        FlakyUnoQ.restart_on_mark = True
+        run, failed = self.collect()
+        self.assertEqual((failed, run.count), ([], 3))
+        self.assertEqual(sorted(FlakyUnoQ.marked), sorted([self.OLD, self.MID, self.NEW]))
+        self.assertTrue(any('戻るのを待つ' in line for line in self.lines))
+
+    def test_a_logger_that_does_not_come_back_is_reported(self):
+        FlakyUnoQ.restart_on_mark = True
+        wait, original = collect_logs.SERVER_WAIT_S, FlakyUnoQ.do_POST
+        collect_logs.SERVER_WAIT_S = 1
+        try:
+
+            def never_back(handler):
+                original(handler)
+                FlakyUnoQ.down_until = time.time() + 60
+            FlakyUnoQ.do_POST = never_back
+            run, failed = self.collect()
+        finally:
+            FlakyUnoQ.do_POST = original
+            collect_logs.SERVER_WAIT_S = wait
+            FlakyUnoQ.down_until = 0.0
+        self.assertEqual(run.count, 1)  # 1本目は写してある（印は次の回収で付ける）
+        self.assertEqual(sorted(name for name, _ in failed), sorted([self.OLD, self.MID]))  # 残りは名前で出す
 
     def test_a_refused_mark_throws_the_copy_away_and_retries_next_time(self):
         FlakyUnoQ.refuse = {self.NEW}
