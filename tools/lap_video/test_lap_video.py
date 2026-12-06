@@ -125,6 +125,20 @@ class Cut(unittest.TestCase):
             self.assertEqual(secs, [7, 8, 9, 10, 11, 12])
 
 
+class CleanRows(unittest.TestCase):
+    def test_short_jump_dropped_and_time_increases(self):
+        # 12/5 作手の録画の形：1秒ごとの行で、12行だけ時刻が0.9秒先へずれて戻る（戻った所で時刻が逆戻りする）
+        rows = [(i * 0.928, T0 + i * 0.928 + (0.9 if 283 <= i < 295 else 0.0)) for i in range(600)]
+        out = lv.clean_rows(rows)
+        self.assertEqual(len(out), 588)
+        self.assertTrue(all(b[0] > a[0] and b[1] > a[1] for a, b in zip(out, out[1:])))
+        self.assertTrue(all(abs(u - v - T0) < 1e-6 for v, u in out))
+
+    def test_slow_drift_kept(self):
+        rows = [(i * 1.0, T0 + i * 1.001) for i in range(400)]      # 400秒で0.4秒のずれ（ゆっくり）は捨てない
+        self.assertEqual(lv.clean_rows(rows), rows)
+
+
 class Wind(unittest.TestCase):
     def test_harmonics_kept_noise_between_lowered(self):
         sr, dur = 48000, 6.0

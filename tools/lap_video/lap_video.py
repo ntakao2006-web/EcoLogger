@@ -125,6 +125,30 @@ def read_rpm(paths, t0, t1):
 
 
 # ---------------------------------------------------------------- 映像
+CLEAN_HALF = 30        # 飛び出た時刻を見分けるときに見る前後の行数（行はおよそ1秒に1つ）
+CLEAN_JUMP_S = 0.3     # 前後の中央から、これより離れた「時刻 − 映像の秒」の行は捨てる
+
+
+def clean_rows(rows):
+    """[(video_s, utc)] から、時刻が前後から飛び出た行と、どちらかが増えない行を捨てる。
+    12/5 作手の録画で、測位の時計の行が約11秒だけ0.9秒先へずれて戻り、時刻が逆戻りする所があった
+    （SP-17 で本体の時計合わせを直す前の記録。15:03の走行の章の283〜294行）。前後60行ほどの中央からの離れで見分けるので、
+    数十行より長いずれは捨てない（その間は映像と時刻が本当にずれていると見る）"""
+    if len(rows) < 3:
+        return rows
+    off = [u - v for v, u in rows]
+    keep = []
+    for i, (v, u) in enumerate(rows):
+        w = sorted(off[max(0, i - CLEAN_HALF):i + CLEAN_HALF + 1])
+        if abs(off[i] - w[len(w) // 2]) <= CLEAN_JUMP_S:
+            keep.append((v, u))
+    out = []
+    for v, u in keep:
+        if not out or (v > out[-1][0] and u > out[-1][1]):
+            out.append((v, u))
+    return out
+
+
 def chapters():
     """[(ts, csv, 頭の時刻, 終わりの時刻, [(video_s, utc)])]（時刻は測位の時計の行だけ）"""
     out = []
@@ -137,6 +161,7 @@ def chapters():
             for r in csv.DictReader(fh):
                 if r.get('clock') == 'gnss':
                     rows.append((float(r['video_s']), ts_of(r['utc'])))
+        rows = clean_rows(rows)
         if len(rows) >= 2:
             out.append((tsf, c, rows[0][1], rows[-1][1], rows))
     return out
