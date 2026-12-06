@@ -310,10 +310,17 @@ class Runtime:
     async def adjust_clock(self, mode, offset):
         """Asks the root helper to take offset (Linux - UTC, seconds) off the clock: a step or the kernel PLL
         (device_agent.py POST /clock). The error as text, or None."""
+        return await self.agent_post('/clock',{'mode':mode,'offset_s':offset})
+
+    async def clock_ntp(self, enabled):
+        """Starts or stops systemd-timesyncd for this boot (device_agent.py POST /clock/ntp)."""
+        return await self.agent_post('/clock/ntp',{'enabled':enabled},timeout=30)
+
+    async def agent_post(self, path, data, timeout=2):
         try:
             transport=httpx.AsyncHTTPTransport(uds='/run/ecocapture-admin/agent.sock')
-            async with httpx.AsyncClient(transport=transport,base_url='http://agent',timeout=2) as client:
-                response=await client.post('/clock',json={'mode':mode,'offset_s':offset})
+            async with httpx.AsyncClient(transport=transport,base_url='http://agent',timeout=timeout) as client:
+                response=await client.post(path,json=data)
             if response.status_code>=400:return str(response.json().get('detail',response.status_code))
             return None
         except (httpx.HTTPError,ValueError,OSError) as exc:return str(exc) or type(exc).__name__
@@ -370,7 +377,7 @@ class Runtime:
         from telemetry_bridge import TelemetryBridge
         from hardware import HardwareDecoder
         self.bridge=bridge=TelemetryBridge();decoder=HardwareDecoder(self.mount)
-        self.clock_task=asyncio.create_task(gnss_clock.run(self.clock,bridge,decoder,self.adjust_clock))
+        self.clock_task=asyncio.create_task(gnss_clock.run(self.clock,bridge,decoder,self.adjust_clock,self.clock_ntp))
         nav_itow=None
         configured=False
         status_at=0.0
