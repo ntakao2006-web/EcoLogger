@@ -4,6 +4,7 @@ import math
 from collections import deque
 from models import CHANNELS
 from imu_mount import ImuMount
+from gnss_clock import gps_base
 
 OILTEMP_STATES = {0:'正常', 1:'オープン', 2:'短絡', 3:'データ異常', 4:'通信途絶'}
 # PIC v8 voltage inputs: the pull-ups and the pressure curve are not known yet,
@@ -82,6 +83,7 @@ class HardwareDecoder:
         self.last_ms=None
         self.last_can=[]
         self.pvt=None        # the receiver solution in effect: {'at','gps','utc','itow','fix','hacc'}
+        self.gps_base=None   # (UTC Unix seconds at the GPS week's start, iTOW) from the last fully resolved NAV-PVT (gnss_clock.py)
         self.battery=None    # (mcu_ms, volts) of the ECU's last answer to 01 42
 
     def apply_pvt(self, nav, at):
@@ -110,6 +112,7 @@ class HardwareDecoder:
             gps['Distance']=self.distance
         else:self.last_itow=None
         self.mount.on_pvt(nav)
+        self.gps_base=gps_base(nav) or self.gps_base
         self.pvt={'at':at,'gps':gps,'utc':utc,'itow':itow,'fix':fix,'hacc':struct.unpack_from('<I',nav,40)[0]/1000 if fix else None}
 
     def lose_pvt(self):

@@ -45,10 +45,13 @@ def records(stream):
             pos+=size
 
 def gnss_aux(kind,data):
-    """SD record 5 or 6 as a dict (SP-7-8), None for any other kind. u-blox M10 SPG 5.10 3.15.13 / 3.15.16.
+    """SD record 5, 6 or 9 as a dict (SP-7-8, SP-17), None for any other kind. u-blox M10 SPG 5.10 3.15.13 / 3.15.16.
     5, NAV-SAT counted by the STM32: satellites in the message, used for navigation, used and with differential
     correction data, used with SBAS corrections, used with QZSS SLAS corrections.
-    6, the 20-byte head of NAV-SLAS: the ground monitoring station and QZSS satellite whose corrections are used."""
+    6, the 20-byte head of NAV-SLAS: the ground monitoring station and QZSS satellite whose corrections are used.
+    9, a time pulse paired by the STM32 (logger_impl.h ppsPair): the iTOW of the whole second it marks, micros() at the
+    pulse (32 bits, wraps every 71.6 min) and the MCU microseconds between pulses (0 until known). The record's own time
+    is the NAV-PVT that named it, at most 0.9 s after the pulse: convert() puts the pulse on the mcu_ms scale."""
     if kind==5:
         if len(data)!=9:raise ValueError('Invalid NAV-SAT summary record')
         itow,svs,used,diff,sbas,slas=struct.unpack('<I5B',data)
@@ -58,7 +61,15 @@ def gnss_aux(kind,data):
         itow,lon,lat,code,sv,flags,count=struct.unpack('<I4xii4B',data)
         return {'kind':'slas','itow_ms':itow,'gms_lon':lon/1000,'gms_lat':lat/1000,'gms_code':code,'qzss_sv':sv,
                 'gms_available':bool(flags&1),'qzss_available':bool(flags&2),'test_mode':bool(flags&4),'corrections':count}
+    if kind==9:
+        if len(data)!=12:raise ValueError('Invalid time pulse record')
+        itow,edge,period=struct.unpack('<3I',data)
+        return {'kind':'pps','itow_ms':itow,'edge_us':edge,'period_us':period}
     return None
+
+def pps_mcu_ms(stamp,edge_us):
+    """The pulse of a type 9 record in mcu_ms (fractional): micros() and millis() count the same clock."""
+    return stamp-((stamp*1000-edge_us)%2**32)/1000
 
 # SAE J1979 mode 01 values for the PIDs the logger keeps reading and a few more (others stay as hex).
 OBD01={0x04:('load','%',lambda d:d[0]*100/255),0x05:('coolant','degC',lambda d:d[0]-40),
@@ -159,8 +170,10 @@ def convert(source,target,config=None,decoder=None,mount=None):
                 if config is not None:decoder.feed_can([list(frame.values())],config)
                 if data[0]==1 and frame['id']==0x7E8 and not data[5]:obd.frame(stamp,data[7:])
                 continue
-            if kind in (5,6):
-                a=gnss_aux(kind,data);a['mcu_ms']=stamp;aux.append(json.dumps(a))
+            if kind in (5,6,9):
+                a=gnss_aux(kind,data);a['mcu_ms']=stamp
+                if kind==9:a['edge_mcu_ms']=pps_mcu_ms(stamp,a['edge_us'])
+                aux.append(json.dumps(a))
                 continue
             if kind==7:obd.sent(stamp,data);continue
             if kind==8:obd.snapshot(stamp,data);continue

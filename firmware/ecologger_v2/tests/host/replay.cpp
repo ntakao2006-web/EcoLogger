@@ -84,6 +84,7 @@ static void writeOutputs() {
           (unsigned long long)eventsApplied[EV_IMU], (unsigned long long)eventsApplied[EV_IMU_FAIL], (unsigned long long)eventsApplied[EV_GNSS],
           (unsigned long long)eventsApplied[EV_CAN1], (unsigned long long)eventsApplied[EV_CAN2]);
   fprintf(f, "\"bno055\":{\"reads\":%llu,\"fails\":%llu,\"opr_mode\":%u},\n", (unsigned long long)bno.reads, (unsigned long long)bno.fails, bno.regs[0x3d]);
+  fprintf(f, "\"pps\":{\"fired\":%llu,\"ignored\":%llu},\n", (unsigned long long)ppsFired, (unsigned long long)ppsIgnored);
   fprintf(f, "\"gnss\":{\"bytes_in\":%llu,\"bytes_read\":%llu,\"left\":%zu,\"config_ok\":%llu,\"config_bad\":%llu,\"nav_sat_on\":%s,\"nav_slas_on\":%s,\"aux_skipped\":%llu},\n",
           (unsigned long long)gnss.bytesIn, (unsigned long long)gnss.bytesRead, gnss.out.size(), (unsigned long long)gnss.configOk,
           (unsigned long long)gnss.configBad, gnss.satOn ? "true" : "false", gnss.slasOn ? "true" : "false", (unsigned long long)gnss.auxSkipped);
@@ -142,12 +143,13 @@ static String command(const char *text) {
 static void linuxSide(void *, void *, void *) {
   k_msleep(1000);  // the firmware has registered its handlers by now (bridgeWorker)
   command("C500000");
-  uint32_t statusAt = 0;
-  bool stopping = false;
+  uint32_t statusAt = 0, timeAt = 0;
+  bool stopping = false, timeRpc = Bridge.noArgs.count("logger.time") > 0;  // SP-17 (firmware from 2026-12-06)
   while (true) {
     uint32_t now = millis();
     if (!statusAt || now - statusAt >= 100) { logLine('S', call("logger.status")); statusAt = now; }
     logLine('T', call("logger.take"));
+    if (timeRpc && (!timeAt || now - timeAt >= 1000)) { logLine('P', call("logger.time")); timeAt = now; }
     if (!stopping && nextEvent == events.size() && nowUs >= endUs) {
       stopping = true;
       command("LOG0");

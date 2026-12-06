@@ -98,7 +98,9 @@ def build_events(sd_dir, first, count, seconds):
         recs = [r for r in recs if r[1] - base < seconds * 1000]
     us = lambda ms: (ms - base) * 1000 + T0_US  # noqa: E731
     events, can = [], {1: [], 2: []}
-    exp = SimpleNamespace(can=can, nav=[], sat=[], slas=[], imu_in=0, imu_samples=set(), imu_fail_in=0, base_ms=base, offset_ms=T0_US // 1000 - base)
+    exp = SimpleNamespace(can=can, nav=[], sat=[], slas=[], imu_in=0, imu_samples=set(), imu_fail_in=0, base_ms=base, offset_ms=T0_US // 1000 - base,
+                          pps=[], pps_line=None)
+    whole = []  # fully resolved NAV-PVTs on a whole second: (iTOW, when it came)
     same_ms = {}
     for i, (kind, ms, data) in enumerate(recs):
         if kind == 3:
@@ -116,6 +118,8 @@ def build_events(sd_dir, first, count, seconds):
         elif kind == 2:
             itow = struct.unpack_from('<I', data)[0]
             exp.nav.append((t, data))
+            if itow % 1000 == 0 and data[11] & 7 == 7:
+                whole.append((itow, t))
             events.append((t, i, 20, ubx(1, 7, data)))
             if itow % 1000 == 0:  # the receiver sends these only when the firmware asked for them (host_devices.h)
                 sat, rec5 = nav_sat(itow)
@@ -127,8 +131,46 @@ def build_events(sd_dir, first, count, seconds):
             t += spread[i]
             events.append((t, i, 30 + ch, struct.pack('<IBB', ident, flags, n) + data[7:7 + n]))
             can[ch].append((t, ident, flags, data[7:7 + n], ms))
+    pps_events(events, exp, whole)
     events.sort()
     return events, exp, (recs[-1][1] - base) / 1000
+
+
+PPS_LEAD_US = 20_000        # the earliest NAV-PVT comes this long after its time pulse
+
+
+def pps_events(events, exp, whole):
+    """SP-17: the receiver's time pulse on D6. The SD card has no pulses, so they are made from the NAV-PVTs: a straight
+    line through (iTOW, the time each whole-second NAV-PVT came) gives the MCU's own rate (about 997,300 us a second:
+    the card's times are the MCU's), and each pulse goes on that line, early enough to come before every NAV-PVT."""
+    if len(whole) < 2:
+        return
+    n = len(whole)
+    mx = sum(i for i, _ in whole) / n
+    my = sum(t for _, t in whole) / n
+    slope = sum((i - mx) * (t - my) for i, t in whole) / sum((i - mx) ** 2 for i, _ in whole)  # us per ms of iTOW
+    early = min(t - (my + slope * (i - mx)) for i, t in whole) - PPS_LEAD_US
+    exp.pps_line = (my + early - slope * mx, slope)  # pulse time of iTOW i (ms): a + b * i
+    a, b = exp.pps_line
+    for itow, t in whole:
+        edge = round(a + b * itow)
+        assert edge < t and t - edge < 850_000, (itow, t - edge)  # the firmware pairs a pulse up to 0.9 s old
+        events.append((edge, -1, 23, b''))
+        exp.pps.append((itow, edge, t))
+
+
+def pps_records(exp):
+    """The SD type 9 records the firmware should make, as logger_impl.h ppsPair does it."""
+    out, last, period = [], None, 0
+    for itow, edge, t in exp.pps:
+        if last:
+            k = (itow - last[0]) // 1000
+            per = ((edge - last[1]) & 0xffffffff) // k if 0 < k <= 10 else 0
+            if 985000 <= per <= 1015000:
+                period = per
+        last = (itow, edge)
+        out.append((t, struct.pack('<III', itow, edge & 0xffffffff, period)))
+    return out
 
 
 def write_events(path, events):
@@ -335,10 +377,46 @@ def check_obd(summary, by, status):
           f'答えるECUが無いので補正などの続きは無し）、全部 G-5 の範囲、SDの種類7と同じ並び、拒んだ数 0')
 
 
+def check_pps(summary, recs, exp, view, complete):
+    """SP-17: the time pulse pairs on the card (type 9) and logger.time's answers ('P' lines) against the pulses given."""
+    times = [b for kind, _, b in view if kind == 'P']
+    if not summary['pps']['fired']:
+        assert not recs and not times, 'このファームは1秒パルスを受けないはず'
+        print('  1秒パルス（D6）: このファームは受けない')
+        return
+    assert summary['pps'] == {'fired': len(exp.pps), 'ignored': 0}, summary['pps']
+    want = pps_records(exp)
+    if complete:
+        assert [d for _, d in recs] == [d for _, d in want], f'種類9 の中身・並びが違う（SD {len(recs)}件・入力 {len(want)}件）'
+        lag = [ms - t // 1000 for (ms, _), (t, _) in zip(recs, want)]
+        assert min(lag) >= 0 and max(lag) <= 50, (min(lag), max(lag))
+    for _, d in recs:
+        assert gnss_aux(9, d)['kind'] == 'pps'
+    a, b = exp.pps_line
+    edges = {itow: edge for itow, edge, _ in exp.pps}
+    worst, paired = 0.0, 0
+    for us, ms, itow, pus, pms, per, n in times:
+        assert ms == us // 1000, (us, ms)
+        assert n == sum(1 for _, e, _ in exp.pps if e <= us), (us, n)
+        if not pms:
+            continue
+        assert itow in edges and pus == edges[itow] & 0xffffffff and pms == edges[itow] // 1000, (itow, pus, pms)
+        assert 0 <= us - pus < 11_000_000, (us, pus)
+        if per:
+            got = itow + (us - pus) * 1000 / per  # what Linux will make of it (gnss_clock.py)
+            worst = max(worst, abs(got - (us - a) / b))
+            paired += 1
+    assert not times or paired, '時刻の口が組を一度も返さない'
+    assert worst < 0.005, f'時刻の口から出す時刻が {worst:.4f}ms ずれる'
+    periods = sorted({struct.unpack_from('<I', d, 8)[0] for _, d in want} - {0})
+    print(f'  1秒パルス（D6）: {len(exp.pps)}回、SDの種類9 {len(recs)}件{"（入力と同じ）" if complete else ""}、1秒の長さ {periods[0]}〜{periods[-1]}us'
+          f'（入力の傾き {b * 1000:.1f}）。logger.time {len(times)}回、パルスの直線からのずれ 最大 {worst * 1000:.2f}us')
+
+
 def check_normal(out, exp, summary, view):
     files = read_card(out)
     sd = sd_records(files)
-    by = {k: [(ms, d) for kk, ms, d in sd if kk == k] for k in range(1, 9)}
+    by = {k: [(ms, d) for kk, ms, d in sd if kk == k] for k in range(1, 10)}
     assert not [k for k, _, _ in sd if k not in by], 'SDに知らない種類の記録'
     status = summary['status']
     check_obd(summary, by, status)
@@ -382,6 +460,7 @@ def check_normal(out, exp, summary, view):
         print(f'  {name}: {len(got)}件、入力と同じ。届いてから {min(lag)}〜{max(lag)}ms で読んだ')
     for _, d in by[5] + by[6]:
         gnss_aux(5 if len(d) == 9 else 6, d)
+    check_pps(summary, by[9], exp, view, complete=True)
 
     # IMU: everything the BNO055 handed over is on the card, with the time it was read.
     served = served_imu(out)
@@ -412,7 +491,7 @@ def check_stall(out, exp, summary, view, stall):
     assert summary['problem_count'] == 0 and summary['fatal'] is None, (summary['problems'], summary['fatal'])
     served = served_imu(out)
     want = {k: [r for r in served if r[0] == k] for k in (1, 4)}  # reads made while recording
-    got = {k: [(kk, ms, d) for kk, ms, d in sd if kk == k] for k in (1, 2, 3, 4, 5, 6)}
+    got = {k: [(kk, ms, d) for kk, ms, d in sd if kk == k] for k in (1, 2, 3, 4, 5, 6, 9)}
     missing = 0
     for k in (1, 4):
         assert is_subsequence(got[k], want[k]), f'種類{k}: 残った記録が入力の並びにない'
@@ -422,6 +501,12 @@ def check_stall(out, exp, summary, view, stall):
         gd = [d for _, _, d in got[k]]
         assert is_subsequence(gd, wd), f'種類{k}: 残った記録が入力の並びにない'
         missing += len(wd) - len(gd)
+    if summary['pps']['fired']:
+        wd = [d for _, d in pps_records(exp)]
+        gd = [d for _, _, d in got[9]]
+        assert is_subsequence(gd, wd), '種類9: 残った記録が入力の並びにない'
+        missing += len(wd) - len(gd)
+        check_pps(summary, [(ms, d) for _, ms, d in got[9]], exp, view, complete=False)
     for ch in (1, 2):
         wd = [(i, f, d) for _, i, f, d, _ in exp.can[ch]]
         gd = [(struct.unpack_from('<I', d, 1)[0], d[5], d[7:7 + d[6]]) for _, _, d in got[3] if d[0] == ch]
@@ -468,9 +553,17 @@ async def rpc_client(port, end_ms):
                 assert 'not available' in str(e), e
                 refused += 1
                 await asyncio.sleep(.5)
-        status_at = 0
+        status_at, time_at, time_rpc = 0, 0, True
         while True:
             tick = time.monotonic()
+            if time_rpc and tick - time_at >= 1:
+                try:
+                    reply = await bridge.call('logger.time')
+                    lines.append(f'P {json.loads(reply)[1]} {reply}')
+                except ValueError as e:  # firmware before SP-17
+                    assert 'not available' in str(e), e
+                    time_rpc = False
+                time_at = tick
             if tick - status_at >= .1:
                 status = json.loads(await bridge.call('logger.status'))
                 status_at = tick
@@ -546,7 +639,7 @@ def main():
                 print('3. TCP の RPC：msgpack が無いので飛ばす')
                 return
             print(f'3. TCP の RPC（実時間で {a.rpc_seconds:.0f}秒ぶん）')
-            short, _, _ = build_events(sd_dir, a.first, a.files, a.rpc_seconds)
+            short, exp_rpc, _ = build_events(sd_dir, a.first, a.files, a.rpc_seconds)
             write_events(work / 'rpc.bin', short)
             proc = run_replay(exe, work / 'rpc.bin', work / 'rpc', f'--rpc-port {a.rpc_port}', background=True)
             end_ms = short[-1][0] // 1000 + 1500
@@ -561,6 +654,7 @@ def main():
             last = [b for kind, _, b in view if kind == 'S'][-1]
             assert last['dropped'] == 0 and last['sd_queue_dropped'] == 0 and last['sd_errors'] == 0 and last['can_overflow'] == [0, 0], last
             check_linux(view, sd, 'TCPで')
+            check_pps(summary, [(ms, d) for k, ms, d in sd if k == 9], exp_rpc, view, complete=False)
         print('PASS: 再生の試験台（SDの記録・待ち行列の数え方・Linuxへの行・状態のJSON）')
     finally:
         if not a.keep:

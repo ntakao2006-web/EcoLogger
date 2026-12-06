@@ -6,7 +6,7 @@
 
 namespace host {
 struct Event { uint8_t kind; uint64_t us; std::vector<uint8_t> data; };
-enum { EV_IMU = 1, EV_IMU_FAIL = 4, EV_GNSS = 20, EV_NAV_SAT = 21, EV_NAV_SLAS = 22, EV_CAN1 = 31, EV_CAN2 = 32 };
+enum { EV_IMU = 1, EV_IMU_FAIL = 4, EV_GNSS = 20, EV_NAV_SAT = 21, EV_NAV_SLAS = 22, EV_PPS = 23, EV_CAN1 = 31, EV_CAN2 = 32 };
 inline std::vector<Event> events;
 inline size_t nextEvent = 0;
 inline std::vector<std::string> problems;  // device-side protocol errors, the first few kept
@@ -308,6 +308,7 @@ inline void pinChanged(int pin, int, int now) {
 // ---- events and the clock ----------------------------------------------------------------------------
 inline uint64_t devicesNextUs() { return nextEvent < events.size() ? events[nextEvent].us : NEVER; }
 inline uint64_t eventsApplied[64];
+inline uint64_t ppsFired = 0, ppsIgnored = 0;
 inline void devicesAdvance(uint64_t us) {
   while (nextEvent < events.size() && events[nextEvent].us <= us) {
     Event &e = events[nextEvent++];
@@ -319,6 +320,11 @@ inline void devicesAdvance(uint64_t us) {
         if (!(e.kind == EV_NAV_SAT ? gnss.satOn : gnss.slasOn)) { gnss.auxSkipped++; break; }
         [[fallthrough]];
       case EV_GNSS: gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
+      case EV_PPS: {  // the receiver's time pulse on D6 (SP-17): the ISR runs at the edge's own time
+        auto it = interrupts.find(D6);
+        if (it == interrupts.end()) { ppsIgnored++; break; }
+        uint64_t was = nowUs; nowUs = e.us; it->second(); nowUs = was; ppsFired++; break;
+      }
       case EV_CAN1: can1.deliver(e.data); break;
       case EV_CAN2: mcp.deliver(e.data); break;
       default: problem("unknown replay event " + std::to_string(e.kind));

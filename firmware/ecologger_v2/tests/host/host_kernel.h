@@ -187,6 +187,7 @@ inline int digitalRead(int p) { host::spin(); return host::pins[p]; }
 inline void pinMode(int, int) {}
 inline void attachInterrupt(int p, void (*fn)(), int) { host::interrupts[p] = fn; }
 inline uint32_t millis() { host::spin(); return (uint32_t)(host::nowUs / 1000); }
+inline unsigned long micros() { host::spin(); return (uint32_t)host::nowUs; }  // wraps at 2^32 like the board's
 inline void delay(uint32_t ms) { k_msleep((int32_t)ms); }
 
 // ---- Zephyr devices ---------------------------------------------------------------------------------------

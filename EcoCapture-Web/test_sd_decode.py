@@ -1,6 +1,6 @@
 import csv,io,struct,tempfile,unittest,zlib
 from pathlib import Path
-from sd_decode import FIELDS,convert,records
+from sd_decode import FIELDS,convert,gnss_aux,records
 class SDDecodeTests(unittest.TestCase):
     def block(self):
         b=bytearray(512);b[:4]=b'ELB2';struct.pack_into('<IIH',b,4,1,0,68)
@@ -57,6 +57,20 @@ class SDDecodeTests(unittest.TestCase):
         self.assertEqual(lines[0],{'kind':'sat','itow_ms':345600100,'svs':52,'used':31,'diff':28,'sbas':0,'slas':27,'mcu_ms':50})
         self.assertEqual(lines[1],{'kind':'slas','itow_ms':345600100,'gms_lon':140.873,'gms_lat':38.259,'gms_code':7,'qzss_sv':184,
                                    'gms_available':True,'qzss_available':True,'test_mode':False,'corrections':24,'mcu_ms':60})
+    def test_time_pulse_records_go_to_gnss_jsonl(self):
+        """SP-17: record 9 (a time pulse paired with a NAV-PVT) is kept with the pulse put on the mcu_ms scale,
+        also when micros() has wrapped (every 2**32 us, 71.6 min) and millis() has not."""
+        import json
+        stamp=4_400_120;edge=(stamp*1000-80_500)%2**32  # the pulse 80.5 ms before the NAV-PVT that named it
+        pps=(9,stamp,struct.pack('<3I',345600000,edge,997312))
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/'EL000001.BIN';source.write_bytes(self.log([self.imu(stamp-10),pps,self.imu(stamp+10)]))
+            out=convert(source,Path(tmp)/'out.csv')
+            self.assertEqual((out['rows'],out['gnss_aux']),(2,1))
+            line=json.loads((Path(tmp)/'out.csv.gnss.jsonl').read_text(encoding='utf-8'))
+        self.assertEqual(line,{'kind':'pps','itow_ms':345600000,'edge_us':edge,'period_us':997312,'mcu_ms':stamp,'edge_mcu_ms':stamp-80.5})
+        self.assertLess(edge,2**31)  # wrapped: the 32-bit count is far below stamp*1000
+        with self.assertRaises(ValueError):gnss_aux(9,bytes(11))
     def test_no_gnss_jsonl_without_augmentation_records(self):
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/'EL000001.BIN';source.write_bytes(self.log([self.imu(10)]))
