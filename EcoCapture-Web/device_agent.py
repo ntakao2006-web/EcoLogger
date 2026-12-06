@@ -180,6 +180,7 @@ class Timex(ctypes.Structure):  # struct timex, <sys/timex.h> (64-bit Linux)
               ('stbcnt',ctypes.c_long),('tai',ctypes.c_int),('padding',ctypes.c_int*11)]
 ADJ_OFFSET,ADJ_MAXERROR,ADJ_ESTERROR,ADJ_STATUS,ADJ_TIMECONST,ADJ_NANO=0x1,0x4,0x8,0x10,0x20,0x2000
 STA_PLL=0x1
+PLL_CONSTANT=2          # 0 chased the measurement noise (+-2 ms every 8 s on the UNO Q, 12/6)
 PLL_MAX_S=0.5           # the kernel takes no larger offset (MAXPHASE)
 STEP_MAX_S=20*365*86400
 EARLIEST=1767225600     # 2026-01-01 UTC: a step never takes the clock before this
@@ -192,7 +193,7 @@ def adjtimex(tx):
 def pll(offset):
     error=round(abs(offset)*1e6)+1000
     adjtimex(Timex(modes=ADJ_OFFSET|ADJ_STATUS|ADJ_NANO|ADJ_TIMECONST|ADJ_MAXERROR|ADJ_ESTERROR,offset=round(-offset*1e9),
-                   status=STA_PLL,constant=0,maxerror=error,esterror=error))
+                   status=STA_PLL,constant=PLL_CONSTANT,maxerror=error,esterror=error))
 
 
 def clock_adjust(data):
