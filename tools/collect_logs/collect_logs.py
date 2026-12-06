@@ -30,6 +30,7 @@ import json
 import re
 import shutil
 import string
+import time
 import os
 import subprocess
 import sys
@@ -342,11 +343,42 @@ def error_text(exc):
     return f'{type(reason).__name__}: {reason}'[:160]
 
 
+SERVER_WAIT_S = 60  # やり取りが切れたとき、本体のEcoCaptureが戻るのを待つ長さ
+
+
+def wait_for_server(url, log):
+    """本体のEcoCaptureが /api/status に応えるまで待つ（最大 SERVER_WAIT_S 秒）。戻れば True。
+    起動の直後は、STM32との最初のやり取りが取れないと立て直しでRouterとEcoCaptureを起こし直す（ecocapture-boot-check）。
+    12/5の16:09の回収は、16:08に電源を入れた直後で、1本目を写し終えて印を付けに行った16:09:55にEcoCaptureが起こし直された"""
+    log('  v2_emmc: 本体のEcoCaptureとのやり取りが切れた。戻るのを待つ（起動の直後は1度起こし直すことがある）')
+    end = time.time() + SERVER_WAIT_S
+    while True:
+        try:
+            http_get(urllib.parse.urljoin(url, 'api/status'), timeout=3)
+            return True
+        except EMMC_ERRORS:
+            if time.time() > end:
+                return False
+            time.sleep(1)
+
+
+def retrying(fn, url, log):
+    """fn() を呼び、やり取りが切れた（断られたのではない）ときだけ、本体が戻るのを待って1回やり直す"""
+    try:
+        return fn()
+    except EMMC_ERRORS as exc:
+        if isinstance(exc, (urllib.error.HTTPError, ValueError, MarkRefused)) or not wait_for_server(url, log):
+            raise
+    return fn()
+
+
 def collect_emmc(run, manifest, url, log):
     """本体（eMMC）の走行記録のうち、まだPCに無いものを取る。写せなかった走行記録 [(名前, 理由)] を返す。
     1本で失敗しても次の1本へ進み、最後に本体の一覧を読み直して、まだ写していないものが残っていないか確かめる。
-    （2026-12-05 作手の16:09の回収は、一覧の新しい順に1本目を写したあと、途中の失敗で段ごと終わり、
-    古い2本（ベストラップを含む15:03〜15:15）を写さなかった。前は1本の失敗で残りを全部飛ばしていた。TS-5-6）"""
+    やり取りが切れたときは、本体が戻るのを待ってその1本（印）を1回やり直す（wait_for_server）。
+    （2026-12-05 作手の16:09の回収は、電源を入れた直後で、一覧の新しい順に1本目を写して印を付けに行ったところで
+    本体がEcoCaptureを起こし直し、前の作りはその失敗で段ごと終わって古い2本（ベストラップを含む15:03〜15:15）を
+    写さなかった。TS-5-6）"""
     logs = json.loads(http_get(urllib.parse.urljoin(url, 'api/logs')))
     failed = {}
     for item in logs:
@@ -360,13 +392,13 @@ def collect_emmc(run, manifest, url, log):
             pc = run.path.parents[1] / manifest[key].replace('\\', '/')
             if not item.get('collected') and 'collected' in item and pc.is_file():
                 try:
-                    if mark_collected(url, item['name'], pc, log):
+                    if retrying(lambda: mark_collected(url, item['name'], pc, log), url, log):
                         log(f'  v2_emmc: {item["name"]} 前に回収した写しと同じなので、本体に回収済みの印を付けた')
                 except EMMC_ERRORS as exc:  # 写しはPCにある。印は次の回収で付け直す
                     log(f'  v2_emmc: {item["name"]} 本体に回収済みの印を付けられなかった（{error_text(exc)}）。写しはPCにある')
             continue
         try:
-            collect_one(run, manifest, url, item, key, log)
+            retrying(lambda: collect_one(run, manifest, url, item, key, log), url, log)
         except EMMC_ERRORS as exc:
             failed[item['name']] = error_text(exc)
             log(f'  v2_emmc: {item["name"]} を写せなかった（{failed[item["name"]]}）。次の1本へ進む')
@@ -401,7 +433,7 @@ def collect_one(run, manifest, url, item, key, log):
     for part, final in got:
         part.replace(final)
     try:
-        marked = mark_collected(url, item['name'], target / item['name'], log)
+        marked = retrying(lambda: mark_collected(url, item['name'], target / item['name'], log), url, log)
     except MarkRefused:  # PCの写しと本体の中身が違う：写しは使わず、次の回収で取り直す
         for _, final in got:
             final.unlink(missing_ok=True)
