@@ -119,6 +119,19 @@ class ClockDecisions(unittest.TestCase):
         self.assertEqual(clock.decide(30 + gc.PULSE_FRESH_S)[0], 'step')
 
 
+    def test_timesyncd_is_stopped_while_the_pulse_has_the_clock(self):
+        clock = gc.GnssClock()
+        self.assertIsNone(clock.ntp_action(0))  # nothing set yet: NTP keeps the clock
+        self.feed(clock, 0.0005, [0.004] * 4)
+        self.assertEqual(clock.decide(10)[0], 'pll')
+        self.assertIsNone(clock.ntp_action(10))  # the correction has not gone through yet
+        clock.applied('pll', True)
+        self.assertIs(clock.ntp_action(10), False)
+        clock.ntp_stopped = True
+        self.assertIsNone(clock.ntp_action(10 + gc.NTP_BACK_S - 1))
+        self.assertIs(clock.ntp_action(10 + gc.NTP_BACK_S), True)  # 5 minutes without the pulse
+
+
 class ClockLoop(unittest.IsolatedAsyncioTestCase):
     async def test_old_firmware_falls_back_and_errors_are_kept(self):
         class Bridge:

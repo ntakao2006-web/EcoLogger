@@ -56,6 +56,11 @@ class DeviceTests(unittest.TestCase):
                         {'mode':'step','offset_s':now/1e9-agent.EARLIEST+10},{'mode':'step','offset_s':True}]:
                 with self.assertRaises(ValueError):agent.clock_adjust(bad)
             self.assertEqual(len(sets),1)
+        calls=[]
+        with patch.object(agent,'command',side_effect=lambda a,t=12:calls.append(a) or ''):
+            agent.clock_ntp({'enabled':False});agent.clock_ntp({'enabled':True})
+            with self.assertRaises(ValueError):agent.clock_ntp({'enabled':'no'})
+        self.assertEqual(calls,[['systemctl','stop','systemd-timesyncd.service'],['systemctl','start','systemd-timesyncd.service']])
         if agent.ctypes.sizeof(agent.ctypes.c_long)==8:self.assertEqual(agent.ctypes.sizeof(agent.Timex),208)  # struct timex on 64-bit Linux (the UNO Q)
 
 if __name__=='__main__':unittest.main(verbosity=2)

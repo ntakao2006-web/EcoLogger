@@ -18,6 +18,8 @@ What is done with the error (Linux minus UTC), through the root helper (device_a
 Without a pulse (firmware before SP-17, no fix, or the pulse not wired) the NAV-PVTs as they arrive are used: the
 shortest delay from a NAV-PVT's epoch to its arrival on Linux is the error plus the trip through the STM32 (tens
 of ms), so only errors over 0.5 s are corrected, by a step. The PLL is not fed then: NTP may be doing that.
+systemd-timesyncd feeds the same PLL from NTP over the phone's tethering (87 ms of jitter, 12/6): once the pulse
+has set the clock it is stopped for this boot (POST /clock/ntp), and started again after 5 minutes without it.
 """
 import asyncio
 import calendar
@@ -38,6 +40,7 @@ NAV_MIN = 20               # ... from at least 20 of them
 NAV_LATENCY_S = 0.05       # what a NAV-PVT's shortest trip to Linux takes (receiver, I2C, take): subtracted
 NAV_STEP_S = 0.5
 PULSE_FRESH_S = 60.0       # after a pulse-based correction, the NAV-PVT way stays out of it this long
+NTP_BACK_S = 300.0         # systemd-timesyncd is given the clock back after this long without the pulse
 
 
 def gps_base(nav):
@@ -94,6 +97,7 @@ class GnssClock:
         self.updates = 0
         self.last_error = None
         self.no_rpc = False                     # firmware before SP-17
+        self.ntp_stopped = False
 
     def add_pulse(self, reply, sent, got, request_bytes, reply_bytes, base):
         utc = pulse_utc(reply, base)
@@ -130,6 +134,15 @@ class GnssClock:
                 return 'step', offset
         return None
 
+    def ntp_action(self, now_mono):
+        """False to stop systemd-timesyncd (the pulse has the clock), True to start it again, None for nothing."""
+        fresh = self.pulse_at is not None and now_mono - self.pulse_at < NTP_BACK_S
+        if fresh and not self.ntp_stopped and self.steps + self.updates:
+            return False
+        if self.ntp_stopped and not fresh:
+            return True
+        return None
+
     def applied(self, mode, ok, error=None):
         if ok:
             self.steps += mode == 'step'
@@ -141,11 +154,12 @@ class GnssClock:
     def status(self):
         return {'mode': self.mode, 'offset_ms': None if self.offset is None else round(self.offset * 1000, 3),
                 'trip_ms': None if self.trip is None else round(self.trip * 1000, 3), 'steps': self.steps,
-                'pll_updates': self.updates, 'pulse_rpc': not self.no_rpc, 'error': self.last_error}
+                'pll_updates': self.updates, 'pulse_rpc': not self.no_rpc, 'ntp_stopped': self.ntp_stopped, 'error': self.last_error}
 
 
-async def run(clock, bridge, decoder, adjust, poll_s=POLL_S, now=time.monotonic):
-    """The loop server.py runs next to collect(). adjust(mode, offset) asks the root helper, returns an error or None.
+async def run(clock, bridge, decoder, adjust, ntp=None, poll_s=POLL_S, now=time.monotonic):
+    """The loop server.py runs next to collect(). adjust(mode, offset) and ntp(enabled) ask the root helper and
+    return an error or None.
     logger.time goes through the same TelemetryBridge (and its lock) as everything else: never a second Router client."""
     while True:
         if not clock.no_rpc:
@@ -167,4 +181,10 @@ async def run(clock, bridge, decoder, adjust, poll_s=POLL_S, now=time.monotonic)
             clock.applied(mode, error is None, error)
             if mode == 'step' or error:  # PLL updates every 8 s would flood the journal
                 print(f'clock: {mode} {-offset * 1000:+.3f} ms from {clock.mode}' + (f' failed: {error}' if error else ''), flush=True)
+        enable = clock.ntp_action(now()) if ntp else None
+        if enable is not None:
+            error = await ntp(enable)
+            if error is None:
+                clock.ntp_stopped = not enable
+            print(f'clock: systemd-timesyncd {"started" if enable else "stopped"}' + (f' failed: {error}' if error else ''), flush=True)
         await asyncio.sleep(poll_s)

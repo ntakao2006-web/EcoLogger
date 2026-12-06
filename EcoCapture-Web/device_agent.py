@@ -211,6 +211,14 @@ def clock_adjust(data):
     return {'mode':mode,'offset_s':offset}
 
 
+def clock_ntp(data):
+    """{'enabled': bool}: starts or stops systemd-timesyncd for this boot only (never disables it: a boot without
+    the pulse still gets NTP). EcoCapture stops it while the GNSS pulse keeps the clock."""
+    if type(data.get('enabled')) is not bool:raise ValueError('Invalid NTP setting')
+    command(['systemctl','start' if data['enabled'] else 'stop','systemd-timesyncd.service'],25)
+    return {'enabled':data['enabled']}
+
+
 metrics=Metrics();sharing=None
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -236,6 +244,7 @@ class Handler(BaseHTTPRequestHandler):
                 with network_lock:command(['nmcli','device','disconnect','wlan0'])
                 result=wifi_status()
             elif self.path=='/clock':result=clock_adjust(data)
+            elif self.path=='/clock/ntp':result=clock_ntp(data)
             elif self.path=='/sharing':
                 if type(data.get('enabled')) is not bool:raise ValueError('Invalid sharing setting')
                 result=sharing.set(data['enabled'])
