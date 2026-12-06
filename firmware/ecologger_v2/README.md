@@ -20,6 +20,11 @@
   - PCの試験：`tests/test_obd_query.cpp`（WSLのg++。`obdAllowed()`を独立に書いたG-5と1,966,080通りで比べる。偽のECUで一括の読み出し・VINを読まないこと・複数フレームのフロー制御・答えないECU・ハードが断ったとき）と、下の再生の試験台
 - **2026-12-02 本体へ書いた（SP-7-8＋SP-11、masterの`bd01a87`のソース）**：本体で組んだ静的集計 130,265 B（PCと同じ）、像 60,000 B（PCより48 B大きい。静的集計は同じ）、SHA-256 `75c14375…`。書いたあと読み戻して一致。SP-11だけを外す戻し先の像（`9b5ec57`、静的集計 129,293 B、像 58,296 B、`dddb4839…`）も本体`~/fw_20261202/`に組んである。机の上（CAN1に何もつながない）で`obd`が状態0・送った数0のまま。車での確かめ（SP-11-7）とSDの種類5・6はまだ
 - **2026-12-04 本体へ書いた（SP-11-8、周期の読み出しに`0x42`を足した`fcefcf1`のソース）**：本体で組んだ静的集計 130,265 B、像 60,000 B（12/2の版と同じ大きさ）、SHA-256 `392c5dc6…`。書いたあと読み戻して一致。戻し先は12/2の像（本体`~/fw_20261202/ecologger_v2_master_20261202.bin`）。走行中に書き、受信100 Hz・`obd`は状態1・拒否0、`BatteryVolt`が入ることを確かめた
+- 受信機の1秒パルス（PPS）で時刻を合わせる（SP-17-3・4、2026-12-06。**PCで試験まで。本体へは未導入**）：受信機（MAX-M10M）のTIMEPULSEがD6へ来ている（`/GNSS_PPS`、SP-17-1で回路図を確かめた。受信機の設定は初期値の1 Hz・立ち上がりのつもりで、実物は未確認）。立ち上がりの割り込み（`ppsISR`）で`micros()`・`millis()`を取り、そのあとに届く「時刻が確定した（validの下3ビット）・iTOWがちょうどの秒」のNAV-PVTでそのパルスに名前を付ける（`ppsPair`。0.9秒より古いパルスは使わない）。パルスどうしの間隔からMCUの1秒の長さ（約997,300 µs。MCUの時計はGNSSより約0.27%遅い）も持つ。UTCへの直し（週の起点とうるう秒）はMCUではやらず、LinuxがNAV-PVTからする（日付の計算と64ビットの割り算をMCUに入れると静的集計が約800 B増えて入らなかった）
+  - `logger.time`（引数なし）：`[micros(), millis(), 最後に組にしたパルスのiTOW(ms), そのときのmicros(), そのときのmillis(), 1秒の長さ(µs), 受けたパルスの数]`を、呼ばれた瞬間に読んで返す。まだ組が無いときは5番目が0。LinuxのEcoCapture（`EcoCapture-Web/gnss_clock.py`）が往復の時間と合わせてLinuxの時計を合わせる（SP-17-5）。**ほかのプロセスから並べて呼ばない**（EcoCaptureの`TelemetryBridge`の中だけで呼ぶ）
+  - SDの種類9（下の表）：組にするたびに1つ。PCで`mcu_ms`をUTCへ直せる
+  - RAM：LTEの受信の入れ物を4 KiB→2 KiBにした（`lte_uart.h`。モデムとは流量制御があり、RTSは1,536 Bで止める）。静的集計 **128,757 B**（像 60,888 B、PCで組んで測った）。今の本体の版（130,265 B）より1,508 B少ない
+  - PCの試験：再生の試験台（下）が走行記録のNAV-PVTからパルスを作ってD6へ入れ、種類9がパルスと同じか、`logger.time`から出す時刻がパルスの直線から何µsずれるかを見る（SUGOの170秒で最大1.16 µs）
 - PCで組む（2026-11-16）：`sh build_pc.sh <ソース> <出力>`（Git Bash）。`~/arduino-unoq`（`ARDUINO_UNOQ`で変えられる）に arduino-cli 1.4.0（Windows版、GitHubの公開の照合値と一致）と`arduino:zephyr@0.52.0`（約1.1 GB）を入れ、11/10の本体の控えから`ecologger_v2_libraries`と、本体の`build.sh`が手直しした5つのファイル（`Arduino_RPClite`の`SerialTransport.h`・`decoder.h`・`request.h`・`logger_rpc_frame.h`、`Arduino_RouterBridge`の`bridge.h`）を写してある。手直しはPCでかけ直さず本体の版をそのまま使う。**本体の11/9の像のソースを組むと、静的集計 130,301 B と読み込まれる区画の大きさが全部、本体の像と同じ**（像のファイルは記号の名前の分だけ48 B短く、1バイトまでは同じにならない）。11/11の版も本体で測った 130,349 B と同じ。書き込みはしない（書くのは今までどおり本体で組んだ像）
 - Bridge: 921600bps、取得処理とは別スレッドで登録。LinuxがいなくてもSD取得・記録を開始。
 - ループ監視（2026-10-09）：取得メインループが30秒以上止まると、5秒周期の`k_timer`が`NVIC_SystemReset()`でMCUを再起動する（`sys_reboot`はスケッチ側へ公開されておらずリンクできない。スレッド方式はRAM枠を超えた）。SDフォーマット等の明示的な長時間コマンド中は監視を止める。
@@ -27,7 +32,7 @@
 - `build.sh`はRouterBridgeの受信スレッドを`$/reset`完了前から動かすよう修正する。2026-10-13に、依頼が続く場合も優先度の低いSD保存スレッドへ実行機会を渡すため、更新ループ末尾を`k_msleep(1)`へ補強した。既知の元コード・前回修正・適用済みの形だけを受け入れ、未知の形ではビルドを止める。補強版の再ビルド・実機測定は未実施。SDが止まった際の正確な待機箇所は、インストール済みライブラリのソースとスレッド状態で確認する。
 - 試験用ビルド：`logger_impl.h`の先頭に`#define LOGGER_STALL_TEST`を足すと、`logger.command`の`STALLTEST`（ループ停止）と`RESETNOW`（即リセット）が使える。本番イメージには入れない。
 - RAM：静的集計130,365Bまでは起動、130,601Bはエラーを出さずに起動しなかった（ローダー追加領域ぶん、128KiBより手前が実際の限界）。
-- LTE: A3/A2は初期状態LOW。UART IRQでRX4096/TX512バイト、GPIO RTS/CTS。LinuxのLTE専用操作が20秒途絶えたら電源OFF。設定とTCP/Podium処理はUNO Q内のEcoCapture-Webが担当。詳細は `EcoCapture-Web/LTE_PODIUM.md`。
+- LTE: A3/A2は初期状態LOW。UART IRQでRX2048（2026-12-06に4096から。SP-17のRAMのため）/TX512バイト、GPIO RTS/CTS。LinuxのLTE専用操作が20秒途絶えたら電源OFF。設定とTCP/Podium処理はUNO Q内のEcoCapture-Webが担当。詳細は `EcoCapture-Web/LTE_PODIUM.md`。
 
 LED: CAN=直近の受信、LTE=モデム電源ON（クラウド到達はWebで確認）、UNO Q=Linuxによる受信継続、TRM=OFF、GPS=測位時点灯/未測位受信時点滅、LOG=記録指示、ERR=I2C/SDエラー、SYS=稼働。
 
@@ -37,7 +42,7 @@ LED: CAN=直近の受信、LTE=モデム電源ON（クラウド到達はWebで�
 
 ソースを置き換える前にUNO Q側のコピーを確保し、`python compare_sources.py <保存したecologger_v2ディレクトリ>` で改行コードを除いた差分を確認します。比較結果だけで正しい版を自動選択しません。
 
-Bridge RPC: `logger.status` / `logger.take` / `logger.command` / `logger.sdread`。`logger.take`は前回からのIMUの行（`rows`、`[seq,MCU時刻ms,"16進"]`）とCANの受信（`can`）を返して空にします。2026-11-09から、GNSSのNAV-PVTも受け取るたびに`rows`へ同じ形で入ります（16進が92バイトなら解、46バイト・0バイトならIMU。並びは届いた順、時刻は受け取った時刻）。10Hzの解を1つ残らず渡すためで、代わりに`logger.status`の`nav`・`gnss_at`はやめました（RAMの残りが足りないため）。IMUの行・CAN・解は`queueRow`で同じ形に足します。**`logger.status`に`nav`が無いファームは、それを読める`EcoCapture-Web/hardware.py`（2026-11-09以降）を先に入れてから書き込みます**（前の`hardware.py`は`status['nav']`で止まります）。コマンドはメイン処理で実行してcompleted番号で確認します。`LOG1/LOG0`、`C500000`等、停止中の`FILES`、`SD`、`R<sector>`、`H<offset>:<hex>`、`W<sector>`。`R<sector>`は読出し位置を設定して`sector ready`を返します。`logger.sdread`は512バイトを16進形式で返し、次のセクタへ進みます。各読出しで停止状態・パーティション境界を検査します。書き込みAPIは記録中に拒否します。外部へRPCを公開しません。
+Bridge RPC: `logger.status` / `logger.take` / `logger.command` / `logger.sdread` / `logger.time`（SP-17、上）。`logger.take`は前回からのIMUの行（`rows`、`[seq,MCU時刻ms,"16進"]`）とCANの受信（`can`）を返して空にします。2026-11-09から、GNSSのNAV-PVTも受け取るたびに`rows`へ同じ形で入ります（16進が92バイトなら解、46バイト・0バイトならIMU。並びは届いた順、時刻は受け取った時刻）。10Hzの解を1つ残らず渡すためで、代わりに`logger.status`の`nav`・`gnss_at`はやめました（RAMの残りが足りないため）。IMUの行・CAN・解は`queueRow`で同じ形に足します。**`logger.status`に`nav`が無いファームは、それを読める`EcoCapture-Web/hardware.py`（2026-11-09以降）を先に入れてから書き込みます**（前の`hardware.py`は`status['nav']`で止まります）。コマンドはメイン処理で実行してcompleted番号で確認します。`LOG1/LOG0`、`C500000`等、停止中の`FILES`、`SD`、`R<sector>`、`H<offset>:<hex>`、`W<sector>`。`R<sector>`は読出し位置を設定して`sector ready`を返します。`logger.sdread`は512バイトを16進形式で返し、次のセクタへ進みます。各読出しで停止状態・パーティション境界を検査します。書き込みAPIは記録中に拒否します。外部へRPCを公開しません。
 
 SDファイルは `EcoCapture-Web/sd_decode.py` でCRC・ブロック連番を確認しCSVへ変換できます。保存時刻はMCU経過時刻で、GNSSの元メッセージも保持します。
 
@@ -53,8 +58,9 @@ SDの記録の種類（1つの記録＝種類1バイト・長さ1バイト・MCU
 | 6 | NAV-SLASの頭（SP-7-8、1秒に1回）：iTOW・版・予約・使った監視局の経度・緯度（1e-3度）・監視局の番号・みちびきの衛星番号・印（bit0 監視局あり、bit1 衛星あり、bit2 試験中）・補正の数 | 20 |
 | 7 | 送ったOBDのフレーム（SP-11）：ID（2、リトルエンディアン）・データ8バイト。ハードへ渡せたものだけ | 10 |
 | 8 | 一括の読み出しの始まり（SP-11）：理由（1 新しいファイル、2 バスが生きた） | 1 |
+| 9 | 1秒パルスの組（SP-17）：パルスが示すちょうどの秒のiTOW（ms）・パルスのときの`micros()`（32ビット、71.6分で一巡）・MCUの1秒の長さ（µs、分かるまで0）、各4。記録の時刻は名前を付けたNAV-PVTの時刻（パルスより最大0.9秒あと。記録の時刻の並びを崩さないため） | 12 |
 
-`sd_decode.py`は種類5・6を`<CSV>.gnss.jsonl`へ書く（無いファイルでは作らない）。種類7・8と、CAN1の0x7E8のフレームをつなぎ直して読み解いたECUの答え（モード01の値・対応表、03/07のDTC、09のCALID）は`<CSV>.obd.jsonl`へ書く（11/17以降。無いファイルでは作らない）。CSVの列は変わらない。
+`sd_decode.py`は種類5・6・9を`<CSV>.gnss.jsonl`へ書く（無いファイルでは作らない。種類9はパルスを`mcu_ms`の目盛りに直した`edge_mcu_ms`も付ける）。種類7・8と、CAN1の0x7E8のフレームをつなぎ直して読み解いたECUの答え（モード01の値・対応表、03/07のDTC、09のCALID）は`<CSV>.obd.jsonl`へ書く（11/17以降。無いファイルでは作らない）。CSVの列は変わらない。
 
 ## PCの再生の試験台（SP-7-9、2026-11-16）
 

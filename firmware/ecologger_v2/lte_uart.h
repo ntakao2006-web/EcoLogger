@@ -4,7 +4,7 @@
 #include <zephyr/drivers/uart.h>
 K_MUTEX_DEFINE(lteLock);
 static const device* lteDev=DEVICE_DT_GET(DT_PHANDLE_BY_IDX(DT_PATH(zephyr_user),serials,0));
-static uint8_t lteTx[512],lteRx[4096];
+static uint8_t lteTx[512],lteRx[2048];  // 2048 since SP-17 (was 4 KiB) to make room for the time pulse; RTS stops the modem at 1536
 static uint32_t txHead=0,txTail=0,rxHead=0,rxTail=0,ltePower=0;
 static uint32_t lteSeen=0,lteStep=0,lteOver=0,lteReceived=0,lteSent=0;
 static bool lteWant=false;
@@ -12,7 +12,7 @@ K_THREAD_STACK_DEFINE(lteStack,1024);
 static struct k_thread lteThread;
 static void lteIRQ(const device*d,void*){
  while(uart_irq_update(d)&&uart_irq_is_pending(d)){
-  if(uart_irq_rx_ready(d)){uint8_t b[32];int n=uart_fifo_read(d,b,sizeof(b));if(n<=0)break;uint32_t h=rxHead,t=__atomic_load_n(&rxTail,__ATOMIC_ACQUIRE);for(int i=0;i<n;i++){lteReceived++;if(h-t<4096)lteRx[(h++)%4096]=b[i];else lteOver++;}__atomic_store_n(&rxHead,h,__ATOMIC_RELEASE);}
+  if(uart_irq_rx_ready(d)){uint8_t b[32];int n=uart_fifo_read(d,b,sizeof(b));if(n<=0)break;uint32_t h=rxHead,t=__atomic_load_n(&rxTail,__ATOMIC_ACQUIRE);for(int i=0;i<n;i++){lteReceived++;if(h-t<2048)lteRx[(h++)%2048]=b[i];else lteOver++;}__atomic_store_n(&rxHead,h,__ATOMIC_RELEASE);}
   if(uart_irq_tx_ready(d)){uint32_t t=txTail,h=__atomic_load_n(&txHead,__ATOMIC_ACQUIRE);if(t==h||digitalRead(D8)){uart_irq_tx_disable(d);continue;}int n=uart_fifo_fill(d,lteTx+t%512,min(h-t,512-t%512));__atomic_store_n(&txTail,t+n,__ATOMIC_RELEASE);lteSent+=n;}
  }
 }
@@ -26,7 +26,7 @@ static int lteWrite(String c){
 static String lteRead(){
  k_mutex_lock(&lteLock,K_FOREVER);lteSeen=millis();char h[180];
  snprintf(h,sizeof(h),"{\"power\":%lu,\"overflows\":%lu,\"rx_bytes\":%lu,\"tx_bytes\":%lu,\"cts\":%d,\"rx\":\"",(unsigned long)ltePower,(unsigned long)lteOver,(unsigned long)lteReceived,(unsigned long)lteSent,digitalRead(D8));
- String s=h;uint32_t t=rxTail,n=min(__atomic_load_n(&rxHead,__ATOMIC_ACQUIRE)-t,512UL);for(unsigned i=0;i<n;i++)hexByte(s,lteRx[(t++)%4096]);__atomic_store_n(&rxTail,t,__ATOMIC_RELEASE);s+="\"}";k_mutex_unlock(&lteLock);return s;
+ String s=h;uint32_t t=rxTail,n=min(__atomic_load_n(&rxHead,__ATOMIC_ACQUIRE)-t,512UL);for(unsigned i=0;i<n;i++)hexByte(s,lteRx[(t++)%2048]);__atomic_store_n(&rxTail,t,__ATOMIC_RELEASE);s+="\"}";k_mutex_unlock(&lteLock);return s;
 }
 static void lteWorker(void*,void*,void*){
  struct uart_config cfg={57600,UART_CFG_PARITY_NONE,UART_CFG_STOP_BITS_1,UART_CFG_DATA_BITS_8,UART_CFG_FLOW_CTRL_NONE};
@@ -39,7 +39,7 @@ static void lteWorker(void*,void*,void*){
   else if(!ltePower){out(A3,HIGH);lteStep=now;ltePower=1;}
   else if(ltePower==1&&now-lteStep>=200){out(A2,HIGH);lteStep=now;ltePower=2;}
   else if(ltePower==2&&now-lteStep>=1200){out(A2,LOW);ltePower=3;}
-  out(D2,rxHead-rxTail>=3072?HIGH:LOW);
+  out(D2,rxHead-rxTail>=1536?HIGH:LOW);
   if(ltePower==3&&!digitalRead(D8)&&txTail!=txHead)uart_irq_tx_enable(lteDev);
   k_mutex_unlock(&lteLock);k_sleep(K_MSEC(1));
  }

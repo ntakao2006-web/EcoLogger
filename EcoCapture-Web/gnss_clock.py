@@ -1,0 +1,170 @@
+"""Keeps Linux's clock on GNSS time (SP-17, 2026-12-06).
+
+The receiver's time pulse (TIMEPULSE, the top of each GNSS second) comes into the STM32 on D6; the STM32 pairs
+each pulse with the NAV-PVT that names it and answers logger.time with
+    [micros(), millis(), iTOW of the last paired pulse (ms), micros() at it, millis() at it, period (us), pulses seen]
+(firmware/ecologger_v2/logger_impl.h). From that, the moment the STM32 answered is
+    UTC = base + iTOW / 1000 + (micros() - micros() at the pulse) / period
+where base (Unix seconds at the start of the GPS week, on the UTC scale: leap seconds included) comes from a fully
+resolved NAV-PVT (hardware.HardwareDecoder.gps_base). Linux's own time of that moment is taken from the round trip
+of the call, NTP-style: the reply's bytes on the 921600 bps line are taken off and the rest is split in two. Of
+a few calls the one with the shortest round trip is used.
+
+What is done with the error (Linux minus UTC), through the root helper (device_agent.py POST /clock):
+- 0.1 s or more: the clock is stepped (the first time after boot this is usually the hours the clock lost while
+  the power was off and NTP could not be reached, 12/4-12/5);
+- less: it is fed to the kernel's PLL (adjtimex, like systemd-timesyncd and ntpd), which slews the time and
+  learns the clock's rate, so the error stays near the round trip's uncertainty (about a millisecond).
+Without a pulse (firmware before SP-17, no fix, or the pulse not wired) the NAV-PVTs as they arrive are used: the
+shortest delay from a NAV-PVT's epoch to its arrival on Linux is the error plus the trip through the STM32 (tens
+of ms), so only errors over 0.5 s are corrected, by a step. The PLL is not fed then: NTP may be doing that.
+"""
+import asyncio
+import calendar
+import json
+import struct
+import time
+from collections import deque
+
+WEEK_S = 604800
+UART_S = 10 / 921600       # one byte on the Router's serial line (ecologger-router.conf: 921600 bps, 8N1)
+POLL_S = 2.0               # a logger.time call every 2 s ...
+WINDOW = 4                 # ... and of 4 of them (8 s), the one with the shortest round trip
+RTT_MAX_S = 0.03           # a trip longer than this says nothing useful about the time
+PAIR_MAX_AGE_S = 5.0       # a pair older than this: the pulse is gone
+STEP_S = 0.1
+NAV_WINDOW_S = 30.0        # without a pulse: the shortest NAV-PVT delay over 30 s ...
+NAV_MIN = 20               # ... from at least 20 of them
+NAV_LATENCY_S = 0.05       # what a NAV-PVT's shortest trip to Linux takes (receiver, I2C, take): subtracted
+NAV_STEP_S = 0.5
+PULSE_FRESH_S = 60.0       # after a pulse-based correction, the NAV-PVT way stays out of it this long
+
+
+def gps_base(nav):
+    """(Unix seconds at the start of this GPS week on the UTC scale, iTOW) from a NAV-PVT payload, or None when the
+    receiver's time is not fully resolved (validDate, validTime, fullyResolved)."""
+    if nav[11] & 7 != 7:
+        return None
+    itow, year = struct.unpack_from('<IH', nav)
+    nano = struct.unpack_from('<i', nav, 16)[0]
+    utc = calendar.timegm((year, nav[6], nav[7], nav[8], nav[9], nav[10], 0, 0, 0)) + nano / 1e9
+    return round(utc - itow / 1000), itow
+
+
+def week_base(base, itow):
+    """base for a pair whose iTOW may be on the other side of a week boundary from the NAV-PVT base came from."""
+    b, nav_itow = base
+    d = itow - nav_itow
+    if d < -WEEK_S * 500:
+        b += WEEK_S
+    elif d > WEEK_S * 500:
+        b -= WEEK_S
+    return b
+
+
+def pulse_utc(reply, base):
+    """UTC (Unix seconds) at the moment the STM32 read its clock for logger.time, or None if it has no usable pair."""
+    if base is None or not isinstance(reply, list) or len(reply) != 7:
+        return None
+    us, _, itow, pulse_us, pulse_ms, period, _ = reply
+    if not pulse_ms or not 985000 <= period <= 1015000:
+        return None
+    age = (us - pulse_us) % 2**32
+    if age > PAIR_MAX_AGE_S * 1e6:
+        return None
+    return week_base(base, itow) + itow / 1000 + age / period
+
+
+def answer_time(sent, got, request_bytes, reply_bytes):
+    """Linux's time when the STM32 read its clock, and the round trip, from time.time() around the call."""
+    trip = got - sent
+    rest = max(0.0, trip - (request_bytes + reply_bytes) * UART_S)
+    return got - reply_bytes * UART_S - rest / 2, trip
+
+
+class GnssClock:
+    def __init__(self):
+        self.samples = deque(maxlen=WINDOW)     # (round trip, Linux - UTC)
+        self.navs = deque()                     # (Linux time of arrival, Linux - UTC + trip)
+        self.pulse_at = None                    # monotonic time of the last pulse-based correction
+        self.offset = None                      # the last error measured, seconds (Linux - UTC)
+        self.trip = None
+        self.mode = 'waiting'                   # waiting / pulse / nav
+        self.steps = 0
+        self.updates = 0
+        self.last_error = None
+        self.no_rpc = False                     # firmware before SP-17
+
+    def add_pulse(self, reply, sent, got, request_bytes, reply_bytes, base):
+        utc = pulse_utc(reply, base)
+        if utc is None:
+            return False
+        linux, trip = answer_time(sent, got, request_bytes, reply_bytes)
+        if trip <= RTT_MAX_S:
+            self.samples.append((trip, linux - utc))
+        return True
+
+    def add_nav(self, itow, base, arrived):
+        if base is None:
+            return
+        self.navs.append((arrived, arrived - (week_base(base, itow) + itow / 1000)))
+        while self.navs and arrived - self.navs[0][0] > NAV_WINDOW_S:
+            self.navs.popleft()
+
+    def decide(self, now_mono):
+        """('step' or 'pll', Linux - UTC in seconds) when it is time to correct, else None."""
+        if len(self.samples) == WINDOW:
+            trip, offset = min(self.samples)
+            self.samples.clear()
+            self.offset, self.trip, self.mode = offset, trip, 'pulse'
+            self.pulse_at = now_mono
+            self.navs.clear()   # they were measured against the clock before this correction
+            return ('step' if abs(offset) >= STEP_S else 'pll'), offset
+        if self.pulse_at is not None and now_mono - self.pulse_at < PULSE_FRESH_S:
+            return None
+        if len(self.navs) >= NAV_MIN and self.navs[-1][0] - self.navs[0][0] >= NAV_WINDOW_S * .8:
+            offset = min(d for _, d in self.navs) - NAV_LATENCY_S
+            self.offset, self.trip, self.mode = offset, None, 'nav'
+            if abs(offset) >= NAV_STEP_S:
+                self.navs.clear()
+                return 'step', offset
+        return None
+
+    def applied(self, mode, ok, error=None):
+        if ok:
+            self.steps += mode == 'step'
+            self.updates += mode == 'pll'
+            self.last_error = None
+        else:
+            self.last_error = error
+
+    def status(self):
+        return {'mode': self.mode, 'offset_ms': None if self.offset is None else round(self.offset * 1000, 3),
+                'trip_ms': None if self.trip is None else round(self.trip * 1000, 3), 'steps': self.steps,
+                'pll_updates': self.updates, 'pulse_rpc': not self.no_rpc, 'error': self.last_error}
+
+
+async def run(clock, bridge, decoder, adjust, poll_s=POLL_S, now=time.monotonic):
+    """The loop server.py runs next to collect(). adjust(mode, offset) asks the root helper, returns an error or None.
+    logger.time goes through the same TelemetryBridge (and its lock) as everything else: never a second Router client."""
+    while True:
+        if not clock.no_rpc:
+            try:
+                reply, sent, got, request_bytes, reply_bytes = await bridge.call_timed('logger.time')
+                clock.add_pulse(json.loads(reply), sent, got, request_bytes, reply_bytes, decoder.gps_base)
+            except ValueError as exc:
+                if 'not available' in str(exc):
+                    clock.no_rpc = True
+                    print('clock: this STM32 firmware has no logger.time; NAV-PVT arrival only', flush=True)
+            except (OSError, ConnectionError, asyncio.TimeoutError):
+                pass  # collect() reports the bridge's troubles
+            except Exception as exc:  # an odd answer must not end the loop
+                clock.last_error = f'logger.time: {exc}'
+        action = clock.decide(now())
+        if action:
+            mode, offset = action
+            error = await adjust(mode, offset)
+            clock.applied(mode, error is None, error)
+            if mode == 'step' or error:  # PLL updates every 8 s would flood the journal
+                print(f'clock: {mode} {-offset * 1000:+.3f} ms from {clock.mode}' + (f' failed: {error}' if error else ''), flush=True)
+        await asyncio.sleep(poll_s)

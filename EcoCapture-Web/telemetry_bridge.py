@@ -85,7 +85,19 @@ class TelemetryBridge:
         finally:
             self.lock.release()
 
-    async def _call(self, method, args):
+    async def call_timed(self, method):
+        """(result, time.time() just before the request was written, time.time() once the reply was in, request
+        bytes, reply bytes): for gnss_clock.py (SP-17), which puts the STM32's answer on Linux's clock."""
+        timing = []
+        async with self.lock:
+            started = time.monotonic()
+            try:
+                result = await self._call(method, [], timing)
+            finally:
+                self._count(method, started)
+        return (result, *timing)
+
+    async def _call(self, method, args, timing=None):
         try:
             async with asyncio.timeout(5):
                 self.sequence += 1
@@ -94,6 +106,7 @@ class TelemetryBridge:
                     raise ValueError('MCU request exceeds the 64-byte UART receive buffer')
                 if self.writer is None:
                     self.reader, self.writer = await asyncio.open_unix_connection(self.path)
+                sent = time.time()
                 self.writer.write(packet)
                 await self.writer.drain()
                 unpacker = msgpack.Unpacker(raw=False, max_buffer_size=65536)
@@ -107,6 +120,8 @@ class TelemetryBridge:
                             raise ValueError('Unexpected Arduino Router response')
                         if reply[2] is not None:
                             raise ValueError(f'Arduino Router: {reply[2]}')
+                        if timing is not None:
+                            timing += [sent, time.time(), len(packet), len(msgpack.packb(reply))]
                         return reply[3]
         except BaseException:
             await self.close()

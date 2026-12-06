@@ -26,6 +26,7 @@ from models import CHANNELS, LAP_CHANNELS, Configuration, log_value, signal_colu
 from podium import PodiumSender, utc_milliseconds
 from remote_command import RemoteCommands
 import field
+import gnss_clock
 from lap import LapLine, LapTimer, line_qr
 from imu_mount import ImuMount
 import video_store
@@ -244,6 +245,8 @@ class Runtime:
         self.hardware = {}
         self.sensors = {}
         self.bridge = None
+        self.clock = gnss_clock.GnssClock()  # SP-17: Linux's clock on the GNSS time pulse
+        self.clock_task = None
         self.sd_files_task = None
         self.sd_files_key = None
         self.auto_started = False
@@ -293,7 +296,7 @@ class Runtime:
                 "video": video_status(self.recorder.file is not None),
                 "sensors": self.sensors if fresh else {k:"通信待ち" for k in self.sensors}, "hardware": self.hardware,
                 "logging": {**self.recorder.status(),"sd_warning":self.sd_warning()}, "sd_copy": self.sd.status, "podium":self.podium.status(),
-                "imu_mount": self.mount.public(), "loop": self.loop_summary(),
+                "imu_mount": self.mount.public(), "loop": self.loop_summary(), "clock": self.clock.status(),
                 "dash_demo": self.remote.dash_demo}  # the parked demo asked for from the phone (remote_command.py)
 
     def loop_summary(self):
@@ -303,6 +306,17 @@ class Runtime:
         mid=lambda i:round(sorted(t[i] for t in turns)[len(turns)//2]*(1000 if i<5 else 1),1)  # take_ms: the wait for the take already on the wire
         return {"turn_ms":mid(0),"status_ms":mid(1),"take_ms":mid(2),"decode_ms":mid(3),"samples_ms":mid(4),"samples":mid(5),"take_bytes":mid(6),"turns":len(turns),
                 "bridge":getattr(getattr(self,"bridge",None),"usage",lambda:None)()}
+
+    async def adjust_clock(self, mode, offset):
+        """Asks the root helper to take offset (Linux - UTC, seconds) off the clock: a step or the kernel PLL
+        (device_agent.py POST /clock). The error as text, or None."""
+        try:
+            transport=httpx.AsyncHTTPTransport(uds='/run/ecocapture-admin/agent.sock')
+            async with httpx.AsyncClient(transport=transport,base_url='http://agent',timeout=2) as client:
+                response=await client.post('/clock',json={'mode':mode,'offset_s':offset})
+            if response.status_code>=400:return str(response.json().get('detail',response.status_code))
+            return None
+        except (httpx.HTTPError,ValueError,OSError) as exc:return str(exc) or type(exc).__name__
 
     async def wifi_connected(self):
         """NetworkManager state of wlan0 via the host agent (Podium automatic link). None if unknown."""
@@ -356,6 +370,8 @@ class Runtime:
         from telemetry_bridge import TelemetryBridge
         from hardware import HardwareDecoder
         self.bridge=bridge=TelemetryBridge();decoder=HardwareDecoder(self.mount)
+        self.clock_task=asyncio.create_task(gnss_clock.run(self.clock,bridge,decoder,self.adjust_clock))
+        nav_itow=None
         configured=False
         status_at=0.0
         # The next logger.take is already on the wire while this turn decodes and records the last one
@@ -388,6 +404,7 @@ class Runtime:
                 if pending is None:pending=next_take()
                 task,pending=pending,None
                 raw=await task
+                arrived=time.time()
                 # SD transfers (recording stopped) keep the slow, one-at-a-time turn below.
                 if not sd_active:
                     pending=next_take()
@@ -396,6 +413,8 @@ class Runtime:
                 batch=json.loads(raw)
                 t2=time.monotonic()
                 samples,self.sensors=decoder.decode(self.hardware,batch,self.config)
+                if decoder.pvt and decoder.pvt['itow']!=nav_itow:  # without the time pulse: NAV-PVT arrival (gnss_clock.py)
+                    nav_itow=decoder.pvt['itow'];self.clock.add_nav(nav_itow,decoder.gps_base,arrived)
                 t3=time.monotonic()
                 self.sensors['lte']=self.podium.status()['message']
                 if self.recorder.can_file:
@@ -508,6 +527,7 @@ async def lifespan(app):
         field_server.should_exit=True
         with suppress(Exception):await asyncio.wait_for(field_task,5)
     task.cancel()
+    if runtime.clock_task:runtime.clock_task.cancel()
     public_task.cancel()
     runtime.podium_task.cancel()
     if runtime.auto_start_task:

@@ -1,5 +1,7 @@
 """Small root-owned UNO Q helper. Unix socket only; no TCP listener, shell or arbitrary commands."""
+import ctypes
 import json
+import math
 import os
 import re
 import shutil
@@ -167,6 +169,48 @@ class Sharing:
         with self.lock:return {'enabled':self.enabled,'url':self.url if self.process and self.process.poll() is None else None,'running':bool(self.process and self.process.poll() is None),'temporary_url':True,'service':'Cloudflare Quick Tunnel'}
 
 
+# SP-17: EcoCapture (server.py, gnss_clock.py) measures Linux's clock against the GNSS time pulse; this applies it.
+# Only a difference comes in, never a time: a step takes it off the clock as it is now, small ones go to the
+# kernel's PLL like systemd-timesyncd does (adjtimex, offset in ns), which also learns the clock's rate.
+class Timex(ctypes.Structure):  # struct timex, <sys/timex.h> (64-bit Linux)
+    _fields_=[('modes',ctypes.c_uint),('offset',ctypes.c_long),('freq',ctypes.c_long),('maxerror',ctypes.c_long),('esterror',ctypes.c_long),
+              ('status',ctypes.c_int),('constant',ctypes.c_long),('precision',ctypes.c_long),('tolerance',ctypes.c_long),
+              ('time_sec',ctypes.c_long),('time_usec',ctypes.c_long),('tick',ctypes.c_long),('ppsfreq',ctypes.c_long),('jitter',ctypes.c_long),
+              ('shift',ctypes.c_int),('stabil',ctypes.c_long),('jitcnt',ctypes.c_long),('calcnt',ctypes.c_long),('errcnt',ctypes.c_long),
+              ('stbcnt',ctypes.c_long),('tai',ctypes.c_int),('padding',ctypes.c_int*11)]
+ADJ_OFFSET,ADJ_MAXERROR,ADJ_ESTERROR,ADJ_STATUS,ADJ_TIMECONST,ADJ_NANO=0x1,0x4,0x8,0x10,0x20,0x2000
+STA_PLL=0x1
+PLL_MAX_S=0.5           # the kernel takes no larger offset (MAXPHASE)
+STEP_MAX_S=20*365*86400
+EARLIEST=1767225600     # 2026-01-01 UTC: a step never takes the clock before this
+
+
+def adjtimex(tx):
+    if ctypes.CDLL(None,use_errno=True).adjtimex(ctypes.byref(tx))<0:raise OSError(ctypes.get_errno(),'adjtimex')
+
+
+def pll(offset):
+    error=round(abs(offset)*1e6)+1000
+    adjtimex(Timex(modes=ADJ_OFFSET|ADJ_STATUS|ADJ_NANO|ADJ_TIMECONST|ADJ_MAXERROR|ADJ_ESTERROR,offset=round(-offset*1e9),
+                   status=STA_PLL,constant=0,maxerror=error,esterror=error))
+
+
+def clock_adjust(data):
+    """{'mode': 'step' or 'pll', 'offset_s': Linux minus UTC}."""
+    mode,offset=data.get('mode'),data.get('offset_s')
+    if mode not in ('step','pll') or type(offset) not in (int,float) or not math.isfinite(offset):raise ValueError('Invalid clock request')
+    if mode=='pll':
+        if abs(offset)>=PLL_MAX_S:raise ValueError('Clock offset too large for the PLL')
+        pll(offset)
+    else:
+        if abs(offset)>STEP_MAX_S:raise ValueError('Clock offset too large')
+        target=time.clock_gettime_ns(time.CLOCK_REALTIME)-round(offset*1e9)
+        if target<EARLIEST*10**9:raise ValueError('Clock step goes before 2026')
+        time.clock_settime_ns(time.CLOCK_REALTIME,target)
+        pll(0.0)  # nothing left for the PLL to slew; the clock counts as synchronized
+    return {'mode':mode,'offset_s':offset}
+
+
 metrics=Metrics();sharing=None
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -191,6 +235,7 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path=='/wifi/disconnect':
                 with network_lock:command(['nmcli','device','disconnect','wlan0'])
                 result=wifi_status()
+            elif self.path=='/clock':result=clock_adjust(data)
             elif self.path=='/sharing':
                 if type(data.get('enabled')) is not bool:raise ValueError('Invalid sharing setting')
                 result=sharing.set(data['enabled'])
