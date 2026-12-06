@@ -5,6 +5,10 @@
 //   ・露出時間は max_ms（既定30ms）まで。それより暗いときはゲインで補う（夜もコマ数を落とさない。手順書5-13・5-19）
 //   ・10ms以上の露出は、蛍光灯・トンネルの照明のちらつき（flicker_hz、東日本は100Hz）の周期の倍数にそろえ、端数はゲインで補う
 //   ・変えたら period コマ待ってから測り直す（カメラに効くまで数コマかかる）。1回で変えるのは±1段（2倍）まで
+//   ・露出とゲインを両方変えるときは、露出を先に送り、ゲインは gain_delay コマあとに送る（ae_state.gain_wait）。
+//     ELPはゲインが露出より2コマ早く効くので、同時に送るとその2コマだけ「前の露出×新しいゲイン」になり、
+//     露出が10msの刻みをまたぐたびに画面が白く光る（露出を縮めてゲインを上げるとき）・暗く沈む（逆のとき）。
+//     2026-12-06の霧の林道の動画で、窓の範囲が2コマだけ1.15〜1.27倍・0.71倍になって元へ戻るのを測って見つけた（手順書5-21）
 // 設定ファイル（exposure.ini、無ければ既定の値）の書き方は ae_parse の前のコメント。この部品はV4L2を触らない（PCで試験する）
 // 試験：gcc -O2 -Wall -o auto_exposure_test auto_exposure_test.c -lm && ./auto_exposure_test
 #ifndef AUTO_EXPOSURE_H
@@ -27,6 +31,7 @@ struct ae_cfg {
     float flicker_hz; // 照明のちらつきの周波数（0は合わせない）
     float gain_stops; // ゲインを最小から最大まで上げたときに明るくなる段数（カメラごとの見込み。外れていても繰り返しで合う）
     int period;       // 測り直すまでのコマ数
+    int gain_delay;   // 露出とゲインを両方変えるとき、ゲインを露出の何コマあとに送るか（0なら同時。ELPは2）
 };
 
 static void ae_defaults(struct ae_cfg *c) {
@@ -35,12 +40,13 @@ static void ae_defaults(struct ae_cfg *c) {
     c->target = 115; c->hi_pct = 95; c->hi_target = 225;  // 11/6のトンネル内（よく写っていた）で平均約118・上位5%約218
     c->clip = 236;  // 11/6夜の本体：飛んだ所は239〜242で止まった（250にはならないので、前の「250以上」は一度も効かなかった）
     c->max_ms = 30; c->flicker_hz = 100; c->gain_stops = 3; c->period = 4;
+    c->gain_delay = 2;  // 12/6の霧の林道：光る・沈むのがどれもちょうど2コマ
 }
 
 // 設定ファイル：1行に「名前 = 値」。#から後ろは注釈。書かなかった名前は既定の値
 //   mode = own | camera     own：録画プログラムが決める（既定）、camera：カメラ任せ
 //   roi = 0.05 0.25 0.95 0.62   target = 115   hi_pct = 95   hi_target = 225   clip = 236
-//   max_ms = 30   flicker_hz = 100   gain_stops = 3   period = 4
+//   max_ms = 30   flicker_hz = 100   gain_stops = 3   period = 4   gain_delay = 2
 // 読めない行・範囲の外の値があれば err に書いて0を返す（そのときcは変えない）
 static int ae_parse(struct ae_cfg *out, const char *text, char *err, size_t errn) {
     struct ae_cfg c = *out;
@@ -78,6 +84,7 @@ static int ae_parse(struct ae_cfg *out, const char *text, char *err, size_t errn
         else if (!strcmp(k, "flicker_hz") && (x == 0 || (x >= 50 && x <= 120))) c.flicker_hz = x;
         else if (!strcmp(k, "gain_stops") && x >= .5 && x <= 8) c.gain_stops = x;
         else if (!strcmp(k, "period") && x >= 2 && x <= 30) c.period = (int)x;
+        else if (!strcmp(k, "gain_delay") && x >= 0 && x <= 10 && x == (int)x) c.gain_delay = (int)x;
         else { snprintf(err, errn, "%.20s = %.40s は知らない名前か範囲の外", k, v); return 0; }
     }
     *out = c;
@@ -110,6 +117,7 @@ struct ae_state {
     int exp, gain;   // いまカメラへ送ってある値
     double total;    // 露出×ゲインの明るさ（100µs単位の露出に直した値）
     float last_ratio;  // 最後に求めた「何倍明るくしたいか」（状態の表示用）
+    int gain_wait;   // ae_update が変えたとき：ゲインを露出の何コマあとに送るか（0なら露出と一緒に送る）
 };
 
 static double ae_gain_factor(const struct ae_cfg *c, const struct ae_cam *k, int gain) {
@@ -168,6 +176,7 @@ static int ae_update(struct ae_state *st, const struct ae_cfg *c, const struct a
         else { if (ex < emax) ex++; else if (g < k->gain_max) g++; }
         st->exp = ex; st->gain = g; st->total = ex * ae_gain_factor(c, k, g);
     }
+    st->gain_wait = (c->gain_delay > 0 && st->exp != pe && st->gain != pg) ? c->gain_delay : 0;
     return st->exp != pe || st->gain != pg;
 }
 #endif

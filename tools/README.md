@@ -28,7 +28,7 @@ PCの道具が使うPythonの外部パッケージの一覧は`tools/requirement
 | `sugo_setup/` | Ver.2をSUGO用の設定へ切り替える道具、DASHの確かめ（`dash_check.py`）。説明は`docs/README.md`の`sugo_day_manual_20261108.html`の項目 |
 | `setups/` | **車の設定とコースの設定**（`vehicles/*.json`・`courses/*.json`）と、形を確かめる・本体や控えと比べる道具`setups.py`（読むだけ）、違う所だけを本体へ入れる道具`setups_apply.py`（既定は確かめるだけ。本体で使うのは展示のあと。**線を入れるのは2026-12-03からEcoLogger・EcoLogger 操作の役**で、これは開発用）。`courses/`は5Bの線の置き場の写し（上の節）。SP-4 |
 | `remote_command/` | ピットからLTEで決まった命令を送る（PC側）。本体側は`EcoCapture-Web/remote_command.py`。スマホへ合言葉を渡すQRは`Phone-Key.cmd`（`phone_key.py`、QRの絵は`qr.py`）。合言葉の作り直しは`setup --new` |
-| `video_hud/`・`lens_view/`・`video_exposure/` | 焼き込みの計器・レンズの補正・露出の設定をPCから見る・送る。説明は`unoq_video_check_procedure.md` 5-14・5-19・5-21 |
+| `video_hud/`・`lens_view/`・`video_exposure/` | 焼き込みの計器・レンズの補正・露出の設定をPCから見る・送る。説明は`unoq_video_check_procedure.md` 5-14・5-19・5-21・5-32 |
 | `unoq_overlay_enc/` | **本体の録画のソフト**（走行映像への計器の焼き込み）。本体へ入れるスクリプトがこの場所を見ているので動かさない |
 | `home_telemetry/` | 自宅のサーバーに入れるもの（LTEの値の受け取り・ピットのページ・スマホの操作アプリ「EcoLogger 操作」・保存してある線の置き場）。`deploy/`の説明は`server_deploy_grafana_x86.md` |
 | `vehicle_health/` | **車の部品の具合を、記録に残っている車載CANから見る**（2026-11-17）。下に説明 |

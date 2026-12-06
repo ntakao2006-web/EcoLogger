@@ -902,6 +902,8 @@ static struct ae_state ae_s;
 static struct ae_stats ae_last;
 static int ae_new, ae_manual, ae_gain_ok, ae_gain_def;  // ae_manual：カメラを手動にしてある
 static volatile int ae_on;  // 展開スレッドが測る
+static int ae_gain_due = -1, ae_gain_val, ae_gain_go;  // ゲインを遅らせて送る：送るコマ・値・展開スレッドからの合図（ae_mu）
+static int ae_frame;  // 展開スレッドが最後に処理したコマ（ae_mu）
 static pthread_mutex_t ae_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t ae_cv = PTHREAD_COND_INITIALIZER;
 
@@ -925,6 +927,7 @@ static void ae_send(void) {
 
 // mode（own／camera）に合わせてカメラを手動・自動にする
 static void ae_set_mode(int own) {
+    pthread_mutex_lock(&ae_mu); ae_gain_due = -1; ae_gain_go = 0; pthread_mutex_unlock(&ae_mu);  // 遅らせていたゲインは捨てる（手動にするときは下で送り直す）
     if (own && !ae_manual) {
         struct v4l2_control e = { .id = V4L2_CID_EXPOSURE_ABSOLUTE };
         const int cur = xioctl(cfd, VIDIOC_G_CTRL, &e) ? 100 : e.value;
@@ -949,8 +952,8 @@ static void ae_status(const char *msg) {
     FILE *f = fopen(tmp, "w"); if (!f) return;
     time_t t = time(NULL); char at[32]; strftime(at, sizeof at, "%Y-%m-%d %H:%M:%S", localtime(&t));
     pthread_mutex_lock(&ae_mu); struct ae_stats s = ae_last; pthread_mutex_unlock(&ae_mu);
-    fprintf(f, "at=%s\nmode=%s\nexposure_ms=%.1f\ngain=%d\ngain_range=%d-%d\nroi_mean=%.0f\nroi_hi=%.0f\nwant=%.2f\nmsg=%s\n", at,
-            ae_manual ? "own" : "camera", ae_s.exp / 10.0, ae_s.gain, ae_k.gain_min, ae_k.gain_max, s.mean, s.hi, ae_s.last_ratio, msg);
+    fprintf(f, "at=%s\nmode=%s\nexposure_ms=%.1f\ngain=%d\ngain_range=%d-%d\ngain_delay=%d\nroi_mean=%.0f\nroi_hi=%.0f\nwant=%.2f\nmsg=%s\n", at,
+            ae_manual ? "own" : "camera", ae_s.exp / 10.0, ae_s.gain, ae_k.gain_min, ae_k.gain_max, ae_c.gain_delay, s.mean, s.hi, ae_s.last_ratio, msg);
     fclose(f); rename(tmp, sp);
 }
 
@@ -961,7 +964,7 @@ static void *ae_main(void *arg) {
     double next_chk = 0, next_st = 0, next_log = 0;
     while (!quit) {
         pthread_mutex_lock(&ae_mu);
-        if (!ae_new) {
+        if (!ae_new && !ae_gain_go) {
             struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts);
             ts.tv_nsec += 300000000; if (ts.tv_nsec >= 1000000000) { ts.tv_sec++; ts.tv_nsec -= 1000000000; }
             pthread_cond_timedwait(&ae_cv, &ae_mu, &ts);
@@ -1000,9 +1003,18 @@ static void *ae_main(void *arg) {
             first = 0;
             if (ae_c.own != ae_manual) { ae_set_mode(ae_c.own); next_st = 0; }
         }
+        pthread_mutex_lock(&ae_mu);
+        const int go = ae_gain_go, gv = ae_gain_val; ae_gain_go = 0;
+        pthread_mutex_unlock(&ae_mu);
+        if (go && ae_manual && ae_gain_ok) cam_set(V4L2_CID_GAIN, gv, "gain");  // 露出の gain_wait コマあと（auto_exposure.h の先頭）
         if (have && ae_manual) {
-            pthread_mutex_lock(&ae_mu); const int ch = ae_update(&ae_s, &ae_c, &ae_k, &s); pthread_mutex_unlock(&ae_mu);
-            if (ch) ae_send();
+            pthread_mutex_lock(&ae_mu);
+            int ch = 0, wait = 0;
+            if (ae_gain_due < 0 && !go) { ch = ae_update(&ae_s, &ae_c, &ae_k, &s); wait = ch && ae_gain_ok ? ae_s.gain_wait : 0; }
+            if (wait) { ae_gain_val = ae_s.gain; ae_gain_due = ae_frame + wait; }  // ゲインは展開スレッドが合図する
+            pthread_mutex_unlock(&ae_mu);
+            if (ch && wait) cam_set(V4L2_CID_EXPOSURE_ABSOLUTE, ae_s.exp, "exposure_time_absolute");
+            else if (ch) ae_send();
         }
         if (t >= next_st) { ae_status(msg); next_st = t + 5; }
         if (t >= next_log) {  // サービスの記録（journal）へ1分ごと
@@ -1033,11 +1045,16 @@ static int ae_start(pthread_t *th) {
     return 1;
 }
 
-// 展開スレッドから毎枚呼ぶ。period 枚ごとに窓の範囲を測って露出のスレッドへ渡す
+// 展開スレッドから毎枚呼ぶ。period 枚ごとに窓の範囲を測って露出のスレッドへ渡す。
+// 遅らせたゲインを送るコマになったら露出のスレッドへ合図する（送るのは露出のスレッド）。ゲインを送り終えるまでは測らない
 static void ae_after_frame(int f) {
     if (!ae_on) return;
-    pthread_mutex_lock(&ae_mu); const struct ae_cfg c = ae_c; pthread_mutex_unlock(&ae_mu);
-    if (f % c.period) return;
+    pthread_mutex_lock(&ae_mu);
+    const struct ae_cfg c = ae_c; ae_frame = f;
+    if (ae_gain_due >= 0 && f >= ae_gain_due) { ae_gain_due = -1; ae_gain_go = 1; pthread_cond_signal(&ae_cv); }
+    const int pending = ae_gain_due >= 0 || ae_gain_go;
+    pthread_mutex_unlock(&ae_mu);
+    if (pending || f % c.period) return;
     struct ae_stats s; ae_measure(scratch[0], pw[0], CAM_W, CAM_H, &c, &s);
     pthread_mutex_lock(&ae_mu); ae_last = s; ae_new = 1; pthread_cond_signal(&ae_cv); pthread_mutex_unlock(&ae_mu);
 }
