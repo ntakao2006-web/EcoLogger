@@ -1,0 +1,16 @@
+# SP-18 diagnosis (2026-12-07 trial, remove when done): every second for 40 s after the
+# router starts, log ttyHS1's line from the GENI UART driver: bytes sent (tx), received
+# (rx) and the modem lines (CTS = the STM32 says it can receive). During the failing
+# boot handshake this tells whether the router's reply left Linux.
+# Install: copy to /etc/systemd/system/, systemctl enable sp18-ttyhs1-probe.service
+# Undo: systemctl disable sp18-ttyhs1-probe.service; rm the file; systemctl daemon-reload
+[Unit]
+Description=SP-18 probe: log ttyHS1 tx/rx/CTS during the boot handshake
+After=arduino-router.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for i in $(seq 40); do echo "$(cut -d" " -f1 /proc/uptime) $(grep "^1:" /proc/tty/driver/qcom_geni_uart)"; sleep 1; done'
+
+[Install]
+WantedBy=multi-user.target
