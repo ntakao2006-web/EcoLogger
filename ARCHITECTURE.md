@@ -217,6 +217,7 @@
 | `tools/record_sheet`・`ecorun_record_sheet_20261024.xlsx` | `ecorun/record_sheet/` |
 
 ### 日付順の追記（新しいものが上）
+- 2026-12-07（夜）：**ニュルブルクリンクのコースの設定を6つ作った（SP-4-13、ユーザー依頼）。** GPコース・Sprintstrecke・Müllenbachschleife・北コース（Nordschleife）・24時間（25.378 km）・NLS（24.358 km）。写真はラインランド＝プファルツ州の航空写真DOP20（出典を書けば商用可）、距離はOpenStreetMapの中心線で測った。GP・Sprint・24h・NLSは規則書のとおりGPのストレートの同じ計時の線（Start- und Zielhausの前の白線）、北コースはT13の公式の線。Müllenbachschleifeの線は推定。区間の線は公式の場所が無いので置いていない。観光走行のBTGは規則で計時が禁止なので作っていない。本体へは入れていない。詳細は`task_spec_rebuild_breakdown.md` SP-4-13、まとめは`docs/research/map_imagery_and_course_lines_20261207.md` 7章
 - 2026-12-07（夕方）：**SUGOと作手の区間の線を公式の資料で確かめた（SP-4-13）。** SUGOの4輪一般競技規則には区間の計測点が無く、計時会社TSLのコース図（SRO Japan Cup用、2024年）にInt 1 833 m・Vmax 1,821 m・Int 2 2,568 mがあった。11/8のベストの周の跡で測ると、11/7にユーザーが指定した3本は830 m・1,816 m・2,582 mで、1本目・2本目は計測点とほぼ同じ所、3本目はInt 2より約13 m先。作手は公式に区間が無い（計測は1周のタイムだけ）。詳細は`task_spec_rebuild_breakdown.md` SP-4-13
 - 2026-12-07（夕方）：**富士のコースの名前を公式の呼び名「富士スピードウェイ レーシングコース」に直した。区間の線は公開のデータと照らし合わせたが、AiMのデータは区間の点を持たず（使う人が置く）、OpenTrackDataの区間は目安で座標も外れていた。答え合わせの元は規則書の図だけで、矢印の指す所（区間1は第2コーナーとコカ・コーラコーナーの間、区間2はダンロップコーナーの手前）と合う（SP-4-13）。** 詳細は`task_spec_rebuild_breakdown.md` SP-4-13
 - 2026-12-07（夕方）：**富士の区間の線を2本引いた（SP-4-13、ユーザー「引いて」）。** 規則書のコース図の区間の計測点（コントロールラインから1,152 m・2,651 m）の所に、国土地理院の写真で道路を横切る線（幅28 m）を置き、`tools/setups/courses/fuji.json`の`sectors`に入れた。距離はOpenStreetMapの中心線で測ったので、走った記録で合わせ直す。詳細は`task_spec_rebuild_breakdown.md` SP-4-13
