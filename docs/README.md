@@ -92,7 +92,7 @@
 - `docs/research/logger_v2_lte_sim_survey.md`：日本とドイツの両方で使えるLTE-MのSIMの調べ（回路担当の宿題9）
 - `docs/research/OBD2_SURVEY.md`：ELM327での実車のOBD2プロトコル・PIDの調査記録（Phase 2-0の一次資料、「NCEC 追補」に実測）
 - `docs/research/vehicle_can_survey_summary.md`：実車のCAN・OBD2で測った事実だけの1枚（回路担当への共有用）
-- `docs/research/map_imagery_and_course_lines_20261207.md`：地図の写真（国土地理院・Esri）の位置の正しさ（SUGO・作手の走った跡で測った）、使ってよい条件、地面の動き（セミ・ダイナミック補正）、公開のコースの線との照合（SP-4-12・SP-4-13）。国土地理院の写真に決めた（2026-12-07）。7章はニュルブルクリンク（ドイツの航空写真DOP20・6つのレイアウトの線・区間の線の出どころ）、8章は筑波サーキット コース2000、9章はコース1000
+- `docs/research/map_imagery_and_course_lines_20261207.md`：地図の写真（国土地理院・Esri）の位置の正しさ（SUGO・作手の走った跡で測った）、使ってよい条件、地面の動き（セミ・ダイナミック補正）、公開のコースの線との照合（SP-4-12・SP-4-13）。国土地理院の写真に決めた（2026-12-07）。7章はニュルブルクリンク（ドイツの航空写真DOP20・6つのレイアウトの線・区間の線の出どころ）、8章は筑波サーキット コース2000、9章はコース1000、10章はモビリティリゾートもてぎ
 - `docs/research/lap_detection_survey_20261014.md`：ラップ判定の比べ（RaceCapture・RaceChrono・Ver.2の`lap.py`、ER-2-4）。RaceCaptureのファームはGPLv3なので考え方だけ取り込んだ
 - `docs/research/podium_connect_notes.md`：Podium・Podium Connectで分かっていること・未確認のこと（Ver.2で使う検討用）
 - `docs/research/ecorun_final_plan_20261023.md`：エコラン大会の出発前〜当日のロガーの計画（優先順位：記録＞ピット＞ラップ＞音声＞油温）
