@@ -4,7 +4,7 @@
 跡の一部が舗装の外（芝・縁石の外）にはみ出す。そこで、跡を東西・南北へ少しずつずらしながら
 「舗装の色の上に乗っている点の割合」を数え、割合がいちばん高くなるずらし方を、その写真のずれと見る。
 
-  python tools/dev/imagery_check/imagery_check.py <sd_nav.pkl> <出力フォルダー> [開始UTC 終了UTC]
+  python tools/dev/imagery_check/imagery_check.py <sd_nav.pkl> <出力フォルダー> [開始UTC 終了UTC] [--min-kmh 60]
 
 - 走った跡は tools/race_analysis/sd_gnss.py が作る sd_nav.pkl（SDの10Hzの解）。60 km/h以上・3D測位・誤差2 m以下だけを使う
 - 写真は国土地理院（seamlessphoto）とEsri（World Imagery）のズーム18。出力フォルダーの tiles/ に取り置く
@@ -60,12 +60,18 @@ def asphalt_mask(rgb, px, py):
 
 
 def main():
-    nav_path, out = sys.argv[1], sys.argv[2]
-    t0, t1 = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else (None, None)
+    args = sys.argv[1:]
+    min_kmh = 60.0
+    if '--min-kmh' in args:   # 小さいコース（作手など）は速さの下限を下げる
+        i = args.index('--min-kmh')
+        min_kmh = float(args[i + 1])
+        del args[i:i + 2]
+    nav_path, out = args[0], args[1]
+    t0, t1 = (args[2], args[3]) if len(args) > 3 else (None, None)
     os.makedirs(os.path.join(out, 'tiles'), exist_ok=True)
     nav = pd.read_pickle(nav_path)
     kmh = nav.gspeed * (3.6 if nav.gspeed.quantile(0.99) < 80 else 1)   # m/s で入っていれば km/h に
-    ok = (nav.fix == 3) & (kmh >= 60) & (nav.hacc <= 2.0)
+    ok = (nav.fix == 3) & (kmh >= min_kmh) & (nav.hacc <= 2.0)
     if t0:
         ok &= (nav.utc >= t0) & (nav.utc <= t1)
     p = nav[ok]
