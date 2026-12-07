@@ -84,7 +84,8 @@ class ApplyTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual((self.device.posts, self.device.backups, self.device.files), ([], [], {}))
         self.assertIn('line.lat', text)
-        self.assertIn('本体に無い・違うコースの設定: sugo', text)
+        listed = next(l for l in text.splitlines() if '本体に無い・違うコースの設定: ' in l)
+        self.assertIn('sugo', listed.split(': ', 1)[1].split('・'))   # コースが増えても一覧の中にあればよい
         self.assertIn('本体は変えていません', text)
 
     def test_course_apply_puts_files_backs_up_and_keeps_recording_and_laps(self):
