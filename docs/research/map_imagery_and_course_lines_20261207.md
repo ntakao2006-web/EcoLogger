@@ -87,6 +87,9 @@
 - 区間の線の照らし合わせ（12/7、ユーザー「SUGOと作手のセクターも規則書で確かめて」）：
   - SUGO：4輪一般競技規則（2025年版・2026年版）とスポーツ走行の案内には区間の計測点が無い。計時会社TSLのコース図（SRO Japan Cup用、2024-05-16版、全長3,586 m）に、コントロールラインからInt 1 833 m・Vmax 1,821 m・Int 2 2,568 mがある。11/8のベストの周の跡で`sugo.json`のゼブラの線から測って3,586 mに伸ばすと、11/7にユーザーが指定した3本は830 m・1,816 m・2,582 mで、1本目・2本目は計測点とほぼ同じ所（地面で約4 m・約6 m）、3本目はInt 2より約13 m先。Int 1とVmaxが合うので、ゼブラの線がTSLのFLと同じ所だとも言える
   - 作手：公式サイトに区間の計測点の記載は無い（計測は1周のタイムを第1コーナー正面の電光掲示板に出すだけ）。`tsukude.json`も区間を置いていない
+- 区間の線をもう一度探した（12/7深夜、ユーザー「SUGOと作手のセクターも探してみて」）：
+  - **SUGOは公式のコース図に計測地点があった**。SUGOの公式サイトの国際レーシングコースのコース図（2026年版）に、計測地点S1 833 m・S2 1,821 m（Max Speed計測）・S3 2,568 m・S4（コントロールライン、3,586 m）。TSLの図と同じ点で、区間は4つ。1本目・2本目はそのまま（計測点の上）、3本目を公式のS3へ13.8 m手前に動かした（左右・向き・幅は前のまま）。11/8のベストの周の跡で測り直すと830 m・1,816 m・2,568 m。11/7・11/8の本体は前の3本目で数えたので、その日の区間3・4は公式の分け方より約0.1〜0.2秒ずれる。同じ線を写している`tools/sugo_setup/sugo_setup.py`の`SUGO_LINE`もそろえた（本体のテストの写し`EcoCapture-Web/test_remote_command.py`の`COURSE_FALLBACK`と、`docs/design`の画面の見本は前のまま）
+  - 作手：やはり公式の区間は無い。公式サイトの計測の記載は電光掲示板と「計測器付フリー走行」だけ。走った人のブログ（2016年）に「上の歩道橋から計測スタート」とあり、ストレートをまたぐ構造物の真下に置いた`tsukude.json`の線と合う
 - 区間の線をもう一度、最新の規則書で確かめた（12/7深夜、ユーザー「ほかのサーキットのセクターも規則書で確かめて」）：
   - **富士は区間の計測点が移っていた**。最新の一般競技規則（2026年3月1日制定、54ページ「Fuji Speedway Racing Track Data」）は、区間1の終わりのループコイルがコントロールラインから1,305 m（コカ・コーラコーナーの入口）、区間2の終わりが2,828 m（ダンロップコーナーの入口）。2022年版も同じで、最初に使った2018年版の1,152 m・2,651 m（どちらもストレートの途中）から先へ移っている。`fuji.json`の区間の線を置き直した（向き218.2°・234.2°、幅28 m）。ほかの数字（スタートライン307 m、ピットの出入りのループ451.2 m・487.2 m、速度の計測541〜571 m、制限60 km/h）は2018年版と同じ。規則書 https://www.fsw.tv/freeinfo/pdf-cms/6d29dfc71374015d52fdf769da9a76dfaa830c26.pdf
   - ニュルの24時間：本戦（2026年）と24h Qualifiers（2026年）の規則書は、区間タイムを予選とスタート位置の決め方に使い、Top Qualifyingの決まりで「区間8」に触れるが、区間の場所は書いていない。区間8は`nring-24h`の区間8（Döttinger Höheの入口の橋からAntoniusbuche）で、決まりの趣旨と合う
@@ -110,6 +113,7 @@
 - 富士スピードウェイ ライセンス講習の資料 https://fsw.tv/driving/file/20250801_license_text.pdf
 - 富士スピードウェイ一般競技規則書 2018年版 https://www.fsw.tv/freeinfo/pdf-cms/fujichan_kisoku2018.pdf （47ページ）・2022年版 https://fsw.tv/freeinfo/pdf-cms/8020170109388442fb58a1c2932c2de86c7fe56a.pdf
 - スポーツランドSUGO 4輪一般競技規則 2026年版（公式サイトの関係書類） https://www.sportsland-sugo.co.jp/news/other/post_13119.html
+- スポーツランドSUGO 国際レーシングコースのコース図 2026年版（計測地点S1〜S4） https://www.sportsland-sugo.co.jp/assets/docs/course/c-racing/2026_racing-course_layout.pdf
 - SUGOのTSLのコース図（SRO Japan Cup） https://www.gt-world-challenge-asia.com/documents/notice/694/%E8%8F%85%E7%94%9FTSL%E3%82%B5%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88%E3%83%9E%E3%83%83%E3%83%95%E3%82%9ASportsland+Sugo+TSL+Track+Map+V2.pdf
 - オートランド作手 コース案内 http://www.autoland-tsukude.net/01course.html
 - 照らし合わせたコースの一覧：https://github.com/meowmachine/racing-track-maps-vector ・ https://github.com/zaggyai/track_data ・ https://github.com/chendo/opentrackdata ・ https://github.com/autosportlabs/RaceCapture-Pro-firmware-mk1
