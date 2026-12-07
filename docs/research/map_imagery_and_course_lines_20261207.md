@@ -157,10 +157,12 @@
 | `nring-24h` | 9 | 公式の計時 wige のライブ配信が流す区間の長さ `S1L`〜`S9L`（2026-05-14、24時間レースの週）。合計が全長25,378 mと一致 | 区間の長さをコントロールラインから足し、中心線と全長の比（0.99844）で縮めて中心線の上に置いた |
 | `nring-nls` | 5 | 同じ配信の NLS 第1戦の決勝（2026-04-11）。合計24,358 mと一致 | 同じ（比0.99918） |
 | `nring-nordschleife` | 7 | 北コースだけの公式の区間は無い。24h の北コースの部分の分け目6つをそのまま使った | 24h の区間4〜8と比べられる |
-| `nring-sprint`・`nring-muellenbach` | なし | 見つからなかった | — |
+| `nring-sprint` | 3 | ADACの公式の計時のタイムシート（ADAC GT Masters）の「Sector List」の頁に刷ってある区間の図（INT 1・INT 2・FINISH）。2016〜2023年で同じ画像（12/7深夜に追加） | 図を中心線に重ねて（回転と倍率だけ、残り中央0.4ピクセル＝約0.6 m）読んだ。INT 1 1,738 m・INT 2 2,906 m。FINISHはこちらの線から6 m |
+| `nring-muellenbach` | なし | 見つからなかった | — |
 
 - wige の配信そのものは公開の資料ではなく、有志が記録して GitHub に置いたもの（下の出典）から読んだ。長さの合計が規則書の全長と一致するので、計時の設定の値とみた。
 - 確かめ：24h と NLS で同じ道の上にある分け目は、2つが15 m・2.5 mで合う。残りの2つ（Flugplatz・Lauda-Linksの入口）は約85 m・約79 mずれ、コースの長さの差を引いても合わない（別のループか設定の違いか分からない）。2022年の24h Qualifiersのタイムシートの区間の終わりの速度（約218・260・248・265 km/h）は、置いた場所の速さの見当と合う。
+- Sprint の INT 2 はバックストレートの終わり（NGKシケインの手前）で、GP の F1 の区間2（バックストレートの入口側、2,247 m）とは別の所。タイムシートの区間の終わりの速度（GT3で約135・239・192 km/h）と区間タイム（約44・22・21秒）は場所と長さに合う。FINISH がこちらの線（212 m の白線）から6 mにあるので、計時の線の選び方の裏付けにもなった。
 - 計時のループは写真に写らないので、中心線の取り方の分、数十mずれ得る。走った記録か公式の区間タイムと比べて確かめる。
 - 各レイアウトの中心線を本体の `lap.py` に流し、区間の長さが公式の長さ×比とそろうこと（24h：1,793・1,965・3,071・695・5,298・2,039・7,286・1,426・1,766 m）を見た。
 
@@ -178,3 +180,4 @@
 - FIA 2020 Eifel Grand Prix Circuit Map（GPの区間） https://www.fia.com/sites/default/files/2020_eifel_grand_prix_-_circuit_map.pdf
 - wige のライブ配信の記録（24h 2026、区間の長さ） https://github.com/0xVenky/24HWEC （PROTOCOL.md）
 - wige のライブ配信の記録（NLS 2026 第1戦） https://github.com/AwsmOli/Live-Timing-Dashboard （Events.txt）
+- ADAC GT Masters のタイムシート（Sprint の区間の図。例：2019年 Race 1） https://media.adac-motorsport.de/dl.php?mID=18484 ・ 2023年 Race 2 https://truck-grand-prix.de/wp-content/uploads/2023/07/Su_ADAC-GT-Masters_Race-2__1.0.pdf
