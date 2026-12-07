@@ -9,7 +9,7 @@
 #   版を上げたらpushの前にこれを流す（流すまでQRの先が無い）。
 # - タグは operate-v<versionName>、置くファイルは EcoLogger-Operate-<versionName>.apk。
 # - 署名はこのPCの %USERPROFILE%\.android\debug.keystore（DASHと同じ）。配った版を上書きできるよう、鍵が前と同じかを指紋で確かめる
-#   （鍵の写しはNASの general\RaceCapture\android_signing\。別のPCで作るときはそれを同じ場所へ置く）。
+#   （鍵の写しはNASの general\EcoLogger\signing\。別のPCで作るときはそれを同じ場所へ置く）。
 # - APKに合言葉・5Bのアドレスは入らない（QRで読む）。公開してよい。
 set -euo pipefail
 

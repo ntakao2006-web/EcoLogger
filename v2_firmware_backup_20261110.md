@@ -14,7 +14,7 @@
 | 場所 | パス |
 |---|---|
 | PC | `Documents\UNOQ_fw_backup\2026-11-10\` |
-| NAS | `Z:\general\RaceCapture\unoq_fw_backup\2026-11-10\`（PCと同じ中身。SHA-256で照合済み） |
+| NAS | `Z:\general\EcoLogger\firmware\2026-11-10\`（PCと同じ中身。SHA-256で照合済み） |
 
 どちらにも`SHA256SUMS.txt`（全ファイルのハッシュ）と`README.txt`（この資料への案内）がある。
 **リポジトリには入れていない**（公開リポジトリで、Linux側の控えに合言葉・SIMの設定・sshの鍵が入っているため）。
