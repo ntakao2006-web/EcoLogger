@@ -69,8 +69,10 @@ const fixedView = center.length === 2 && center.every(Number.isFinite) ? center 
 
 const map = L.map('map', { zoomControl: true, zoomSnap: 0.25, scrollWheelZoom: 'center',
                            attributionControl: true }).setView(fixedView || [35.68, 139.76], zoom);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-  { maxNativeZoom: 19, maxZoom: 22, attribution: 'Imagery &copy; Esri' }).addTo(map);
+// 2026-12-07 (SP-4-12): the photo is GSI's seamless photo, not Esri World Imagery. GSI's lines up as well or better
+// (SUGO, Tsukude) and may be used with its credit; Esri's tiles may not be taken this way. GSI has photos up to zoom 18.
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
+  { maxNativeZoom: 18, maxZoom: 22, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（全国最新写真）' }).addTo(map);
 // Grafana may create the iframe while its panel is still 0 px high; redraw on resize.
 new ResizeObserver(() => map.invalidateSize({ animate: false })).observe(document.getElementById('map'));
 const trail = L.polyline([], { color: '#ffd400', weight: 3, opacity: .9 }).addTo(map);
