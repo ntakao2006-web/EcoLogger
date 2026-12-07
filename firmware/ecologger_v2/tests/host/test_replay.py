@@ -16,6 +16,9 @@ drive_logs はリポジトリに入れないので、このリポジトリかそ
    SDから欠けた記録の数が一致し、残った記録は入力の並びのまま、取得（CAN・Linuxへの行）は止まらないかを見る。
 2b. IMUが起動直後に答えない（SP-22、2026-12-07）：模型のBNO055が起動から1.5秒、何を聞かれても断る（STM32のリセットが読み取りの途中に
    重なったときの形）。setup() で見つけられなくても、loop() が1秒ごとに探し直して見つけ、NDOFにしてGの行をLinuxへ出すかを見る。
+2c. 受信機が起動直後の設定を聞き落とす（SP-23、2026-12-08）：模型の受信機は設定されるまでNAV-PVTを出さず、起動から2秒の設定は
+   受け取って捨てる（12/7夜、その電源ONの間ずっと測位が来なかった形）。NAV-PVTが5秒来ないと loop() が設定を送り直し、測位がSDと
+   Linuxへ届くかを見る。
 3. TCP の RPC：試験台が logger.status・logger.take などを 127.0.0.1 の TCP で出し、EcoCapture-Web の telemetry_bridge.TelemetryBridge
    （本体ではUNIXソケット）で実時間に受け取る。最後に記録を止めて FILES0 と logger.sdread でSDのブロックを1つ読む。
 """
@@ -560,6 +563,26 @@ def check_imu_deaf(out, summary, view, deaf_ms):
           f'最初のIMUの読み取りは{first / 1000:.2f}秒、Gの入った行 {len(with_g)}')
 
 
+def check_gnss_deaf(out, summary, view, deaf_ms):
+    """SP-23: the receiver loses the settings written in the first deaf_ms (still starting up) and, like the real one, sends no
+    NAV-PVT until asked. With no NAV-PVT for 5 s, loop() must send the settings again, and positions must reach the card and Linux."""
+    assert summary['problem_count'] == 0 and summary['fatal'] is None, (summary['problems'], summary['fatal'])
+    g = summary['gnss']
+    assert g['deaf_lost'] >= 3, f'setup() の設定が聞き落とされていない（この段の意味が無い）: {g}'
+    assert g['pvt_skipped'] > 0, '設定される前のNAV-PVTが捨てられていない'
+    assert deaf_ms <= g['pvt_on_ms'] <= 7000, f'送り直しでNAV-PVTが出始めたのが遅い・早すぎる: {g["pvt_on_ms"]} ms'
+    statuses = [b for kind, _, b in view if kind == 'S']
+    assert statuses[-1]['gnss_config'] == 2, f'設定を送ったのは setup() と送り直しの2回のはず: {statuses[-1]["gnss_config"]}'
+    sd = sd_records(read_card(out))
+    nav = [ms for k, ms, _ in sd if k == 2]
+    assert nav and nav[0] >= g['pvt_on_ms'], (nav[:1], g['pvt_on_ms'])
+    samples = check_linux(view, sd, '受信機が起動直後の設定を聞き落としても')
+    with_fix = [x for x in samples if x['values'].get('GPSSpeed') is not None]
+    assert with_fix, '送り直したあとの測位がLinuxへ届いていない'
+    print(f'  起動から{deaf_ms / 1000:.1f}秒の設定を受信機が捨てた（{g["deaf_lost"]}本）→ {g["pvt_on_ms"] / 1000:.2f}秒に送り直しでNAV-PVTが出始め、'
+          f'SDに{len(nav)}件・測位の入った行 {len(with_fix)}（設定前に出さなかったNAV-PVT {g["pvt_skipped"]}）')
+
+
 async def rpc_client(port, end_ms):
     """EcoCapture-Web's TelemetryBridge, connected over TCP instead of the Router's UNIX socket."""
     import msgpack  # noqa: F401  (TelemetryBridge needs it)
@@ -656,6 +679,7 @@ def main():
         view = linux_view((work / 'normal' / 'linux.txt').read_text().splitlines())
         print(f'  （PCで {time.monotonic() - started:.0f}秒）')
         check_normal(work / 'normal', exp, summary, view)
+        assert summary['gnss']['pvt_skipped'] == 0, '設定が間に合わずNAV-PVTを捨てた（setup() の設定が効いていない）'
 
         if not a.no_stall:
             print('2. SDの書き込みが止まる')
@@ -675,6 +699,13 @@ def main():
         summary = json.loads((work / 'deaf' / 'summary.json').read_text())
         view = linux_view((work / 'deaf' / 'linux.txt').read_text().splitlines())
         check_imu_deaf(work / 'deaf', summary, view, deaf_ms)
+
+        print('2c. 受信機が起動直後の設定を聞き落とす（SP-23）')
+        gnss_deaf_ms = 2000
+        run_replay(exe, work / 'deaf.bin', work / 'gnss_deaf', f'--gnss-deaf-ms {gnss_deaf_ms}')
+        summary = json.loads((work / 'gnss_deaf' / 'summary.json').read_text())
+        view = linux_view((work / 'gnss_deaf' / 'linux.txt').read_text().splitlines())
+        check_gnss_deaf(work / 'gnss_deaf', summary, view, gnss_deaf_ms)
 
         if not a.no_rpc:
             try:
