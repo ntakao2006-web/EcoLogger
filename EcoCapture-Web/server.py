@@ -37,6 +37,12 @@ LOGS = ROOT / "logs"
 LOGS.mkdir(exist_ok=True)
 CONFIG_PATH = ROOT / "config.json"
 RESERVE_BYTES = 256 * 1024 * 1024
+# SP-24: the clock has no battery, so a boot starts at the time it was last switched off and is put right some 13 s into
+# the log (the GNSS pulse, gnss_clock.py, or NTP; 12/7: 2-4 min off in the day, 9.3 h at night). A change of the wall clock
+# against the monotonic one of this much is a step: the log's start is put right in its .meta.json (clock_steps), and in
+# its name while it is this young (nobody has collected it yet)
+CLOCK_STEP_S = 1.0
+RENAME_WITHIN_S = 120.0
 # Dashcam-style retention: below this free space, delete onboard videos and drive
 # logs together in the recorder's order (video_store.py: collected ones first, then
 # the oldest; ~4.6 GB/h of video, ~0.3 GB/h of logs), so the most recent hours stay.
@@ -101,6 +107,8 @@ class Recorder:
         self.last_check = 0
         self.last_state = 0
         self.last_mount = None
+        self.clock_base = 0.0
+        self.clock_steps = []
 
     def write_state(self):
         """LOGS/.recording: the log being written, for the recorder and the collector (video_store.py)."""
@@ -121,6 +129,8 @@ class Recorder:
             raise HTTPException(507, "内蔵ストレージの空き容量が不足しています")
         self.started = datetime.now(timezone.utc).isoformat()
         self.started_mono = time.monotonic()
+        self.clock_base = time.time() - self.started_mono
+        self.clock_steps = []
         self.name = "LOG_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ_") + uuid.uuid4().hex[:8] + ".csv"
         self.rows = 0
         self.error = None
@@ -157,6 +167,7 @@ class Recorder:
         try:
             if now - self.last_check >= 1:
                 self.last_check = now
+                self.check_clock(sample)
                 if now - self.last_state >= 5:
                     self.write_state()
                 if self.make_room() < RESERVE_BYTES:
@@ -177,6 +188,57 @@ class Recorder:
         except OSError as exc:
             self.error = str(exc)
             self.stop()
+
+    def check_clock(self, sample):
+        """SP-24: when the wall clock has stepped since the last look (CLOCK_STEP_S), the start is worked out again from the
+        monotonic clock and goes into the .meta.json with the step (clock_steps: when, how much, rows written by then, mcu_ms);
+        a log under RENAME_WITHIN_S old is renamed to it too (same id; csv, CAN and meta). Rows already written keep the time
+        they had: the PC joins them on mcu_ms (tools/analysis_export/export_session.py bridge_clock_steps)"""
+        base = time.time() - time.monotonic()
+        step = base - self.clock_base
+        if abs(step) < CLOCK_STEP_S:
+            return
+        self.clock_base = base
+        started = datetime.fromtimestamp(base + self.started_mono, timezone.utc)
+        self.started = started.isoformat()
+        self.clock_steps.append({"utc": datetime.fromtimestamp(time.time(), timezone.utc).isoformat(), "step_s": round(step, 3),
+                                 "rows": self.rows, "mcu_ms": sample.get("mcu_ms")})
+        old = self.name
+        if time.monotonic() - self.started_mono <= RENAME_WITHIN_S:
+            new = "LOG_" + started.strftime("%Y%m%dT%H%M%SZ_") + old[-12:]   # the id: 8 hex digits and .csv
+            # closed while renamed (Windows cannot rename an open file; on Linux it costs nothing) and opened again to append
+            self.file.flush();self.file.close()
+            if self.can_file:self.can_file.flush();self.can_file.close()
+            done = []
+            try:
+                for suffix in ("", ".can.jsonl", ".meta.json"):
+                    if (LOGS / (old + suffix)).exists():
+                        os.replace(LOGS / (old + suffix), LOGS / (new + suffix))
+                        done.append(suffix)
+                self.name = new
+            except OSError:
+                for suffix in done:   # all or nothing: the parts of one log must keep one name
+                    with suppress(OSError):
+                        os.replace(LOGS / (new + suffix), LOGS / (old + suffix))
+            try:
+                self.file = (LOGS / self.name).open("a", encoding="utf-8", newline="")
+                self.writer = csv.writer(self.file)
+                if self.can_file:self.can_file = (LOGS / (self.name + ".can.jsonl")).open("a", encoding="utf-8")
+            except OSError:
+                self.file = self.can_file = None   # append() stops the recording with the error
+                raise
+        try:
+            path = LOGS / (self.name + ".meta.json")
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            meta.update(started_utc=self.started, clock_steps=self.clock_steps)
+            if self.name != old:
+                meta.setdefault("renamed_from", old)
+            atomic_json(path, meta)
+        except (OSError, ValueError):
+            pass
+        if self.name != old:
+            print(f"clock stepped {step:+.1f} s: log renamed {old} -> {self.name}", flush=True)
+        self.write_state()
 
     def stop(self):
         if not self.file:
