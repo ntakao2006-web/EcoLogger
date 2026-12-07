@@ -3,6 +3,7 @@ import csv
 import asyncio
 import importlib
 import json
+from datetime import datetime
 import os
 import tempfile
 import time
@@ -92,6 +93,45 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(mark[:2],[str(csv_path.stat().st_size),sha])
         store=self.s.video_store.scan(self.s.VIDEOS,now_wall=time.time()+600)
         self.assertEqual([(g.name,g.collected) for g in store.logs],[(name,True)])
+
+    def test_clock_step_soon_after_start_renames_the_log_and_notes_the_step(self):
+        # SP-24, 12/7: the clock started at the time of the last switch-off and was put right 12.6 s into the log (+9.3 h)
+        rec=self.s.runtime.recorder
+        rec.start(Configuration());old=rec.name;rec.append(self.sample())
+        real=time.time
+        with patch.object(self.s.time,'time',lambda:real()+33500):
+            rec.last_check=0;rec.append(self.sample())
+            rec.last_check=0;rec.append(self.sample())      # no second step: the base moved with it
+        new=rec.name
+        self.assertNotEqual(new,old);self.assertEqual(new[-12:],old[-12:])   # same id
+        self.assertFalse((self.s.LOGS/old).exists());self.assertFalse((self.s.LOGS/(old+'.meta.json')).exists())
+        self.assertTrue((self.s.LOGS/(new+'.can.jsonl')).exists())
+        self.assertEqual(self.s.video_store.parse_kv((self.s.LOGS/'.recording').read_text())['file'],new)
+        started=datetime.fromisoformat(rec.started)
+        self.assertAlmostEqual(started.timestamp(),real()+33500,delta=5)
+        self.assertEqual(new[4:19],started.strftime('%Y%m%dT%H%M%S'))
+        rec.stop()
+        meta=json.loads((self.s.LOGS/(new+'.meta.json')).read_text())
+        self.assertEqual((meta['started_utc'],meta['renamed_from'],meta['state'],meta['rows']),(rec.started,old,'closed',3))
+        step,=meta['clock_steps']
+        self.assertAlmostEqual(step['step_s'],33500,delta=1);self.assertEqual((step['rows'],step['mcu_ms']),(1,20))
+        self.assertEqual(len((self.s.LOGS/new).read_text().splitlines()),4)   # the header and every row, in the renamed file
+
+    def test_clock_step_later_keeps_the_name_and_small_changes_are_not_steps(self):
+        rec=self.s.runtime.recorder
+        rec.start(Configuration());old=rec.name
+        real=time.time
+        with patch.object(self.s.time,'time',lambda:real()+0.5):   # the PLL and small steps: not a step
+            rec.append(self.sample())
+        self.assertEqual(rec.clock_steps,[])
+        rec.started_mono-=200   # the log is older than RENAME_WITHIN_S: someone may have collected it
+        with patch.object(self.s.time,'time',lambda:real()-180):
+            rec.last_check=0;rec.append(self.sample())
+        self.assertEqual(rec.name,old)
+        meta=json.loads((self.s.LOGS/(old+'.meta.json')).read_text())
+        self.assertNotIn('renamed_from',meta)
+        self.assertAlmostEqual(meta['clock_steps'][0]['step_s'],-180,delta=1)
+        self.assertAlmostEqual(datetime.fromisoformat(meta['started_utc']).timestamp(),real()-180-200,delta=5)
 
     def test_removed_sd_closes_backup_without_claiming_sd_saved(self):
         from unittest.mock import AsyncMock
