@@ -121,16 +121,17 @@ def written_rev(out):
     return int(m.group(1)) if m else 1
 
 
-def is_fresh(out, csv, cid=None, folder=None):
+def is_fresh(out, csv, cid=None, folder=None, check_rev=True):
     """書き出しが走行記録より新しく、書き出しの道具の版が今と同じで、コースの線も今の設定と同じなら True（書き出し直さない）。
-    道具の版は、車の軸の姿勢と「生データ」の印を足したとき（SP-20、2026-12-06）に入れた：前の版の書き出しは書き出し直す"""
+    道具の版は、車の軸の姿勢と「生データ」の印を足したとき（SP-20、2026-12-06）に入れた：前の版の書き出しは書き出し直す。
+    check_rev=False は版を見ない（回収のあとの自動の書き出し用。版が古いだけの走行は、解析アプリで開くときに書き出し直す）"""
     meta = Path(out) / 'session.json'
     try:
         if meta.stat().st_mtime < Path(csv).stat().st_mtime:
             return False
     except OSError:
         return False
-    if written_rev(out) < export_rev():
+    if check_rev and written_rev(out) < export_rev():
         return False
     return not line_changed(out, cid, folder)
 
@@ -260,7 +261,9 @@ AUTO_MIN_MINUTES = 3   # これより短い走行（車庫で電源を入れた�
 
 
 def auto_targets(drive_logs, runs, now=None, days=AUTO_DAYS):
-    """回収のあと自動で書き出す走行（動画なし）：最近で、まだ書き出していないか、書き出しが古い（走行記録・コースの線）もの"""
+    """回収のあと自動で書き出す走行（動画なし）：最近で、まだ書き出していないか、書き出しが古い（走行記録・コースの線）もの。
+    書き出しの道具の版が古いだけの走行は選ばない（版を上げた次の回収で、最近7日の全部を書き出し直して回収が長くなった。2026-12-07）。
+    その走行は解析アプリの一覧で「書き出していない」になり、開くときに書き出し直す"""
     import time
     now = time.time() if now is None else now
     out = []
@@ -268,7 +271,7 @@ def auto_targets(drive_logs, runs, now=None, days=AUTO_DAYS):
         if run.get('end', 0) < now - days * 86400 or (run.get('minutes') or 0) < AUTO_MIN_MINUTES:
             continue
         csv = log_path(drive_logs, run)
-        if csv.is_file() and not is_fresh(session_dir(drive_logs, run, False), csv, run.get('course')):
+        if csv.is_file() and not is_fresh(session_dir(drive_logs, run, False), csv, run.get('course'), check_rev=False):
             out.append(run)
     return out
 

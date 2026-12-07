@@ -187,6 +187,16 @@ class OpenRunTest(unittest.TestCase):
         self.assertFalse(ao.is_fresh(out, self.csv, 'tsukude', self.courses))     # 書き出しに線が無く、今は設定がある
         (out / 'session.json').write_text(json.dumps({'gnss': {}, 'created_by': 'EcoLogger export_session 1'}), encoding='utf-8')
         self.assertFalse(ao.is_fresh(out, self.csv, None, self.courses))          # 前の版の道具の書き出しは書き出し直す（SP-20）
+        self.assertTrue(ao.is_fresh(out, self.csv, None, self.courses, check_rev=False))
+        run = {**run, 'course': None}
+        self.assertEqual(ao.auto_targets(self.logs, [run]), [])                   # 回収のあとの自動の書き出しは、版が古いだけなら選ばない
+        where = Path(self.tmp.name) / 'home' / 'logger_runs.json'
+        ao.write_runs(self.logs, [run], {}, where)
+        self.assertIsNone(json.loads(where.read_text(encoding='utf-8'))['runs'][0]['ecorun'])   # 解析アプリで開くときに書き出し直す
+        calls.clear()
+        with mock.patch.object(ao, 'run_export', real_like(calls)):
+            self.assertTrue(ao.export(self.logs, run, False)[1])
+        self.assertEqual(len(calls), 1)
         self.assertGreaterEqual(ao.export_rev(), 2)
 
     def test_retry_without_sd(self):
