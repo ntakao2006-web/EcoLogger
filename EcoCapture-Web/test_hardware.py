@@ -1,9 +1,21 @@
 import unittest,struct,tempfile,json
 from pathlib import Path
-from hardware import HardwareDecoder,obd_label
+from hardware import HardwareDecoder,obd_label,unpack_take
 from models import Configuration,Signal,validate_sample
 from sd_storage import SDStorage
 class HardwareTests(unittest.TestCase):
+ def test_unpack_take_matches_the_json_form(self):
+  # logger_impl.h take() since SP-21: [1][rows length u16][rows][CAN frames], little-endian.
+  imu=bytes(range(46));nav=bytes(92)
+  rows=struct.pack('<IIB',7,1000,46)+imu+struct.pack('<IIB',8,1003,0)+struct.pack('<IIB',8,1005,92)+nav
+  can=struct.pack('<IIBB',1004,0x201,1,8)+bytes(range(8))+struct.pack('<IIBB',1006,0x18FEF100,2|4,3)+b''+struct.pack('<IIBB',1007,0x7df,1|8,0)
+  raw=bytes([1,len(rows)&255,len(rows)>>8])+rows+can
+  self.assertEqual(unpack_take(raw),{'rows':[[7,1000,imu.hex()],[8,1003,''],[8,1005,nav.hex()]],
+   'can':[[1004,1,0x201,0,0,'0001020304050607'],[1006,2,0x18FEF100,1,0,'010203'],[1007,1,0x7df,0,1,'']]})
+  self.assertEqual(unpack_take(bytes([1,0,0])),{'rows':[],'can':[]})
+ def test_unpack_take_refuses_broken_answers(self):
+  for raw in (b'',bytes([2,0,0]),bytes([1,9,0])+bytes(8),bytes([1,0,0])+struct.pack('<IIBB',1,2,1,9)+bytes(9),bytes([1,0,0])+struct.pack('<IIBB',1,2,1,8)+bytes(7)):
+   with self.assertRaises(ValueError):unpack_take(raw)
  def test_obd_label(self):
   # SP-11: older firmware has no "obd" in its status; state 0 waits, 1 asks the ECU, 2 went back to listen-only.
   self.assertEqual(obd_label(None),'（受信専用）')

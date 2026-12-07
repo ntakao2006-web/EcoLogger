@@ -375,7 +375,7 @@ class Runtime:
 
     async def collect(self):
         from telemetry_bridge import TelemetryBridge
-        from hardware import HardwareDecoder
+        from hardware import HardwareDecoder,unpack_take
         self.bridge=bridge=TelemetryBridge();decoder=HardwareDecoder(self.mount)
         self.clock_task=asyncio.create_task(gnss_clock.run(self.clock,bridge,decoder,self.adjust_clock,self.clock_ntp))
         nav_itow=None
@@ -417,7 +417,8 @@ class Runtime:
                     pending=next_take()
                     # Let it put its request on the wire before the decode below holds the event loop.
                     await asyncio.sleep(0)
-                batch=json.loads(raw)
+                # Bytes from firmware since SP-21 (2026-12-07), JSON text before.
+                batch=unpack_take(raw) if isinstance(raw,(bytes,bytearray)) else json.loads(raw)
                 t2=time.monotonic()
                 samples,self.sensors=decoder.decode(self.hardware,batch,self.config)
                 if decoder.pvt and decoder.pvt['itow']!=nav_itow:  # without the time pulse: NAV-PVT arrival (gnss_clock.py)

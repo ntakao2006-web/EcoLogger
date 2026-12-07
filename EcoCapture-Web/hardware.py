@@ -12,6 +12,27 @@ OILTEMP_STATES = {0:'正常', 1:'オープン', 2:'短絡', 3:'データ異常',
 DEFIVOLT_STATES = {0:'未校正', 1:'下限付近', 2:'上限付近', 3:'データ異常', 4:'通信途絶'}
 STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES}
 
+def unpack_take(raw):
+    """logger.take from firmware since SP-21 (2026-12-07): bytes, not JSON with hex (logger_impl.h take()).
+    [1][rows length u16][rows][CAN]; row [seq u32][ms u32][n u8][n bytes], CAN [ms u32][id u32][flags u8][n u8][n bytes]
+    (flags: channel | extended<<2 | rtr<<3), little-endian. Returns the JSON form the older firmware sent."""
+    raw=bytes(raw)
+    if len(raw)<3 or raw[0]!=1:raise ValueError('Unknown logger.take format')
+    end=3+(raw[1]|raw[2]<<8)
+    if end>len(raw):raise ValueError('Truncated logger.take rows')
+    rows=[];can=[];at=3
+    while at<end:
+        if at+9>end:raise ValueError('Truncated logger.take row')
+        seq,stamp,n=struct.unpack_from('<IIB',raw,at);at+=9
+        if at+n>end:raise ValueError('Truncated logger.take row')
+        rows.append([seq,stamp,raw[at:at+n].hex()]);at+=n
+    while at<len(raw):
+        if at+10>len(raw):raise ValueError('Truncated logger.take CAN frame')
+        stamp,can_id,flags,n=struct.unpack_from('<IIBB',raw,at);at+=10
+        if n>8 or at+n>len(raw):raise ValueError('Truncated logger.take CAN frame')
+        can.append([stamp,flags&3,can_id,(flags>>2)&1,(flags>>3)&1,raw[at:at+n].hex()]);at+=n
+    return {'rows':rows,'can':can}
+
 def oiltemp_packet(raw):
     """Legacy PIC 0x600: int16 centi-C, uint16 ADC, uint32 ohms, all LE.
 
