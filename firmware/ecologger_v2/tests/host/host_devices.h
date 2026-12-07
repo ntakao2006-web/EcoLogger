@@ -52,10 +52,12 @@ inline Bno055 bno;
 // 0xfd/0xfe: bytes waiting (big endian); 0xff: the stream (0xff when empty). Writes are UBX CFG frames.
 // Like the receiver, NAV-SAT and NAV-SLAS come out only once the firmware asks for them on I2C
 // (CFG-VALSET CFG-MSGOUT-UBX_NAV_SAT_I2C 0x20910015, ..._NAV_SLAS_I2C 0x20910336): older firmware does not.
+// NAV-PVT too comes out only once asked for (..._NAV_PVT_I2C 0x20910006): the receiver starts without it (SP-23).
+// --gnss-deaf-ms: config frames written before then are taken but lost (a receiver still starting up, 12/7).
 struct Gnss {
   std::deque<uint8_t> out;
-  uint64_t bytesIn = 0, bytesRead = 0, configOk = 0, configBad = 0, auxSkipped = 0;
-  bool satOn = false, slasOn = false;
+  uint64_t bytesIn = 0, bytesRead = 0, configOk = 0, configBad = 0, auxSkipped = 0, pvtSkipped = 0, deafUntilUs = 0, deafLost = 0, pvtOnUs = 0;
+  bool satOn = false, slasOn = false, pvtOn = false;
   void valset(const uint8_t *p, uint32_t n) {
     for (uint32_t i = 4; i + 4 <= n;) {
       uint32_t key = p[i] | p[i + 1] << 8 | p[i + 2] << 16 | (uint32_t)p[i + 3] << 24; i += 4;
@@ -66,6 +68,7 @@ struct Gnss {
       i += size;
       if (key == 0x20910015) satOn = v != 0;
       if (key == 0x20910336) slasOn = v != 0;
+      if (key == 0x20910006) { if (v && !pvtOn) pvtOnUs = nowUs; pvtOn = v != 0; }
     }
   }
   int read(uint8_t reg, uint8_t *b, uint32_t n) {
@@ -79,6 +82,7 @@ struct Gnss {
   int write(const uint8_t *b, uint32_t n) {
     bool ok = n >= 8 && b[0] == 0xb5 && b[1] == 0x62 && 8u + (b[4] | (b[5] << 8)) == n;
     if (ok) { uint8_t x = 0, y = 0; for (uint32_t i = 2; i < n - 2; i++) { x += b[i]; y += x; } ok = x == b[n - 2] && y == b[n - 1]; }
+    if (ok && nowUs < deafUntilUs) { deafLost++; return 0; }
     if (ok) { configOk++; if (b[2] == 6 && b[3] == 0x8a) valset(b + 6, n - 8); }
     else { configBad++; problem("GNSS config frame with a bad length or checksum"); }
     return 0;
@@ -319,8 +323,8 @@ inline void devicesAdvance(uint64_t us) {
       case EV_IMU_FAIL: bno.pendingFails++; break;
       case EV_NAV_SAT: case EV_NAV_SLAS:
         if (!(e.kind == EV_NAV_SAT ? gnss.satOn : gnss.slasOn)) { gnss.auxSkipped++; break; }
-        [[fallthrough]];
-      case EV_GNSS: gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
+        gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
+      case EV_GNSS: if (!gnss.pvtOn) { gnss.pvtSkipped++; break; } gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
       case EV_PPS: {  // the receiver's time pulse on D6 (SP-17): the ISR runs at the edge's own time
         auto it = interrupts.find(D6);
         if (it == interrupts.end()) { ppsIgnored++; break; }
