@@ -28,6 +28,8 @@ PORT = 8791
 STORAGE = Path.home() / '.ecologger' / 'webview'     # 窓（WebView2）の作業場所。%LOCALAPPDATA% は使わない（CLAUDE.md）
 LOCK = Path.home() / '.ecologger' / 'window.json'    # 開いている窓のプロセスの番号
 LAUNCHER = Path.home() / '.ecologger' / 'ecologger_app.json'   # 起こし方（解析アプリが使う。SP-14-4）
+ICON = HERE / 'icons' / 'ecologger.ico'              # 窓の左上とタスクバーの絵（デスクトップのアイコンと同じ）
+APP_ID = 'EcoLogger.App'                             # タスクバーで pythonw とまとめられないための名前。デスクトップのアイコンにも同じものを付ける（desktop_icons.py）
 WEBVIEW2_KEYS = ('{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', '{2CD8A007-E189-409D-A2C8-9AF4EF3C72AA}',
                  '{0D50BFEC-CD6A-4F9A-964C-C7416E3ACB10}', '{65C35B14-6C1D-4122-AC46-7148CC9D6497}')
 
@@ -113,6 +115,17 @@ def remember_launcher(where=LAUNCHER):
         pass
 
 
+def set_app_id(app_id=APP_ID):
+    """このプロセスをタスクバーで「EcoLogger」として扱わせる（2026-12-07）。
+    付けないと pythonw.exe の1つとまとめられ、タスクバーに Python の絵が出る。窓を作る前に呼ぶ"""
+    if os.name != 'nt':
+        return False
+    try:
+        return ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(app_id) == 0
+    except (AttributeError, OSError):
+        return False
+
+
 def hide_child_consoles(has_console=None):
     """黒い窓を持たずに動いているとき（デスクトップのアイコン＝pythonw）、裏で呼ぶ ssh・adb などに窓を出させない。
     放っておくと、本体を探す・読むたびに（数秒ごとに）黒い窓が開いては閉じる（2026-12-04）。
@@ -152,6 +165,7 @@ def main(argv=None):
         return 0
     if raise_open_window():
         return 0
+    set_app_id()
 
     url = vc.running_app(PORT)
     app = server = None
@@ -176,7 +190,8 @@ def main(argv=None):
     except OSError:
         pass
     try:
-        webview.start(gui='edgechromium', private_mode=False, storage_path=str(STORAGE))   # 窓を閉じるまで戻らない
+        webview.start(gui='edgechromium', private_mode=False, storage_path=str(STORAGE),   # 窓を閉じるまで戻らない
+                      icon=str(ICON) if ICON.is_file() else None)   # 渡さないと pythonw.exe の絵（pywebview の winforms が使う）
     finally:
         try:
             if json.loads(LOCK.read_text(encoding='utf-8')).get('pid') == os.getpid():

@@ -29,6 +29,45 @@ $s.WorkingDirectory = $env:EL_CWD
 $s.IconLocation = $env:EL_ICON + ',0'
 $s.Description = $env:EL_DESC
 $s.Save()
+if ($env:EL_APPID) {
+  # タスクバーで、動いている窓（SetCurrentProcessExplicitAppUserModelID）とこのアイコンを同じアプリとして扱わせる。
+  # WScript.Shell では付けられないので、ショートカットのプロパティ（System.AppUserModel.ID）へ直に書く
+  Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class ElAppId {
+  [StructLayout(LayoutKind.Sequential, Pack = 4)]
+  public struct PROPERTYKEY { public Guid fmtid; public uint pid; }
+  [StructLayout(LayoutKind.Sequential)]
+  public struct PROPVARIANT { public ushort vt; public ushort r1, r2, r3; public IntPtr p; public IntPtr p2; }
+  [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  public interface IPropertyStore {
+    void GetCount(out uint c);
+    void GetAt(uint i, out PROPERTYKEY k);
+    void GetValue(ref PROPERTYKEY k, out PROPVARIANT v);
+    void SetValue(ref PROPERTYKEY k, ref PROPVARIANT v);
+    void Commit();
+  }
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+  static extern void SHGetPropertyStoreFromParsingName(string path, IntPtr pbc, int flags, ref Guid iid,
+      [MarshalAs(UnmanagedType.Interface)] out IPropertyStore ps);
+  public static void Set(string lnk, string id) {
+    Guid iid = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
+    IPropertyStore ps;
+    SHGetPropertyStoreFromParsingName(lnk, IntPtr.Zero, 2, ref iid, out ps);
+    PROPERTYKEY k = new PROPERTYKEY(); k.fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.pid = 5;
+    PROPVARIANT v = new PROPVARIANT(); v.vt = 31; v.p = Marshal.StringToCoTaskMemUni(id);
+    try { ps.SetValue(ref k, ref v); ps.Commit(); }
+    finally { Marshal.FreeCoTaskMem(v.p); Marshal.ReleaseComObject(ps); }
+  }
+}
+"@
+  # 置いた直後はエクスプローラーが絵を読みに開いていて書けないことがある（0x80070020）ので、少し待ってやり直す
+  for ($i = 0; ; $i++) {
+    try { [ElAppId]::Set($lnk, $env:EL_APPID); break }
+    catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 250 }
+  }
+}
 Write-Output $lnk
 '''
 
@@ -48,13 +87,14 @@ def shortcuts(app=None, python=None):
     """置くアイコンの一覧 [{name, target, args, cwd, icon, desc}] と、置けなかったものの説明の一覧"""
     out, skipped = [], []
     out.append({'name': 'EcoLogger', 'target': str(python or pythonw()), 'args': _quote(str(HERE / 'ecologger_window.py')),
-                'cwd': str(HERE), 'icon': str(ICONS / 'ecologger.ico'),
+                'cwd': str(HERE), 'icon': str(ICONS / 'ecologger.ico'), 'app_id': 'EcoLogger.App',   # ecologger_window.APP_ID
                 'desc': 'EcoLoggerアプリ：いまの様子・回収・ピットの画面・設定'})
     app = analysis_open.find_app() if app is None else app
     if app:          # () は「見つからなかった」（試験用）
         argv, cwd, _where = app
         out.append({'name': 'EcoLogger Analysis', 'target': argv[0], 'args': ' '.join(_quote(a) for a in argv[1:]),
-                    'cwd': cwd, 'icon': str(ICONS / 'analysis.ico'), 'desc': 'EcoLogger Analysis：解析・コースと線とコース図を直す'})
+                    'cwd': cwd, 'icon': str(ICONS / 'analysis.ico'),
+                    'app_id': 'EcoLogger.Analysis', 'desc': 'EcoLogger Analysis：解析・コースと線とコース図を直す'})
     else:
         skipped.append('EcoLogger Analysis：' + analysis_open.NOT_FOUND)
     return out, skipped
@@ -62,7 +102,8 @@ def shortcuts(app=None, python=None):
 
 def make(item):
     env = {**os.environ, 'EL_NAME': item['name'], 'EL_TARGET': item['target'], 'EL_ARGS': item['args'],
-           'EL_CWD': item['cwd'], 'EL_ICON': item['icon'], 'EL_DESC': item['desc']}
+           'EL_CWD': item['cwd'], 'EL_ICON': item['icon'], 'EL_DESC': item['desc'],
+           'EL_APPID': item.get('app_id', '')}
     r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', PS], env=env,
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
