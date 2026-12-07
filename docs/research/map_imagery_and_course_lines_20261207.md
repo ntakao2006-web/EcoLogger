@@ -84,6 +84,9 @@
   - **富士スピードウェイ一般競技規則書（2018年版47ページのコース図）で決着した**：コントロールライン＝フィニッシュライン（0 m）はControl Centerの前（ピットビルAの西の端）、スタートラインはそこから307 m先（2022年版は304 m）。写真の2本の白い線の間は305.6 mで、西の線がコントロールライン、東の線がスタートライン。同じ図に、区間の計測点（1,152 m・2,651 m）、ピットインの計測の線（コントロールラインの約36 m手前）、ピットレーンの60 km/h制限もある
   - 区間の線（12/7に入れた）：計測点の距離はOpenStreetMapのコースの中心線を規則書の4,563 mに伸ばして測り、線の真ん中・向きは国土地理院の写真と道路縁で決めた（区間1は向き218.2°、区間2は234.2°、幅28 m）。距離はコーナーでの中心線の取り方で10 m前後ずれ得るので、走った記録で合わせ直す。区間1は第2コーナーとコカ・コーラコーナー（T3）の間、区間2はダンロップコーナー（T10）の手前で、規則書の図の矢印と合う。AiMのデータ（Race Studio 3の元ファイルまで）は区間の点を持たず、OpenTrackDataの区間は目安で座標も外れていて、規則書のほかに答え合わせの元は無い。コースの名前は公式の呼び名「富士スピードウェイ レーシングコース」
   - SUGOと同じく、AiM由来の線は実際のコントロールラインと合っていた。RaceCaptureの一覧の点はスタートラインのほうだった
+- 区間の線の照らし合わせ（12/7、ユーザー「SUGOと作手のセクターも規則書で確かめて」）：
+  - SUGO：4輪一般競技規則（2025年版・2026年版）とスポーツ走行の案内には区間の計測点が無い。計時会社TSLのコース図（SRO Japan Cup用、2024-05-16版、全長3,586 m）に、コントロールラインからInt 1 833 m・Vmax 1,821 m・Int 2 2,568 mがある。11/8のベストの周の跡で`sugo.json`のゼブラの線から測って3,586 mに伸ばすと、11/7にユーザーが指定した3本は830 m・1,816 m・2,582 mで、1本目・2本目は計測点とほぼ同じ所（地面で約4 m・約6 m）、3本目はInt 2より約13 m先。Int 1とVmaxが合うので、ゼブラの線がTSLのFLと同じ所だとも言える
+  - 作手：公式サイトに区間の計測点の記載は無い（計測は1周のタイムを第1コーナー正面の電光掲示板に出すだけ）。`tsukude.json`も区間を置いていない
 - 出どころの条件：
   - AiM由来の2つのリポジトリは、ライセンスの表示が無いか、元のAiMのデータの権利が分からない。
   - OpenStreetMap・OpenTrackDataはODbLで、製品に入れると継承の義務が付く。
@@ -101,4 +104,7 @@
 - MapTiler の規約 https://www.maptiler.com/terms/cloud/
 - 富士スピードウェイ ライセンス講習の資料 https://fsw.tv/driving/file/20250801_license_text.pdf
 - 富士スピードウェイ一般競技規則書 2018年版 https://www.fsw.tv/freeinfo/pdf-cms/fujichan_kisoku2018.pdf （47ページ）・2022年版 https://fsw.tv/freeinfo/pdf-cms/8020170109388442fb58a1c2932c2de86c7fe56a.pdf
+- スポーツランドSUGO 4輪一般競技規則 2026年版（公式サイトの関係書類） https://www.sportsland-sugo.co.jp/news/other/post_13119.html
+- SUGOのTSLのコース図（SRO Japan Cup） https://www.gt-world-challenge-asia.com/documents/notice/694/%E8%8F%85%E7%94%9FTSL%E3%82%B5%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88%E3%83%9E%E3%83%83%E3%83%95%E3%82%9ASportsland+Sugo+TSL+Track+Map+V2.pdf
+- オートランド作手 コース案内 http://www.autoland-tsukude.net/01course.html
 - 照らし合わせたコースの一覧：https://github.com/meowmachine/racing-track-maps-vector ・ https://github.com/zaggyai/track_data ・ https://github.com/chendo/opentrackdata ・ https://github.com/autosportlabs/RaceCapture-Pro-firmware-mk1
