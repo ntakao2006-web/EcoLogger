@@ -76,6 +76,7 @@
 | `ecologger-router.conf`・`install-router.sh` | ルーターの追加設定 |
 | `ecologger-router-verbose-first.conf` | 起動時の最初のやり取りの失敗（SP-18）を調べる試し。その起動で最初のルーターだけ`-v`で動かす。2026-12-07に本体の`arduino-router.service.d/verbose-first.conf`へ手で置いた（`install-router.sh`は入れない。調べ終わったら外す）。前の試し（最初のルーター起動の前にSTM32を止めておく）は効かず、`archive/ecologger-router-hold-mcu.conf`へ移した |
 | `sp18-ttyhs1-probe.service` | SP-18の調べ。起動のあと40秒、`ttyHS1`の送った数・受けた数・CTSを1秒ごとにjournalへ出す。2026-12-07に本体で有効にした（調べ終わったら外す）。その前の試し（ルーターの前に`ttyHS1`を一度開いて閉じる）は効かず、`archive/ecologger-router-preopen.conf`へ移した |
+| `ecologger-router-cts-wait.conf` | SP-18の試し。ルーター起動の後の`stty crtscts`を、STM32のCTSが出てから（最大10秒待って）にする。2026-12-07に本体の`arduino-router.service.d/sp18-cts-wait.conf`へ手で置いた（`ecologger.conf`の`ExecStartPost`を置き換える） |
 | `flash-mcu.sh`・`build-mcu.sh`・`setup-root.sh` | STM32への書き込み、新しい基板への引っ越し |
 | `Update-UNOQ.ps1`・`Open-EcoCapture-Web.ps1`・`Watch-EcoCapture-USB.ps1`・`Install-USB-Autostart.ps1`・`Uninstall-USB-Autostart.ps1` | PC側：更新と、USBをつなぐと画面を開く |
 
