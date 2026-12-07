@@ -163,4 +163,27 @@ static void testSilentAndStops() {
   printf("PASS: a silent ECU gets 4 requests per snapshot; nothing is sent while the bus is not alive; a refused send leaves no record\n");
 }
 
-int main() { testAllowed(); testSnapshot(); testSilentAndStops(); return 0; }
+// 2026-12-07 (SP-11-8): the periodic reads go on while a snapshot for a new SD file runs, and that snapshot still
+// reads everything. A snapshot after the bus came back alive forgets the support masks.
+static void testPeriodicDuringSnapshot() {
+  Obd o; Ecu e; uint32_t now = 1000; wire.clear(); sd.clear();
+  o.start(now, 7, 2); run(o, e, now, 4000); assert(o.cur == 0xffff);
+  size_t from = wire.size(); uint32_t t0 = now;
+  o.start(now, 8, 1);
+  assert(o.has(0x42));                                  // masks kept for a new file
+  run(o, e, now, now + 6000);
+  assert(o.cur == 0xffff);
+  std::vector<uint32_t> v; std::set<unsigned> snap; bool calid = false;
+  for (auto &r : sd) if (r.type == 7 && r.ms >= t0 && r.b[2] == 2 && r.b[3] == 1 && r.b[4] == 0x42) v.push_back(r.ms);
+  size_t first42 = 0, last = 0;
+  for (size_t i = from; i < wire.size(); i++) { const Sent &s = wire[i]; if (s.d[0] == 2 && s.d[1] == 1) { snap.insert(s.d[2]); if (s.d[2] == 0x42 && !first42) first42 = i; } if (s.d[0] == 2 && s.d[1] == 9 && s.d[2] == 4) { calid = true; last = i; } }
+  assert(first42 && first42 < last);                    // asked before the snapshot's last step
+  assert(!v.empty() && v[0] - t0 <= 1000);
+  for (size_t i = 1; i < v.size(); i++) assert(v[i] - v[i - 1] <= 1100);
+  std::set<unsigned> want = e.pids; want.insert(0x00); want.insert(0x20); want.insert(0x40);
+  assert(snap == want && calid);
+  Obd q; q.mask[0] = 1; q.start(now, 9, 2); assert(!q.mask[0] && !q.has(0x42));
+  printf("PASS: during a snapshot for a new file, 42 is still asked every %u ms at most; the snapshot still reads all %zu PIDs; a bus-alive snapshot starts with no masks\n", 1100u, want.size());
+}
+
+int main() { testAllowed(); testSnapshot(); testSilentAndStops(); testPeriodicDuringSnapshot(); return 0; }
