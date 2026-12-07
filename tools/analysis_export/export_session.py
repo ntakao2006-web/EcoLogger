@@ -15,7 +15,9 @@
 出力：drive_logs/sessions/<コース>_<日付>_<周>.ecorun/（位置を含むのでGit管理外）
 
 時刻は全部、本体の時計（host_utc）を測位の時計（gnss_utc）で直したもの（tools/video_collect/run_index.py と同じ直し方を、
-行ごとに前後の中央値で）。測位の点だけは、受信機が解を出した時刻（itow）に置く。周は run_laps.py と同じく
+行ごとに前後の中央値で）。その前に、本体の時計が記録の途中で跳んだ所（電源を入れたときの時計のまま始まり、
+あとで合った）を基板の時計（mcu_ms）でつなぐ（bridge_clock_steps。測位していない走行は直す相手が無く、12/7夜に
+12分の走行が9.5時間の空の書き出しになった）。測位の点だけは、受信機が解を出した時刻（itow）に置く。周は run_laps.py と同じく
 LapCount が増えた行で見つけ、タイムは本体の LapTime を使う。ただし周が増えた行は線を越えたあと本体が判断した時刻で、
 周ごとに −20〜+190ms 遅れる（SUGO 11/8）。そこで周の始まり・終わりは、測位の点からコースの線を越えた時刻を
 本体（EcoCapture-Web/lap.py）と同じ計算で出し直して置く。続いた周は境目が同じ時刻になる。出し直したタイムが
@@ -61,6 +63,7 @@ EARTH_M_PER_DEG = 111320.0   # EcoCapture-Web/lap.py と同じ
 MAX_FIX_GAP_S = 1.0     # これより離れた2点のあいだでは線を越えたと見ない（lap.py と同じ）
 SNAP_BEFORE, SNAP_AFTER = 1.0, 0.5   # 周が増えた行のこれだけ前〜後の、線を越えた時刻を探す
 SNAP_TOL = 0.02         # 出し直したタイムと本体のタイムの差がこれ以内なら、出し直した時刻を使う（秒）
+STEP_S = 60.0           # 本体の時計の進みが基板の時計の進みとこれ以上違う所を、時計が跳んだ所とみる（秒）
 SPLIT_EDGE_S = 5.0      # 本体の周を分けるとき、周の両端・前の境目からこれだけ離れた通過だけを使う（本体の min_lap_s の下限）
 
 # 書き出さない列：位置と周（測位・周は別に書く）、本体の中の数え方・状態、生のバイト列
@@ -117,7 +120,7 @@ TEXT_COLS = ('host_utc', 'gnss_utc', 'quaternion', 'imu_mount')
 
 def read_log(csv_path, channels):
     head = pd.read_csv(csv_path, nrows=0).columns.tolist()
-    want = GNSS_COLS + LAP_COLS + channels + ['GyroX', 'GyroY', 'GyroZ', 'quaternion', 'imu_mount']
+    want = ['mcu_ms'] + GNSS_COLS + LAP_COLS + channels + ['GyroX', 'GyroY', 'GyroZ', 'quaternion', 'imu_mount']
     use = ['host_utc'] + list(dict.fromkeys(c for c in want if c in head and c != 'host_utc'))
     df = pd.read_csv(csv_path, usecols=use, low_memory=False, on_bad_lines='skip', dtype={'quaternion': str, 'imu_mount': str})
     for c in use:
@@ -170,6 +173,30 @@ def car_attitude(df):
 
 
 # ---------------------------------------------------------------- 時計
+def bridge_clock_steps(host, mcu_ms):
+    """本体の時計（UTCの秒）が記録の途中で跳んだ所を、基板の時計（mcu_ms、ミリ秒・2^32 で一周）でつなぐ。
+    返す値は (直した時刻, 跳んだ回数)。跳ぶ前の行を後ろへずらし、最後の区間の時計に合わせる（時計はあとで合うので）。
+    隣り合う2行で、基板の時計が STEP_S 以内しか進んでいないのに本体の時計が STEP_S より違う所だけを跳んだとみる
+    （記録が抜けた所は両方の時計が同じだけ進むので、そのまま）"""
+    out = np.array(host, dtype=float)
+    if mcu_ms is None:
+        return out, 0
+    ms = np.asarray(mcu_ms, dtype=float)
+    ok = np.flatnonzero(np.isfinite(out) & np.isfinite(ms))
+    if len(ok) < 2:
+        return out, 0
+    dh = np.diff(out[ok])
+    dm = np.mod(np.diff(ms[ok]), 2**32) / 1000
+    jump = np.where((dm <= STEP_S) & (np.abs(dh - dm) > STEP_S), dh - dm, 0.0)
+    steps = int(np.count_nonzero(jump))
+    if not steps:
+        return out, 0
+    shift = np.full(len(out), np.nan)
+    shift[ok] = np.append(np.cumsum(jump[::-1])[::-1], 0.0)      # その行より後で跳んだ分の合計
+    shift = pd.Series(shift).bfill().fillna(0.0).values           # 基板の時計の無い行は、次の行と同じだけ
+    return out + shift, steps
+
+
 def corrected_time(host, gnss):
     """各行の時刻（UTCの秒）。本体の時計を、前後 CLOCK_WINDOW 行の (host − gnss) の中央値 − 0.5 秒で直す。
     gnss_utc は秒の切り捨てなので、合っていれば差の中央値は約+0.5秒（run_index.clock_correction と同じ考え）。
@@ -456,7 +483,9 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
     channels = channel_names(header, units)
     log(f'{csv_path.name} を読んでいます（チャンネル {len(channels)} 本）')
     df = read_log(csv_path, channels)
-    host = utc_seconds(df['host_utc'])
+    host, steps = bridge_clock_steps(utc_seconds(df['host_utc']), df['mcu_ms'].values if 'mcu_ms' in df else None)
+    if steps:
+        log(f'  本体の時計が記録の途中で{steps}回跳んでいた（基板の時計でつないだ）')
     gnss_s = utc_seconds(df['gnss_utc']) if 'gnss_utc' in df else np.full(len(df), np.nan)
     t, clock = corrected_time(host, gnss_s)
     all_laps = find_laps(t, df)
@@ -574,7 +603,8 @@ def export(csv_path, out=None, laps=None, sd=None, video=False, rate=50.0, lead=
         **({'gnss_file': 'gnss.csv.gz', 'gnss': meta_gnss} if meta_gnss else {}),
         'laps': lap_out, 'videos': vids,
         'notes': ['周のタイムは本体が走りながら数えたもの（公式の計測ではない）'] + lap_note +
-                 (['測位はシールドのSDに残った受信機の解'] if gsrc == 'sd' else []),
+                 (['測位はシールドのSDに残った受信機の解'] if gsrc == 'sd' else []) +
+                 ([f'本体の時計が記録の途中で{steps}回跳んでいたので、跳ぶ前の時刻を基板の時計でつないだ'] if steps else []),
     }
     (out_dir / 'session.json').write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding='utf-8')
     log(f'書き出し：{out_dir}')
