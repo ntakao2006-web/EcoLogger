@@ -274,12 +274,21 @@ def is_subsequence(part, whole):
     return all(any(x == y for y in it) for x in part)
 
 
+def take_log(batch):
+    """A logger.take answer as one log line body: bytes (SP-21) as a JSON string of hex, older JSON text as is."""
+    return json.dumps(batch.hex()) if isinstance(batch, (bytes, bytearray)) else batch
+
+
 def linux_view(lines):
     """Status snapshots and take batches in the order the Linux side got them."""
     seq = []
     for line in lines:
         kind, ms, body = line.split(' ', 2)
-        seq.append((kind, int(ms), body if kind in 'CQ' else json.loads(body)))
+        body = body if kind in 'CQ' else json.loads(body)
+        if kind == 'T' and isinstance(body, str):  # logger.take as bytes (SP-21), logged as hex
+            from hardware import unpack_take
+            body = unpack_take(bytes.fromhex(body))
+        seq.append((kind, int(ms), body))
     return seq
 
 
@@ -569,7 +578,7 @@ async def rpc_client(port, end_ms):
                 status_at = tick
                 lines.append(f'S {status["mcu_ms"]} {json.dumps(status)}')
             batch = await bridge.call('logger.take')
-            lines.append(f'T {status["mcu_ms"]} {batch}')
+            lines.append(f'T {status["mcu_ms"]} {take_log(batch)}')
             if status['mcu_ms'] >= end_ms:
                 break
             await asyncio.sleep(max(0, .05 - (time.monotonic() - tick)))
@@ -577,7 +586,7 @@ async def rpc_client(port, end_ms):
         assert await bridge.command('LOG0') == 'stopped'
         files = json.loads(await bridge.command('FILES0'))
         lines.append(f'S 0 {await bridge.call("logger.status")}')
-        lines.append(f'T 0 {await bridge.call("logger.take")}')
+        lines.append(f'T 0 {take_log(await bridge.call("logger.take"))}')
         mbr = bytes.fromhex((await bridge.sector(0))[5:])
         part = struct.unpack_from('<I', mbr, 446 + 8)[0]
         bpb = bytes.fromhex((await bridge.sector(part))[5:])

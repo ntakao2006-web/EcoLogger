@@ -122,6 +122,10 @@ static void writeOutputs() {
 // ---- the Linux side -------------------------------------------------------------------------------
 static String call(const char *m) { rpcCalls++; return Bridge.noArgs.at(m)(); }
 static int call(const char *m, const String &arg) { rpcCalls++; return Bridge.oneString.at(m)(arg); }
+// logger.take: bytes since SP-21 (logged as a JSON string of hex), JSON text before.
+static std::vector<uint8_t> callBin(const char *m) { rpcCalls++; return Bridge.noArgsBin.at(m)(); }
+static std::string hexOf(const std::vector<uint8_t> &v) { static const char *h = "0123456789abcdef"; std::string s; for (uint8_t b : v) { s += h[b >> 4]; s += h[b & 15]; } return s; }
+static String takeForLog() { return Bridge.noArgsBin.count("logger.take") ? String("\"" + hexOf(callBin("logger.take")) + "\"") : call("logger.take"); }
 static long field(const String &json, const char *name) {
   std::string key = std::string("\"") + name + "\":";
   size_t i = json.str().find(key);
@@ -148,7 +152,7 @@ static void linuxSide(void *, void *, void *) {
   while (true) {
     uint32_t now = millis();
     if (!statusAt || now - statusAt >= 100) { logLine('S', call("logger.status")); statusAt = now; }
-    logLine('T', call("logger.take"));
+    logLine('T', takeForLog());
     if (timeRpc && (!timeAt || now - timeAt >= 1000)) { logLine('P', call("logger.time")); timeAt = now; }
     if (!stopping && nextEvent == events.size() && nowUs >= endUs) {
       stopping = true;
@@ -159,7 +163,7 @@ static void linuxSide(void *, void *, void *) {
         std::string v; for (size_t i = a + 10; i < r.size() && r[i] != '"'; i++) { if (r[i] == '\\' && i + 1 < r.size()) i++; v += r[i]; }
         filesResult = v;
       }
-      logLine('S', call("logger.status")); logLine('T', call("logger.take"));
+      logLine('S', call("logger.status")); logLine('T', takeForLog());
       stopFlag = true;
     }
     k_msleep(50);
@@ -211,6 +215,13 @@ static void mpStr(std::string &o, const std::string &s) {
   else { o += (char)0xdb; for (int k = 3; k >= 0; k--) o += (char)(n >> (8 * k)); }
   o += s;
 }
+static void mpBin(std::string &o, const std::vector<uint8_t> &b) {
+  size_t n = b.size();
+  if (n < 256) { o += (char)0xc4; o += (char)n; }
+  else if (n < 65536) { o += (char)0xc5; o += (char)(n >> 8); o += (char)n; }
+  else { o += (char)0xc6; for (int k = 3; k >= 0; k--) o += (char)(n >> (8 * k)); }
+  o.append(b.begin(), b.end());
+}
 // The virtual clock starts once the client is connected (main), so no row is lost before its first take.
 static int listenFd = -1, clientFd = -1;
 static void rpcListen() {
@@ -244,6 +255,7 @@ static void rpcServer(void *, void *, void *) {
         std::string m = req.a[2].s, reply = "\x94\x01";
         mpInt(reply, req.a[1].i);
         if (Bridge.noArgs.count(m)) { String r = call(m.c_str()); reply += (char)0xc0; mpStr(reply, r.str()); }
+        else if (Bridge.noArgsBin.count(m)) { std::vector<uint8_t> r = callBin(m.c_str()); reply += (char)0xc0; mpBin(reply, r); }
         else if (Bridge.oneString.count(m) && req.a[3].type == 3 && req.a[3].a.size() == 1 && req.a[3].a[0].type == 2) { int r = call(m.c_str(), String(req.a[3].a[0].s)); reply += (char)0xc0; mpInt(reply, r); }
         else { mpStr(reply, "method " + m + " not available"); reply += (char)0xc0; }
         for (size_t off = 0; off < reply.size();) {

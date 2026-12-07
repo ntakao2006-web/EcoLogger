@@ -2,6 +2,7 @@ static void loggerBridgeSerialInit();
 #define LOGGER_BRIDGE_SERIAL_INIT_HOOK loggerBridgeSerialInit
 #include <Arduino_RouterBridge.h>
 #include <Arduino.h>
+#include <vector>
 #include <zephyr/drivers/spi.h>
 #include <zephyr/drivers/i2c.h>
 #include <stm32u585xx.h>
@@ -18,7 +19,13 @@ static void loggerBridgeSerialInit(){
 K_MUTEX_DEFINE(lock);
 K_MUTEX_DEFINE(spiLock);
 static const device *bus=DEVICE_DT_GET(DT_NODELABEL(i2c2));
-static String queued="",state="{}",result="boot",rows="",canRows="";
+static String queued="",state="{}",result="boot";
+// For the next logger.take, as bytes (SP-21, 2026-12-07; was hex inside JSON, twice the size, and the
+// 921600-baud link to Linux was ~97% busy). rows: IMU rows and NAV-PVT in arrival order, each
+// [seq u32][ms u32][n u8][n bytes] (n 46 IMU, 0 failed IMU read, 92 NAV-PVT). canRows: each frame
+// [ms u32][id u32][channel | ext<<2 | rtr<<3 u8][n u8][n bytes]. Little-endian. Fixed heap blocks from setup().
+struct TakeQueue{uint8_t *b;unsigned n,cap;};
+static TakeQueue rows{nullptr,0,3072},canRows{nullptr,0,6144};
 static uint32_t hostAt=0,canAt=0;
 static volatile uint32_t loopHeartbeat=0;
 static volatile bool watchdogPaused=false;
@@ -29,20 +36,23 @@ static void out(int p,int v){digitalWrite(p,v);pinMode(p,OUTPUT);digitalWrite(p,
 static unsigned spiDelay=2;
 static uint8_t sp(uint8_t v){uint8_t r=0;for(int i=7;i>=0;i--){GPIOB->BSRR=(v&(1<<i))?(1UL<<15):(1UL<<31);if(spiDelay)k_busy_wait(spiDelay);GPIOB->BSRR=1UL<<13;if(spiDelay)k_busy_wait(spiDelay);r=(r<<1)|((GPIOB->IDR>>14)&1);GPIOB->BSRR=1UL<<29;}return r;}
 static void hexByte(String &s,uint8_t v){const char *h="0123456789abcdef";s+=h[v>>4];s+=h[v&15];}
-// One JSON row "head+hex+\"]" appended for the next logger.take, if the queue stays under cap (IMU rows, CAN frames; NAV-PVT goes into rows as a 92-byte entry).
-static bool queueRow(String &dst,const char *head,const uint8_t *b,int n,unsigned cap){String s=head;for(int i=0;i<n;i++)hexByte(s,b[i]);s+="\"]";k_mutex_lock(&lock,K_FOREVER);bool ok=dst.length()+s.length()<cap;if(ok){if(dst.length())dst+=",";dst+=s;}k_mutex_unlock(&lock);return ok;}
+// One entry (head, then n bytes) appended for the next logger.take, if the queue stays within cap bytes.
+// Caps hold about as long as the hex ones did and more: rows ~55 IMU rows (0.55 s), CAN ~340 8-byte frames.
+static bool queueRow(TakeQueue &q,const uint8_t *head,int hn,const uint8_t *b,int n){k_mutex_lock(&lock,K_FOREVER);bool ok=q.b&&q.n+hn+n<=q.cap;if(ok){memcpy(q.b+q.n,head,hn);memcpy(q.b+q.n+hn,b,n);q.n+=hn+n;}k_mutex_unlock(&lock);return ok;}
+static void put32(uint8_t *p,uint32_t v){p[0]=v;p[1]=v>>8;p[2]=v>>16;p[3]=v>>24;}
 static void leds(uint8_t v){if(k_mutex_lock(&spiLock,K_NO_WAIT))return;digitalWrite(D10,HIGH);digitalWrite(A4,HIGH);sp(v);digitalWrite(D7,HIGH);k_busy_wait(2);digitalWrite(D7,LOW);k_mutex_unlock(&spiLock);}
 static int nib(char c){return c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:-1;}
 static int decode(String s,uint8_t *b,int max){if(s.length()%2||s.length()/2>(unsigned)max)return -1;for(unsigned i=0;i<s.length()/2;i++){int a=nib(s[2*i]),c=nib(s[2*i+1]);if(a<0||c<0)return -1;b[i]=(a<<4)|c;}return s.length()/2;}
 static String readState(){k_mutex_lock(&lock,K_FOREVER);String s=state;k_mutex_unlock(&lock);return s;}
-static String take(){hostAt=millis();k_mutex_lock(&lock,K_FOREVER);String s="{\"rows\":["+rows+"],\"can\":["+canRows+"]}";rows="";canRows="";k_mutex_unlock(&lock);return s;}
+// [1][rows length u16][rows][CAN frames] (EcoCapture-Web hardware.unpack_take); goes out as MessagePack bin.
+static std::vector<uint8_t> take(){hostAt=millis();k_mutex_lock(&lock,K_FOREVER);unsigned n=rows.n;std::vector<uint8_t> s(3+n+canRows.n);uint8_t *p=s.data();p[0]=1;p[1]=n;p[2]=n>>8;if(n)memcpy(p+3,rows.b,n);if(canRows.n)memcpy(p+3+n,canRows.b,canRows.n);rows.n=canRows.n=0;k_mutex_unlock(&lock);return s;}
 static int submit(String c){k_mutex_lock(&lock,K_FOREVER);if(queued.length()){k_mutex_unlock(&lock);return -1;}queued=c;k_mutex_unlock(&lock);return 0;}
 static int iw(uint8_t r,uint8_t v){int rc=i2c_reg_write_byte(bus,imuAddr,r,v);if(rc)imuErrors++;return rc;}
 static void imuISR(){irqRise++;}
 static void imuInit(){uint8_t id=0;for(int a=0x28;a<=0x29;a++)if(!i2c_reg_read_byte(bus,a,0,&id)&&id==0xa0){imuAddr=a;break;}if(!imuAddr)return;iw(7,0);iw(0x3d,0);delay(25);iw(0x3e,0);iw(0x3b,0);iw(0x3f,0x80);delay(20);iw(7,1);iw(0x10,0x40);iw(0x0f,0x40);iw(0x12,0x1c);iw(0x11,8);iw(7,0);iw(0x3d,12);delay(25);}
 static void sdRecord(uint8_t,uint32_t,const uint8_t*,int);
 #include "ubx_parse.h"
-static void imuPoll(){bool valid=imuAddr&&!i2c_burst_read(bus,imuAddr,8,raw,46);if(imuAddr&&!valid)imuErrors++;seq++;if(valid){sdRecord(1,millis(),raw,46);if(digitalRead(A5)){i2c_reg_read_byte(bus,imuAddr,0x37,&irqStatus);iw(0x3f,0xc0);}}else sdRecord(4,millis(),nullptr,0);char h[64];snprintf(h,sizeof(h),"[%lu,%lu,\"",(unsigned long)seq,(unsigned long)millis());if(!queueRow(rows,h,raw,valid?46:0,5500)&&recording)dropped++;}
+static void imuPoll(){bool valid=imuAddr&&!i2c_burst_read(bus,imuAddr,8,raw,46);if(imuAddr&&!valid)imuErrors++;seq++;if(valid){sdRecord(1,millis(),raw,46);if(digitalRead(A5)){i2c_reg_read_byte(bus,imuAddr,0x37,&irqStatus);iw(0x3f,0xc0);}}else sdRecord(4,millis(),nullptr,0);uint8_t h[9];put32(h,seq);put32(h+4,millis());h[8]=valid?46:0;if(!queueRow(rows,h,9,raw,h[8])&&recording)dropped++;}
 // GNSS over I2C (DDC). NAV-PVT goes to SD and Linux; NAV-SAT (summarised) and the NAV-SLAS header go to SD only,
 // once a second (SP-7-8: which augmentation, SBAS or QZSS SLAS, the solution used). At most 256 bytes per call
 // (about 6 ms of I2C): NAV-SAT is about 0.7 KB and is read over a few calls, so the loop never waits ~18 ms for it.
@@ -72,11 +82,11 @@ static String timeNow(){
  char t[96];snprintf(t,sizeof(t),"[%lu,%lu,%lu,%lu,%lu,%lu,%lu]",(unsigned long)v[0],(unsigned long)v[1],(unsigned long)v[2],(unsigned long)v[3],(unsigned long)v[4],(unsigned long)v[5],(unsigned long)v[6]);
  return String(t);
 }
-static void gnssPoll(){uint8_t n[2];if(i2c_burst_read(bus,0x42,0xfd,n,2)){gnssErrors++;return;}int count=min(256,((int)n[0]<<8)|n[1]);while(count>0){uint8_t b[64];int take=min(64,count);if(i2c_burst_read(bus,0x42,0xff,b,take)){gnssErrors++;break;}count-=take;for(int j=0;j<take;j++){if(!ubx.feed(b[j])||ubx.f[2]!=1)continue;uint8_t *f=ubx.f;if(f[3]==7&&ubx.len==100){uint8_t *nav=f+6;navFix[0]=nav[20];navFix[1]=nav[21];gnssAt=millis();ppsPair(nav);sdRecord(2,gnssAt,nav,92);char h[64];snprintf(h,sizeof(h),"[%lu,%lu,\"",(unsigned long)seq,(unsigned long)gnssAt);queueRow(rows,h,nav,92,5500);}else if(f[3]==0x35&&ubx.len>=16){uint8_t s[9];memcpy(s,f+6,4);s[4]=f[11];memcpy(s+5,ubx.sat,4);sdRecord(5,millis(),s,9);}else if(f[3]==0x42&&ubx.len>=28)sdRecord(6,millis(),f+6,20);}}}
+static void gnssPoll(){uint8_t n[2];if(i2c_burst_read(bus,0x42,0xfd,n,2)){gnssErrors++;return;}int count=min(256,((int)n[0]<<8)|n[1]);while(count>0){uint8_t b[64];int take=min(64,count);if(i2c_burst_read(bus,0x42,0xff,b,take)){gnssErrors++;break;}count-=take;for(int j=0;j<take;j++){if(!ubx.feed(b[j])||ubx.f[2]!=1)continue;uint8_t *f=ubx.f;if(f[3]==7&&ubx.len==100){uint8_t *nav=f+6;navFix[0]=nav[20];navFix[1]=nav[21];gnssAt=millis();ppsPair(nav);sdRecord(2,gnssAt,nav,92);uint8_t h[9];put32(h,seq);put32(h+4,gnssAt);h[8]=92;queueRow(rows,h,9,nav,92);}else if(f[3]==0x35&&ubx.len>=16){uint8_t s[9];memcpy(s,f+6,4);s[4]=f[11];memcpy(s+5,ubx.sat,4);sdRecord(5,millis(),s,9);}else if(f[3]==0x42&&ubx.len>=28)sdRecord(6,millis(),f+6,20);}}}
 static uint8_t rr(uint8_t a){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(3);sp(a);uint8_t v=sp(255);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);return v;}
 static void wr(uint8_t a,uint8_t v){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(2);sp(a);sp(v);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);}
 static void bm(uint8_t a,uint8_t m,uint8_t v){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(5);sp(a);sp(m);sp(v);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);}
-static void frame(int channel,uint32_t id,bool ext,bool rtr,uint8_t *b,int n,uint32_t captured=0){if(!captured)captured=millis();char h[80];snprintf(h,sizeof(h),"[%lu,%d,%lu,%d,%d,\"",(unsigned long)captured,channel,(unsigned long)id,ext,rtr);canCount[channel-1]++;canAt=captured;uint8_t rec[15];rec[0]=channel;memcpy(rec+1,&id,4);rec[5]=ext|(rtr<<1);rec[6]=n;memcpy(rec+7,b,n);sdRecord(3,canAt,rec,7+n);if(!queueRow(canRows,h,b,n,12000))__atomic_fetch_add(&canOverflow[channel-1],1,__ATOMIC_RELAXED);}
+static void frame(int channel,uint32_t id,bool ext,bool rtr,uint8_t *b,int n,uint32_t captured=0){if(!captured)captured=millis();uint8_t h[10];put32(h,captured);put32(h+4,id);h[8]=channel|ext<<2|rtr<<3;h[9]=n;canCount[channel-1]++;canAt=captured;uint8_t rec[15];rec[0]=channel;memcpy(rec+1,&id,4);rec[5]=ext|(rtr<<1);rec[6]=n;memcpy(rec+7,b,n);sdRecord(3,canAt,rec,7+n);if(!queueRow(canRows,h,10,b,n))__atomic_fetch_add(&canOverflow[channel-1],1,__ATOMIC_RELAXED);}
 static uint8_t can2Mode=4;
 // MCP25625 Y1 is 20 MHz: 20 TQ at 125/250/500 kbps, 10 TQ at 1 Mbps (80% sample point).
 static void can2Init(uint32_t bitrate){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(0xc0);digitalWrite(D10,HIGH);delay(10);wr(0x2a,bitrate==1000000?0:10000000UL/(bitrate*20)-1);wr(0x29,bitrate==1000000?0x9a:0xbe);wr(0x28,bitrate==1000000?1:3);wr(0x60,0x64);wr(0x70,0x60);wr(0x0f,0x00);delay(10);can2Mode=rr(0x0e)>>5;k_mutex_unlock(&spiLock);}
@@ -178,7 +188,7 @@ static void execute(String c){watchdogPaused=true;if(0){}
 else if(c=="FORMAT16")format16GB();
 #endif
 else if(c.startsWith("FILES")){if(sdLogging||sdWorking||recording)result="SD_BUSY_RECORDING";else sdFiles(strtoul(c.c_str()+5,nullptr,10));}else if(c=="SD"){if(sdLogging||sdWorking)result="SD_BUSY_RECORDING";else sdInit();}else if(c.startsWith("R"))sdRead(strtoul(c.c_str()+1,nullptr,10));else if(c.startsWith("W")){if(sdLogging||sdWorking)result="SD_BUSY_RECORDING";else {sdWrite(c);fatCached=0xffffffff;}}else if(c.startsWith("H")){int colon=c.indexOf(':');unsigned offset=strtoul(c.substring(1,colon).c_str(),nullptr,10);int n=(c.length()-colon-1)/2;result=colon>0&&offset+n<=512&&decode(c.substring(colon+1),sdScratch+offset,n)==n?"loaded":"rejected";}else if(c.startsWith("C")){uint32_t bitrate=strtoul(c.c_str()+1,nullptr,10);if(bitrate==125000||bitrate==250000||bitrate==500000||bitrate==1000000){can1Init(bitrate);can2Init(bitrate);result="CAN1 listen-only / CAN2 sensor hub configured";}else result="invalid bitrate";}else if(c=="LOG1"||c=="LOG0"){recording=c=="LOG1";if(!recording){if(sdFailed)sdTail=sdHead;uint32_t until=millis()+20000;while((sdLogging||sdWorking||sdHead!=sdTail)&&millis()<until)delay(1);}result=recording?"recording":"stopped";}else result="unsupported";completed++;watchdogPaused=false;}
-void setup(){out(A3,LOW);out(A2,LOW);out(D4,HIGH);out(D10,HIGH);out(A4,HIGH);out(A0,HIGH);out(D3,HIGH);out(D2,LOW);out(D7,LOW);out(A1,HIGH);pinMode(D8,INPUT);out(D11,LOW);out(D13,LOW);pinMode(D12,INPUT);pinMode(A5,INPUT);pinMode(D6,INPUT);attachInterrupt(A5,imuISR,RISING);attachInterrupt(D6,ppsISR,RISING);leds(128);i2c_configure(bus,I2C_MODE_CONTROLLER|I2C_SPEED_SET(I2C_SPEED_FAST));profile();imuInit();sdInit();can1Init(500000);can2Init(500000);sdMounted=mountCard();if(sdMounted&&!newSDLog())sdFailure();startSDWorker();k_thread_create(&can1Thread,can1Stack,K_THREAD_STACK_SIZEOF(can1Stack),can1Capture,nullptr,nullptr,nullptr,2,0,K_NO_WAIT);imuAt=millis();loopHeartbeat=millis();k_timer_init(&watchdogTimer,loopWatchdog,nullptr);k_timer_start(&watchdogTimer,K_SECONDS(5),K_SECONDS(5));k_thread_create(&lteThread,lteStack,K_THREAD_STACK_SIZEOF(lteStack),lteWorker,nullptr,nullptr,nullptr,4,0,K_NO_WAIT);k_thread_create(&bridgeThread,bridgeStack,K_THREAD_STACK_SIZEOF(bridgeStack),bridgeWorker,nullptr,nullptr,nullptr,5,0,K_NO_WAIT);}
+void setup(){rows.b=(uint8_t*)malloc(rows.cap);canRows.b=(uint8_t*)malloc(canRows.cap);out(A3,LOW);out(A2,LOW);out(D4,HIGH);out(D10,HIGH);out(A4,HIGH);out(A0,HIGH);out(D3,HIGH);out(D2,LOW);out(D7,LOW);out(A1,HIGH);pinMode(D8,INPUT);out(D11,LOW);out(D13,LOW);pinMode(D12,INPUT);pinMode(A5,INPUT);pinMode(D6,INPUT);attachInterrupt(A5,imuISR,RISING);attachInterrupt(D6,ppsISR,RISING);leds(128);i2c_configure(bus,I2C_MODE_CONTROLLER|I2C_SPEED_SET(I2C_SPEED_FAST));profile();imuInit();sdInit();can1Init(500000);can2Init(500000);sdMounted=mountCard();if(sdMounted&&!newSDLog())sdFailure();startSDWorker();k_thread_create(&can1Thread,can1Stack,K_THREAD_STACK_SIZEOF(can1Stack),can1Capture,nullptr,nullptr,nullptr,2,0,K_NO_WAIT);imuAt=millis();loopHeartbeat=millis();k_timer_init(&watchdogTimer,loopWatchdog,nullptr);k_timer_start(&watchdogTimer,K_SECONDS(5),K_SECONDS(5));k_thread_create(&lteThread,lteStack,K_THREAD_STACK_SIZEOF(lteStack),lteWorker,nullptr,nullptr,nullptr,4,0,K_NO_WAIT);k_thread_create(&bridgeThread,bridgeStack,K_THREAD_STACK_SIZEOF(bridgeStack),bridgeWorker,nullptr,nullptr,nullptr,5,0,K_NO_WAIT);}
 void loop(){loopHeartbeat=millis();String c;k_mutex_lock(&lock,K_FOREVER);c=queued;queued="";k_mutex_unlock(&lock);
 #ifdef LOGGER_STALL_TEST
  // Bench-only build: stop the heartbeat without pausing the watchdog, or reset now.

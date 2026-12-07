@@ -284,6 +284,7 @@ alignas(8) inline uint8_t sramCan[1024];
 struct HostBridge {
   std::map<std::string, String (*)()> noArgs;
   std::map<std::string, int (*)(String)> oneString;
+  std::map<std::string, std::vector<uint8_t> (*)()> noArgsBin;  // logger.take since SP-21 (MessagePack bin)
   uint32_t baud = 0;
   void begin(uint32_t b) {
     baud = b;
@@ -292,6 +293,7 @@ struct HostBridge {
 #endif
   }
   void provide(const char *name, String (*f)()) { noArgs[name] = f; }
+  void provide(const char *name, std::vector<uint8_t> (*f)()) { noArgsBin[name] = f; }
   void provide(const char *name, int (*f)(String)) { oneString[name] = f; }
 };
 inline HostBridge Bridge;
