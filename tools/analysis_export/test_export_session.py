@@ -12,6 +12,8 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_session as ex  # noqa: E402
 
@@ -352,6 +354,46 @@ def write_short_log(folder):
     return path
 
 
+
+
+class ClockStepTest(unittest.TestCase):
+    def test_step_is_bridged_to_the_last_clock(self):
+        host = np.array([100.00, 100.01, 100.02, 33600.03, 33600.04])   # 3行めのあと、本体の時計が9.3時間跳んだ
+        mcu = np.array([0, 10, 20, 30, 40])
+        t, steps = ex.bridge_clock_steps(host, mcu)
+        self.assertEqual(steps, 1)
+        np.testing.assert_allclose(t, [33600.00, 33600.01, 33600.02, 33600.03, 33600.04])
+
+    def test_gap_in_the_record_is_kept(self):
+        host = np.array([100.0, 100.01, 400.0, 400.01])                 # 記録が5分抜けた：基板の時計も同じだけ進んでいる
+        mcu = np.array([0, 10, 299_990, 300_000])
+        t, steps = ex.bridge_clock_steps(host, mcu)
+        self.assertEqual(steps, 0)
+        np.testing.assert_allclose(t, host)
+
+    def test_wrap_and_missing_values(self):
+        host = np.array([100.0, np.nan, 100.02, 5000.03])
+        mcu = np.array([2**32 - 10, 0, np.nan, 20])                     # 2^32 で一周、基板の時計が空の行
+        t, steps = ex.bridge_clock_steps(host, mcu)
+        self.assertEqual(steps, 1)
+        np.testing.assert_allclose(t[[0, 3]], [5000.0, 5000.03])
+        self.assertTrue(np.isnan(t[1]))
+
+    def test_export_of_a_run_without_gnss_whose_clock_jumped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'LOG_20261207T033023Z_test.csv'
+            rows = [['schema', 'host_utc', 'mcu_ms', 'Speed']]
+            for k in range(6000):                                       # 100行/秒で60秒。12秒めで9.3時間跳ぶ
+                t = START + k / 100 + (0 if k >= 1200 else -33500)
+                rows.append(['1', iso(t), str(25000 + k * 10), '0'])
+            with open(path, 'w', newline='', encoding='utf-8') as f:
+                csv.writer(f).writerows(rows)
+            Path(str(path) + '.meta.json').write_text(json.dumps({'units': {'Speed': 'km/h'}}), encoding='utf-8')
+            out, session = ex.export(path, Path(tmp) / 'x.ecorun', log=lambda *a: None)
+            self.assertAlmostEqual(session['duration_s'], 59.98, places=2)   # 9.3時間にならない
+            self.assertEqual(session['clock'], 'host')
+            self.assertTrue(any('跳んで' in n for n in session['notes']))
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -393,4 +435,3 @@ class AttitudeTest(unittest.TestCase):
     def test_without_quaternion_nothing(self):
         import pandas as pd
         self.assertIsNone(ex.car_attitude(pd.DataFrame({'Speed': [1.0]})))
-

@@ -95,7 +95,7 @@ class RunIndexTest(unittest.TestCase):
         with mock.patch.object(run_index, 'read_log', side_effect=AssertionError('読み直してはいけない')):
             self.assertEqual(run_index.build(self.root), first)
         with open(log, 'a', encoding='utf-8') as f:        # 追記されたら読み直す
-            f.write(f'1,False,logger-v2-hardware,{iso(T0 + timedelta(minutes=9))},999,999000,35.0,139.0,3,"[1, 2]",,90.5\n')
+            f.write(f'1,False,logger-v2-hardware,{iso(T0 + timedelta(minutes=9))},999,540000,35.0,139.0,3,"[1, 2]",,90.5\n')
         self.assertEqual(run_index.build(self.root)[0]['minutes'], 9.0)
 
     def test_no_save_and_empty(self):
@@ -153,6 +153,12 @@ class ClockTest(unittest.TestCase):
         run, = run_index.build(self.root)
         self.assertEqual(run['clock'], 'host')
         self.assertAlmostEqual(run['start'], T0.timestamp() + 120, delta=1)
+
+    def test_without_gnss_a_clock_that_jumped_does_not_stretch_the_run(self):
+        self.write(wrong_by=-33500, jump_at=12, gnss=False)   # 12/7夜：昼の時刻のまま始まり、12秒めで9.3時間跳んだ
+        run, = run_index.build(self.root)
+        self.assertEqual((run['clock'], run['minutes']), ('host', 10.0))   # 名前の時刻から数えると568分になってしまう
+        self.assertAlmostEqual(run['start'], T0.timestamp(), delta=1)
 
     def test_video_is_matched_after_the_correction(self):
         self.write(wrong_by=-810)
