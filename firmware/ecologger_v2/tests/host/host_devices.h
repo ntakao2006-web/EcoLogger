@@ -25,7 +25,7 @@ struct Bno055 {
   uint8_t regs[128] = {};
   uint8_t sample[46] = {};
   unsigned pendingFails = 0;
-  uint64_t reads = 0, fails = 0;
+  uint64_t reads = 0, fails = 0, deafUntilUs = 0, deafRefused = 0;  // --imu-deaf-ms: answers nothing until then (SP-22)
   std::vector<uint8_t> served;  // kind, length, ms (LE), data: the SD record format
   Bno055() { regs[0] = 0xa0; }
   void log(uint8_t kind, const uint8_t *b, int n) {
@@ -35,6 +35,7 @@ struct Bno055 {
     served.insert(served.end(), b, b + n);
   }
   int read(uint8_t reg, uint8_t *b, uint32_t n) {
+    if (nowUs < deafUntilUs) { deafRefused++; return -EIO; }  // like a BNO055 still holding the bus after an STM32 reset
     if (reg == 8 && n == 46) {
       reads++;
       if (pendingFails) { pendingFails--; fails++; log(4, nullptr, 0); return -EIO; }
@@ -43,7 +44,7 @@ struct Bno055 {
     if (reg + n > sizeof(regs)) { problem("BNO055 read past the register map"); return -EIO; }
     memcpy(b, regs + reg, n); return 0;
   }
-  int write(uint8_t reg, uint8_t v) { if (reg >= sizeof(regs)) return -EIO; if (reg) regs[reg] = v; return 0; }
+  int write(uint8_t reg, uint8_t v) { if (nowUs < deafUntilUs) { deafRefused++; return -EIO; } if (reg >= sizeof(regs)) return -EIO; if (reg) regs[reg] = v; return 0; }
 };
 inline Bno055 bno;
 

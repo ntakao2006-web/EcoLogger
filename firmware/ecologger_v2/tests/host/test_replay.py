@@ -14,6 +14,8 @@ drive_logs はリポジトリに入れないので、このリポジトリかそ
    logger.status・logger.take）が受け取った行も SD と照らし、hardware.HardwareDecoder で読めるかを見る。
 2. SDの書き込みが止まる（--stall）：途中の10秒、1ブロックの書き込みごとに0.9秒待たせる。待ち行列があふれて捨てた数（sd_queue_dropped）と、
    SDから欠けた記録の数が一致し、残った記録は入力の並びのまま、取得（CAN・Linuxへの行）は止まらないかを見る。
+2b. IMUが起動直後に答えない（SP-22、2026-12-07）：模型のBNO055が起動から1.5秒、何を聞かれても断る（STM32のリセットが読み取りの途中に
+   重なったときの形）。setup() で見つけられなくても、loop() が1秒ごとに探し直して見つけ、NDOFにしてGの行をLinuxへ出すかを見る。
 3. TCP の RPC：試験台が logger.status・logger.take などを 127.0.0.1 の TCP で出し、EcoCapture-Web の telemetry_bridge.TelemetryBridge
    （本体ではUNIXソケット）で実時間に受け取る。最後に記録を止めて FILES0 と logger.sdread でSDのブロックを1つ読む。
 """
@@ -534,6 +536,30 @@ def check_stall(out, exp, summary, view, stall):
     assert can_rows == len(exp.can[1]) + len(exp.can[2]), 'SDが止まっても、LinuxへはCANが全部届くはず'
 
 
+def check_imu_deaf(out, summary, view, deaf_ms):
+    """SP-22: the BNO055 answers nothing for deaf_ms after boot (as when an STM32 reset caught it in a read).
+    setup() misses it; loop() must look again every second, find it, set it up (NDOF) and send IMU rows."""
+    assert summary['problem_count'] == 0 and summary['fatal'] is None, (summary['problems'], summary['fatal'])
+    bno = summary['bno055']
+    assert bno['deaf_refused'] > 0, '模型のBNO055が一度も断っていない（この段の意味が無い）'
+    statuses = [(ms, b) for kind, ms, b in view if kind == 'S']
+    missing = [ms for ms, b in statuses if b['imu_address'] == 0]
+    found = [ms for ms, b in statuses if b['imu_address'] == 0x28]
+    assert missing and missing[0] < deaf_ms, '答えない間に imu_address 0 の状態が見えていない'
+    assert found, 'IMUを探し直して見つけていない（imu_address が0のまま）'
+    assert deaf_ms <= found[0] <= deaf_ms + 1200, f'見つけたのが遅い・早すぎる: {found[0]} ms（答え始めたのは {deaf_ms} ms）'
+    assert statuses[-1][1]['imu_address'] == 0x28 and bno['opr_mode'] == 12, (statuses[-1][1]['imu_address'], bno['opr_mode'])
+    served = served_imu(out)
+    first = min(ms for k, ms, _ in served if k & 0x7f == 1)
+    assert first >= deaf_ms, first
+    sd = sd_records(read_card(out))
+    samples = check_linux(view, sd, 'IMUが起動直後に答えなくても')
+    with_g = [s for s in samples if s['values'].get('AccelX') is not None]
+    assert with_g, '見つけたあとのGがLinuxへ届いていない'
+    print(f'  起動から{deaf_ms / 1000:.1f}秒BNO055が答えない（{bno["deaf_refused"]}回断った）→ {found[0] / 1000:.2f}秒に見つけてNDOFにし、'
+          f'最初のIMUの読み取りは{first / 1000:.2f}秒、Gの入った行 {len(with_g)}')
+
+
 async def rpc_client(port, end_ms):
     """EcoCapture-Web's TelemetryBridge, connected over TCP instead of the Router's UNIX socket."""
     import msgpack  # noqa: F401  (TelemetryBridge needs it)
@@ -640,6 +666,15 @@ def main():
             summary = json.loads((work / 'stall' / 'summary.json').read_text())
             view = linux_view((work / 'stall' / 'linux.txt').read_text().splitlines())
             check_stall(work / 'stall', exp_short, summary, view, f'起動から20〜30秒、1ブロックごとに0.9秒')
+
+        print('2b. IMUが起動直後に答えない（SP-22）')
+        deaf_ms = 1500
+        short, _, _ = build_events(sd_dir, a.first, a.files, 8)
+        write_events(work / 'deaf.bin', short)
+        run_replay(exe, work / 'deaf.bin', work / 'deaf', f'--imu-deaf-ms {deaf_ms}')
+        summary = json.loads((work / 'deaf' / 'summary.json').read_text())
+        view = linux_view((work / 'deaf' / 'linux.txt').read_text().splitlines())
+        check_imu_deaf(work / 'deaf', summary, view, deaf_ms)
 
         if not a.no_rpc:
             try:
