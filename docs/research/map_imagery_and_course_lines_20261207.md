@@ -144,10 +144,27 @@
 | AiM由来 Nordschleife | T13ではなく、Döttinger Höhe の終わりの観光走行の出入り口の近く（約 1.4 km 手前） |
 | OpenStreetMap「Start-Ziel」「Start-Ziel T13」 | 5 m・3 m |
 
-- 区間の線は置いていない。24h・NLS の計時（wige）は5区間の区間タイムを出すが、分け目の場所は公開されていない。
+- 区間の線：最初（12/7夜）は「公開されていない」として置かなかったが、探し直すと見つかったので入れた（次の 7-3）。
 - 観光走行の BTG（Bilstein-Brücke から Döttinger Höhe の門まで）は、走行規則（§2(11)）が観光走行でのあらゆる計時を禁じているので作っていない。2019年より前の 20.6 km の形（T13 の中でスタートとゴールが別）も作っていない。
 
-### 7-3. 出典（ニュルブルクリンク）
+### 7-3. 区間の線（2026-12-07 追記）
+
+ユーザー「本当にセクターの情報、ネットにないんですか？」で探し直した。分け目の座標を出している公式の資料は無いが、**分け目の場所の定義（GP）と区間の長さ（24h・NLS）は公開されている**。
+
+| 設定 | 区間 | 元 | 置き方 |
+|---|---|---|---|
+| `nring-gp` | 3 | FIA の 2020年F1アイフェルGPのコース図（区間1の終わり「5コーナーの90 m手前」、区間2の終わり「11コーナーの85 m先」） | 図を中心線に重ねた読み（1,556・3,762 m）と文の定義（1,550・3,765 m）の真ん中、コントロールラインから1,553・3,764 m |
+| `nring-24h` | 9 | 公式の計時 wige のライブ配信が流す区間の長さ `S1L`〜`S9L`（2026-05-14、24時間レースの週）。合計が全長25,378 mと一致 | 区間の長さをコントロールラインから足し、中心線と全長の比（0.99844）で縮めて中心線の上に置いた |
+| `nring-nls` | 5 | 同じ配信の NLS 第1戦の決勝（2026-04-11）。合計24,358 mと一致 | 同じ（比0.99918） |
+| `nring-nordschleife` | 7 | 北コースだけの公式の区間は無い。24h の北コースの部分の分け目6つをそのまま使った | 24h の区間4〜8と比べられる |
+| `nring-sprint`・`nring-muellenbach` | なし | 見つからなかった | — |
+
+- wige の配信そのものは公開の資料ではなく、有志が記録して GitHub に置いたもの（下の出典）から読んだ。長さの合計が規則書の全長と一致するので、計時の設定の値とみた。
+- 確かめ：24h と NLS で同じ道の上にある分け目は、2つが15 m・2.5 mで合う。残りの2つ（Flugplatz・Lauda-Linksの入口）は約85 m・約79 mずれ、コースの長さの差を引いても合わない（別のループか設定の違いか分からない）。2022年の24h Qualifiersのタイムシートの区間の終わりの速度（約218・260・248・265 km/h）は、置いた場所の速さの見当と合う。
+- 計時のループは写真に写らないので、中心線の取り方の分、数十mずれ得る。走った記録か公式の区間タイムと比べて確かめる。
+- 各レイアウトの中心線を本体の `lap.py` に流し、区間の長さが公式の長さ×比とそろうこと（24h：1,793・1,965・3,071・695・5,298・2,039・7,286・1,426・1,766 m）を見た。
+
+### 7-4. 出典（ニュルブルクリンク）
 
 - 記録走行の決まり（GPと北コースの1周の定め） https://nuerburgring.de/info/nuerburgring/records
 - GPコースの案内 https://nuerburgring.de/info/nuerburgring/race-tracks/grand-prix-track
@@ -158,3 +175,6 @@
 - DMSB Anhang 2（2026、Nordschleifeの催しのピットの速度） https://www.dmsb.de/de/downloads/file/282181
 - wige の区間タイムの例 https://livetiming.wige.de/vln/PDF/VERAN2018_07/VLN$RENNEN$SEKTORZEITEN.pdf
 - DOP20 の WMS https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?SERVICE=WMS&REQUEST=GetCapabilities
+- FIA 2020 Eifel Grand Prix Circuit Map（GPの区間） https://www.fia.com/sites/default/files/2020_eifel_grand_prix_-_circuit_map.pdf
+- wige のライブ配信の記録（24h 2026、区間の長さ） https://github.com/0xVenky/24HWEC （PROTOCOL.md）
+- wige のライブ配信の記録（NLS 2026 第1戦） https://github.com/AwsmOli/Live-Timing-Dashboard （Events.txt）

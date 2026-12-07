@@ -17,7 +17,44 @@
   "margin_s": null,
   "pit_offset_m": 4.0,
   "pit_max_kmh": 60.0,
-  "sectors": []
+  "sectors": [
+   {
+    "lat": 50.3475329,
+    "lon": 6.9263583,
+    "bearing": 23.0,
+    "width_m": 24.0
+   },
+   {
+    "lat": 50.3535652,
+    "lon": 6.9254642,
+    "bearing": 334.9,
+    "width_m": 24.0
+   },
+   {
+    "lat": 50.3794501,
+    "lon": 6.9556551,
+    "bearing": 78.0,
+    "width_m": 24.0
+   },
+   {
+    "lat": 50.3734168,
+    "lon": 6.9762357,
+    "bearing": 129.4,
+    "width_m": 24.0
+   },
+   {
+    "lat": 50.352534,
+    "lon": 6.9828047,
+    "bearing": 238.9,
+    "width_m": 24.0
+   },
+   {
+    "lat": 50.3458337,
+    "lon": 6.9656988,
+    "bearing": 237.8,
+    "width_m": 16.0
+   }
+  ]
  },
  "dash": {
   "pit_speed_limit_kmh": 40,
@@ -33,7 +70,7 @@
   "line.pit_offset_m：T13のピット（RCNのNordschleifeだけの回で使う）。制限は40 km/h（RCNの規則書）なので、pit_max_kmhは60にした",
   "レイアウト：公式20.832 km。OpenStreetMapの中心線で測ると20,769 m。2019年より前の記録やsport autoのSupertestの20.6 kmは、T13の中でスタートとゴールの線が別の形で、この設定では測れない。観光走行（Touristenfahrten）のBTG（Bilstein-Brückeから、Döttinger Höheの門まで）は、走行規則が観光走行でのあらゆる計時を禁じているので作っていない",
   "line.min_lap_s：1周を平均360 km/hで走ったときの時間（どの車も出せない速さ）を切り下げた値。同じ線を使うレイアウトどうし（GP・Sprint、24h・NLS）は、この値の違いで見分けられる（コースの設定は線の項目を全部比べて引き当てるため）",
-  "sectors：置いていない（公式の区間の分け目は無い）。要るなら、走った記録を見て自分たちで置く",
+  "sectors：北コースだけの走行に公式の区間は無いので、24時間の計時の北コースの部分の分け目6つ（24時間の区間3〜8の終わり。nring-24h と同じ線）をそのまま使った。T13から順に、Flugplatzの区間・Schwedenkreuzの区間・Lauda-Linksの入口・Kesselchen・Döttinger Höheの入口の橋・Antoniusbucheで、7区間になる。区間の時間は24時間の区間4〜8と比べられる",
   "dash：T13のピットの制限は40 km/h（RCN）。警告はその約9割の37 km/h",
   "confirm.racing_speed_kmh：SUGO・富士と同じ100 km/h"
  ]
