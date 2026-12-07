@@ -108,3 +108,53 @@
 - SUGOのTSLのコース図（SRO Japan Cup） https://www.gt-world-challenge-asia.com/documents/notice/694/%E8%8F%85%E7%94%9FTSL%E3%82%B5%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88%E3%83%9E%E3%83%83%E3%83%95%E3%82%9ASportsland+Sugo+TSL+Track+Map+V2.pdf
 - オートランド作手 コース案内 http://www.autoland-tsukude.net/01course.html
 - 照らし合わせたコースの一覧：https://github.com/meowmachine/racing-track-maps-vector ・ https://github.com/zaggyai/track_data ・ https://github.com/chendo/opentrackdata ・ https://github.com/autosportlabs/RaceCapture-Pro-firmware-mk1
+
+## 7. ニュルブルクリンク（2026-12-07 追記）
+
+ユーザー依頼「ニュルブルクリンクのコースも作っといて。北コースと GP コースと、エンデュランスの各パターン」で、`tools/setups/courses/` に6つ作った。細かい経緯は分解ファイルの SP-4-13。
+
+### 7-1. 写真
+
+- 日本の国土地理院の写真はドイツに無い。代わりに**ラインランド＝プファルツ州の航空写真 DOP20**（20 cm、WMS `https://geo4.service24.rlp.de/wms/rp_dop20.fcgi`）を使った。
+- 条件は **Datenlizenz Deutschland – Namensnennung 2.0**（料金なし、商用も可）。出典は「©GeoBasis-DE / LVermGeoRP (年), dl-de/by-2-0, http://www.lvermgeo.rlp.de [Daten bearbeitet]」と書く（WMS の能力の文書に書いてある）。
+- 座標は ETRS89（ユーラシアの大地に固定）。受信機の位置（ITRF）とは大地の動きの分、北東へ1 m弱ずれる見込み（推定。確かめていない）。線の幅と左右の余裕の中に収まる。
+- PCのアプリと5Bの地図の写真は国土地理院なので、ドイツでは写真が出ない。
+
+### 7-2. レイアウトと線
+
+| 設定 | レイアウト | 公式の長さ | 中心線で測った長さ | 線 |
+|---|---|---|---|---|
+| `nring-gp` | GPコース（Arena・Müllenbachの区間・二輪用のシケイン） | 5.148 km | 5,121 m | GPのストレートの計時の線 |
+| `nring-sprint` | Sprintstrecke（Müllenbachの区間を近道で飛ばす） | 3.629 km（公式ページに無い） | 3,605 m | 同じ |
+| `nring-muellenbach` | Müllenbachschleife | 約1.5 km（公式に無い） | 1,490 m | 単独の区間の白線（推定） |
+| `nring-nordschleife` | 北コース | 20.832 km | 20,769 m | T13の「Start- und Ziellinie」 |
+| `nring-24h` | 24h・24h Qualifiers・RCN Variante 4（Arenaを使わず、Müllenbachの区間を通る） | 25.378 km | 25,338 m | GPのストレートの計時の線 |
+| `nring-nls` | NLS・RCN Variante 6（Sprint＋Arena） | 24.358 km | 24,338 m | 同じ |
+
+- 長さは OpenStreetMap のコースの中心線を道のつながりどおりにつないで測った（OpenStreetMapの座標は線にしていない。距離と経路の確かめだけ）。どれも公式より0.3〜0.7%短い。
+- 24h と NLS の差 1.02 km は、Müllenbach の区間（近道との差 約1.52 km）と Arena（24h の近道との差 約0.52 km）の差し引きで説明がつく（中心線で 1.00 km）。
+- GPのストレートには白い横線が4本ある（Coca-Colaのヘアピンを出てから 63・212・387・451 m）。規則書では GP・24h・NLS・RCN はストレートの同じ「Ziellinie/Zeitmesslinie」を使う。線は Start- und Zielhaus（TÜV Rheinland Tower）の前の 212 m の太い線に置いた。451 m はグリッドの先頭の前でスタートの線とみた。どの白線が計時の線かを書いた公式の図は見つからなかった。
+- 照らし合わせ（写していない）：
+
+| 出どころ | こちらの線との差 |
+|---|---|
+| AiM由来 DTM（Sprint） | 212 m の線の上（差 1 m） |
+| AiM由来 GP・VLN | 約 50 m 先（歩道橋の下） |
+| AiM由来 24h | 約 188 m 先（387 m の線の近く） |
+| AiM由来 Nordschleife | T13ではなく、Döttinger Höhe の終わりの観光走行の出入り口の近く（約 1.4 km 手前） |
+| OpenStreetMap「Start-Ziel」「Start-Ziel T13」 | 5 m・3 m |
+
+- 区間の線は置いていない。24h・NLS の計時（wige）は5区間の区間タイムを出すが、分け目の場所は公開されていない。
+- 観光走行の BTG（Bilstein-Brücke から Döttinger Höhe の門まで）は、走行規則（§2(11)）が観光走行でのあらゆる計時を禁じているので作っていない。2019年より前の 20.6 km の形（T13 の中でスタートとゴールが別）も作っていない。
+
+### 7-3. 出典（ニュルブルクリンク）
+
+- 記録走行の決まり（GPと北コースの1周の定め） https://nuerburgring.de/info/nuerburgring/records
+- GPコースの案内 https://nuerburgring.de/info/nuerburgring/race-tracks/grand-prix-track
+- 走行規則（観光走行での計時の禁止） https://nuerburgring.de/info/company/gtc/driving-regulations
+- 24h Qualifiers 2026 の規則書 https://24h-information.de/formulare/5620/Ausschreibung_ADAC_24h_NBR_Qualifiers_2026_genehmigt_low.pdf ・ 24h 2022 の規則書 https://24h-information.de/formulare/78/ADAC_TotalEnergies_24h_NBR_Ausschreibung_2022_Webversion.pdf
+- RCN 2026 のシリーズ規則書 https://www.r-c-n.com/wp-content/downloads/rcn/sport/2026/2026_serienausschreibung_rcn.pdf
+- NLS のコース案内 https://www.nuerburgring-langstrecken-serie.de/en/the-nurburgring
+- DMSB Anhang 2（2026、Nordschleifeの催しのピットの速度） https://www.dmsb.de/de/downloads/file/282181
+- wige の区間タイムの例 https://livetiming.wige.de/vln/PDF/VERAN2018_07/VLN$RENNEN$SEKTORZEITEN.pdf
+- DOP20 の WMS https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?SERVICE=WMS&REQUEST=GetCapabilities

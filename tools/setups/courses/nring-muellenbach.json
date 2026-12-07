@@ -1,0 +1,39 @@
+{
+ "format": 1,
+ "id": "nring-muellenbach",
+ "name": "ニュルブルクリンク Müllenbachschleife",
+ "line": {
+  "enabled": true,
+  "lat": 50.3279523,
+  "lon": 6.9380007,
+  "bearing": 124.9,
+  "width_m": 12.0,
+  "min_lap_s": 15.0,
+  "max_lap_s": 3600.0,
+  "start": null,
+  "goal": null,
+  "total_laps": null,
+  "time_limit_s": null,
+  "margin_s": null,
+  "pit_offset_m": null,
+  "pit_max_kmh": null,
+  "sectors": []
+ },
+ "dash": {
+  "pit_speed_limit_kmh": null,
+  "pit_speed_warn_kmh": null,
+  "pit_lane_max_kmh": null
+ },
+ "confirm": {
+  "racing_speed_kmh": 60
+ },
+ "notes": [
+  "line：2026-12-07に航空写真から引いた推定の線（SP-4-13）。写真はラインランド＝プファルツ州の航空写真DOP20（20 cm、WMS、©GeoBasis-DE / LVermGeoRP (2026), dl-de/by-2-0, http://www.lvermgeo.rlp.de [Daten bearbeitet]。出典を書けば商用も可）。Müllenbachschleifeを単独で走るときの線は公式の資料に見つからなかった。GPコースから分かれた単独の区間だけを通る道（Michael-Schumacher-Sの出口からFord-Kurveの手前へつなぐ道、約180 m）の途中、Michael-Schumacher-Sの出口から約91 mの所にコースを横切る白い線があり、その上に置いた。走る向きは東南東（Ford-Kurveへ向かう、124.9°）。幅12 mは道（約10 m）だけを横切り、北側を並んで走るGPコースの道には届かない。写真の座標はETRS89で、受信機の位置（ITRF）とは大陸の動きの分、北東へ1 m弱ずれる見込み（推定。線の幅と左右の余裕の中）",
+  "レイアウト：公式の長さは見つからない（愛好家のサイトで約1.5 km）。OpenStreetMapの中心線で測ると1,490 m。Ford-Kurve・Goodyear-Kehre・Michael-Schumacher-Sを通る",
+  "line.pit_offset_m・pit_max_kmh：ピットは見分けない（単独で走るときのピットの場所が分からない）",
+  "line.min_lap_s：1周を平均360 km/hで走ったときの時間（どの車も出せない速さ）を切り下げた値。同じ線を使うレイアウトどうし（GP・Sprint、24h・NLS）は、この値の違いで見分けられる（コースの設定は線の項目を全部比べて引き当てるため）",
+  "sectors：置いていない（1周が短い）",
+  "dash：ピットの制限速度は分からないので空けた",
+  "confirm.racing_speed_kmh：小さいコースなので作手と同じ60 km/h"
+ ]
+}

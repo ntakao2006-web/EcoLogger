@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "id": "nring-nordschleife",
+ "name": "ニュルブルクリンク 北コース（Nordschleife）",
+ "line": {
+  "enabled": true,
+  "lat": 50.3378503,
+  "lon": 6.9507396,
+  "bearing": 305.5,
+  "width_m": 26.0,
+  "min_lap_s": 200.0,
+  "max_lap_s": 3600.0,
+  "start": null,
+  "goal": null,
+  "total_laps": null,
+  "time_limit_s": null,
+  "margin_s": null,
+  "pit_offset_m": 4.0,
+  "pit_max_kmh": 60.0,
+  "sectors": []
+ },
+ "dash": {
+  "pit_speed_limit_kmh": 40,
+  "pit_speed_warn_kmh": 37,
+  "pit_lane_max_kmh": 60
+ },
+ "confirm": {
+  "racing_speed_kmh": 100
+ },
+ "notes": [
+  "line：2026-12-07に航空写真から引いた線（SP-4-13）。写真はラインランド＝プファルツ州の航空写真DOP20（20 cm、WMS、©GeoBasis-DE / LVermGeoRP (2026), dl-de/by-2-0, http://www.lvermgeo.rlp.de [Daten bearbeitet]。出典を書けば商用も可）。nuerburgring.deの記録走行の決まりでは、Nordschleifeの1周（公式20.832 km、2019年から記録の基準）は「Nordschleifeの公式のStart- und Ziellinie（T13の区間）」から空走スタートで1周。T13はGPコースの裏手、T13スタンドの前の直線。この直線の頭（Hohenrainのシケインを抜けてGPコースへの分かれ道を過ぎた所）から40 mの所にコースを横切る白い線があり、その上に置いた。OpenStreetMapの「Start-Ziel T13」の点もここ（差3 m）。走る向きはT13の直線を北西へ（Sabine-Schmitz-Kurveへ向かう）、305.5°はOpenStreetMapの中心線の向き。写真の座標はETRS89で、受信機の位置（ITRF）とは大陸の動きの分、北東へ1 m弱ずれる見込み（推定。線の幅と左右の余裕の中）",
+  "line（左右の位置）：コースの幅は約10 m。線の真ん中はコースの真ん中から北東（T13のピット側、走る向きの右）へ約4 m寄せた（右の縁から約1.5 m内側）。ピットの見分けの境目（pit_offset_mの半分＝2 m）は壁のすぐ外、T13のピットの舗装の上。幅26 mは、コースの左の縁から約3.5 m外まで（その先の、GPコースへ向かう道には届かない）と、右のピットの舗装（線の真ん中から約12 mまで）を横切る。走った記録で合わせ直す",
+  "line.pit_offset_m：T13のピット（RCNのNordschleifeだけの回で使う）。制限は40 km/h（RCNの規則書）なので、pit_max_kmhは60にした",
+  "レイアウト：公式20.832 km。OpenStreetMapの中心線で測ると20,769 m。2019年より前の記録やsport autoのSupertestの20.6 kmは、T13の中でスタートとゴールの線が別の形で、この設定では測れない。観光走行（Touristenfahrten）のBTG（Bilstein-Brückeから、Döttinger Höheの門まで）は、走行規則が観光走行でのあらゆる計時を禁じているので作っていない",
+  "line.min_lap_s：1周を平均360 km/hで走ったときの時間（どの車も出せない速さ）を切り下げた値。同じ線を使うレイアウトどうし（GP・Sprint、24h・NLS）は、この値の違いで見分けられる（コースの設定は線の項目を全部比べて引き当てるため）",
+  "sectors：置いていない（公式の区間の分け目は無い）。要るなら、走った記録を見て自分たちで置く",
+  "dash：T13のピットの制限は40 km/h（RCN）。警告はその約9割の37 km/h",
+  "confirm.racing_speed_kmh：SUGO・富士と同じ100 km/h"
+ ]
+}
