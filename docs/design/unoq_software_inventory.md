@@ -74,6 +74,7 @@
 | `mcu-supervisor.py`・`ecocapture-mcu-supervisor.service`・`install-mcu-supervisor.sh` | STM32との通信路の見守り役 |
 | `ecocapture-mcu-start.service`・`ecocapture-web-start.service`・`install-boot.sh` | 電源ONのときの起動の順番 |
 | `ecologger-router.conf`・`install-router.sh` | ルーターの追加設定 |
+| `ecologger-router-hold-mcu.conf` | 起動時の最初のやり取りの失敗（SP-18）の試し。電源ON後の最初のルーター起動の前だけSTM32を止めておく。2026-12-07に本体の`arduino-router.service.d/hold-mcu.conf`へ手で置いた（`install-router.sh`はまだ入れない） |
 | `flash-mcu.sh`・`build-mcu.sh`・`setup-root.sh` | STM32への書き込み、新しい基板への引っ越し |
 | `Update-UNOQ.ps1`・`Open-EcoCapture-Web.ps1`・`Watch-EcoCapture-USB.ps1`・`Install-USB-Autostart.ps1`・`Uninstall-USB-Autostart.ps1` | PC側：更新と、USBをつなぐと画面を開く |
 

@@ -1469,6 +1469,9 @@ ELPは**ゲインが露出より2コマ早く効く**ので、その2コマは�
 - 曇り・霧・林道など露出が10〜30msになる所を走って、白く光る・暗く沈む2コマが無くなったか（今回の測り方：窓の範囲の平均が2コマだけずれて戻るコマを数える）
 - もし逆向き（露出を縮めたときに暗く沈む）の2コマが出たら、遅らせ過ぎ。`exposure.ini`に`gain_delay = 1`（それでも出れば`0`）と書けば再起動なしで変わる
 
+**2026-12-07 11:39に本体へ入れた**（テザリングのssh、カメラをつないで録画中）：12/2の置き場`~/video_install_20261202/`がリポジトリの1660783と全部同じことを確かめてから`~/video_install_20261207/`へ写し、`overlay_rec.c`・`auto_exposure.h`だけを差し替えた（PCとSHA-256を照合）。本体で試しに組んでから、rootで`install-video.sh ~/video_install_20261207`。
+控えは`/opt/ecologger-video/overlay_rec.pre-gaindelay-20261207`・`run-video.sh.pre-gaindelay-20261207`。録画の切れ目は約1.4秒（同じ走行の次の章）、`exposure.ini.status`に`gain_delay=2`。曇り・霧の走行の動画で2コマの光り・沈みを数えるのはまだ
+
 ## 6. V-4：GPUのOpenGL ESが有効か（ダッシュGUI描画用）
 
 ```bash
