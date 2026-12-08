@@ -208,10 +208,14 @@ inline int i2cWrite(uint16_t addr, const uint8_t *b, uint32_t n);
 #define I2C_SPEED_FAST 2u
 #define I2C_SPEED_SET(s) ((s) << 1)
 inline int i2c_configure(const device *, uint32_t) { return 0; }
-inline int i2c_burst_read(const device *, uint16_t a, uint8_t r, uint8_t *b, uint32_t n) { host::spin(); return host::i2cBurstRead(a, r, b, n); }
+// The bus takes time like the board's (400 kHz: 9 bits a byte, about 23 us) and, as with Zephyr's driver, the caller sleeps while
+// other threads run, so millis() moves on inside one turn of loop() as it does on the board (SP-23, 2026-12-09: a time taken at
+// the top of loop() was older than one taken later in the same turn, and the unsigned difference wrapped)
+namespace host { inline void i2cTakes(uint32_t bytes) { if (current) sleepUs(bytes * 23); else k_busy_wait(bytes * 23); } }
+inline int i2c_burst_read(const device *, uint16_t a, uint8_t r, uint8_t *b, uint32_t n) { host::spin(); host::i2cTakes(n + 3); return host::i2cBurstRead(a, r, b, n); }
 inline int i2c_reg_read_byte(const device *d, uint16_t a, uint8_t r, uint8_t *v) { return i2c_burst_read(d, a, r, v, 1); }
-inline int i2c_reg_write_byte(const device *, uint16_t a, uint8_t r, uint8_t v) { host::spin(); return host::i2cRegWrite(a, r, v); }
-inline int i2c_write(const device *, const uint8_t *b, uint32_t n, uint16_t a) { host::spin(); return host::i2cWrite(a, b, n); }
+inline int i2c_reg_write_byte(const device *, uint16_t a, uint8_t r, uint8_t v) { host::spin(); host::i2cTakes(3); return host::i2cRegWrite(a, r, v); }
+inline int i2c_write(const device *, const uint8_t *b, uint32_t n, uint16_t a) { host::spin(); host::i2cTakes(n + 1); return host::i2cWrite(a, b, n); }
 
 // LTE UART: no modem is attached; the interrupt never fires and nothing is read.
 enum { UART_CFG_PARITY_NONE, UART_CFG_STOP_BITS_1 = 1, UART_CFG_DATA_BITS_8 = 3, UART_CFG_FLOW_CTRL_NONE = 0 };

@@ -456,7 +456,9 @@ def check_normal(out, exp, summary, view):
         assert len(got) == len(want), (ch, len(got), len(want))
         assert [g[:3] for g in got] == [w[1:4] for w in want], f'CAN{ch} の中身・並びが違う'
         lag = [g[3] - w[0] // 1000 for g, w in zip(got, want)]
-        assert min(lag) >= 0 and max(lag) <= (1 if ch == 1 else 3), (ch, min(lag), max(lag))
+        # CAN2 is read from loop(), which also waits on the I2C bus (since 12/9 the bench takes the board's time for it: reading the
+        # receiver's queue is up to about 6 ms a turn)
+        assert min(lag) >= 0 and max(lag) <= (1 if ch == 1 else 10), (ch, min(lag), max(lag))
         same = sum(g[3] - exp.offset_ms == w[4] for g, w in zip(got, want))
         print(f'  CAN{ch}: {len(got)}件、入力と同じ並び・中身。SDの時刻＝届いた時刻＋{min(lag)}〜{max(lag)}ms、元の記録の時刻と同じ {same}件')
     assert status['can_counts'] == [len(exp.can[1]), len(exp.can[2])]
@@ -492,7 +494,7 @@ def check_normal(out, exp, summary, view):
     for k, recs in by.items():
         assert all(b[0] >= a[0] for a, b in zip(recs, recs[1:])), f'種類{k} の時刻が戻る'
     back = max([a[1] - b[1] for a, b in zip(sd, sd[1:])] + [0])
-    assert back <= 5, back
+    assert back <= 12, back  # 5 until 12/9, when the bench began to take the board's time for the I2C bus (a turn of loop() up to ~8 ms)
     print(f'  時刻の並び: 種類ごとに戻らない。種類をまたぐと最大 {back}ms 前の記録が後に来る（CAN1 は捕まえた時刻のまま後から書くため）')
     check_linux(view, sd, 'ふつうの再生')
     return sd
@@ -680,6 +682,8 @@ def main():
         print(f'  （PCで {time.monotonic() - started:.0f}秒）')
         check_normal(work / 'normal', exp, summary, view)
         assert summary['gnss']['pvt_skipped'] == 0, '設定が間に合わずNAV-PVTを捨てた（setup() の設定が効いていない）'
+        sent = [b['gnss_config'] for kind, _, b in view if kind == 'S']
+        assert sent and sent[-1] == 1, f'測位が来ているのに受信機の設定を送り直した（gnss_config {sent[-1:]}、1のはず）'
 
         if not a.no_stall:
             print('2. SDの書き込みが止まる')
