@@ -82,6 +82,22 @@ MAX_SHAPE_BYTES = 200_000       # one drawn shape as GeoJSON
 CLOCK_KINDS = ('clock', 'laps', 'home')  # pages sent the race state once a second instead of the rows
 FEED_KINDS = (None, 'gg')       # pages drawing the rows (map, G-G), told once a second how old the newest is
 HERE = os.path.dirname(os.path.abspath(__file__))
+PAGE_VERSION_MARK = b'__PAGE_VERSION__'
+_page_versions = {}
+
+
+def page_version(name):
+    """A short hash of a page as it is on disk now (2026-12-10, SP-29-3). The page is served with it in place of
+    PAGE_VERSION_MARK and the cover's messages carry the current one, so a page left open in the phone's app (which
+    keeps it loaded for days) sees that it was replaced and loads itself again. Read again only when the file changed."""
+    path = os.path.join(HERE, name)
+    st = os.stat(path)
+    key = (st.st_mtime_ns, st.st_size)
+    cached = _page_versions.get(name)
+    if not cached or cached[0] != key:
+        with open(path, 'rb') as f:
+            cached = _page_versions[name] = (key, hashlib.sha256(f.read()).hexdigest()[:12])
+    return cached[1]
 STORE_SKEW_S = 600              # a signed store message older (or newer) than this is refused
 STORE_MAX_BYTES = 100_000       # one course setting (a few KB)
 COURSE_ID = re.compile(r'^[a-z0-9][a-z0-9_-]{0,39}$')
@@ -842,8 +858,11 @@ class Bridge:
                 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
                 'Content-Length': str(len(body))}), body)
         if path.rstrip('/') in pages:
-            with open(os.path.join(HERE, pages[path.rstrip('/')]), 'rb') as f:
+            name = pages[path.rstrip('/')]
+            with open(os.path.join(HERE, name), 'rb') as f:
                 body = f.read()
+            if PAGE_VERSION_MARK in body:
+                body = body.replace(PAGE_VERSION_MARK, hashlib.sha256(body).hexdigest()[:12].encode())
             return Response(HTTPStatus.OK, 'OK', Headers({
                 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
                 'Content-Length': str(len(body))}), body)
@@ -899,7 +918,11 @@ class Bridge:
             rec, rec_min = pace.latest.get('VideoRec'), pace.latest.get('VideoMin')
             c['rec'] = None if rec is None else rec >= 0.5
             c['rec_min'] = None if rec_min is None else round(rec_min)
-        return json.dumps({'home': c, 'now': round(time.time() * 1000)})
+        try:
+            page = page_version('home.html')
+        except OSError:
+            page = None
+        return json.dumps({'home': c, 'page': page, 'now': round(time.time() * 1000)})
 
     def laps_msg(self, ws, room):
         """The timing sheet's state (laps.html, 2026-11-04): the clock's, but the line passes

@@ -290,6 +290,29 @@ class HomeTest(unittest.TestCase):
             self.assertIn('EcoLogger 操作'.encode(), response.body, path)
         self.assertEqual(b.http(None, types.SimpleNamespace(path='/ws?room=x&kind=home')), None)
 
+    def test_page_knows_its_version_and_the_messages_tell_the_current_one(self):
+        # SP-29-3: the phone's app keeps the page loaded for days; it compares its version with the cover's messages
+        import re
+        import shutil
+        import tempfile
+        import types
+        b = self.bridge()
+        body = b.http(None, types.SimpleNamespace(path='/home?room=x')).body
+        self.assertNotIn(live_bridge.PAGE_VERSION_MARK, body)
+        served = re.search(rb"const PAGE_VERSION = '([0-9a-f]{12})'", body).group(1).decode()
+        self.assertEqual(json.loads(b.home_msg('nobody'))['page'], served)
+        folder = tempfile.mkdtemp()
+        shutil.copy(os.path.join(live_bridge.HERE, 'home.html'), folder)
+        here = live_bridge.HERE
+        try:
+            live_bridge.HERE = folder
+            self.assertEqual(live_bridge.page_version('home.html'), served)
+            with open(os.path.join(folder, 'home.html'), 'ab') as f:
+                f.write(b'<!-- replaced -->\n')   # the page replaced on the 5B
+            self.assertNotEqual(json.loads(b.home_msg('nobody'))['page'], served)
+        finally:
+            live_bridge.HERE = here
+
     def test_page_signs_like_the_logger(self):
         """home.html builds the signed text the same way as remote_command.payload (id|t|op|arg as
         compact JSON): the page says so in its source, and a null or integer arg reads the same in
