@@ -148,6 +148,33 @@ class HardwareTests(unittest.TestCase):
   self.assertAlmostEqual(s[19]['values']['Lat'],35.00001);self.assertEqual(s[19]['values']['GNSSHz'],10)
   self.assertAlmostEqual(s[19]['values']['Distance'],30000*.0036*100/3600000)   # 108 km/h for 100 ms, in km
   self.assertEqual(sensors['gnss'],'測位中')
+ def drive(self,config,gap=(2100,5000),end=7000):
+  """108 km/h from 1000 ms to `end`: a solution every 100 ms (GNSS speed 108 km/h) except in `gap` (a tunnel),
+  CAN Speed 108 km/h every 50 ms (0x201 byte 4, like the NC). One sample per 10 ms, handed over 1 s at a time"""
+  fixes=[self.fix_row(at+5,(at-1000),350000000) for at in range(1000,end,100) if not gap[0]<=at<gap[1]]
+  can=[[at,1,0x201,0,0,'00000000'+(20800).to_bytes(2,'big').hex()+'0000'] for at in range(990,end,50)]
+  decoder=HardwareDecoder();out=[]
+  for start in range(1000,end,1000):
+   batch={'rows':self.with_fixes(self.rows(start,100),*[f for f in fixes if start<=f[1]<start+1000]),'can':[c for c in can if start-10<=c[0]<start+1000]}
+   out+=decoder.decode(self.live(start+990),batch,config)[0]
+  return {x['mcu_ms']:x['values']['Distance'] for x in out}
+ def speed_config(self):
+  return Configuration(signals=[Signal(name='Speed',unit='km/h',channel=1,can_id=0x201,byte_offset=4,data_type='uint16',endian='big',scale=.01,offset=-100)])
+ def test_distance_counts_on_the_vehicle_speed_while_gnss_is_lost(self):
+  # 2026-12-09: 17 minutes without a fix in a tunnel left Distance at 2.2 km where the vehicle speed gives 19.2 km (SP-26-3)
+  d=self.drive(self.speed_config())
+  self.assertAlmostEqual(d[2050],.03*1.0,delta=.0004)          # 0.03 km/s, counted on the GNSS speed from the first solution (1005)
+  self.assertAlmostEqual(d[3500],.03*2.495,delta=.0004)        # no solution since 2005: still counting, on CAN
+  self.assertTrue(all(d[t] is not None for t in range(2000,7000,10)))
+  self.assertTrue(all(d[t]<=d[t+10] for t in range(1010,6990,10)))
+  self.assertAlmostEqual(d[6990],.03*5.9,delta=.0004)          # up to the last solution (6905), as if it had never been lost: the tunnel is not counted twice
+ def test_distance_without_vehicle_speed_stops_while_gnss_is_lost(self):
+  d=self.drive(Configuration())
+  self.assertIsNone(d[3500])                                   # as before: nothing to count on
+  self.assertAlmostEqual(d[6990],.03*(1.0+1.9),delta=.0004)    # only the time with solutions (1005-2005 and 5005-6905)
+ def test_distance_does_not_mix_sources_while_solutions_keep_coming(self):
+  d=self.drive(self.speed_config(),gap=(0,0))
+  self.assertAlmostEqual(d[6990],.03*5.9,delta=.0004)          # every solution arrived on time: GNSS only, same as before
  def test_solution_after_the_last_row_carries_into_the_next_take(self):
   decoder=HardwareDecoder()
   s,_=decoder.decode(self.live(2100),{'rows':self.rows(2000,5)+[self.fix_row(2095,1000,350000000)],'can':[]},Configuration())
