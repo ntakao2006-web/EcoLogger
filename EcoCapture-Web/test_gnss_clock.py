@@ -128,6 +128,39 @@ class ClockDecisions(unittest.TestCase):
         self.assertEqual(mode, 'pll')
         self.assertAlmostEqual(offset, 0.0003, delta=0.0002)
 
+    def test_ntp_stepping_the_clock_after_the_samples_is_not_added_again(self):
+        # SP-27, 12/9: the boot clock was 3 h 53 min behind; the pulse window measured that, then systemd-timesyncd
+        # set the clock from NTP before the window was used, and the step added the same 3 h 53 min again (15:53)
+        behind = -13954.5
+        wall = [0.0]
+        clock = gc.GnssClock(wall=lambda: wall[0])
+        self.feed(clock, behind, [0.004] * 4)
+        wall[0] = -behind + 0.03            # NTP: the clock forward by what it lost, give or take its 30 ms
+        mode, offset = clock.decide(10)
+        self.assertEqual(mode, 'pll')       # what is left is NTP's own error, not the hours again
+        self.assertAlmostEqual(offset, 0.03, delta=0.0002)
+        self.assertEqual(clock.status()['moved'], 1)
+        # untouched wall clock: nothing moved, the step as before
+        clock = gc.GnssClock(wall=lambda: 5.0)
+        self.feed(clock, behind, [0.004] * 4)
+        self.assertEqual(clock.decide(10), ('step', mock.ANY))
+        self.assertEqual(clock.status()['moved'], 0)
+
+    def test_ntp_stepping_the_clock_under_the_nav_pvt_way(self):
+        behind = -900.0
+        wall = [0.0]
+        clock = gc.GnssClock(wall=lambda: wall[0])
+        for k in range(30):
+            if k == 20:
+                wall[0] = -behind           # NTP set the clock between two NAV-PVTs
+            arrived = UTC + k + 0.06 + (behind if k < 20 else 0)
+            clock.add_nav(ITOW + k * 1000, (BASE, ITOW), arrived)
+        self.assertIsNone(clock.decide(100))  # the clock is right now: no step
+        self.assertAlmostEqual(clock.offset, 0.06 - gc.NAV_LATENCY_S, places=6)
+        self.assertEqual(clock.status()['moved'], 1)
+        self.assertIsNone(clock.decide(102))  # the same step is not counted again every 2 s
+        self.assertEqual(clock.status()['moved'], 1)
+
     def test_pulse_keeps_the_nav_way_out(self):
         clock = gc.GnssClock()
         self.feed(clock, 0.0005, [0.004] * 4)
