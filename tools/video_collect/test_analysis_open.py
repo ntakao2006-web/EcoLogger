@@ -88,6 +88,18 @@ class OpenRunTest(unittest.TestCase):
         self.assertEqual(argv.count('--sd'), 2)
         self.assertEqual(argv[-1], '--video')
 
+    def test_console_python(self):
+        # 窓の無い pythonw で動いていても、書き出しは隣の python.exe で起こす（ffmpeg の黒い窓を出さないため。2026-12-10）
+        d = Path(self.tmp.name) / 'py'
+        d.mkdir()
+        for name in ('python.exe', 'pythonw.exe'):
+            (d / name).write_bytes(b'')
+        self.assertEqual(ao.console_python(d / 'pythonw.exe'), str(d / 'python.exe'))
+        self.assertEqual(ao.console_python(d / 'python.exe'), str(d / 'python.exe'))
+        (d / 'python.exe').unlink()
+        self.assertEqual(ao.console_python(d / 'pythonw.exe'), str(d / 'pythonw.exe'))     # 隣に無ければそのまま
+        self.assertEqual(ao.export_argv(self.csv, 'out', False)[0], ao.console_python())
+
     def fake_export(self, calls, fail_with_sd=False):
         def run(argv, on_line=None, timeout=3600):
             calls.append(argv)
