@@ -174,6 +174,10 @@ $('room-name').textContent = room;
 
 // ---------------------------------------------------------------- 値
 let home = null, connected = false, gotAny = false, offsets = [], lastStatus = null;
+// このページの版（5Bが配るときに埋める）。5Bでページが入れ替わると、表紙の値と一緒に届く版が変わるので、
+// 操作の途中でなければ自分で読み直す（アプリはページを開いたまま何日も持つので、2026-12-10に古い版が残った）
+const PAGE_VERSION = '__PAGE_VERSION__';
+let newerPage = null, touchedAt = 0;
 const serverNow = () => Date.now() + (offsets.length ? Math.max(...offsets.map(o => o.d)) : 0);
 const age = () => home && home.data_t ? (serverNow() - home.data_t) / 1000 : null;
 const fresh = () => { const a = age(); return a != null && a <= STALE_S; };
@@ -242,7 +246,8 @@ function connect() {
   ws.onmessage = ev => { let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
     if (!('home' in msg)) return;
     const at = Date.now(); offsets.push({ at, d: msg.now - at }); offsets = offsets.filter(o => at - o.at < 600000);
-    home = msg.home; if (home) gotAny = true; };
+    home = msg.home; if (home) gotAny = true;
+    if (msg.page && !PAGE_VERSION.startsWith('__')) newerPage = msg.page !== PAGE_VERSION ? msg.page : null; };
 }
 const q = `?room=${encodeURIComponent(room)}`;
 $('go').innerHTML = [['map', '地図'], [params.get('sheet') === 'clock' ? 'clock' : 'laps', params.get('sheet') === 'clock' ? '時計' : '周回表'], ['gg', 'G-G']]
@@ -638,7 +643,19 @@ $('ed-put').onclick = () => {
   tryUnlock(given).then(() => { if (secret !== old) return;
     const waiting = !!$('unlock-anyway'), why = waiting ? '<b>いまは確かめられません。</b>ロガーから返事がありません。ロガーが動いているときに、もう一度QRを読んでください。' : $('unlock-msg').innerHTML;
     $('unlock-msg').innerHTML = ''; $('out').innerHTML = `<div class="refuse">${why}</div><div class="sub">前に覚えた合言葉は消していません。そのまま使えます。</div>`; }); })();
-lockView(); connect(); draw(); setInterval(draw, 200);
+// 新しい版へ読み直すのは、送っている途中・確かめる欄・線の編集・入力の途中でなく、
+// 1分さわっていないか画面を見ていないときだけ。同じ版へは1度しか読み直さない（直らないときに繰り返さない）
+function reloadIfNewer() {
+  if (!newerPage) return;
+  const busy = !$('run').hidden || !$('confirm').hidden || !$('pick').hidden || !$('ed').hidden || $('secret').value
+    || ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName);
+  if (busy || !(document.hidden || Date.now() - touchedAt > 60000)) return;
+  try { if (sessionStorage.getItem('ecologger.reloaded-to') === newerPage) return; sessionStorage.setItem('ecologger.reloaded-to', newerPage); } catch (e) { return; }
+  location.reload();
+}
+for (const ev of ['pointerdown', 'keydown', 'scroll']) addEventListener(ev, () => { touchedAt = Date.now(); }, { passive: true });
+document.addEventListener('visibilitychange', reloadIfNewer);
+lockView(); connect(); draw(); setInterval(draw, 200); setInterval(reloadIfNewer, 2000);
 </script>
 </body>
 </html>
