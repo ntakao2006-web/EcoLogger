@@ -74,6 +74,9 @@ def defivolt_packet(raw, byte_offset):
 # snapshot at each new SD file (about every 40 s). Every CAN1 frame reaches Linux, so it is read here.
 # A reading older than this is no reading (BatteryVolt empty), as for the other CAN values.
 BATTERY_FRESH_MS = 5000
+# Distance comes from the GNSS speed while a fix is fresh (10 Hz, so at most ~100 ms old). When the newest fix is older
+# than this, or there is none (tunnels: 17 minutes on 2026-12-09), it keeps counting on the vehicle speed from CAN (SP-26-3).
+DISTANCE_FILL_MS = 250
 
 def battery_frame(can_id, extended, raw):
     """Volts from an ECU answer to 01 42, or None for any other frame."""
@@ -96,6 +99,7 @@ class HardwareDecoder:
         self.mount=mount if mount is not None else ImuMount()
         self.distance=0.0
         self.last_itow=None
+        self.fill_at=None    # mcu_ms up to which Distance has been counted on the vehicle speed (None: not filling)
         self.seen_itow=None
         self.gnss_hz=None
         self.gnss_intervals=deque(maxlen=20)
@@ -136,6 +140,22 @@ class HardwareDecoder:
         self.gps_base=gps_base(nav) or self.gps_base
         self.pvt={'at':at,'gps':gps,'utc':utc,'itow':itow,'fix':fix,'hacc':struct.unpack_from('<I',nav,40)[0]/1000 if fix else None}
 
+    def fill_distance(self, stamp, speed):
+        """Count Distance on the vehicle speed for the row at `stamp` when there is no fresh fix. True if it did.
+        Filling starts from the last fix (the GNSS speed counts only the time up to each solution), and a filled stretch
+        is not counted again by the GNSS speed when solutions come back (last_itow is dropped)."""
+        pvt=self.pvt
+        fresh=pvt is not None and pvt['fix'] and (stamp-pvt['at'])%2**32<=DISTANCE_FILL_MS
+        if fresh or not isinstance(speed,(int,float)) or not math.isfinite(speed) or speed<0:
+            self.fill_at=None
+            return False
+        if self.fill_at is None and pvt is not None and pvt['fix']:self.fill_at=pvt['at']
+        if self.fill_at is not None:
+            dt=(stamp-self.fill_at)%2**32
+            if 0<dt<=1000:self.distance+=speed*dt/3600000
+        self.fill_at=stamp;self.last_itow=None
+        return True
+
     def lose_pvt(self):
         """No solution within 1 s: GNSS columns go empty and distance/forward learning stop accumulating."""
         if self.pvt is not None or self.last_itow is not None:self.mount.on_pvt(None)
@@ -143,7 +163,7 @@ class HardwareDecoder:
 
     def decode(self, status, batch, config):
         if self.last_ms is not None and status['mcu_ms'] < self.last_ms:
-            self.can_values.clear();self.can_states.clear();self.distance=0;self.last_itow=None
+            self.can_values.clear();self.can_states.clear();self.distance=0;self.last_itow=None;self.fill_at=None
             self.seen_itow=None;self.gnss_hz=None;self.gnss_intervals.clear();self.pvt=None;self.battery=None
             self.mount.restart()
         self.last_ms=status['mcu_ms']
@@ -172,6 +192,7 @@ class HardwareDecoder:
             x=struct.unpack('<22h',raw[:44]);v=dict.fromkeys(CHANNELS)
             v.update(gps)
             decoded,can_states=self.can_snapshot(stamp,config)
+            if self.fill_distance(stamp,decoded.get('Speed')):v['Distance']=self.distance
             if imu_ok:
                 for i,name in enumerate(('AccelX','AccelY','AccelZ')):v[name]=x[i]/100
                 for i,name in enumerate(('GyroX','GyroY','GyroZ')):v[name]=x[6+i]/16
