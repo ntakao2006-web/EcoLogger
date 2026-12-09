@@ -187,11 +187,45 @@ static void testRootDirectoryGrowsIntoItsOwnCluster() {
   puts("PASS: the root directory grows into its own cluster, never into a new file's run");
 }
 
+// SP-25 (2026-12-09): the entry gets FAT dates in Japan time from the NAV-PVT: none until the time is known, then modified each
+// second and created once. The day, month and year roll over at 15:00 UTC.
+static void pvt(int y, int mo, int d, int h, int mi, int s, uint8_t valid = 7) {
+  uint8_t p[92] = {0}; p[4] = y; p[5] = y >> 8; p[6] = mo; p[7] = d; p[8] = h; p[9] = mi; p[10] = s; p[11] = valid; fatClock(p);
+}
+static std::string fatText(uint16_t date, uint16_t time) {
+  char t[32]; snprintf(t, sizeof(t), "%04d-%02d-%02d %02d:%02d:%02d", 1980 + (date >> 9), (date >> 5) & 15, date & 31, time >> 11, (time >> 5) & 63, (time & 31) * 2);
+  return t;
+}
+static void testFatDates() {
+  makeCard(); fatDate = fatTime = 0;
+  assert(newSDLog()); logBytes = 512; assert(logMetadata());
+  uint8_t* e = sec(dirSector) + dirOffset;
+  for (int i = 14; i < 26; i++) if (i != 20 && i != 21) assert(e[i] == 0);  // no time yet: no dates (as before)
+  pvt(2026, 12, 8, 23, 54, 17, 3);  // date and time valid but not fully resolved: not used
+  assert(!fatDate);
+  pvt(2026, 12, 8, 23, 54, 17); assert(logMetadata());
+  assert(fatText(u16(e + 16), u16(e + 14)) == "2026-12-09 08:54:16");  // created (2 s steps)
+  assert(fatText(u16(e + 24), u16(e + 22)) == "2026-12-09 08:54:16" && u16(e + 18) == u16(e + 16));
+  pvt(2026, 12, 8, 23, 55, 1); assert(logMetadata());
+  assert(fatText(u16(e + 16), u16(e + 14)) == "2026-12-09 08:54:16");  // created stays
+  assert(fatText(u16(e + 24), u16(e + 22)) == "2026-12-09 08:55:00");  // modified moves on
+  assert(u32(e + 28) == 512 && !memcmp(e, "EL000001BIN", 11));
+  struct { int y, mo, d, h, mi, s; const char* want; } cases[] = {
+      {2026, 4, 30, 14, 59, 59, "2026-04-30 23:59:58"}, {2026, 4, 30, 15, 0, 0, "2026-05-01 00:00:00"},
+      {2026, 12, 31, 15, 0, 0, "2027-01-01 00:00:00"}, {2028, 2, 28, 15, 0, 0, "2028-02-29 00:00:00"},
+      {2028, 2, 29, 16, 30, 10, "2028-03-01 01:30:10"}, {2027, 2, 28, 15, 0, 0, "2027-03-01 00:00:00"},
+      {2026, 1, 31, 20, 0, 0, "2026-02-01 05:00:00"}};
+  for (auto& c : cases) { pvt(c.y, c.mo, c.d, c.h, c.mi, c.s); assert(fatText(fatDate, fatTime) == c.want); }
+  sdLogging = false; fatDate = fatTime = 0;
+  puts("PASS: FAT dates in Japan time from the NAV-PVT (created once, modified each second, day/month/year roll over)");
+}
+
 int main(int argc, char** argv) {
   testFillsAndKeepsTheNewest();
   testOtherFilesAreNeverRemoved();
   testNeverRemovesTheOnlyFile();
   testRootDirectoryGrowsIntoItsOwnCluster();
+  testFatDates();
   std::vector<uint8_t> grown = card;  // two directory clusters, EL000015-EL000020 and 15 other files
   if (argc > 1) {  // the card after filling, for the standard FAT reader
     makeCard(); for (int i = 1; i <= 15; i++) assert(logOneFile());

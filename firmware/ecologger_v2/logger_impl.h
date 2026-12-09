@@ -60,6 +60,7 @@ static void imuPoll(){bool valid=imuAddr&&!i2c_burst_read(bus,imuAddr,8,raw,46);
 // once a second (SP-7-8: which augmentation, SBAS or QZSS SLAS, the solution used). At most 256 bytes per call
 // (about 6 ms of I2C): NAV-SAT is about 0.7 KB and is read over a few calls, so the loop never waits ~18 ms for it.
 static UbxParser ubx;
+static void fatClock(const uint8_t*p);  // sd_logger.h (SP-25)
 // SP-17: the receiver's time pulse (MAX-M10M TIMEPULSE, rising at the top of each second) comes in on D6. The ISR
 // stamps the MCU clock; the next fully resolved NAV-PVT whose iTOW is a whole second names that edge (GPS and UTC
 // seconds start together: they differ by whole leap seconds). The MCU only keeps the pair and the period between
@@ -85,7 +86,7 @@ static String timeNow(){
  char t[96];snprintf(t,sizeof(t),"[%lu,%lu,%lu,%lu,%lu,%lu,%lu]",(unsigned long)v[0],(unsigned long)v[1],(unsigned long)v[2],(unsigned long)v[3],(unsigned long)v[4],(unsigned long)v[5],(unsigned long)v[6]);
  return String(t);
 }
-static void gnssPoll(){uint8_t n[2];if(i2c_burst_read(bus,0x42,0xfd,n,2)){gnssErrors++;return;}int count=min(256,((int)n[0]<<8)|n[1]);while(count>0){uint8_t b[64];int take=min(64,count);if(i2c_burst_read(bus,0x42,0xff,b,take)){gnssErrors++;break;}count-=take;for(int j=0;j<take;j++){if(!ubx.feed(b[j])||ubx.f[2]!=1)continue;uint8_t *f=ubx.f;if(f[3]==7&&ubx.len==100){uint8_t *nav=f+6;navFix[0]=nav[20];navFix[1]=nav[21];gnssAt=millis();ppsPair(nav);sdRecord(2,gnssAt,nav,92);uint8_t h[9];put32(h,seq);put32(h+4,gnssAt);h[8]=92;queueRow(rows,h,9,nav,92);}else if(f[3]==0x35&&ubx.len>=16){uint8_t s[9];memcpy(s,f+6,4);s[4]=f[11];memcpy(s+5,ubx.sat,4);sdRecord(5,millis(),s,9);}else if(f[3]==0x42&&ubx.len>=28)sdRecord(6,millis(),f+6,20);}}}
+static void gnssPoll(){uint8_t n[2];if(i2c_burst_read(bus,0x42,0xfd,n,2)){gnssErrors++;return;}int count=min(256,((int)n[0]<<8)|n[1]);while(count>0){uint8_t b[64];int take=min(64,count);if(i2c_burst_read(bus,0x42,0xff,b,take)){gnssErrors++;break;}count-=take;for(int j=0;j<take;j++){if(!ubx.feed(b[j])||ubx.f[2]!=1)continue;uint8_t *f=ubx.f;if(f[3]==7&&ubx.len==100){uint8_t *nav=f+6;navFix[0]=nav[20];navFix[1]=nav[21];gnssAt=millis();fatClock(nav);ppsPair(nav);sdRecord(2,gnssAt,nav,92);uint8_t h[9];put32(h,seq);put32(h+4,gnssAt);h[8]=92;queueRow(rows,h,9,nav,92);}else if(f[3]==0x35&&ubx.len>=16){uint8_t s[9];memcpy(s,f+6,4);s[4]=f[11];memcpy(s+5,ubx.sat,4);sdRecord(5,millis(),s,9);}else if(f[3]==0x42&&ubx.len>=28)sdRecord(6,millis(),f+6,20);}}}
 static uint8_t rr(uint8_t a){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(3);sp(a);uint8_t v=sp(255);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);return v;}
 static void wr(uint8_t a,uint8_t v){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(2);sp(a);sp(v);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);}
 static void bm(uint8_t a,uint8_t m,uint8_t v){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(5);sp(a);sp(m);sp(v);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);}
