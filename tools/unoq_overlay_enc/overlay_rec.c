@@ -142,6 +142,8 @@ static double calc_value(const char *name, double lat_g, double long_g) {
 // その行を本体が受け取った時刻（host_utc）の差から「GNSSの時刻 − CLOCK_MONOTONIC」を求め、各コマの時刻に使う。
 // 受け取りまでの遅れ（数十〜100ms）があるので、直近30秒で一番遅れの小さい（差が大きい）値を使う
 #define CLK_N 128
+#define CLK_AHEAD_S 0.25  // 受け取りの時刻が今よりこれ以上あと、または
+#define CLK_STALE_S 2.0   // これ以上前なら、その間に本体の時計が跳んだとみてその見本を捨てる（下の読む所）
 static struct { double est, at; } clk[CLK_N];
 static int clk_i;
 static double gnss_off, gnss_at = -1e9;  // GNSSの時刻 − CLOCK_MONOTONIC と、それを最後に求めた時刻（now()）。tmuで守る
@@ -287,7 +289,14 @@ static void *telemetry(void *arg) {
                 memcpy(tvals, v, sizeof v[0] * nref);
                 if (fresh) tsm_push(&tsmooth, mcu / 1000, t.got, v, nref);
             }
-            if (fresh && host > 0 && gnss > 0 && !isnan(itow)) clock_sample(gnss + fmod(itow, 1000) / 1000 - (host - (wall() - now())));
+            if (fresh && host > 0 && gnss > 0 && !isnan(itow)) {
+                // その行を本体が受け取ったときのCLOCK_MONOTONIC。今の本体の時計とCLOCK_MONOTONICの差で戻すので、受け取ってから
+                // ここまでの間に本体の時計が跳ぶと（電源を入れた直後のパルスの時計合わせ）、跳んだ秒だけ外れる。外れた見本は
+                // 一番大きい値として直近の見本（約6秒分）に残り、その間のコマの時刻がずれる（12/9 8:54の章で6行が約17.6分先）。
+                // 受け取りは今より前で、遅れは1秒もない。そこから外れた見本は使わない
+                const double got = host - (wall() - now()), t_now = now();
+                if (got <= t_now + CLK_AHEAD_S && got >= t_now - CLK_STALE_S) clock_sample(gnss + fmod(itow, 1000) / 1000 - got);
+            }
             pthread_mutex_unlock(&tmu);
         }
         double r = 1 / tele_hz - (now() - a);

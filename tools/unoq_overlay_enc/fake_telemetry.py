@@ -1,12 +1,15 @@
 """overlay_rec の時刻合わせの試験用：EcoCaptureの /api/telemetry の代わりに、GNSSの時刻をわざとずらした値を返す。
 
-  python3 fake_telemetry.py [port=18080] [gnss_offset_s=3600.3] [no_gnss_s=15]
+  python3 fake_telemetry.py [port=18080] [gnss_offset_s=3600.3] [no_gnss_s=15] [step_at_s=0]
   OVERLAY_TELEMETRY_PORT=18080 ./overlay_rec file:test_720p.jpg 'ret/%Y%m%d_%H%M%S.ts' 40
 
 - 本当のGNSSの時刻 ＝ 本体の時計 ＋ gnss_offset_s とみなす
 - 最初の no_gnss_s 秒は gnss_utc を null にする（測位前。ファイル名の付け直しを確かめる）
 - 各行のGNSSの時刻は、受け取りより20〜100ms前の解（受け取りの遅れ）にする。overlay_recは遅れの一番小さい値を使うので、
   .csvのutcは「本体の時計 ＋ gnss_offset_s − 約0.02秒」になるはず
+- step_at_s（0なら無し）：その秒から1秒の間だけ、host_utc を STEP_S 秒前にする。本体の時計が STEP_S 秒進む跳びの直前に
+  受け取った行を、跳んだあとに読んだ形（電源を入れた直後のパルスの時計合わせ）。直す前の overlay_rec は、そのあと約6秒の
+  .csvのutcが STEP_S 秒先になった（12/9 8:54の章）。今の形では .csv のutcは変わらないはず
 """
 import json
 import math
@@ -19,6 +22,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18080
 OFFSET = float(sys.argv[2]) if len(sys.argv) > 2 else 3600.3
 NO_GNSS = float(sys.argv[3]) if len(sys.argv) > 3 else 15
+STEP_AT = float(sys.argv[4]) if len(sys.argv) > 4 else 0
+STEP_S = 1058.9   # 12/9 8:54の跳び
 START = time.time()
 GPS_UTC_LEAP = 18  # iTOWはGPSの時刻（UTCより18秒進んでいる）
 
@@ -26,7 +31,8 @@ GPS_UTC_LEAP = 18  # iTOWはGPSの時刻（UTCより18秒進んでいる）
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         now = time.time()
-        sample = {'host_utc': datetime.fromtimestamp(now, timezone.utc).isoformat(), 'gnss_utc': None, 'gnss_itow_ms': None,
+        stamped = now - STEP_S if STEP_AT and STEP_AT <= now - START < STEP_AT + 1 else now
+        sample = {'host_utc': datetime.fromtimestamp(stamped, timezone.utc).isoformat(), 'gnss_utc': None, 'gnss_itow_ms': None,
                   'values': {'Speed': 88.0, 'RPM': 5200.0, 'WaterTemp': 92.0, 'LatAccel': 0.3, 'LongAccel': -0.2},
                   'can_signals': {'OilTemp': 101.0}, 'lap': {'CurrentLap': 2, 'ElapsedTime': 0.5, 'LapTime': 1.6, 'BestLap': 1.58}}
         if now - START >= NO_GNSS:
