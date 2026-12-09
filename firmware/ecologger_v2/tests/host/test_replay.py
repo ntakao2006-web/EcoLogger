@@ -252,6 +252,52 @@ def read_card(out):
     return files
 
 
+def fat_dates(out):
+    """SP-25: each EL entry's FAT created and modified times (Japan time as written, naive datetimes; None for a 0 date)."""
+    from datetime import datetime
+    data = (out / 'card.img').read_bytes()
+    part = struct.unpack_from('<I', data, 446 + 8)[0]
+    b = part * 512
+    spc, reserved, fats = data[b + 13], struct.unpack_from('<H', data, b + 14)[0], data[b + 16]
+    fsz, cluster = struct.unpack_from('<I', data, b + 36)[0], struct.unpack_from('<I', data, b + 44)[0]
+    base, fat = part + reserved + fats * fsz, (part + reserved) * 512
+
+    def when(date, time):
+        if not date:
+            return None
+        return datetime(1980 + (date >> 9), (date >> 5) & 15, date & 31, time >> 11, (time >> 5) & 63, (time & 31) * 2)
+    found = {}
+    while cluster < 0x0ffffff8:
+        for s in range(spc):
+            sector = data[(base + (cluster - 2) * spc + s) * 512:][:512]
+            for off in range(0, 512, 32):
+                e = sector[off:off + 32]
+                if e[:2] == b'EL' and e[8:11] == b'BIN':
+                    ct, cd = struct.unpack_from('<HH', e, 14)
+                    mt, md = struct.unpack_from('<HH', e, 22)
+                    found[e[:8].decode()] = (when(cd, ct), when(md, mt))
+        cluster = struct.unpack_from('<I', data, fat + cluster * 4)[0] & 0x0fffffff
+    return found
+
+
+def check_fat_dates(out, files):
+    """SP-25: an EL file's created time is when it was made and its modified time when it was last written, in Japan time from
+    the NAV-PVTs (FAT keeps 2 s steps; the entry is written once a second)."""
+    from datetime import datetime, timedelta
+    dates = fat_dates(out)
+    lines = []
+    for name, body in files:
+        nav = [d for k, _, d in records(io.BytesIO(body)) if k == 2 and d[11] & 7 == 7]
+        assert nav, f'{name} に測位が無い（この確かめの前提）'
+        jst = [datetime(*struct.unpack_from('<H', d, 4), *d[6:11]) + timedelta(hours=9) for d in nav]
+        created, modified = dates[name[:8]]
+        assert created and modified, f'{name} の目次に日付が無い: {dates[name[:8]]}'
+        assert jst[0] - timedelta(seconds=3) <= created <= jst[0] + timedelta(seconds=2), (name, created, jst[0])
+        assert jst[-1] - timedelta(seconds=3) <= modified <= jst[-1] + timedelta(seconds=1), (name, modified, jst[-1])
+        lines.append(f'{name[:8]} 作成{created:%H:%M:%S}（最初の測位{jst[0]:%H:%M:%S}）・更新{modified:%H:%M:%S}（最後{jst[-1]:%H:%M:%S}）')
+    print(f'  SDの目次の日付（日本時間、{jst[0]:%Y-%m-%d}）: ' + '、'.join(lines))
+
+
 def sd_records(files):
     out = []
     for name, body in files:
@@ -497,6 +543,7 @@ def check_normal(out, exp, summary, view):
     assert back <= 12, back  # 5 until 12/9, when the bench began to take the board's time for the I2C bus (a turn of loop() up to ~8 ms)
     print(f'  時刻の並び: 種類ごとに戻らない。種類をまたぐと最大 {back}ms 前の記録が後に来る（CAN1 は捕まえた時刻のまま後から書くため）')
     check_linux(view, sd, 'ふつうの再生')
+    check_fat_dates(out, files)
     return sd
 
 

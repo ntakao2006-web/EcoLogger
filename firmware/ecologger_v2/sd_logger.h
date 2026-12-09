@@ -14,6 +14,11 @@ static volatile bool sdLogging=false,sdWorking=false;
 static uint16_t u16(const uint8_t*p){return p[0]|(p[1]<<8);}
 static uint32_t u32(const uint8_t*p){return p[0]|(p[1]<<8)|(p[2]<<16)|((uint32_t)p[3]<<24);}
 static void p32(uint8_t*p,uint32_t v){for(int i=0;i<4;i++)p[i]=v>>(i*8);}
+// SP-25: FAT dates in Japan time (as EcoCapture's stamp_logs) from the last fully resolved NAV-PVT, 0 until the receiver knows
+// the time. logMetadata() puts them in the entry each second: modified = now, created = the first time known for the file (the
+// first file of a power-on is made before the fix, so its created time is when the time became known). Before, every entry kept 0
+static uint16_t fatTime=0,fatDate=0;
+static void fatClock(const uint8_t*p){int y=u16(p+4),m=p[6],d=p[7],h=p[8]+9;if((p[11]&7)!=7||m<1||m>12||y<1980)return;static const uint8_t days[]={31,28,31,30,31,30,31,31,30,31,30,31};if(h>23){h-=24;if(++d>days[m-1]+(m==2&&!(y&3))){d=1;if(++m>12){m=1;y++;}}}fatDate=((y-1980)<<9)|(m<<5)|d;fatTime=(h<<11)|(p[9]<<5)|(p[10]>>1);}
 #ifndef SD_LOGGER_TEST_CARD
 static bool cardRead(uint32_t lba,uint8_t*b){int r=sdCmd(17,sdHighCapacity?lba:lba*512,1);bool ok=r==0&&sdReadData(b,512);sdDone();k_msleep(1);return ok;}
 static bool cardWrite(uint32_t lba,const uint8_t*b){
@@ -28,7 +33,7 @@ static bool cardWrite(uint32_t lba,const uint8_t*b){
 static bool partitionWrite(uint32_t lba,const uint8_t*b){return lba>=partStart&&lba-partStart<partSize&&cardWrite(lba,b);}
 static uint32_t fatGet(uint32_t c){uint32_t sec=c/128;if(sec>=fatSize)return 0xffffffff;if(fatCached!=sec){if(!cardRead(fatBase+sec,fatBuf))return 0xffffffff;fatCached=sec;}return u32(fatBuf+(c%128)*4)&0x0fffffff;}
 static bool mountCard(){if(!sdReady||!cardRead(0,sectorBuf)||sectorBuf[510]!=0x55||sectorBuf[511]!=0xaa)return false;const uint8_t*p=sectorBuf+446;if(p[4]!=11&&p[4]!=12)return false;partStart=u32(p+8);partSize=u32(p+12);if(!partStart||!partSize||partStart+partSize<partStart)return false;if(!cardRead(partStart,sectorBuf)||u16(sectorBuf+11)!=512||u16(sectorBuf+17)!=0)return false;uint16_t info=u16(sectorBuf+48),backup=u16(sectorBuf+50),reserved=u16(sectorBuf+14);clusterSectors=sectorBuf[13];fatCopies=sectorBuf[16];fatSize=u32(sectorBuf+36);rootCluster=u32(sectorBuf+44);fatBase=partStart+u16(sectorBuf+14);dataBase=fatBase+fatCopies*fatSize;if(!clusterSectors||(clusterSectors&(clusterSectors-1))||fatCopies<1||fatCopies>2||!fatSize||dataBase>=partStart+partSize)return false;clusters=(partStart+partSize-dataBase)/clusterSectors;if(rootCluster<2||rootCluster>=clusters+2)return false;fatCached=0xffffffff;uint32_t rootNext=fatGet(rootCluster);if(rootNext<2||rootNext==0xffffffff||rootNext==0x0ffffff7)return false;if(info&&info<reserved){for(unsigned i=0;i<2;i++){uint32_t rel=info+(i?backup:0);if(rel>=reserved)continue;if(cardRead(partStart+rel,sectorBuf)&&u32(sectorBuf)==0x41615252&&u32(sectorBuf+484)==0x61417272){p32(sectorBuf+488,0xffffffff);p32(sectorBuf+492,0xffffffff);if(!partitionWrite(partStart+rel,sectorBuf))return false;}}}return true;}
-static bool logMetadata(){if(!sdLogging)return true;if(!cardRead(dirSector,sectorBuf))return false;p32(sectorBuf+dirOffset+28,logBytes);return partitionWrite(dirSector,sectorBuf);}
+static bool logMetadata(){if(!sdLogging)return true;if(!cardRead(dirSector,sectorBuf))return false;uint8_t*e=sectorBuf+dirOffset;p32(e+28,logBytes);if(fatDate){if(!u16(e+16)){e[14]=fatTime;e[15]=fatTime>>8;e[16]=fatDate;e[17]=fatDate>>8;}e[18]=e[24]=fatDate;e[19]=e[25]=fatDate>>8;e[22]=fatTime;e[23]=fatTime>>8;}return partitionWrite(dirSector,sectorBuf);}
 static bool fatSet(uint32_t c,uint32_t value){uint32_t sec=c/128;if(!cardRead(fatBase+sec,fatBuf))return false;p32(fatBuf+(c%128)*4,value);for(unsigned f=0;f<fatCopies;f++)if(!partitionWrite(fatBase+f*fatSize+sec,fatBuf))return false;fatCached=0xffffffff;return true;}
 // Dashcam style (2026-11-07): when no free 1 MiB run is left, the oldest ELxxxxxx.BIN (never the
 // newest) is removed and its space reused. The entry goes first, then its FAT chain, so a power cut
