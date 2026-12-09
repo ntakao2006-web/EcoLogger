@@ -148,8 +148,19 @@ def sd_folders(drive_logs, csv, limit=6):
     return out[:limit]
 
 
+def console_python(exe=None):
+    """書き出しの道具を動かす Python。pythonw.exe（デスクトップのアイコンから起こしたEcoLogger）なら、隣の python.exe にする。
+    pythonw には黒い窓（コンソール）が無いので、CREATE_NO_WINDOW で起こしても効かず、動画つきの書き出しで道具が章ごとに呼ぶ
+    ffmpeg・ffprobe が、そのたびに新しい黒い窓を開いていた（2026-12-10 ユーザー「動画をインポートする際にターミナルのウィンドウが出てくる」）。
+    python.exe なら CREATE_NO_WINDOW で隠れた窓を持って動き、ffmpeg・ffprobe もその窓を借りるので出ない"""
+    py = Path(exe or sys.executable)
+    if py.name.lower() == 'pythonw.exe' and py.with_name('python.exe').is_file():
+        return str(py.with_name('python.exe'))
+    return str(py)
+
+
 def export_argv(csv, out, video, sds=(), python=None):
-    argv = [python or sys.executable, '-u', str(EXPORTER), str(csv), '--out', str(out)]   # -u：進み具合の行を溜めずに渡す
+    argv = [python or console_python(), '-u', str(EXPORTER), str(csv), '--out', str(out)]   # -u：進み具合の行を溜めずに渡す
     for sd in sds:
         argv += ['--sd', str(sd)]
     if video:
