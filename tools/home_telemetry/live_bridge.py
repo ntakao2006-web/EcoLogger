@@ -351,7 +351,7 @@ class Pace:
         speed = fields.get('Speed', fields.get('GPSSpeed'))
         race_min, lap_min = fields.get('RaceTime'), fields.get('ElapsedTime')
         for name in ('TimeLimit', 'Margin', 'CurrentLap', 'LapsLeft', 'LapCount', 'LapTime', 'BestLap',
-                     'OilTemp', 'WaterTemp', 'GPSSats'):
+                     'OilTemp', 'WaterTemp', 'GPSSats', 'VideoRec', 'VideoMin'):
             if name in fields:
                 self.latest[name] = fields[name]
                 self.seen[name] = ts_ms
@@ -894,6 +894,11 @@ class Bridge:
             del c['passes']
             c['speed'] = None if pace.last_speed is None else round(pace.last_speed, 1)
             c['sats'] = None if pace.latest.get('GPSSats') is None else round(pace.latest['GPSSats'])
+            # The onboard video (SP-29, 2026-12-10; EcoCapture podium.py, sparse): recording or not, and the minutes
+            # that can still be recorded before anything not collected goes. None from a logger that does not send them.
+            rec, rec_min = pace.latest.get('VideoRec'), pace.latest.get('VideoMin')
+            c['rec'] = None if rec is None else rec >= 0.5
+            c['rec_min'] = None if rec_min is None else round(rec_min)
         return json.dumps({'home': c, 'now': round(time.time() * 1000)})
 
     def laps_msg(self, ws, room):

@@ -32,7 +32,7 @@ class ProtocolTests(unittest.TestCase):
         encoder=Encoder(sensors(PodiumConfig(),Configuration()))
         meta=encoder.meta_list()
         names={'Lat':'Latitude','Lon':'Longitude'}
-        self.assertEqual([c['nm'] for c in meta],['Interval','Utc']+[names.get(n,n) for n in PodiumConfig().channels]+['Speed','GPSAcc']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
+        self.assertEqual([c['nm'] for c in meta],['Interval','Utc']+[names.get(n,n) for n in PodiumConfig().channels]+['Speed','GPSAcc','VideoRec','VideoMin']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
         self.assertEqual(meta[2]['ut'],'deg');self.assertEqual(meta[2]['prec'],6)
         data={'source':'logger-v2-hardware','demo':False,'values':{'Lat':35},'password':'secret','imu_raw':'private','can_frames':['private']}
         self.assertNotIn('private',json.dumps(encoder.row(data)))
@@ -41,11 +41,31 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(encoder.row({'source':'logger-v2-hardware','demo':False,'values':{}}),[0,0,0])
     def test_required_context_and_gnss_utc_milliseconds(self):
         encoder=Encoder(sensors(PodiumConfig(channels=['RPM']),Configuration()))
-        self.assertEqual([c['nm'] for c in encoder.meta_list()],['Interval','Utc','RPM','Latitude','Longitude','Speed','GPSAcc']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
+        self.assertEqual([c['nm'] for c in encoder.meta_list()],['Interval','Utc','RPM','Latitude','Longitude','Speed','GPSAcc','VideoRec','VideoMin']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
         sample={'source':'logger-v2-hardware','demo':False,'values':{'Lat':35.123456789,'Lon':139.123456789,'GPSSpeed':12.5},'gnss_utc':'1970-01-01T00:00:01Z','gnss_itow_ms':1234}
         self.assertEqual(encoder.row(sample),[1234,35.123457,139.123457,12.5,58])
         sample['gnss_utc']='bad';sample['values']={}
         self.assertEqual(encoder.row(sample),[0])
+    def test_video_goes_along_now_and_then(self):
+        # SP-29: recording or not and the minutes left, for the phone's cover page; sparse like TimeLimit
+        encoder=Encoder(sensors(PodiumConfig(channels=['RPM']),Configuration()))
+        names=[c.name for c in encoder.channels];rec,left=names.index('VideoRec'),names.index('VideoMin')
+        sample={'source':'logger-v2-hardware','demo':False,'values':{'RPM':3000}}
+        bits=lambda row:row[-1]
+        first=encoder.row(sample,{'VideoRec':1,'VideoMin':188})
+        self.assertTrue(bits(first)>>rec&1 and bits(first)>>left&1);self.assertEqual(first[:-1],[3000,1,188])
+        again=encoder.row(sample,{'VideoRec':1,'VideoMin':188})
+        self.assertFalse(bits(again)>>rec&1 or bits(again)>>left&1)          # the same: not sent again yet
+        changed=encoder.row(sample,{'VideoRec':1,'VideoMin':187})
+        self.assertEqual((bits(changed)>>rec&1,bits(changed)>>left&1),(0,1))   # only what changed
+        sent=sum(bits(encoder.row(sample,{'VideoRec':1,'VideoMin':187}))>>rec&1 for _ in range(100))
+        self.assertEqual(sent,1)                                               # once every 100 rows (10 s)
+        self.assertFalse(bits(encoder.row(sample))>>rec&1)                     # no runtime value: nothing
+    def test_a_failing_video_status_does_not_stop_the_telemetry(self):
+        class Runtime:
+            def podium_extra(self):raise OSError('disk')
+        with tempfile.TemporaryDirectory() as root:
+            self.assertIsNone(PodiumSender(root,Runtime()).extra_values())
     def test_gnss_accuracy_always_and_oil_temperature_only_with_a_sensor_hub(self):
         cub=[c.name for c in sensors(PodiumConfig(),Configuration())]
         self.assertIn('GPSAcc',cub);self.assertFalse([n for n in cub if n.startswith('OilTemp')])
@@ -375,7 +395,8 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         encoder=Encoder(sensors(config,Configuration()))
         row=json.dumps(encoder.row({'source':'logger-v2-hardware','demo':False,'values':{'Lat':35,'AccelX':1}})).encode()
         await modem.send(row)
-        self.assertEqual(json.loads(b''.join(uart.messages)),[35,1,516])
+        # the video channels (SP-29) take the default 15 channels past 32: a second, empty mask word
+        self.assertEqual(json.loads(b''.join(uart.messages)),[35,1,516,0])
         self.assertLess(uart.commands.index('AT+CFUN=0'),uart.commands.index('AT+CFUN=1'))
         self.assertGreaterEqual(uart.sim_queries,2)
         self.assertLess(uart.commands.index('AT+CGATT?'),uart.commands.index('AT+CPSMS=0'))

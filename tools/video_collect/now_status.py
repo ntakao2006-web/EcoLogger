@@ -68,13 +68,30 @@ def gib(n):
     return '?' if n is None else f'{n / 2**30:.1f} GiB'
 
 
-EVICT_WARN_MIN = 120  # 回収していない動画・記録が消え始めるまでこれより短いと知らせる（回収の段の知らせと同じ）
+REC_WARN_MIN = 120  # あと何分録れるかがこれより短いと知らせる（回収の段の知らせと同じ長さ）
 
 
-def evict_minutes(evict):
-    """本体の video.evict（または LTE の evict_min）から、知らせる分数。知らせないときは None"""
-    safe = evict.get('safe_minutes') if isinstance(evict, dict) else evict
-    return safe if isinstance(safe, (int, float)) and safe < EVICT_WARN_MIN else None
+def rec_time(minutes):
+    """188 → 「約3時間8分」、40 → 「約40分」"""
+    m = round(minutes)
+    return f"約{m // 60}時間{f'{m % 60}分' if m % 60 else ''}" if m >= 60 else f"約{m}分"
+
+
+def video_item(recording, rec_min, detail=''):
+    """「録画」の項目（SP-29）。rec_min は、回収していないものを消さずに録れる分（本体の video_store.record_minutes）。
+    録画中は残りを、止まっているときは「始めれば何分録れるか」を出す。短ければ回収を促す"""
+    known = isinstance(rec_min, (int, float)) and not isinstance(rec_min, bool)
+    short = known and rec_min < REC_WARN_MIN
+    if recording:
+        text = f"録画中{detail}" + (f"。あと{rec_time(rec_min)}録れます" if known else '')
+        if short:
+            return item('録画', 'bad', text + '。過ぎると、回収していない動画・記録が古い順に消え始めます',
+                        '回収する（回収していないものは、本体の空きが足りなくなると古い順に消えます）')
+        return item('録画', 'ok', text)
+    text = f"録画していません{detail}" + (f"。録画を始めれば、あと{rec_time(rec_min)}録れます" if known else '')
+    if short:
+        text += '（過ぎると、回収していない動画・記録が古い順に消えます）'
+    return item('録画', 'bad', text, 'カメラのUSBを確かめる。ドックは本体の電源を入れる前につなぐ' + ('。空きが少ないので回収もする' if short else ''))
 
 
 def item(name, state, text, fix=''):
@@ -107,18 +124,10 @@ def checks(status, lap=None):
     warn = log.get('sd_warning')
     out.append(item('SDカード', 'bad' if warn else 'ok', str(warn or sensors.get('sd') or '?'),
                     'SDカードを挿し直して、本体の電源を入れ直す（走行記録の控えがSDに残りません）'))
-    if video.get('recording'):
-        left = video.get('minutes_left')
-        tight = isinstance(left, (int, float)) and left < 30
-        safe = evict_minutes(video.get('evict'))
-        text = f"録画中（カメラ {sensors.get('camera', '?')}・あと約{left if left is not None else '?'}分・未回収 {video.get('uncollected', '?')}本）"
-        if safe is not None:
-            text += f"。回収していない動画・記録が、あと約{safe}分で古い順に消え始めます"
-        out.append(item('録画', 'bad' if tight or safe is not None else 'ok', text,
-                        '回収する（回収していないものは、本体の空きが足りなくなると古い順に消えます）' if safe is not None else
-                        '空きが少ないので、回収してから走る（回収済みの動画は本体が古い順に入れ替えます）'))
-    else:
-        out.append(item('録画', 'bad', f"録画していません（カメラ {sensors.get('camera', '?')}）", 'カメラのUSBを確かめる。ドックは本体の電源を入れる前につなぐ'))
+    # record_min が無い古い本体では、いま録っている所が消され始めるまで（minutes_left）を代わりに出す
+    rec_min = video.get('record_min', video.get('minutes_left'))
+    detail = f"（カメラ {sensors.get('camera', '?')}" + (f"・未回収 {video.get('uncollected', '?')}本）" if video.get('recording') else '）')
+    out.append(video_item(video.get('recording'), rec_min, detail))
     radio = podium.get('radio') or {}
     signal = f"（電波 RSRP {radio['rsrp']} dBm）" if radio.get('rsrp') is not None else ''
     if not podium.get('enabled'):
@@ -155,14 +164,6 @@ def temp_text(text):
     return ('★' if hot >= HOT_C else '') + f'{hot:.0f}℃'
 
 
-def video_item(recording, safe):
-    if not recording:
-        return item('録画', 'bad', '録画していません', 'カメラのUSBを確かめる')
-    if safe is None:
-        return item('録画', 'ok', '録画中')
-    return item('録画', 'bad', f'録画中。回収していない動画・記録が、あと約{safe}分で古い順に消え始めます', '回収する')
-
-
 def checks_lte(s):
     """LTEの「状態を聞く」の返事（remote_command.py の status()）から、同じ形の一覧を作る"""
     lap = s.get('lap') or {}
@@ -171,7 +172,7 @@ def checks_lte(s):
              '「記録を始める」を送る'),
         item('測位', 'ok' if s.get('gnss') else 'bad', '測位中' if s.get('gnss') else '測位していません', '空の見える所で数分待つ'),
         item('SDカード', 'ok' if s.get('sd') else 'bad', '記録中' if s.get('sd') else '記録していません', 'SDカードを挿し直して、本体の電源を入れ直す'),
-        video_item(s.get('video'), evict_minutes(s.get('evict_min'))),
+        video_item(s.get('video'), s.get('rec_min')),
         item('LTE', 'ok', '本体が答えました'),
     ]
     extra = [('ラップ', f"完了 {lap.get('count')}周・いま{lap.get('current')}周目" if lap.get('enabled') else '★線がありません')]

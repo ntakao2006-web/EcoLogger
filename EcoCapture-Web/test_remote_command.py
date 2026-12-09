@@ -55,12 +55,12 @@ class RemoteCommandTests(unittest.TestCase):
         self.assertFalse(result['status']['logging'])
         self.assertLess(len(json.dumps(result)), 400)  # small: it goes back up the LTE link
         self.assertIsNone(result['status']['log_error'])
-        self.assertIsNone(result['status']['evict_min'])  # nothing uncollected at risk
+        self.assertIsNone(result['status']['rec_min'])  # a video status without it
 
-    def test_status_says_when_uncollected_videos_start_to_go(self):
-        self.runtime.video = {'recording': True, 'evict': {'count': 4, 'bytes': 3 << 30, 'safe_minutes': 37}}
+    def test_status_says_how_long_it_can_still_record(self):
+        self.runtime.video = {'recording': True, 'record_min': 37, 'evict': {'count': 4, 'bytes': 3 << 30, 'safe_minutes': 37}}
         result = self.run_command(command('status'))
-        self.assertEqual(result['status']['evict_min'], 37)
+        self.assertEqual(result['status']['rec_min'], 37)
         self.assertLess(len(json.dumps(result)), 400)
 
     def test_status_says_why_it_is_not_recording(self):

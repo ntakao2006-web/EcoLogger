@@ -45,8 +45,9 @@ class ChecksTest(unittest.TestCase):
             ('測位', changed(sensors={'gnss': '測位待ち'}), '測位待ち'),
             ('SDカード', changed(logging={'sd_warning': 'SDカードに記録していません'}), 'SDカードに記録していません'),
             ('録画', changed(video={'recording': False}), '録画していません'),
-            ('録画', changed(video={'minutes_left': 12}), 'あと約12分'),
-            ('録画', changed(video={'evict': {'count': 2, 'bytes': 1, 'safe_minutes': 40}}), 'あと約40分で古い順に消え始めます'),
+            ('録画', changed(video={'minutes_left': 12}), 'あと約12分'),   # an older logger without record_min
+            ('録画', changed(video={'record_min': 40}), 'あと約40分録れます。過ぎると、回収していない動画・記録が古い順に消え始めます'),
+            ('録画', changed(video={'recording': False, 'record_min': 188}), '録画を始めれば、あと約3時間8分録れます'),
             ('LTE', changed(podium={'enabled': False}), '送信がOFF'),
             ('LTE', changed(podium={'state': 'reconnecting', 'message': 'つなぎ直しています'}), 'つなぎ直しています'),
         ]
@@ -68,11 +69,14 @@ class ChecksTest(unittest.TestCase):
                                       'lap': {'enabled': True, 'count': 3, 'current': 4}})
         self.assertEqual(states(found), {'記録': 'ok', '測位': 'ok', 'SDカード': 'bad', '録画': 'ok', 'LTE': 'ok'})
         self.assertIn('完了 3周', extra[0][1])
-        found, _ = ns.checks_lte({'logging': True, 'video': True, 'evict_min': 25, 'lap': {}})
+        found, _ = ns.checks_lte({'logging': True, 'video': True, 'rec_min': 25, 'lap': {}})
         self.assertEqual(states(found)['録画'], 'bad')
-        self.assertIn('あと約25分', found[3]['text'])
-        found, _ = ns.checks_lte({'logging': True, 'video': True, 'evict_min': 300, 'lap': {}})  # far away: not told
+        self.assertIn('あと約25分録れます', found[3]['text'])
+        found, _ = ns.checks_lte({'logging': True, 'video': True, 'rec_min': 300, 'lap': {}})  # always told, good when long
         self.assertEqual(states(found)['録画'], 'ok')
+        self.assertIn('あと約5時間録れます', found[3]['text'])
+        found, _ = ns.checks_lte({'logging': True, 'video': False, 'rec_min': 300, 'lap': {}})
+        self.assertIn('録画を始めれば、あと約5時間録れます', found[3]['text'])
 
     def test_read_parses_and_hints_usb(self):
         import unoq_link

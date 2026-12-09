@@ -115,6 +115,9 @@ class VideoStoreTests(unittest.TestCase):
         nothing = vs.Store({'20261209_085417_03.ts': (gib, 1), '20261209_085417_03.ts.ok': (0, 1)},
                            {'20261209_085417_03.ts.ok': f'{gib} abc 2026-12-09T01:00:00Z'}, 'B', 100)
         self.assertIsNone(nothing.evict_risk(0))
+        # the minutes shown all the time (SP-29, 12/10): until the uncollected go, else until the current one would
+        self.assertEqual(store.record_minutes(1024 * mib + per_min * 30), risk['safe_minutes'])
+        self.assertEqual(nothing.record_minutes(1024 * mib + per_min * 30), round(nothing.minutes_left(1024 * mib + per_min * 30)))
 
     def test_make_room_stops_when_nothing_may_be_deleted_and_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
