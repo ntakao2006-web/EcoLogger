@@ -18,10 +18,11 @@ class FakeRuntime:
         self.laps.configure(LapLine(enabled=True, lat=38.14, lon=140.77, bearing=97.5, width_m=50))
         self.logging = False
         self.log_error = None
+        self.video = {'recording': True}
 
     def status(self):
         return {'logging': {'active': self.logging, 'elapsed_s': 12.4 if self.logging else 0, 'error': self.log_error}, 'receive_hz': 99.5,
-                'hardware': {'sd_logging': self.logging}, 'video': {'recording': True}}
+                'hardware': {'sd_logging': self.logging}, 'video': self.video}
 
 
 def command(op, arg=None, command_id='0123456789abcdef', t=NOW_MS, secret=SECRET):
@@ -54,6 +55,13 @@ class RemoteCommandTests(unittest.TestCase):
         self.assertFalse(result['status']['logging'])
         self.assertLess(len(json.dumps(result)), 400)  # small: it goes back up the LTE link
         self.assertIsNone(result['status']['log_error'])
+        self.assertIsNone(result['status']['evict_min'])  # nothing uncollected at risk
+
+    def test_status_says_when_uncollected_videos_start_to_go(self):
+        self.runtime.video = {'recording': True, 'evict': {'count': 4, 'bytes': 3 << 30, 'safe_minutes': 37}}
+        result = self.run_command(command('status'))
+        self.assertEqual(result['status']['evict_min'], 37)
+        self.assertLess(len(json.dumps(result)), 400)
 
     def test_status_says_why_it_is_not_recording(self):
         self.runtime.logging = False

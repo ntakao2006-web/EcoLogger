@@ -174,13 +174,34 @@ class Store:
     def minutes_left(self, free_bytes, min_free_mb=None, mbps=None, other_bytes_per_min=0):
         """Minutes the recorder keeps the most recent recording for: the free space plus what may be deleted.
         other_bytes_per_min: what else fills the same storage meanwhile (EcoCapture's log while it records)."""
+        min_free_mb, mbps = self._rates(min_free_mb, mbps)
+        room = free_bytes - min_free_mb * 1048576 + self.deletable_bytes()
+        return max(0.0, room) / self._bytes_per_min(mbps, other_bytes_per_min)
+
+    def evict_risk(self, free_bytes, min_free_mb=None, mbps=None, other_bytes_per_min=0):
+        """Whether recording on deletes what has not been collected yet (SP-29, 12/9: the first 10 minutes of a drive went
+        while minutes_left still said 133 more). Collected things go first, so that is the free space plus the collected
+        sizes away. {'count', 'bytes', 'safe_minutes'} of the uncollected videos and logs that would go (never the ones
+        being written, nor protected ones), or None when there are none."""
+        min_free_mb, mbps = self._rates(min_free_mb, mbps)
+        at_risk = [i for i in self.items if not i.collected and not i.active and not i.kept]
+        if not at_risk:
+            return None
+        room = free_bytes - min_free_mb * 1048576 + sum(i.size for i in self.items if i.collected)
+        return {'count': len(at_risk), 'bytes': sum(i.size for i in at_risk),
+                'safe_minutes': round(max(0.0, room) / self._bytes_per_min(mbps, other_bytes_per_min))}
+
+    def _rates(self, min_free_mb, mbps):
         try:
             min_free_mb = float(self.recording.get('min_free_mb') or MIN_FREE_MB) if min_free_mb is None else min_free_mb
             mbps = float(self.recording.get('mbps') or MBPS) if mbps is None else mbps
         except ValueError:
             min_free_mb, mbps = MIN_FREE_MB, MBPS
-        room = free_bytes - min_free_mb * 1048576 + self.deletable_bytes()
-        return max(0.0, room) / (mbps * 1e6 / 8 * 60 * TS_OVERHEAD + other_bytes_per_min)
+        return min_free_mb, mbps
+
+    @staticmethod
+    def _bytes_per_min(mbps, other_bytes_per_min):
+        return mbps * 1e6 / 8 * 60 * TS_OVERHEAD + other_bytes_per_min
 
 
 def _list(folder, small):

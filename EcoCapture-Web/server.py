@@ -75,6 +75,7 @@ def video_status(logging_active=False):
         _video_cache[:] = [now, {
             "recording": store.alive, "file": store.active_file, "session": store.current_session,
             "minutes_left": round(store.minutes_left(free, other_bytes_per_min=LOG_BYTES_PER_MIN if logging_active else 0)),
+            "evict": store.evict_risk(free, other_bytes_per_min=LOG_BYTES_PER_MIN if logging_active else 0),
             "chapters": len(store.chapters), "uncollected": len(uncollected),
             "uncollected_bytes": sum(c.size for c in uncollected),
             "kept_sessions": len({c.session for c in store.chapters if c.kept}),
