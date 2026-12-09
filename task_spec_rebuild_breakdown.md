@@ -775,6 +775,8 @@
     - 本体：入れる前に本体の`gnss_clock.py`・`test_gnss_clock.py`・`hardware.py`・`server.py`がリポジトリと同じことを確かめた。控えはPC`Documents\UNOQ_fw_backup\2026-12-09-sp27\`、本体`~/EcoCapture-Web/.bak-sp27-20261209/`・像`ecocapture-web:pre-sp27-20261209`。`test_server`の空き容量の既知の2件だけを除いた`deploy.sh`の写しで入れ替え、ほかの試験は全部通った（`test_gnss_clock` 15件を含む）。入れたあと`clock`は`pulse`・誤差0.15 ms・`moved` 0、受信約100 Hz・IMU 0x28・`gnss_config` 1・記録続行。`/var/lib/systemd/timesync/clock`は13:08 UTC（正しい時刻）のまま
     - **まだ本体で通っていない**：NTPとパルスが重なる道（起動の直後にテザリングがつながっていて、NTPがパルスより先に時計を合わせたとき）。そのときは`docker logs ecocapture-web`に上の行が出て、`clock.moved`が1以上になり、時計が数時間先へ行かない（`journalctl`に`Time jumped backwards`が出ない）はず
     - 戻すとき：`.bak-sp27-20261209/`の2つを戻して`deploy.sh`
+    - **2026-12-09 夜 テザリングをつないだまま電源を入れ直した（ユーザー）。重なる道は今回も通らなかったが、時計は数時間先へ行かなかった。** 起動は控えの13:08:26 UTCから（実際は約30.5分あと）。受信機の時刻が来たのは起動から25秒、NTPが合わせたのは39秒（13:39:33、+1,830.5秒）で、パルスはまだ1回も直していなかった（`steps` 0・`moved` 0）。NTPの跳びで記録の名前が`LOG_20261209T130848Z_…`→`LOG_20261209T133919Z_…`に直り（SP-24）、65秒で`systemd-timesyncd`を止め、控え（`/var/lib/systemd/timesync/clock`）は13:39:59（正しい時刻）。`Time jumped backwards`は0回。そのあとパルスはPLLだけ（誤差約1 ms）。録画の章`20261209_223919_01`は最初のコマからGNSSの時刻で、名前も電源を入れた時刻
+      - 重なるのは、パルスの見本を集めている16秒の間にNTPが時計を合わせたときだけ（12/9 20:59の起動は測位が早く、NTPが遅かった）。直した道は試験台の2件でだけ通っている。次に起きたら`docker logs ecocapture-web`の`clock: the wall clock was stepped by …`と`clock.moved`で分かる
 
 
 ## 順番の目安
