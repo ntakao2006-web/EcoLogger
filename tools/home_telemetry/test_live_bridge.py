@@ -259,6 +259,24 @@ class HomeTest(unittest.TestCase):
         self.assertEqual(home['data_t'], pace.last_ts)   # the page tells how old the values are from this
         self.assertIsInstance(msg['now'], int)
         self.assertIn('passes', pace.clock())      # the clock and the timing sheet still get them
+        self.assertIsNone(home['rec'])               # a logger that does not send the video (before SP-29)
+        self.assertIsNone(home['rec_min'])
+
+    def test_message_has_the_video_the_logger_sends_now_and_then(self):
+        # SP-29: VideoRec / VideoMin come sparse (every 10 s or when they change); the last value holds
+        b = self.bridge()
+        pace = b.paces['r'] = live_bridge.Pace()
+        ts, f = row(0, 88.4, 0, 0, 2, 5, lap_time=110.0)
+        pace.add(ts, {**f, 'VideoRec': 1, 'VideoMin': 188})
+        for t in range(1, 5):
+            ts, f = row(t, 88.4, t, t, 2, 5, lap_time=110.0)
+            pace.add(ts, f)
+        home = json.loads(b.home_msg('r'))['home']
+        self.assertEqual((home['rec'], home['rec_min']), (True, 188))
+        ts, f = row(6, 88.4, 6, 6, 2, 5, lap_time=110.0)
+        pace.add(ts, {**f, 'VideoRec': 0, 'VideoMin': 187})
+        home = json.loads(b.home_msg('r'))['home']
+        self.assertEqual((home['rec'], home['rec_min']), (False, 187))
 
     def test_room_without_data(self):
         self.assertIsNone(json.loads(self.bridge().home_msg('nobody'))['home'])

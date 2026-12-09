@@ -31,7 +31,8 @@ RANGES = {'Lat':(-90,90),'Lon':(-180,180),'Altitude':(-500,9000),
           'BatteryVolt':(0,20),'OilTemp':(-40,200),'LapCount':(0,10000),'CurrentLap':(0,10000),
           'LapTime':(0,60),'BestLap':(0,60),'ElapsedTime':(0,60),
           'RaceTime':(0,600),'LapsLeft':(0,1000),'GPSAcc':(0,1000),'OilTempState':(0,4),
-          'TimeLimit':(0,86400),'Margin':(0,3600),'Sector':(0,10),'LastSector':(0,10),'SectorTime':(0,60)}
+          'TimeLimit':(0,86400),'Margin':(0,3600),'Sector':(0,10),'LastSector':(0,10),'SectorTime':(0,60),
+          'VideoRec':(0,1),'VideoMin':(0,6000)}
 
 # wss://host[:port]/ws/audio/<room>. The character set also keeps the host safe
 # inside AT command quotes.
@@ -163,6 +164,10 @@ def sensors(config,vehicle):
     # temperature from the sensor hub with its state (open/short...) whenever the
     # vehicle has one. A vehicle without it (Super Cub) sends neither.
     if 'GPSAcc' not in config.channels:result.append(Sensor('GPSAcc','m',*RANGES['GPSAcc']))
+    # The onboard video (SP-29, 2026-12-10): recording or not, and the minutes that can still be recorded before
+    # anything not collected goes, for the phone's cover page without asking. Sparse: a few bytes every 10 s.
+    for name,unit in (('VideoRec',''),('VideoMin','min')):
+        if name not in config.channels:result.append(Sensor(name,unit,*RANGES[name]))
     for sig in vehicle.signals:
         if getattr(sig,'conversion',None)=='sensorhub_oiltemp':
             if sig.name not in config.channels:result.append(Sensor(sig.name,'degC',*RANGES.get(sig.name,(-40,200))))
@@ -190,11 +195,11 @@ def utc_milliseconds(sample):
 PRECISION = {'Lat':6,'Lon':6,'Interval':0,'Utc':0,'RPM':0,'GPSFix':0,'GPSSats':0,
              'LapCount':0,'CurrentLap':0,'LapTime':4,'BestLap':4,'ElapsedTime':4,
              'RaceTime':4,'LapsLeft':0,'GPSAcc':1,'OilTempState':0,'TimeLimit':2,'Margin':1,
-             'Sector':0,'LastSector':0,'SectorTime':4}
+             'Sector':0,'LastSector':0,'SectorTime':4,'VideoRec':0,'VideoMin':0}
 # Settings that do not change during a race (2026-10-24) go out once every SPARSE_EVERY
 # samples (10 s at 10 Hz) or when they change, masked out in between: the LTE link
 # carries telemetry first. The pit's Grafana holds the last value.
-SPARSE={'TimeLimit','Margin'}
+SPARSE={'TimeLimit','Margin','VideoRec','VideoMin'}
 SPARSE_EVERY=100
 
 class Encoder:
@@ -205,8 +210,9 @@ class Encoder:
         names={'Lat':'Latitude','Lon':'Longitude'}
         return [{'nm':names.get(s.name,s.name),'ut':s.unit,'sr':10,'min':s.low,'max':s.high,
                  'prec':PRECISION.get(s.name,2)} for s in self.channels]
-    def row(self,sample):
-        """Podium 'd' array (values in meta order, then bitmasks), or None."""
+    def row(self,sample,extra=None):
+        """Podium 'd' array (values in meta order, then bitmasks), or None. extra: values that do not come
+        from the sample ({'VideoRec': 1, 'VideoMin': 188}, Runtime.podium_extra)."""
         if not sample or sample.get('source')!='logger-v2-hardware' or sample.get('demo') is not False:return None
         values=[];masks=[0]*((len(self.channels)+31)//32)
         for i,ch in enumerate(self.channels):
@@ -216,6 +222,7 @@ class Encoder:
             if ch.name=='Interval':value=sample.get('mcu_ms')
             if ch.name=='Speed' and value is None:value=sample.get('values',{}).get('GPSSpeed')
             if ch.name=='GPSAcc':value=sample.get('gnss_hacc_m')
+            if extra and ch.name in extra:value=extra[ch.name]
             if ch.name in SPARSE:
                 if value==self.sent.get(ch.name) and self.rows%SPARSE_EVERY:value=None
                 else:self.sent[ch.name]=value
@@ -534,6 +541,12 @@ class PodiumSender:
         if self.session_frames==0:self.event('first_frame',link=self.active_link,**self.transport_timings())
         self.session_frames+=frames
 
+    def extra_values(self):
+        """Runtime.podium_extra (the video), or None: a failure there must not stop the telemetry."""
+        extra=getattr(self.runtime,'podium_extra',None)
+        try:return extra() if extra else None
+        except Exception:return None
+
     def sd_busy(self,config=None):
         # Only the LTE path shares the MCU RPC link with SD reads/copies ('auto' may become LTE).
         if config is not None and config.link=='wifi':return False
@@ -589,7 +602,7 @@ class PodiumSender:
                 rows=[];encoder=Encoder(updated);await ws.send_json({'type':'podium.meta','meta':encoder.meta_list()});fingerprint=current
             now=time.monotonic();sample=self.runtime.sample
             fresh=sample is not None and now-self.runtime.received_at<.5
-            row=encoder.row(sample) if fresh and sample['seq']!=last_seq else None
+            row=encoder.row(sample,self.extra_values() if fresh else None) if fresh and sample['seq']!=last_seq else None
             # Next-generation Podium (2026-09) ignores a stream until it carries a
             # GPS-derived timestamp (Utc); show this instead of a silent blank screen.
             if fresh and utc_milliseconds(sample) is None:

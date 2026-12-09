@@ -191,6 +191,13 @@ class Store:
         return {'count': len(at_risk), 'bytes': sum(i.size for i in at_risk),
                 'safe_minutes': round(max(0.0, room) / self._bytes_per_min(mbps, other_bytes_per_min))}
 
+    def record_minutes(self, free_bytes, min_free_mb=None, mbps=None, other_bytes_per_min=0):
+        """Minutes that can still be recorded before anything not collected yet goes (SP-29, 2026-12-10: the phone and
+        the PC show it all the time, not only when it gets short): until the uncollected start to go when there are
+        any, else until the one being recorded would start to go (minutes_left). Rounded."""
+        risk = self.evict_risk(free_bytes, min_free_mb, mbps, other_bytes_per_min)
+        return risk['safe_minutes'] if risk else round(self.minutes_left(free_bytes, min_free_mb, mbps, other_bytes_per_min))
+
     def _rates(self, min_free_mb, mbps):
         try:
             min_free_mb = float(self.recording.get('min_free_mb') or MIN_FREE_MB) if min_free_mb is None else min_free_mb

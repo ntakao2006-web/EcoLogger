@@ -815,6 +815,13 @@
   - 試験：`test_video_store`（回収済み→回収前の順の分・録っている所と保護を数えない・回収前が無ければ None。直す前の版は落ちる）、`test_remote_command`（`evict_min`、返事が400バイト未満）、`tools/video_collect/test_now_status`（本体の状態・LTEの返事の両方、遠ければ知らせない）。PCの回収アプリの試験も全部通る
   - 入れた（2026-12-10 0時ごろ）：本体は控え（PC`Documents\UNOQ_fw_backup\2026-12-09-sp29\`、本体`~/EcoCapture-Web/.bak-sp29-20261209/`・像`ecocapture-web:pre-sp29-20261209`）を取り、5つのファイルがリポジトリと同じことを確かめてから差し替え、`test_server`の空き容量の既知の2件だけを除いた`deploy.sh`の写しで入れ替えた（ほかの試験と`test_video_store`は本体で全部通った）。入れたあと`video.evict`は`{'count': 1, 'bytes': 46974257, 'safe_minutes': 188}`（回収前の記録1本）。5Bは`~/home_telemetry/home.html`を`home.html.20261210-before-sp29`に控えて入れ替え（前のものはリポジトリの`a12945c`と同じだった）。5Bは読み直す作りなので再起動なし、`/home`が新しいページを返すのを見た
   - まだ見ていないこと：スマホで「状態を聞く」を押して、知らせの行が出るところ（今は188分で知らせない長さ）。PCのアプリは次に開いたときから効く
+  - [x] SP-29-2 **押さなくても、いつでも「あと何分録れるか」を出す**（2026-12-10 0時半ごろ、ユーザー「押さなくても出るようにしてほしい」「120分を切らないとわからないのは問題」「録画していないのに『あと何分しか持たない』は分かりづらい」）
+    - 数：`video_store.Store.record_minutes`＝回収していないものを消さずに録れる分（回収前があれば`evict_risk`の分、無ければ`minutes_left`）。`/api/status`の`video.record_min`、LTEの「状態を聞く」の`rec_min`（SP-29の`evict_min`はこれに替えた）
+    - 押さなくても届く道：本体の`podium.py`が走行の値と一緒に`VideoRec`（録画中1・止まっている0）と`VideoMin`（上の分）を送る。`TimeLimit`と同じ間引き（変わったときと100行＝10秒に1回だけ、数バイト）。値は`Runtime.podium_extra`（5秒ごとの控えから）で、ここで失敗しても送信は止めない。5Bの`live_bridge.py`が最後の値を持ち、表紙の`/ws?kind=home`に`rec`・`rec_min`として載せる（送ってこない古い本体では None）
+    - 書き方（スマホの表紙の「ロガーの様子」・PCの「いまの様子」・「状態を聞く」の返事で同じ）：録画中は「録画中 あと約3時間8分」。止まっているときは「録画していない」と「録画を始めれば、あと約3時間8分録れます」。120分を切ると、録画中は「あと約○分で、回収していない動画・記録が古い順に消え始めます。早めに回収してください」、止まっているときは「録画を始めれば…録れます。それを過ぎると、回収していない動画・記録が古い順に消えます」。札の色は120分未満で黄、30分未満で赤。記録・SDはこれまでどおり「状態を聞く」で分かる
+    - 試験：`test_video_store`（`record_minutes`）、`test_podium`（`VideoRec`・`VideoMin`が送られる・変わらなければ送らない・100行に1回・失敗しても止めない。既定の15項目の設定では項目の印が2語目に入るので、モデムの試験の見込みに空の印を1つ足した。本体の実際の設定（22項目）はもとから2語で、送る量は増えない）、`test_remote_command`（`rec_min`）、`tools/video_collect/test_now_status`、5Bの`test_live_bridge`（`rec`・`rec_min`。5Bで流した。`test_page_signs_like_the_logger`は直す前の版でも落ちる：ページの`OP_LABEL`に`dash_demo`が無い、12/5から）。PCで落ちる`test_secrets_file_permissions_and_preserve_blank`はWindowsのファイル権限によるもので直す前の版でも同じ
+    - 入れた：本体は控え（PC`Documents\UNOQ_fw_backup\2026-12-10-sp29b\`、本体`~/EcoCapture-Web/.bak-sp29b-20261210/`・像`ecocapture-web:pre-sp29b-20261210`）を取り、7つのファイルがリポジトリ（SP-29の版）と同じことを確かめてから差し替えた。1回目はモデムの試験の見込みで止まり（入れ替わる前に止まった）、見込みを直して入れ替えた（空き容量の既知の2件のみ除外）。5Bは`live_bridge.py`と`home.html`を`*.20261210-before-sp29b`に控えて入れ替え、`ecorun-vm-bridge`を再起動。表紙の値に`rec: False, rec_min: 187`が届き、ページに「録画していない」「録画を始めれば、あと約3時間7分録れます。」が押さずに出るのを見た
+    - まだ見ていないこと：録画中の表示（次に録画したとき）
 
 
 ## 順番の目安
