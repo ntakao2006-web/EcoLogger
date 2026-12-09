@@ -31,15 +31,23 @@ def write_log(folder, start, minutes, laps=None, where=(35.0, 139.0), fix=True, 
     return path
 
 
-def write_chapter(root, session, number, start, minutes):
+def write_chapter(root, session, number, start, minutes, old_clock=None, head_rows=0, jumps=(), clock='gnss', tail=''):
+    """動画の章と横の .csv。old_clock 秒ずれた本体の時計の行（clock が host）を頭に head_rows 行、
+    jumps＝[(何行めから, 何行め未満, 何秒)] の所は時刻だけを飛ばす（時計を合わせた瞬間の形）"""
     folder = root / 'v2_video' / session
     folder.mkdir(parents=True, exist_ok=True)
     ts = folder / f'{session}_{number:02}.ts'
     ts.write_bytes(b'G' * 188)
     rows = ['frame,video_s,utc,clock,host_utc']
     for k in range(int(minutes * 60) + 1):
-        rows.append(f'{k * 30},{k:.3f},{iso(start + timedelta(seconds=k))},gnss,{iso(start + timedelta(seconds=k))}')
-    ts.with_suffix('.csv').write_text('\n'.join(rows) + '\n\n', encoding='utf-8')
+        t = start + timedelta(seconds=k)
+        if k < head_rows:
+            host = t + timedelta(seconds=old_clock)
+            rows.append(f'{k * 30},{k:.3f},{iso(host)},host,{iso(host)}')
+            continue
+        u = t + timedelta(seconds=sum(by for a, b, by in jumps if a <= k < b))
+        rows.append(f'{k * 30},{k:.3f},{iso(u)},{clock},{iso(t)}')
+    ts.with_suffix('.csv').write_text('\n'.join(rows) + '\n' + (tail or '\n'), encoding='utf-8')
     return ts
 
 
@@ -66,6 +74,33 @@ class RunIndexTest(unittest.TestCase):
         self.assertEqual([Path(v['path']).name for v in run['videos']], ['20261108_100000_01.ts', '20261108_100000_02.ts'])
         self.assertEqual((run['video'], run['gaps']), ('all', []))
         self.assertEqual(run['log'], '20261111/run01_1516/v2_emmc/' + run['id'] + '.csv')
+
+    def test_chapter_whose_first_rows_have_the_old_clock_is_not_tied_to_an_earlier_run(self):
+        # 12/9朝：電源を入れた直後は本体の時計が前に切った時刻（約33時間前）のままで、章の頭の数行がその時刻だった。
+        # 頭の行の時刻を章の始まりにしていたので、章が前の日の走行まで伸び、そちらに結ばれていた
+        write_log(self.root / '20261111' / 'run01_1516' / 'v2_emmc', T0 - timedelta(hours=33), 30, name_id='0000aaaa')
+        write_log(self.root / '20261111' / 'run01_1516' / 'v2_emmc', T0, 20, name_id='0000bbbb')
+        write_chapter(self.root, '20261108_100000', 1, T0, 10, old_clock=-33 * 3600, head_rows=2)
+        write_chapter(self.root, '20261108_100000', 2, T0 + timedelta(minutes=10), 10)
+        now, before = run_index.build(self.root)
+        self.assertEqual((before['videos'], before['video']), ([], 'none'))
+        self.assertEqual([Path(v['path']).name for v in now['videos']], ['20261108_100000_01.ts', '20261108_100000_02.ts'])
+        self.assertAlmostEqual(now['videos'][0]['start'], T0.timestamp(), delta=0.01)
+        self.assertEqual((now['video'], now['gaps']), ('all', []))
+
+    def test_chapter_times_ignore_rows_that_jumped_when_the_clock_was_set(self):
+        # 12/9 8:54の章：時計を合わせた瞬間に6行だけ約17.6分先の時刻になった。終わりの行でも同じことがありうる
+        ts = write_chapter(self.root, '20261108_100000', 1, T0, 10, old_clock=-1059, head_rows=2,
+                           jumps=[(41, 47, 1058.9), (598, 601, 1058.9)], tail='1,False,lo')   # 最後は電源断で書きかけの行
+        span = run_index.read_chapter(ts)
+        self.assertAlmostEqual(span['start'], T0.timestamp(), delta=0.01)
+        self.assertAlmostEqual(span['end'], T0.timestamp() + 600, delta=0.01)
+
+    def test_chapter_without_gnss_uses_the_loggers_clock(self):
+        ts = write_chapter(self.root, '20261108_100000', 1, T0, 10, clock='host')
+        span = run_index.read_chapter(ts)
+        self.assertAlmostEqual(span['start'], T0.timestamp(), delta=0.01)
+        self.assertAlmostEqual(span['end'], T0.timestamp() + 600, delta=0.01)
 
     def test_partial_and_missing_video_with_the_gap(self):
         write_log(self.root / '20261108' / 'run01_1200' / 'v2_emmc', T0, 30)

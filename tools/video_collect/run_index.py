@@ -37,8 +37,9 @@ TAIL_BYTES = 256 << 10      # 末尾から読む量（1行は数百バイト。�
 COURSE_KM = 3.0
 FULL_COVER = 0.9            # 走行のこの割合より多く動画があれば「あり」
 GAP_S = 60                  # これより長い「動画が無い区間」を一覧に出す
-VERSION = 3   # 2：時刻を測位の時計で直す（本体の時計がずれている走行があるため）
+VERSION = 4   # 2：時刻を測位の時計で直す（本体の時計がずれている走行があるため）
               # 3：測位していない走行も、長さを基板の時計（mcu_ms）で測る（2026-12-07）
+              # 4：動画の章の時刻を「utc − video_s」の中央値で出す（頭の行の古い時計で別の走行に結ばれていた。2026-12-09）
 MAX_RUN_S = 2 * 86400        # 基板の時計で測った長さがこれより長ければ使わない（一続きの走行はそこまで長くない）
 STEP_S, STEP_RATIO = 60, 0.02   # 測位していない走行で、本体の時計と基板の時計の長さがこれより違えば、本体の時計が跳んだとみる
 
@@ -149,22 +150,34 @@ def read_log(path):
 
 
 def read_chapter(ts_path):
-    """動画の章の時刻（横の .csv の最初と最後のUTC）。{start, end} か None"""
-    csv = ts_path.with_suffix('.csv')
+    """動画の章の時刻 {start, end}（UTCの秒）か None。横の .csv（frame,video_s,utc,clock,host_utc。約1秒ごと）から出す。
+    「utc − video_s」の中央値を章の頭の時刻とし、頭と終わりの video_s を足す。測位の時計の行（clock が gnss）があればそれだけを使う。
+    頭の行の utc をそのまま使っていた前の形では、電源を入れた直後の章は頭の数行が本体の古い時計（clock が host）なので、
+    章が前の日や前の走行まで伸び、別の走行に結ばれていた（2026-12-09：12/7夜の走行に12/9朝の動画が付いた）。
+    中央値なので、時計を合わせた瞬間に数行だけ時刻が飛ぶ所（同じ日の8:54の章で6行が約17.6分先）にも引きずられない"""
     try:
-        with open(csv, encoding='utf-8', errors='replace') as f:
-            f.readline()
-            first = f.readline()
-        lines = [x for x in tail_lines(csv, 8 << 10) if x.strip()]
+        with open(ts_path.with_suffix('.csv'), encoding='utf-8', errors='replace', newline='') as f:
+            rows = list(csv.reader(f))[1:]
     except OSError:
         return None
-
-    def utc(line):
-        parts = line.split(',')
-        return parse_utc(parts[2]) if len(parts) > 2 else None
-    start = utc(first)
-    end = next((t for t in (utc(x) for x in reversed(lines)) if t is not None), None)
-    return {'start': start, 'end': end} if start is not None and end is not None and end >= start else None
+    marks = []    # (video_s, utc, 測位の時計か)
+    for r in rows:
+        if len(r) < 4:
+            continue      # 電源断で書きかけの行・空の行
+        try:
+            v = float(r[1])
+        except ValueError:
+            continue
+        u = parse_utc(r[2])
+        if u is not None and math.isfinite(v):
+            marks.append((v, u, r[3].strip() == 'gnss'))
+    if not marks:
+        return None
+    use = [m for m in marks if m[2]] or marks
+    offs = sorted(u - v for v, u, _ in use)
+    head = offs[len(offs) // 2]
+    start, end = head + marks[0][0], head + marks[-1][0]
+    return {'start': start, 'end': end} if end >= start else None
 
 
 def km(lat1, lon1, lat2, lon2):
