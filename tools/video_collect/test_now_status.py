@@ -46,6 +46,7 @@ class ChecksTest(unittest.TestCase):
             ('SDカード', changed(logging={'sd_warning': 'SDカードに記録していません'}), 'SDカードに記録していません'),
             ('録画', changed(video={'recording': False}), '録画していません'),
             ('録画', changed(video={'minutes_left': 12}), 'あと約12分'),
+            ('録画', changed(video={'evict': {'count': 2, 'bytes': 1, 'safe_minutes': 40}}), 'あと約40分で古い順に消え始めます'),
             ('LTE', changed(podium={'enabled': False}), '送信がOFF'),
             ('LTE', changed(podium={'state': 'reconnecting', 'message': 'つなぎ直しています'}), 'つなぎ直しています'),
         ]
@@ -67,6 +68,11 @@ class ChecksTest(unittest.TestCase):
                                       'lap': {'enabled': True, 'count': 3, 'current': 4}})
         self.assertEqual(states(found), {'記録': 'ok', '測位': 'ok', 'SDカード': 'bad', '録画': 'ok', 'LTE': 'ok'})
         self.assertIn('完了 3周', extra[0][1])
+        found, _ = ns.checks_lte({'logging': True, 'video': True, 'evict_min': 25, 'lap': {}})
+        self.assertEqual(states(found)['録画'], 'bad')
+        self.assertIn('あと約25分', found[3]['text'])
+        found, _ = ns.checks_lte({'logging': True, 'video': True, 'evict_min': 300, 'lap': {}})  # far away: not told
+        self.assertEqual(states(found)['録画'], 'ok')
 
     def test_read_parses_and_hints_usb(self):
         import unoq_link

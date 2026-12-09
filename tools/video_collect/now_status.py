@@ -68,6 +68,15 @@ def gib(n):
     return '?' if n is None else f'{n / 2**30:.1f} GiB'
 
 
+EVICT_WARN_MIN = 120  # 回収していない動画・記録が消え始めるまでこれより短いと知らせる（回収の段の知らせと同じ）
+
+
+def evict_minutes(evict):
+    """本体の video.evict（または LTE の evict_min）から、知らせる分数。知らせないときは None"""
+    safe = evict.get('safe_minutes') if isinstance(evict, dict) else evict
+    return safe if isinstance(safe, (int, float)) and safe < EVICT_WARN_MIN else None
+
+
 def item(name, state, text, fix=''):
     """state: 'ok'（良い）・'bad'（直す所がある）・'unknown'（分からない）"""
     return {'name': name, 'state': state, 'text': text, 'fix': '' if state == 'ok' else fix}
@@ -101,8 +110,13 @@ def checks(status, lap=None):
     if video.get('recording'):
         left = video.get('minutes_left')
         tight = isinstance(left, (int, float)) and left < 30
+        safe = evict_minutes(video.get('evict'))
         text = f"録画中（カメラ {sensors.get('camera', '?')}・あと約{left if left is not None else '?'}分・未回収 {video.get('uncollected', '?')}本）"
-        out.append(item('録画', 'bad' if tight else 'ok', text, '空きが少ないので、回収してから走る（回収済みの動画は本体が古い順に入れ替えます）'))
+        if safe is not None:
+            text += f"。回収していない動画・記録が、あと約{safe}分で古い順に消え始めます"
+        out.append(item('録画', 'bad' if tight or safe is not None else 'ok', text,
+                        '回収する（回収していないものは、本体の空きが足りなくなると古い順に消えます）' if safe is not None else
+                        '空きが少ないので、回収してから走る（回収済みの動画は本体が古い順に入れ替えます）'))
     else:
         out.append(item('録画', 'bad', f"録画していません（カメラ {sensors.get('camera', '?')}）", 'カメラのUSBを確かめる。ドックは本体の電源を入れる前につなぐ'))
     radio = podium.get('radio') or {}
@@ -141,6 +155,14 @@ def temp_text(text):
     return ('★' if hot >= HOT_C else '') + f'{hot:.0f}℃'
 
 
+def video_item(recording, safe):
+    if not recording:
+        return item('録画', 'bad', '録画していません', 'カメラのUSBを確かめる')
+    if safe is None:
+        return item('録画', 'ok', '録画中')
+    return item('録画', 'bad', f'録画中。回収していない動画・記録が、あと約{safe}分で古い順に消え始めます', '回収する')
+
+
 def checks_lte(s):
     """LTEの「状態を聞く」の返事（remote_command.py の status()）から、同じ形の一覧を作る"""
     lap = s.get('lap') or {}
@@ -149,7 +171,7 @@ def checks_lte(s):
              '「記録を始める」を送る'),
         item('測位', 'ok' if s.get('gnss') else 'bad', '測位中' if s.get('gnss') else '測位していません', '空の見える所で数分待つ'),
         item('SDカード', 'ok' if s.get('sd') else 'bad', '記録中' if s.get('sd') else '記録していません', 'SDカードを挿し直して、本体の電源を入れ直す'),
-        item('録画', 'ok' if s.get('video') else 'bad', '録画中' if s.get('video') else '録画していません', 'カメラのUSBを確かめる'),
+        video_item(s.get('video'), evict_minutes(s.get('evict_min'))),
         item('LTE', 'ok', '本体が答えました'),
     ]
     extra = [('ラップ', f"完了 {lap.get('count')}周・いま{lap.get('current')}周目" if lap.get('enabled') else '★線がありません')]

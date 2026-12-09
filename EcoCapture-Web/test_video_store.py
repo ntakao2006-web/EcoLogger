@@ -94,6 +94,28 @@ class VideoStoreTests(unittest.TestCase):
         self.assertEqual(store.deletable_bytes(), 0)
         self.assertAlmostEqual(store.minutes_left(mib + 5e6 / 8 * 60 * vs.TS_OVERHEAD), 1)
 
+    def test_evict_risk_is_the_free_space_and_the_collected_things_away(self):
+        # SP-29, 12/9: collected chapters went first, then the first chapter of a drive not collected yet
+        mib, gib = 1048576, 1 << 30
+        rec = '.recording'
+        files = {'20261209_085417_03.ts': (2 * gib, 1), '20261209_085417_03.ts.ok': (0, 1),
+                 '20261209_170624_01.ts': (3 * gib, 2), '20261209_170624_02.ts': (gib, 3),
+                 '20261209_210025_01.ts': (gib, 4), '20261209_210025.keep': (0, 4),
+                 '20261209_223919_01.ts': (100, 5)}
+        texts = {'20261209_085417_03.ts.ok': f'{2 * gib} abc 2026-12-09T01:00:00Z',
+                 rec: 'boot_id=B\nsession=20261209_223919\nfile=20261209_223919_01.ts\nbt=99\nmbps=10\nmin_free_mb=1024\n'}
+        store = vs.Store(files, texts, 'B', 100)
+        per_min = 10e6 / 8 * 60 * vs.TS_OVERHEAD
+        risk = store.evict_risk(1024 * mib + per_min * 30)
+        self.assertEqual((risk['count'], risk['bytes']), (2, 4 * gib))  # not the one being written, nor the protected one
+        self.assertEqual(risk['safe_minutes'], round(30 + 2 * gib / per_min))  # the free space, then the collected 2 GiB
+        self.assertGreater(store.minutes_left(1024 * mib + per_min * 30), risk['safe_minutes'])  # minutes_left goes further
+        self.assertEqual(store.evict_risk(0)['safe_minutes'], round((2 * gib - 1024 * mib) / per_min))  # only the collected left
+        self.assertEqual(store.evict_risk(0, min_free_mb=4096)['safe_minutes'], 0)  # already deleting what has not been collected
+        nothing = vs.Store({'20261209_085417_03.ts': (gib, 1), '20261209_085417_03.ts.ok': (0, 1)},
+                           {'20261209_085417_03.ts.ok': f'{gib} abc 2026-12-09T01:00:00Z'}, 'B', 100)
+        self.assertIsNone(nothing.evict_risk(0))
+
     def test_make_room_stops_when_nothing_may_be_deleted_and_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)

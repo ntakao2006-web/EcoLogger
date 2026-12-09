@@ -290,10 +290,12 @@ async function sendCommand(sec, op, arg) {
       const r = e && e.type === 'logger.config' && e.data && e.data.command_result; if (r && r.id === id) finish({ result: r }); };
   });
 }
+const EVICT_WARN_MIN = 120;  // 回収していない動画・記録が消え始めるまでこれより短いと知らせる（本体のevict_min、PCの回収アプリと同じ）
 const LOG_ERRORS = { storage: '本体の空き容量が足りない', mcu: 'STM32から値が届いていない', sd: 'SDの操作の途中' };  // 本体のlog_error_code
 function statusLines(s) {
   const lap = s.lap || {}, lines = [`記録 ${s.logging ? '中（' + Math.floor((s.log_s || 0) / 60) + '分）' : '★止まっている'}・SD ${s.sd ? '記録中' : '★記録していない'}・受信 ${s.hz} Hz・測位 ${s.gnss ? 'あり' : '★なし'}・録画 ${s.video ? '中' : 'していない'}${s.demo ? '・車載画面はデモ中' : ''}`];
   if (!s.logging && s.log_error) lines.push(`記録が止まっている理由：${esc(LOG_ERRORS[s.log_error] || s.log_error)}`);
+  if (s.evict_min != null && s.evict_min < EVICT_WARN_MIN) lines.push(`★回収していない動画・記録が、あと約${s.evict_min}分で古い順に消え始めます。早めに回収してください`);
   lines.push(lap.enabled ? `ラップ 完了${lap.count}周・いま${lap.current}周目（${lap.running ? '計測中' : lap.finished ? '終了' : lap.count > 0 ? '★次に線を通るまで計っていません' : '★スタート前'}）${lap.race_min == null ? '' : '・レース経過 ' + lap.race_min + '分'}` : 'ラップ ★線がありません');
   return lines;
 }

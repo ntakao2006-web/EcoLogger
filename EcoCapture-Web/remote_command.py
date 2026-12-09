@@ -148,6 +148,8 @@ class RemoteCommands:
             'hz': state.get('receive_hz'), 'gnss': self.gnss_ms() is not None,
             'sd': bool((state.get('hardware') or {}).get('sd_logging')), 'demo': self.dash_demo,
             'video': bool((state.get('video') or {}).get('recording')),
+            # minutes of recording before uncollected videos/logs start to go (None: nothing uncollected at risk)
+            'evict_min': ((state.get('video') or {}).get('evict') or {}).get('safe_minutes'),
             'lap': {'enabled': laps.line.enabled, 'count': values.get('LapCount'), 'current': values.get('CurrentLap'),
                     'running': laps.state.get('lap_start_ms') is not None, 'finished': bool(laps.state.get('finished')),
                     'race_min': None if values.get('RaceTime') is None else round(values['RaceTime'], 1)},
