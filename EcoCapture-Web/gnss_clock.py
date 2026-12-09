@@ -20,6 +20,11 @@ shortest delay from a NAV-PVT's epoch to its arrival on Linux is the error plus 
 of ms), so only errors over 0.5 s are corrected, by a step. The PLL is not fed then: NTP may be doing that.
 systemd-timesyncd feeds the same PLL from NTP over the phone's tethering (87 ms of jitter, 12/6): once the pulse
 has set the clock it is stopped for this boot (POST /clock/ntp), and started again after 5 minutes without it.
+Each sample keeps time.time() - time.monotonic() from when it was measured; only a step of the wall clock changes
+that (a slew moves both). If it has changed by the time the samples are used, someone stepped the clock in between
+(NTP, or our own step) and the samples are moved by the same amount (SP-27, 12/9: NTP set the clock 3 h 53 min
+forward and the pulse, measured before that, added the same again; the clock was 15:53 for a moment, and
+systemd-timesyncd, stopped right then, saved that time for the next boot to start from).
 """
 import asyncio
 import calendar
@@ -45,6 +50,12 @@ NTP_BACK_S = 300.0         # systemd-timesyncd is given the clock back after thi
 NO_RPC_RETRY_S = 60.0      # logger.time 'not available' is asked again after this long: at a cold boot whose first
                            # handshake with the STM32 fails, the Router has no methods until the boot check recovers
                            # it (12/6), so it does not always mean firmware before SP-17
+MOVED_S = 0.001            # samples measured this much or more off the wall clock as it is now are counted as moved
+
+
+def wall_minus_mono():
+    """Changes only when the wall clock is stepped (settimeofday/clock_settime): adjtimex slews both clocks."""
+    return time.time() - time.monotonic()
 
 
 def gps_base(nav):
@@ -90,9 +101,10 @@ def answer_time(sent, got, request_bytes, reply_bytes):
 
 
 class GnssClock:
-    def __init__(self):
-        self.samples = deque(maxlen=WINDOW)     # (round trip, Linux - UTC)
-        self.navs = deque()                     # (Linux time of arrival, Linux - UTC + trip)
+    def __init__(self, wall=wall_minus_mono):
+        self.wall = wall                        # time.time() - time.monotonic() now (a stand-in in the tests)
+        self.samples = deque(maxlen=WINDOW)     # (round trip, Linux - UTC, wall when measured)
+        self.navs = deque()                     # (arrival on the monotonic clock, Linux - UTC + trip, wall when measured)
         self.pulse_at = None                    # monotonic time of the last pulse-based correction
         self.offset = None                      # the last error measured, seconds (Linux - UTC)
         self.trip = None
@@ -103,6 +115,9 @@ class GnssClock:
         self.no_rpc = False                     # the Router said logger.time is not available (firmware before SP-17,
         self.no_rpc_at = None                   # or the STM32 not up yet); monotonic time it said so
         self.ntp_stopped = False
+        self.moved = 0                          # corrections whose samples the wall clock was stepped under (SP-27)
+        self.moved_s = None                     # by how much, the last time
+        self.moved_wall = None                  # wall after the step last counted on the NAV-PVT way (counted once)
 
     def add_pulse(self, reply, sent, got, request_bytes, reply_bytes, base):
         utc = pulse_utc(reply, base)
@@ -110,20 +125,23 @@ class GnssClock:
             return False
         linux, trip = answer_time(sent, got, request_bytes, reply_bytes)
         if trip <= RTT_MAX_S:
-            self.samples.append((trip, linux - utc))
+            self.samples.append((trip, linux - utc, self.wall()))
         return True
 
     def add_nav(self, itow, base, arrived):
         if base is None:
             return
-        self.navs.append((arrived, arrived - (week_base(base, itow) + itow / 1000)))
-        while self.navs and arrived - self.navs[0][0] > NAV_WINDOW_S:
+        w = self.wall()
+        mono = arrived - w      # the 30 s window on a clock no step moves
+        self.navs.append((mono, arrived - (week_base(base, itow) + itow / 1000), w))
+        while self.navs and mono - self.navs[0][0] > NAV_WINDOW_S:
             self.navs.popleft()
 
     def decide(self, now_mono):
         """('step' or 'pll', Linux - UTC in seconds) when it is time to correct, else None."""
         if len(self.samples) == WINDOW:
-            trip, offset = min(self.samples)
+            trip, offset, at = min(self.samples)
+            offset += self.moved_by(at)
             self.samples.clear()
             self.offset, self.trip, self.mode = offset, trip, 'pulse'
             self.pulse_at = now_mono
@@ -132,7 +150,11 @@ class GnssClock:
         if self.pulse_at is not None and now_mono - self.pulse_at < PULSE_FRESH_S:
             return None
         if len(self.navs) >= NAV_MIN and self.navs[-1][0] - self.navs[0][0] >= NAV_WINDOW_S * .8:
-            offset = min(d for _, d in self.navs) - NAV_LATENCY_S
+            w = self.wall()
+            moved = max((abs(w - at) for _, _, at in self.navs))
+            offset = min(d + (w - at if abs(w - at) >= MOVED_S else 0.0) for _, d, at in self.navs) - NAV_LATENCY_S
+            if moved >= MOVED_S and (self.moved_wall is None or abs(w - self.moved_wall) >= MOVED_S):
+                self.moved, self.moved_s, self.moved_wall = self.moved + 1, moved, w
             self.offset, self.trip, self.mode = offset, None, 'nav'
             if abs(offset) >= NAV_STEP_S:
                 self.navs.clear()
@@ -141,6 +163,14 @@ class GnssClock:
                 self.samples.clear()
                 return 'step', offset
         return None
+
+    def moved_by(self, at):
+        """How far the wall clock was stepped since a sample was measured at wall at (0 when it was not)."""
+        moved = self.wall() - at
+        if abs(moved) < MOVED_S:
+            return 0.0
+        self.moved, self.moved_s = self.moved + 1, moved
+        return moved
 
     def ntp_action(self, now_mono):
         """False to stop systemd-timesyncd (the pulse has the clock), True to start it again, None for nothing."""
@@ -162,7 +192,8 @@ class GnssClock:
     def status(self):
         return {'mode': self.mode, 'offset_ms': None if self.offset is None else round(self.offset * 1000, 3),
                 'trip_ms': None if self.trip is None else round(self.trip * 1000, 3), 'steps': self.steps,
-                'pll_updates': self.updates, 'pulse_rpc': not self.no_rpc, 'ntp_stopped': self.ntp_stopped, 'error': self.last_error}
+                'pll_updates': self.updates, 'pulse_rpc': not self.no_rpc, 'ntp_stopped': self.ntp_stopped, 'error': self.last_error,
+                'moved': self.moved}
 
 
 async def run(clock, bridge, decoder, adjust, ntp=None, poll_s=POLL_S, now=time.monotonic):
@@ -187,7 +218,10 @@ async def run(clock, bridge, decoder, adjust, ntp=None, poll_s=POLL_S, now=time.
                 pass  # collect() reports the bridge's troubles
             except Exception as exc:  # an odd answer must not end the loop
                 clock.last_error = f'logger.time: {exc}'
+        moved = clock.moved
         action = clock.decide(now())
+        if clock.moved != moved:
+            print(f'clock: the wall clock was stepped by {clock.moved_s:+.3f} s since the samples were measured: moved with it', flush=True)
         if action:
             mode, offset = action
             error = await adjust(mode, offset)
