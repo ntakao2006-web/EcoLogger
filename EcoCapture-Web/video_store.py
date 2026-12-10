@@ -198,6 +198,13 @@ class Store:
         risk = self.evict_risk(free_bytes, min_free_mb, mbps, other_bytes_per_min)
         return risk['safe_minutes'] if risk else round(self.minutes_left(free_bytes, min_free_mb, mbps, other_bytes_per_min))
 
+    def held_minutes(self, mbps=None):
+        """Minutes of video on the device now, collected or not, the one being recorded too (SP-34, 2026-12-10: dashcam style,
+        so whether a moment to be collected later is still there; shown next to record_minutes). From the sizes at the bit
+        rate (about 9.9 Mbps whatever the picture, 769.8 MB per 10-minute chapter measured). Rounded."""
+        _, mbps = self._rates(0, mbps)
+        return round(sum(c.size for c in self.chapters) / self._bytes_per_min(mbps, 0))
+
     def _rates(self, min_free_mb, mbps):
         try:
             min_free_mb = float(self.recording.get('min_free_mb') or MIN_FREE_MB) if min_free_mb is None else min_free_mb

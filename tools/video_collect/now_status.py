@@ -77,20 +77,28 @@ def rec_time(minutes):
     return f"約{m // 60}時間{f'{m % 60}分' if m % 60 else ''}" if m >= 60 else f"約{m}分"
 
 
-def video_item(recording, rec_min, detail=''):
+def _minutes(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def video_item(recording, rec_min, detail='', held_min=None):
     """「録画」の項目（SP-29）。rec_min は、回収していないものを消さずに録れる分（本体の video_store.record_minutes）。
-    録画中は残りを、止まっているときは「始めれば何分録れるか」を出す。短ければ回収を促す"""
-    known = isinstance(rec_min, (int, float)) and not isinstance(rec_min, bool)
+    録画中は残りを、止まっているときは「始めれば何分録れるか」を出す。短ければ回収を促す。
+    held_min は、いま本体に残っている録画の分（SP-34、video_store.held_minutes）。ドラレコのように古い順に消えるので、
+    回収したい所がまだ残っているかをいつでも見られるように出す"""
+    known = _minutes(rec_min)
     short = known and rec_min < REC_WARN_MIN
+    held = f"。本体に残っている録画は{rec_time(held_min)}ぶん" if _minutes(held_min) else ''
     if recording:
         text = f"録画中{detail}" + (f"。あと{rec_time(rec_min)}録れます" if known else '')
         if short:
-            return item('録画', 'bad', text + '。過ぎると、回収していない動画・記録が古い順に消え始めます',
+            return item('録画', 'bad', text + '。過ぎると、回収していない動画・記録が古い順に消え始めます' + held,
                         '回収する（回収していないものは、本体の空きが足りなくなると古い順に消えます）')
-        return item('録画', 'ok', text)
+        return item('録画', 'ok', text + held)
     text = f"録画していません{detail}" + (f"。録画を始めれば、あと{rec_time(rec_min)}録れます" if known else '')
     if short:
         text += '（過ぎると、回収していない動画・記録が古い順に消えます）'
+    text += held
     return item('録画', 'bad', text, 'カメラのUSBを確かめる。ドックは本体の電源を入れる前につなぐ' + ('。空きが少ないので回収もする' if short else ''))
 
 
@@ -127,7 +135,7 @@ def checks(status, lap=None):
     # record_min が無い古い本体では、いま録っている所が消され始めるまで（minutes_left）を代わりに出す
     rec_min = video.get('record_min', video.get('minutes_left'))
     detail = f"（カメラ {sensors.get('camera', '?')}" + (f"・未回収 {video.get('uncollected', '?')}本）" if video.get('recording') else '）')
-    out.append(video_item(video.get('recording'), rec_min, detail))
+    out.append(video_item(video.get('recording'), rec_min, detail, video.get('held_min')))
     radio = podium.get('radio') or {}
     signal = f"（電波 RSRP {radio['rsrp']} dBm）" if radio.get('rsrp') is not None else ''
     if not podium.get('enabled'):
@@ -172,7 +180,7 @@ def checks_lte(s):
              '「記録を始める」を送る'),
         item('測位', 'ok' if s.get('gnss') else 'bad', '測位中' if s.get('gnss') else '測位していません', '空の見える所で数分待つ'),
         item('SDカード', 'ok' if s.get('sd') else 'bad', '記録中' if s.get('sd') else '記録していません', 'SDカードを挿し直して、本体の電源を入れ直す'),
-        video_item(s.get('video'), s.get('rec_min')),
+        video_item(s.get('video'), s.get('rec_min'), held_min=s.get('held_min')),
         item('LTE', 'ok', '本体が答えました'),
     ]
     extra = [('ラップ', f"完了 {lap.get('count')}周・いま{lap.get('current')}周目" if lap.get('enabled') else '★線がありません')]

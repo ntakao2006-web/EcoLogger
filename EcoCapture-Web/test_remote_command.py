@@ -61,6 +61,7 @@ class RemoteCommandTests(unittest.TestCase):
         self.runtime.video = {'recording': True, 'record_min': 37, 'evict': {'count': 4, 'bytes': 3 << 30, 'safe_minutes': 37}}
         result = self.run_command(command('status'))
         self.assertEqual(result['status']['rec_min'], 37)
+        self.assertIsNone(result['status']['held_min'])  # a logger before SP-34
         self.assertLess(len(json.dumps(result)), 400)
 
     def test_status_says_why_it_is_not_recording(self):

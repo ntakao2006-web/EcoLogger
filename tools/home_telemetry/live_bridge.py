@@ -367,7 +367,7 @@ class Pace:
         speed = fields.get('Speed', fields.get('GPSSpeed'))
         race_min, lap_min = fields.get('RaceTime'), fields.get('ElapsedTime')
         for name in ('TimeLimit', 'Margin', 'CurrentLap', 'LapsLeft', 'LapCount', 'LapTime', 'BestLap',
-                     'OilTemp', 'WaterTemp', 'GPSSats', 'VideoRec', 'VideoMin'):
+                     'OilTemp', 'WaterTemp', 'GPSSats', 'VideoRec', 'VideoMin', 'VideoHeld'):
             if name in fields:
                 self.latest[name] = fields[name]
                 self.seen[name] = ts_ms
@@ -918,6 +918,8 @@ class Bridge:
             rec, rec_min = pace.latest.get('VideoRec'), pace.latest.get('VideoMin')
             c['rec'] = None if rec is None else rec >= 0.5
             c['rec_min'] = None if rec_min is None else round(rec_min)
+            held = pace.latest.get('VideoHeld')  # minutes of video on the device now (SP-34)
+            c['held_min'] = None if held is None else round(held)
         try:
             page = page_version('home.html')
         except OSError:

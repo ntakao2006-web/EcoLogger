@@ -118,6 +118,12 @@ class VideoStoreTests(unittest.TestCase):
         # the minutes shown all the time (SP-29, 12/10): until the uncollected go, else until the current one would
         self.assertEqual(store.record_minutes(1024 * mib + per_min * 30), risk['safe_minutes'])
         self.assertEqual(nothing.record_minutes(1024 * mib + per_min * 30), round(nothing.minutes_left(1024 * mib + per_min * 30)))
+        # the minutes of video on the device (SP-34): every chapter, collected, protected and being written too; not the logs
+        self.assertEqual(store.held_minutes(), round((7 * gib + 100) / per_min))
+        self.assertEqual(store.held_minutes(mbps=5), round((7 * gib + 100) / (per_min / 2)))
+        self.assertEqual(vs.Store({}, {}, 'B', 100).held_minutes(), 0)
+        ten = vs.Store({'20261209_085417_01.ts': (769_800_000, 1)}, {}, 'B', 100)
+        self.assertEqual(ten.held_minutes(), 10)  # a 10-minute chapter as measured (769.8 MB at 10 Mbps)
 
     def test_make_room_stops_when_nothing_may_be_deleted_and_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
