@@ -35,7 +35,11 @@ static bool cardWrite(uint32_t lba, const uint8_t* b) {
 }
 #include "../sd_logger.h"
 
-static const uint32_t PART = 2048, RES = 32, SPC = 1, PER_FILE = 2048, CL = 6 * PER_FILE + 300;
+// -DTEST_SPC=64 (32 KiB clusters like the real card) runs only the directory tests (SP-31); the others assume 512-byte clusters
+#ifndef TEST_SPC
+#define TEST_SPC 1
+#endif
+static const uint32_t PART = 2048, RES = 32, SPC = TEST_SPC, PER_FILE = 2048 / TEST_SPC, CL = 6 * PER_FILE + (TEST_SPC == 1 ? 300 : 45);  // 6 files fit next to a 40-cluster directory
 static const uint32_t FATSZ = ((CL + 2) * 4 + 511) / 512;
 static uint8_t* sec(uint32_t lba) { return &card[lba * 512ULL]; }
 static uint32_t fatAt(uint32_t c) { return u32(sec(PART + RES) + c * 4) & 0x0fffffff; }
@@ -229,50 +233,88 @@ static uint32_t newFileDirReads() { dirReads = 0; assert(newSDLog()); uint32_t n
   uint8_t mark[512] = {0}; snprintf((char*)mark, sizeof(mark), "file %lu", (unsigned long)logIndex);
   assert(partitionWrite(dataBase + (logFirst - 2) * clusterSectors, mark));
   logBytes = logCapacity; assert(logMetadata()); sdLogging = false; fakeMs += 105000; return n; }
-static void testNewFileReadsOnlyPartOfALongDirectory() {
-  makeCard();
-  const uint32_t DIR = 40;  // clusters 2..41: the root and 39 more, all but the last full of other (empty) files
-  setChain(2, DIR);
-  for (uint32_t c = 2; c < 2 + DIR - 1; c++) for (int i = 0; i < 16; i++) {
-    if (c == 2 && i == 0) continue;  // the volume label
-    uint8_t* p = sec(dataLba(c)) + i * 32; char n[12]; snprintf(n, sizeof(n), "O%07uTXT", (unsigned)(c * 16 + i));
+static const uint32_t DIR = 40, SLOTS = 16 * SPC, PART_READ = 2 * SPC + 1;  // a part: 2 clusters and the new entry's sector
+// A card whose root directory is DIR clusters (2..DIR+1), all but the last full of other (empty) files; `holes` are left free.
+static void longDirectoryCard(std::set<uint32_t> holes = {}) {
+  makeCard(); setChain(2, DIR);
+  for (uint32_t c = 2; c < 2 + DIR - 1; c++) for (uint32_t i = 0; i < SLOTS; i++) {
+    if ((c == 2 && i == 0) || holes.count(c * SLOTS + i)) continue;  // the volume label, the holes
+    uint8_t* p = sec(dataLba(c) + i / 16) + i % 16 * 32; char n[12]; snprintf(n, sizeof(n), "O%07uTXT", (unsigned)(c * SLOTS + i));
     memcpy(p, n, 11); p[11] = 0x20;
   }
   freeCursor = 2 + DIR; assert(mountCard());
   dirFirst = dataLba(2); dirLast = dataLba(2 + DIR);
+}
+static std::set<uint32_t> keptFiles() { std::set<uint32_t> k; for (auto& e : entries()) if (e.name.compare(0, 2, "EL") == 0) k.insert(e.index); return k; }
+static std::set<uint32_t> range(uint32_t a, uint32_t b) { std::set<uint32_t> k; for (uint32_t i = a; i <= b; i++) k.insert(i); return k; }
+static void testNewFileReadsOnlyPartOfALongDirectory() {
+  longDirectoryCard();
   uint32_t first = newFileDirReads();  // after mount: all of it, as before
-  printf("  directory sectors read: first file after mount %u of %u\n", first, DIR);
-  assert(first == DIR + 1);  // and the sector the new entry goes in, read again to write it
+  printf("  directory sectors read: first file after mount %u of %u\n", first, DIR * SPC);
+  assert(first == DIR * SPC + 1);  // and the sector the new entry goes in, read again to write it
   uint32_t most = 0, full = 0;
-  for (int i = 2; i <= 60; i++) { uint32_t n = newFileDirReads(); if (n > 3) full++; else if (n > most) most = n; }
-  printf("  files 2-60: whole directory read %u times (the card filled), otherwise at most %u sectors\n", full, most);
-  assert(full <= 1 && most <= 3);  // 2 clusters and the entry; the one whole read: the card filling up, to find the oldest
+  for (int i = 2; i <= 60; i++) { uint32_t n = newFileDirReads(); if (n > PART_READ) full++; else if (n > most) most = n; checkConsistent(i < 6 ? i : 6); }
+  printf("  files 2-60: whole directory read %u times, otherwise at most %u sectors\n", full, most);
+  assert(full == 0 && most <= PART_READ);  // the card filled with the oldest in the part read
   assert(sdFull && rootClusters().size() == DIR);
-  checkConsistent(6);
-  std::set<uint32_t> kept; for (auto& e : entries()) if (e.name.compare(0, 2, "EL") == 0) kept.insert(e.index);
-  assert(kept == (std::set<uint32_t>{55, 56, 57, 58, 59, 60}));
+  assert(keptFiles() == range(55, 60));
   // The oldest file is not where it is expected (it never is without a Linux write, which forgets the place): all is read
   // again, the real oldest goes, and the card stays consistent.
-  for (uint32_t c = 2; c < 2 + DIR; c++) for (int i = 0; i < 16; i++) {
-    uint8_t* p = sec(dataLba(c)) + i * 32;
+  for (uint32_t c = 2; c < 2 + DIR; c++) for (uint32_t i = 0; i < SLOTS; i++) {
+    uint8_t* p = sec(dataLba(c) + i / 16) + i % 16 * 32;
     if (!memcmp(p, "EL000055BIN", 11)) { uint32_t f = ((uint32_t)u16(p + 20) << 16) | u16(p + 26); p[0] = 0xe5;
       for (uint32_t k = 0; k < PER_FILE; k++) for (uint32_t t = 0; t < 2; t++) p32(sec(PART + RES + t * FATSZ) + (f + k) * 4, 0); fatCached = 0xffffffff; }
   }
-  assert(newFileDirReads() > DIR);
-  kept.clear(); for (auto& e : entries()) if (e.name.compare(0, 2, "EL") == 0) kept.insert(e.index);
+  assert(newFileDirReads() > DIR * SPC);
   // A full card drops the oldest first (as before): the real oldest, 56, goes, not a file found in the part read
-  assert(kept == (std::set<uint32_t>{57, 58, 59, 60, 61}));
+  assert(keptFiles() == range(57, 61));
   checkConsistent(5);
-  assert(newFileDirReads() <= 3);
+  assert(newFileDirReads() <= PART_READ);
   // Mounting again (and a Linux write, W) forgets the places: the next file reads all of it once.
-  assert(mountCard()); assert(newFileDirReads() > DIR); assert(newFileDirReads() <= 3);
+  assert(mountCard()); assert(newFileDirReads() > DIR * SPC); assert(newFileDirReads() <= PART_READ);
   checkConsistent(5);
   dirFirst = dirLast = 0;
-  puts("PASS: a new file reads at most 2 of 40 directory clusters (all of it after mount, when the card fills, and when the oldest is not where it was)");
+  puts("PASS: a new file reads at most 2 of 40 directory clusters (all of it after mount and when the oldest is not where it was)");
+}
+// Free slots in the middle of the directory (files deleted on a PC). A whole read puts the new entry in the first free slot,
+// so files land in the holes; when such a file is the oldest, it is not in the part read from the previous oldest's place
+// and all of it is read again. On this card (6 files) that is the holes + 1 whole reads every 7 files; on the real card
+// (29,808 files) about the holes + 1 per 29,808 files. Never more than before (every file read all of it). The oldest
+// always goes first and the card stays consistent.
+static void testHolesInTheDirectory() {
+  longDirectoryCard({2 * SLOTS + 5, 20 * SLOTS + 3});
+  uint32_t full = 0, total = 0;
+  for (uint32_t i = 1; i <= 60; i++) {
+    uint32_t n = newFileDirReads(); total++;
+    assert(n <= PART_READ || n > DIR * SPC);  // a part or all of it, nothing in between
+    if (n > PART_READ) full++;
+    checkConsistent(i < 6 ? i : 6);
+    assert(keptFiles() == range(i < 6 ? 1 : i - 5, i));
+  }
+  printf("  holes: whole directory read %u of %u times\n", full, total);
+  assert(full <= 3 + (total - 6) * 3 / 7 + 1);  // mount and 2 holes before the card filled, then 3 every 7 files
+  dirFirst = dirLast = 0;
+  puts("PASS: with free slots in the middle of the directory the oldest always goes first and reads settle to 2 clusters");
+}
+
+// SP-31: the first file after mount (power-on) looks for room from just after the newest file, not from cluster 2 (that read
+// the FAT of every file on the card first). The card is mounted again as at power-on (freeCursor back to 2).
+static void testFirstFileAfterMountLooksAfterTheNewest() {
+  makeCard();
+  for (int i = 1; i <= 5; i++) assert(logOneFile());
+  freeCursor = 2; assert(mountCard());
+  fatSectorsRead.clear(); assert(logOneFile());
+  printf("  FAT sectors read for the first file after mount with 5 files on the card: %zu (the files' FAT is %u)\n", fatSectorsRead.size(), 5 * PER_FILE * 4 / 512);
+  assert(fatSectorsRead.size() <= PER_FILE * 4 / 512 + 2);  // the new file's FAT, not the 5 files before it
+  checkConsistent(6);
+  puts("PASS: the first file after mount looks for room after the newest file");
 }
 
 int main(int argc, char** argv) {
   testNewFileReadsOnlyPartOfALongDirectory();
+  testHolesInTheDirectory();
+  if (TEST_SPC != 1) return 0;
+  testFirstFileAfterMountLooksAfterTheNewest();
   testFillsAndKeepsTheNewest();
   testOtherFilesAreNeverRemoved();
   testNeverRemovesTheOnlyFile();
