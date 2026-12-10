@@ -931,7 +931,14 @@
     - 大きさ（`build_pc.sh`、本体と同じ道具）：静的集計 **130,356 B**（直す前の`caea1ef`は130,292 B、+64 B）、像 63,096 B、SHA-256 `0d50393ba8e2dfae…`
     - PCの試験（`tests/host/test_replay.py`、WSLのg++）：模型のBNO055に`--imu-reset-ms`（その時刻に自分でリセットし、答えはするが設定前のモードに戻り、NDOFにされるまでデータが全部0）を足し、2b2の段で起動から3.05秒（1秒ごとの見張りの直後＝いちばん長くかかる所）に戻す。0の行97回・964 msで設定し直し（`imu_resets` 1、NDOFにしたのは起動を含めて2回）、そのあとGの入った行がLinuxへ届く。直す前の版では終わりまで964回0を読み続けて落ちる。ふつうの再生では設定し直さない（`imu_resets` 0、NDOFは1回）ことも見る。模型は再生が始まる前（起動から3秒）も温度25℃を返すようにした（本物の設定済みのBNO055と同じ。前は0で、直した版が2回設定し直した）。ほかの段（SDが止まる・SP-22・SP-23・TCPのRPC）も全部通る
     - EcoCapture（`EcoCapture-Web/hardware.py`）：`imu_resets`が1以上なら状態のIMUを「正常（設定し直し n回）」と出す（`imu_label`）。`test_hardware`に1件、前から落ちる1件（PCに`pyfatfs`が無い）以外は通る
-    - 本体へ入れるとき：ファームは本体で組んで静的集計が130,356 Bになるのを見てから`flash-mcu.sh`で書き、読み戻して照合（SP-31と同じ手順、書くあいだSDの記録が数分止まる）。EcoCaptureは`hardware.py`・`test_hardware.py`を差し替えて`deploy.sh`。入れたあと`imu_resets` 0・`imu_irq`が増える・受信約100 Hzを見る
+    - **本体へ入れる手順（12/11以降、本体がつながったらすぐ。ユーザー「明日本体が繋がった時にすぐ入れられるように記録しておいて」で12/10夜に了承の上で用意）。** 書くあいだSDの記録・LTE・画面の値が数分止まる（SP-31は約6分）ので、走行中ならユーザーに一言断ってから。録画とeMMCの記録は止まらない
+      1. 今の形を確かめる：本体の`~/ecologger_v2`がリポジトリの`caea1ef`（SP-31の版）と同じで、`~/EcoCapture-Web`がリポジトリの`71df61f^`と同じか（違えば止めて聞く）。動いている像は12/10 13:43の`--recover`のあともSP-31の`4d640243…`（本体`~/fw_sp31_20261210/`）
+      2. 控え：PC`Documents\UNOQ_fw_backup\<日付>-sp35\`へSP-31の像と差し替える前の`logger_impl.h`・`hardware.py`・`test_hardware.py`と`SHA256SUMS.txt`、本体`~/fw_sp35_<日付>/*.pre-sp35`、像のタグ`ecocapture-web:pre-sp35-<日付>`
+      3. ファーム：`logger_impl.h`を本体の`~/ecologger_v2`へ入れ、`sh ~/ecologger_v2/build.sh`で組む。**静的集計が130,356 B（PCと同じ）で、130,365 Bを超えていないことを見てから**、像を`~/fw_sp35_<日付>/`へ写して`sh ~/EcoCapture-Web/flash-mcu.sh <像>`で書き、読み戻して照合（SP-31と同じ。像はPCより48 B大きい63,144 B前後の見込み）
+      4. EcoCapture：`hardware.py`・`test_hardware.py`を差し替え、eMMCの片づけの2件を除いたdeploy.shの写し（SP-34で使った`/tmp/deploy_sp34.sh`と同じ形）で入れ替える（eMMCの記録が約20秒切れる）
+      5. 入れたあと：`logger.status`に`imu_resets` 0が出る・`imu_irq`が増える・IMU 0x28・受信約100 Hz・IMUを読む間隔10 ms・Gに値が入る・SDのエラー0・MCUのリセット0・時計はパルス・LTEと録画が続く。EcoCaptureの状態のIMUが「正常」
+      6. 戻すとき：`sh ~/EcoCapture-Web/flash-mcu.sh ~/fw_sp31_20261210/logger_compact.elf-zsk.bin`（SP-31の版）、EcoCaptureは控えの2ファイルを戻してdeploy.sh
+      7. 記録：この項目に結果を足して[x]、ARCHITECTURE.md 4章に追記、ToDoボードの`t2610`を完了にしてコミット・push
 
 ## 順番の目安
 
