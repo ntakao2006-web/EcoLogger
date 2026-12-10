@@ -326,6 +326,15 @@ class SIM7070:
             state=await self.command('AT+CASTATE?')
             if not re.search(rb'\+CASTATE:\s*0,1\b',state):raise ConnectionError('Socket no longer connected')
         if self.sent%25==0:await self.read_radio()
+    async def unacked(self):
+        """Bytes sent on the socket that the far end has not acknowledged yet (AT+CAACK), or None if the
+        modem does not say. On the road a cell change stops the link for 17-40 s (SP-32, 2026-12-10) and the
+        modem refuses AT+CASEND once about 10 kB waits; podium.py stops handing it data well before that."""
+        kept=self.last_error_reply
+        try:ack=re.search(rb'\+CAACK:\s*(\d+),(\d+)',await self.command('AT+CAACK=0'))
+        except (OSError,TimeoutError):
+            self.last_error_reply=kept;return None
+        return int(ack[2]) if ack else None
     async def read_radio(self):
         # Best effort: a failed query must not drop the link. CPSI on LTE ends with
         # ...,<RSRQ>,<RSRP>,<RSSI>,<RSSNR> (SIM7070 AT manual).

@@ -32,7 +32,7 @@ class ProtocolTests(unittest.TestCase):
         encoder=Encoder(sensors(PodiumConfig(),Configuration()))
         meta=encoder.meta_list()
         names={'Lat':'Latitude','Lon':'Longitude'}
-        self.assertEqual([c['nm'] for c in meta],['Interval','Utc']+[names.get(n,n) for n in PodiumConfig().channels]+['Speed','GPSAcc','VideoRec','VideoMin']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
+        self.assertEqual([c['nm'] for c in meta],['Interval','Utc']+[names.get(n,n) for n in PodiumConfig().channels]+['Speed','GPSAcc','VideoRec','VideoMin','VideoHeld']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
         self.assertEqual(meta[2]['ut'],'deg');self.assertEqual(meta[2]['prec'],6)
         data={'source':'logger-v2-hardware','demo':False,'values':{'Lat':35},'password':'secret','imu_raw':'private','can_frames':['private']}
         self.assertNotIn('private',json.dumps(encoder.row(data)))
@@ -41,7 +41,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(encoder.row({'source':'logger-v2-hardware','demo':False,'values':{}}),[0,0,0])
     def test_required_context_and_gnss_utc_milliseconds(self):
         encoder=Encoder(sensors(PodiumConfig(channels=['RPM']),Configuration()))
-        self.assertEqual([c['nm'] for c in encoder.meta_list()],['Interval','Utc','RPM','Latitude','Longitude','Speed','GPSAcc','VideoRec','VideoMin']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
+        self.assertEqual([c['nm'] for c in encoder.meta_list()],['Interval','Utc','RPM','Latitude','Longitude','Speed','GPSAcc','VideoRec','VideoMin','VideoHeld']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
         sample={'source':'logger-v2-hardware','demo':False,'values':{'Lat':35.123456789,'Lon':139.123456789,'GPSSpeed':12.5},'gnss_utc':'1970-01-01T00:00:01Z','gnss_itow_ms':1234}
         self.assertEqual(encoder.row(sample),[1234,35.123457,139.123457,12.5,58])
         sample['gnss_utc']='bad';sample['values']={}
@@ -61,6 +61,10 @@ class ProtocolTests(unittest.TestCase):
         sent=sum(bits(encoder.row(sample,{'VideoRec':1,'VideoMin':187}))>>rec&1 for _ in range(100))
         self.assertEqual(sent,1)                                               # once every 100 rows (10 s)
         self.assertFalse(bits(encoder.row(sample))>>rec&1)                     # no runtime value: nothing
+        held=names.index('VideoHeld')                                          # SP-34: the minutes on the device, sparse too
+        row=encoder.row(sample,{'VideoRec':1,'VideoMin':187,'VideoHeld':130})
+        self.assertTrue(bits(row)>>held&1);self.assertIn(130,row[:-1])
+        self.assertFalse(bits(encoder.row(sample,{'VideoRec':1,'VideoMin':187,'VideoHeld':130}))>>held&1)
     def test_a_failing_video_status_does_not_stop_the_telemetry(self):
         class Runtime:
             def podium_extra(self):raise OSError('disk')
@@ -406,6 +410,20 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         data=json.dumps(Encoder([Sensor('V'+str(i),'',0,1) for i in range(65)]).meta_list()).encode()
         await modem.send(data)
         self.assertGreater(len(uart.messages),1);self.assertEqual(b''.join(uart.messages),data)
+    async def test_unacknowledged_bytes_are_read_and_a_refusal_is_not_kept(self):
+        # SP-32: AT+CAACK=0 -> +CAACK: <sent>,<unacknowledged>; a modem that refuses it says nothing (None)
+        # and does not replace the reason the link last failed.
+        uart=FakeUART();modem=SIM7070(uart=uart)
+        self.assertEqual(await modem.unacked(),340)
+        modem.last_error_reply={'operation':'AT+CASEND','reply':'||ERROR||'}
+        uart.outgoing.extend(b'\r\nERROR\r\n')
+        class Refusing(FakeUART):
+            async def write(self,data):
+                if data.startswith(b'AT+CAACK'):self.outgoing.extend(b'\r\nERROR\r\n');return
+                await super().write(data)
+        modem=SIM7070(uart=Refusing());modem.last_error_reply={'operation':'AT+CASEND','reply':'||ERROR||'}
+        self.assertIsNone(await modem.unacked())
+        self.assertEqual(modem.last_error_reply['operation'],'AT+CASEND')
     async def test_modem_error_and_closed_socket_abort(self):
         for reply in (b'\r\nERROR\r\n',b'\r\n+CASTATE: 0,0\r\n'):
             uart=FakeUART();uart.outgoing.extend(reply);modem=SIM7070(uart=uart)
@@ -794,6 +812,83 @@ class FailoverTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.sleep(1.2);self.assertFalse(task.done())   # well past the 0.5 s silent limit
                 sender.store.revision+=1;await asyncio.wait_for(task,2)
         self.assertGreaterEqual(sum(1 for x in log[1:] if x[0]==9),5)
+
+    async def test_lte_stall_holds_the_rows_and_keeps_the_socket(self):
+        # SP-32 (2026-12-10): a cell change stops the link for 17-40 s. While the modem says more than
+        # BACKLOG_HOLD bytes are unacknowledged, no rows or pings are handed over and only the newest batch
+        # is kept; when it drains below BACKLOG_RESUME, sending goes on over the same socket.
+        log=[]
+        server=await asyncio.start_server(lambda r,w:fake_relay(r,w,log,[]),'127.0.0.1',0);port=server.sockets[0].getsockname()[1]
+        class Runtime:
+            config=Configuration();sample=None;received_at=0
+            class sd:status={'active':False}
+        state={'unacked':0}
+        class Stalling(SocketTransport):
+            stats={'sends':0}
+            def __init__(self):super().__init__();self.sent=[]
+            async def unacked(self):return state['unacked']
+            async def send(self,data):
+                self.sent.append((state['unacked'],data));await super().send(data)
+        limits={'BACKLOG_CHECK_S':0,'RELAY_PING_S':{'wifi':.1,'lte':.1},'RELAY_SILENT_S':{'wifi':5,'lte':5},'RELAY_POLL_S':{'wifi':.05,'lte':.05}}
+        with tempfile.TemporaryDirectory() as root,patch.multiple('podium',**limits):
+            runtime=Runtime();sender=PodiumSender(root,runtime);transport=Stalling()
+            config=PodiumConfig(link='lte',destination='server',server_url=f'ws://127.0.0.1:{port}/ws/audio/main')
+            async with server:
+                task=asyncio.create_task(sender.relay_session(transport,config,0))
+                held=False
+                for seq in range(60):
+                    if seq==15:state['unacked']=8000      # the link stops: over BACKLOG_HOLD
+                    if seq==30:state['unacked']=3000      # draining, still over BACKLOG_RESUME: keep holding
+                    if seq==40:state['unacked']=500       # back
+                    runtime.sample={'source':'logger-v2-hardware','demo':False,'seq':seq,'mcu_ms':seq*100,'values':{'Lat':35.5},
+                                    'gnss_utc':'2026-10-14T00:00:00Z','gnss_itow_ms':seq*100}
+                    runtime.received_at=time.monotonic();await asyncio.sleep(.1)
+                    held=held or sender.state['held']
+                self.assertFalse(task.done())             # the socket was never given up
+                sender.store.revision+=1;await asyncio.wait_for(task,2)
+                await transport.close()                   # (kept for the checks below; the relay waits for its end)
+        self.assertTrue(held);self.assertFalse(sender.state['held'])
+        during=[d for n,d in transport.sent if n>=3000]
+        self.assertEqual(during,[])                       # nothing handed over while held (no rows, no pings)
+        batches=[json.loads(p)['samples'] for op,p in log[1:] if op==1 and json.loads(p)['type']=='podium.samples']
+        firsts=[b[0][0] for b in batches]                 # Interval = mcu_ms
+        self.assertEqual(firsts,sorted(firsts))
+        sent=sorted(r[0]//100 for b in batches for r in b)
+        self.assertEqual(len(sent),len(set(sent)))        # each row once
+        self.assertIn(14,sent);self.assertIn(50,sent)     # before and after the stall (the last part batch may wait)
+        lost=set(range(15,40))-set(sent)
+        self.assertGreater(len(lost),15)                  # the old rows of the stall were dropped
+        self.assertLessEqual(len(set(range(15,40))&set(sent)),5)  # only the newest batch survived it
+        self.assertGreaterEqual(sender.state['skipped'],15)
+        self.assertEqual(transport.stats['holds'],1);self.assertGreater(transport.stats['hold_s'],1.5)
+        self.assertEqual(transport.stats['unacked_max'],8000)
+        out=PodiumSender.transport_timings(type('S',(),{'transport':transport})())
+        self.assertEqual(out,{})                          # no casends counted here (a plain socket): nothing to show
+
+    async def test_lte_silent_relay_is_waited_for_while_bytes_are_unacknowledged(self):
+        # SP-32: a relay that stops answering while bytes are unacknowledged (the link stopped) is kept up to
+        # RELAY_STALL_S; one that is silent with everything acknowledged (the relay itself) goes at RELAY_SILENT_S,
+        # as does a silent relay on a link that cannot say (Wi-Fi, see the test above).
+        class Runtime:
+            config=Configuration();sample=None;received_at=0
+            class sd:status={'active':False}
+        silent=await asyncio.start_server(silent_after_ping_relay,'127.0.0.1',0);port=silent.sockets[0].getsockname()[1]
+        limits={'BACKLOG_CHECK_S':0,'RELAY_PING_S':{'wifi':.1,'lte':.1},'RELAY_SILENT_S':{'wifi':.4,'lte':.4},
+                'RELAY_STALL_S':{'wifi':.4,'lte':1.5},'RELAY_POLL_S':{'wifi':.05,'lte':.05}}
+        def transport(n):
+            class Counting(SocketTransport):
+                async def unacked(self):return n
+            return Counting()
+        with tempfile.TemporaryDirectory() as root,patch.multiple('podium',**limits):
+            sender=PodiumSender(root,Runtime())
+            config=PodiumConfig(link='lte',destination='server',server_url=f'ws://127.0.0.1:{port}/ws/audio/main')
+            async with silent:
+                for n,low,high in ((1200,1.4,2.3),(0,.3,1.0),(None,.3,1.0)):
+                    t0=time.monotonic()
+                    with self.assertRaisesRegex(ConnectionError,'Relay not responding'):
+                        await asyncio.wait_for(sender.relay_session(transport(n),config,0),4)
+                    took=time.monotonic()-t0
+                    self.assertTrue(low<took<high,(n,took))
 
 
 class VoiceGuardTests(unittest.TestCase):
