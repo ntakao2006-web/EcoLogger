@@ -32,7 +32,7 @@ RANGES = {'Lat':(-90,90),'Lon':(-180,180),'Altitude':(-500,9000),
           'LapTime':(0,60),'BestLap':(0,60),'ElapsedTime':(0,60),
           'RaceTime':(0,600),'LapsLeft':(0,1000),'GPSAcc':(0,1000),'OilTempState':(0,4),
           'TimeLimit':(0,86400),'Margin':(0,3600),'Sector':(0,10),'LastSector':(0,10),'SectorTime':(0,60),
-          'VideoRec':(0,1),'VideoMin':(0,6000)}
+          'VideoRec':(0,1),'VideoMin':(0,6000),'VideoHeld':(0,6000)}
 
 # wss://host[:port]/ws/audio/<room>. The character set also keeps the host safe
 # inside AT command quotes.
@@ -166,7 +166,8 @@ def sensors(config,vehicle):
     if 'GPSAcc' not in config.channels:result.append(Sensor('GPSAcc','m',*RANGES['GPSAcc']))
     # The onboard video (SP-29, 2026-12-10): recording or not, and the minutes that can still be recorded before
     # anything not collected goes, for the phone's cover page without asking. Sparse: a few bytes every 10 s.
-    for name,unit in (('VideoRec',''),('VideoMin','min')):
+    # VideoHeld (SP-34): the minutes of video on the device now (dashcam style: is the moment wanted still there).
+    for name,unit in (('VideoRec',''),('VideoMin','min'),('VideoHeld','min')):
         if name not in config.channels:result.append(Sensor(name,unit,*RANGES[name]))
     for sig in vehicle.signals:
         if getattr(sig,'conversion',None)=='sensorhub_oiltemp':
@@ -195,11 +196,11 @@ def utc_milliseconds(sample):
 PRECISION = {'Lat':6,'Lon':6,'Interval':0,'Utc':0,'RPM':0,'GPSFix':0,'GPSSats':0,
              'LapCount':0,'CurrentLap':0,'LapTime':4,'BestLap':4,'ElapsedTime':4,
              'RaceTime':4,'LapsLeft':0,'GPSAcc':1,'OilTempState':0,'TimeLimit':2,'Margin':1,
-             'Sector':0,'LastSector':0,'SectorTime':4,'VideoRec':0,'VideoMin':0}
+             'Sector':0,'LastSector':0,'SectorTime':4,'VideoRec':0,'VideoMin':0,'VideoHeld':0}
 # Settings that do not change during a race (2026-10-24) go out once every SPARSE_EVERY
 # samples (10 s at 10 Hz) or when they change, masked out in between: the LTE link
 # carries telemetry first. The pit's Grafana holds the last value.
-SPARSE={'TimeLimit','Margin','VideoRec','VideoMin'}
+SPARSE={'TimeLimit','Margin','VideoRec','VideoMin','VideoHeld'}
 SPARSE_EVERY=100
 
 class Encoder:
@@ -352,6 +353,17 @@ RELAY_POLL_S={'lte':2.0,'wifi':.2}
 # dead and the next relay is tried. LTE polls rarely, so its limits are longer.
 RELAY_PING_S={'lte':5.0,'wifi':3.0}
 RELAY_SILENT_S={'lte':15.0,'wifi':8.0}
+# SP-32 (2026-12-10): on the road (60-120 km/h, CAT-M1) every cell change stops the link for 17-40 s while the
+# modem stays registered with the same address. Handing it data all that time filled its ~10 kB of unacknowledged
+# bytes, AT+CASEND was refused (or the relay went silent for 15 s) and the socket was rebuilt, which took another
+# 20-45 s. Now: while more than BACKLOG_HOLD bytes are unacknowledged, nothing more is handed over and only the
+# newest batch is kept (older rows count as skipped) until it is back under BACKLOG_RESUME; and a relay that is
+# silent while bytes are unacknowledged (the link, not the relay) is waited for up to RELAY_STALL_S, about what a
+# rebuild costs. A link that has no such count (Wi-Fi) keeps the old limits.
+BACKLOG_CHECK_S=2.0
+BACKLOG_HOLD=5000
+BACKLOG_RESUME=2000
+RELAY_STALL_S={'lte':45.0,'wifi':8.0}
 # Failures after which the LTE modem is left on and only the socket is reopened (sim7070.py
 # reopen_socket): the network was up (WARM_PHASES) and the reason points at the socket or the relay,
 # not at the UART to the modem. A modem that stopped answering is caught by the reopen and restarted.
@@ -526,6 +538,9 @@ class PodiumSender:
                              'ok_ms':round(stats['ok_s']/c*1000),'write_max_ms':round(stats.get('write_max_s',0)*1000),
                              'inputtime_refused':bool(stats.get('inputtime_refused') or getattr(type(transport),'inputtime_refused',False)),
                              'recv_n':stats['recv_n'],'recv_ms':round(stats['recv_s']/max(1,stats['recv_n'])*1000)}
+            for key in ('holds','unacked_max'):
+                if key in stats:out['lte_send'][key]=stats[key]
+            if 'hold_s' in stats:out['lte_send']['hold_s']=round(stats['hold_s'],1)
             uart=getattr(transport,'uart',None)
             if isinstance(getattr(uart,'full_n',None),int):
                 # Waits for the MCU's full transmit ring (the modem not taking bytes), per CASEND part.
@@ -592,6 +607,19 @@ class PodiumSender:
         fingerprint=[(c.name,c.unit,c.low,c.high) for c in encoder.channels]
         deadline=time.monotonic();last_seq=None;rows=[];first_at=0;polled=pinged=ws.heard_at=time.monotonic()
         up=[];talking=False;asked=flushed=0
+        probe=getattr(transport,'unacked',None);held=False;held_at=checked=0.0;self.state['held']=False
+        stats=getattr(transport,'stats',None)
+        async def backlog():
+            nonlocal held,held_at,checked
+            checked=time.monotonic();n=await probe()
+            if isinstance(stats,dict) and n is not None:stats['unacked_max']=max(stats.get('unacked_max',0),n)
+            now_held=n is not None and n>=(BACKLOG_RESUME if held else BACKLOG_HOLD)
+            if now_held and not held:
+                held_at=checked
+                if isinstance(stats,dict):stats['holds']=stats.get('holds',0)+1
+            elif held and not now_held and isinstance(stats,dict):stats['hold_s']=stats.get('hold_s',0.0)+checked-held_at
+            held=now_held;self.state['held']=held
+            return n
         while self.store.revision==revision:
             if self.sd_busy(config):
                 raise ConnectionError('SD operation')
@@ -612,7 +640,10 @@ class PodiumSender:
                 rows.append(row);last_seq=sample['seq']
             else:self.state['skipped']+=1
             # A partial batch still goes out if samples stall, so nothing waits long.
-            if len(rows)>=RELAY_BATCH or rows and now-first_at>=1:
+            if probe and time.monotonic()-checked>=BACKLOG_CHECK_S:await backlog()  # before any row or ping goes
+            if held and len(rows)>RELAY_BATCH:
+                self.state['skipped']+=len(rows)-RELAY_BATCH;rows=rows[-RELAY_BATCH:]
+            if not held and (len(rows)>=RELAY_BATCH or rows and now-first_at>=1):
                 await ws.send_json({'type':'podium.samples','samples':rows})
                 self.sent(len(rows),len(json.dumps(rows)))
                 if guard.batch_sent(len(rows),time.monotonic()-first_at)=='off':await self.voice_switch(ws,False,guard)
@@ -620,7 +651,7 @@ class PodiumSender:
             change=guard.want(config.voice_receive or config.voice_send)
             if change:await self.voice_switch(ws,change=='on',guard,config.voice_receive)
             talking,asked,flushed=await self.voice_uplink(ws,config,guard.on and config.voice_send,up,talking,asked,flushed)
-            if time.monotonic()-pinged>=RELAY_PING_S[config.link]:
+            if not held and time.monotonic()-pinged>=RELAY_PING_S[config.link]:
                 pinged=time.monotonic();await ws.ping()
             fast=guard.on and time.monotonic()-voice_heard<VOICE_ACTIVE_S
             if time.monotonic()-polled>=(VOICE_POLL_S if fast else RELAY_POLL_S)[config.link]:
@@ -629,7 +660,11 @@ class PodiumSender:
                 await self.run_remote(ws)
                 if ws.binary:
                     voice_heard=time.monotonic();self.voice_received(ws.binary,guard.on);ws.binary=[]
-                if time.monotonic()-ws.heard_at>RELAY_SILENT_S[config.link]:raise ConnectionError('Relay not responding')
+                silent=time.monotonic()-ws.heard_at
+                if silent>RELAY_SILENT_S[config.link]:
+                    # Bytes still unacknowledged: the link has stopped, not the relay; it usually comes back.
+                    if not probe or silent>RELAY_STALL_S[config.link] or not await backlog():
+                        raise ConnectionError('Relay not responding')
             if self.drop_requested:
                 self.drop_requested=False;raise ConnectionError('Drop requested')
             deadline=max(deadline+.1,time.monotonic())
