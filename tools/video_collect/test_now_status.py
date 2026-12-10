@@ -48,6 +48,8 @@ class ChecksTest(unittest.TestCase):
             ('録画', changed(video={'minutes_left': 12}), 'あと約12分'),   # an older logger without record_min
             ('録画', changed(video={'record_min': 40}), 'あと約40分録れます。過ぎると、回収していない動画・記録が古い順に消え始めます'),
             ('録画', changed(video={'recording': False, 'record_min': 188}), '録画を始めれば、あと約3時間8分録れます'),
+            ('録画', changed(video={'record_min': 40, 'held_min': 130}), '古い順に消え始めます。本体に残っている録画は約2時間10分ぶん'),
+            ('録画', changed(video={'recording': False, 'held_min': 0}), '録画していません（カメラ'),
             ('LTE', changed(podium={'enabled': False}), '送信がOFF'),
             ('LTE', changed(podium={'state': 'reconnecting', 'message': 'つなぎ直しています'}), 'つなぎ直しています'),
         ]
@@ -77,6 +79,10 @@ class ChecksTest(unittest.TestCase):
         self.assertIn('あと約5時間録れます', found[3]['text'])
         found, _ = ns.checks_lte({'logging': True, 'video': False, 'rec_min': 300, 'lap': {}})
         self.assertIn('録画を始めれば、あと約5時間録れます', found[3]['text'])
+        found, _ = ns.checks_lte({'logging': True, 'video': True, 'rec_min': 300, 'held_min': 75, 'lap': {}})  # SP-34
+        self.assertEqual(states(found)['録画'], 'ok')
+        self.assertIn('あと約5時間録れます。本体に残っている録画は約1時間15分ぶん', found[3]['text'])
+        self.assertNotIn('残っている録画', ns.checks_lte({'video': True, 'rec_min': 300, 'lap': {}})[0][3]['text'])  # before SP-34
 
     def test_read_parses_and_hints_usb(self):
         import unoq_link

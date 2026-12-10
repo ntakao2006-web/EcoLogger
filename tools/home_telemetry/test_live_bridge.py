@@ -261,6 +261,7 @@ class HomeTest(unittest.TestCase):
         self.assertIn('passes', pace.clock())      # the clock and the timing sheet still get them
         self.assertIsNone(home['rec'])               # a logger that does not send the video (before SP-29)
         self.assertIsNone(home['rec_min'])
+        self.assertIsNone(home['held_min'])
 
     def test_message_has_the_video_the_logger_sends_now_and_then(self):
         # SP-29: VideoRec / VideoMin come sparse (every 10 s or when they change); the last value holds
@@ -277,6 +278,10 @@ class HomeTest(unittest.TestCase):
         pace.add(ts, {**f, 'VideoRec': 0, 'VideoMin': 187})
         home = json.loads(b.home_msg('r'))['home']
         self.assertEqual((home['rec'], home['rec_min']), (False, 187))
+        self.assertIsNone(home['held_min'])                  # a logger before SP-34
+        ts, f = row(7, 88.4, 7, 7, 2, 5, lap_time=110.0)
+        pace.add(ts, {**f, 'VideoHeld': 130.4})              # SP-34: the minutes of video on the device
+        self.assertEqual(json.loads(b.home_msg('r'))['home']['held_min'], 130)
 
     def test_room_without_data(self):
         self.assertIsNone(json.loads(self.bridge().home_msg('nobody'))['home'])

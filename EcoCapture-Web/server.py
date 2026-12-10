@@ -77,6 +77,7 @@ def video_status(logging_active=False):
             "minutes_left": round(store.minutes_left(free, other_bytes_per_min=LOG_BYTES_PER_MIN if logging_active else 0)),
             "evict": store.evict_risk(free, other_bytes_per_min=LOG_BYTES_PER_MIN if logging_active else 0),
             "record_min": store.record_minutes(free, other_bytes_per_min=LOG_BYTES_PER_MIN if logging_active else 0),
+            "held_min": store.held_minutes(),  # minutes of video on the device now (SP-34)
             "chapters": len(store.chapters), "uncollected": len(uncollected),
             "uncollected_bytes": sum(c.size for c in uncollected),
             "kept_sessions": len({c.session for c in store.chapters if c.kept}),
@@ -364,10 +365,12 @@ class Runtime:
                 "dash_demo": self.remote.dash_demo}  # the parked demo asked for from the phone (remote_command.py)
 
     def podium_extra(self):
-        """Channels podium.py sends along with the rows (SP-29): whether the video is recording and the minutes that can
-        still be recorded, for the phone's cover page without asking (5B live_bridge.py). From the 5 s cache."""
+        """Channels podium.py sends along with the rows (SP-29): whether the video is recording, the minutes that can
+        still be recorded and the minutes of video on the device (SP-34), for the phone's cover page without asking
+        (5B live_bridge.py). From the 5 s cache."""
         video = video_status(self.recorder.file is not None)
-        return {'VideoRec': 1 if video.get('recording') else 0, 'VideoMin': video.get('record_min')}
+        return {'VideoRec': 1 if video.get('recording') else 0, 'VideoMin': video.get('record_min'),
+                'VideoHeld': video.get('held_min')}
 
     def loop_summary(self):
         """Medians (ms) of the collect loop's last turns, and the samples a turn takes."""
