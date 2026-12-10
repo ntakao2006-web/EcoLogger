@@ -1,6 +1,6 @@
 import unittest,struct,tempfile,json
 from pathlib import Path
-from hardware import HardwareDecoder,obd_label,unpack_take
+from hardware import HardwareDecoder,imu_label,obd_label,unpack_take
 from models import Configuration,Signal,validate_sample
 from sd_storage import SDStorage
 class HardwareTests(unittest.TestCase):
@@ -213,6 +213,14 @@ class HardwareTests(unittest.TestCase):
  def test_absent_gps_vehicle_channels_and_finite_imu(self):
   samples,sensors=HardwareDecoder().decode(self.state(),self.batch(),Configuration())
   s=validate_sample(samples[0]);self.assertIsNone(s['values']['RPM']);self.assertIsNone(s['values']['Lat']);self.assertAlmostEqual(s['values']['AccelZ'],9.81);self.assertEqual(s['quaternion'],[1,0,0,0])
+ def test_imu_label_tells_when_it_was_set_up_again(self):
+  # SP-35: the firmware sets a BNO055 that went back to CONFIG mode up again and counts it
+  self.assertEqual(imu_label(self.state()),'正常')                        # a firmware before SP-35 sends no imu_resets
+  self.assertEqual(imu_label({**self.state(),'imu_resets':0}),'正常')
+  self.assertEqual(imu_label({**self.state(),'imu_resets':2}),'正常（設定し直し 2回）')
+  self.assertEqual(imu_label({**self.state(),'imu_address':0,'imu_resets':2}),'未検出')
+  _,sensors=HardwareDecoder().decode({**self.state(),'imu_resets':1},self.batch(),Configuration())
+  self.assertEqual(sensors['imu'],'正常（設定し直し 1回）')
  def test_missing_imu_keeps_real_time_and_gnss(self):
   state=self.state();state['imu_address']=0
   samples,_=HardwareDecoder().decode(state,{'rows':[[1,2000,'']],'can':[]},Configuration())

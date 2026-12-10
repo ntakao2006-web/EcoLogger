@@ -26,8 +26,14 @@ struct Bno055 {
   uint8_t sample[46] = {};
   unsigned pendingFails = 0;
   uint64_t reads = 0, fails = 0, deafUntilUs = 0, deafRefused = 0;  // --imu-deaf-ms: answers nothing until then (SP-22)
+  // --imu-reset-ms (SP-35): at that time it resets itself, as on the road on 12/10: back to CONFIG mode (0x3D = 0, page 0), still
+  // answering, and every data register reads 0 until it is set to NDOF again. ndofSets: times the firmware set NDOF (0x3D = 12).
+  uint64_t resetAtUs = 0, zeroReads = 0, ndofSets = 0, lastZeroUs = 0; bool didReset = false;
+  void maybeReset() { if (resetAtUs && !didReset && nowUs >= resetAtUs) { didReset = true; memset(regs, 0, sizeof(regs)); regs[0] = 0xa0; } }
   std::vector<uint8_t> served;  // kind, length, ms (LE), data: the SD record format
-  Bno055() { regs[0] = 0xa0; }
+  // Before the first replayed sample (the replay starts 3 s after boot) a set-up BNO055 already reads something: a temperature
+  // (25 C), not all 0, which the firmware takes for a BNO055 that reset itself (SP-35).
+  Bno055() { regs[0] = 0xa0; sample[44] = 25; }
   void log(uint8_t kind, const uint8_t *b, int n) {
     uint32_t ms = (uint32_t)(nowUs / 1000);
     served.push_back((uint8_t)(kind | (recording ? 0 : 0x80))); served.push_back((uint8_t)n);
@@ -36,15 +42,17 @@ struct Bno055 {
   }
   int read(uint8_t reg, uint8_t *b, uint32_t n) {
     if (nowUs < deafUntilUs) { deafRefused++; return -EIO; }  // like a BNO055 still holding the bus after an STM32 reset
+    maybeReset();
     if (reg == 8 && n == 46) {
       reads++;
       if (pendingFails) { pendingFails--; fails++; log(4, nullptr, 0); return -EIO; }
+      if (didReset && (regs[0x3d] & 15) != 12) { static const uint8_t zero[46] = {}; zeroReads++; lastZeroUs = nowUs; memcpy(b, zero, 46); log(1, zero, 46); return 0; }
       memcpy(b, sample, 46); log(1, sample, 46); return 0;
     }
     if (reg + n > sizeof(regs)) { problem("BNO055 read past the register map"); return -EIO; }
     memcpy(b, regs + reg, n); return 0;
   }
-  int write(uint8_t reg, uint8_t v) { if (nowUs < deafUntilUs) { deafRefused++; return -EIO; } if (reg >= sizeof(regs)) return -EIO; if (reg) regs[reg] = v; return 0; }
+  int write(uint8_t reg, uint8_t v) { if (nowUs < deafUntilUs) { deafRefused++; return -EIO; } maybeReset(); if (reg >= sizeof(regs)) return -EIO; if (reg == 0x3d && (v & 15) == 12) ndofSets++; if (reg) regs[reg] = v; return 0; }
 };
 inline Bno055 bno;
 
