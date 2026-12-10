@@ -16,6 +16,9 @@ drive_logs はリポジトリに入れないので、このリポジトリかそ
    SDから欠けた記録の数が一致し、残った記録は入力の並びのまま、取得（CAN・Linuxへの行）は止まらないかを見る。
 2b. IMUが起動直後に答えない（SP-22、2026-12-07）：模型のBNO055が起動から1.5秒、何を聞かれても断る（STM32のリセットが読み取りの途中に
    重なったときの形）。setup() で見つけられなくても、loop() が1秒ごとに探し直して見つけ、NDOFにしてGの行をLinuxへ出すかを見る。
+2b2. IMUが走行中に初期の状態へ戻る（SP-35、2026-12-10）：模型のBNO055が起動から3.05秒（1秒ごとの見張りの直後）で自分でリセットし、答えはするが設定前の
+   モード（CONFIG）に戻ってデータが全部0になる（12/10に実車で27分Gが0になった形）。loop() が1秒ごとに動作モードを読み、NDOFに
+   設定し直して（imu_resets 1）、0の行が1秒ほどで終わり、Gの行がLinuxへ戻るかを見る。ふつうの再生では設定し直さない（imu_resets 0）。
 2c. 受信機が起動直後の設定を聞き落とす（SP-23、2026-12-08）：模型の受信機は設定されるまでNAV-PVTを出さず、起動から2秒の設定は
    受け取って捨てる（12/7夜、その電源ONの間ずっと測位が来なかった形）。NAV-PVTが5秒来ないと loop() が設定を送り直し、測位がSDと
    Linuxへ届くかを見る。
@@ -612,6 +615,26 @@ def check_imu_deaf(out, summary, view, deaf_ms):
           f'最初のIMUの読み取りは{first / 1000:.2f}秒、Gの入った行 {len(with_g)}')
 
 
+def check_imu_reset(out, summary, view, reset_ms):
+    """SP-35: the BNO055 resets itself at reset_ms and goes back to CONFIG mode, still answering, all data 0. loop() reads the
+    operating mode every second and must set it up again (imu_resets 1), so the zero rows stop within about a second."""
+    assert summary['problem_count'] == 0 and summary['fatal'] is None, (summary['problems'], summary['fatal'])
+    bno = summary['bno055']
+    assert bno['did_reset'] and bno['zero_reads'] > 0, f'模型のBNO055が戻っていない（この段の意味が無い）: {bno}'
+    assert bno['opr_mode'] == 12 and bno['ndof_sets'] == 2, f'NDOFに設定し直していない: {bno}'
+    zero_ms = bno['last_zero_ms'] - reset_ms
+    assert 0 <= zero_ms <= 1100, f'0の行が続いた長さ {zero_ms} ms（1秒ごとに見るので約1秒以内のはず）'
+    statuses = [(ms, b) for kind, ms, b in view if kind == 'S']
+    assert statuses[-1][1].get('imu_resets') == 1, statuses[-1][1].get('imu_resets')
+    assert all(b.get('imu_resets') == 0 for ms, b in statuses if ms < reset_ms), '戻る前に設定し直している'
+    sd = sd_records(read_card(out))
+    samples = check_linux(view, sd, 'IMUが走行中に戻っても')
+    after = [s for s in samples if s['values'].get('AccelX') not in (None, 0) and s.get('mcu_ms', 0) > bno['last_zero_ms']]
+    assert after, '設定し直したあとのGがLinuxへ届いていない'
+    print(f'  起動から{reset_ms / 1000:.2f}秒でBNO055が設定前のモードへ戻る → 0の行 {bno["zero_reads"]}回・{zero_ms} ms で設定し直した'
+          f'（imu_resets 1、NDOFにしたのは起動を含めて{bno["ndof_sets"]}回）、そのあとGの入った行 {len(after)}')
+
+
 def check_gnss_deaf(out, summary, view, deaf_ms):
     """SP-23: the receiver loses the settings written in the first deaf_ms (still starting up) and, like the real one, sends no
     NAV-PVT until asked. With no NAV-PVT for 5 s, loop() must send the settings again, and positions must reach the card and Linux."""
@@ -729,6 +752,8 @@ def main():
         print(f'  （PCで {time.monotonic() - started:.0f}秒）')
         check_normal(work / 'normal', exp, summary, view)
         assert summary['gnss']['pvt_skipped'] == 0, '設定が間に合わずNAV-PVTを捨てた（setup() の設定が効いていない）'
+        assert summary['bno055']['ndof_sets'] == 1, f"ふつうの再生でIMUを設定し直した: {summary['bno055']}"
+        assert [b.get('imu_resets') for kind, _, b in view if kind == 'S'][-1] in (0, None), 'ふつうの再生で imu_resets が増えた'
         sent = [b['gnss_config'] for kind, _, b in view if kind == 'S']
         assert sent and sent[-1] == 1, f'測位が来ているのに受信機の設定を送り直した（gnss_config {sent[-1:]}、1のはず）'
 
@@ -750,6 +775,13 @@ def main():
         summary = json.loads((work / 'deaf' / 'summary.json').read_text())
         view = linux_view((work / 'deaf' / 'linux.txt').read_text().splitlines())
         check_imu_deaf(work / 'deaf', summary, view, deaf_ms)
+
+        print('2b2. IMUが走行中に初期の状態へ戻る（SP-35）')
+        reset_ms = 3050
+        run_replay(exe, work / 'deaf.bin', work / 'imu_reset', f'--imu-reset-ms {reset_ms}')
+        summary = json.loads((work / 'imu_reset' / 'summary.json').read_text())
+        view = linux_view((work / 'imu_reset' / 'linux.txt').read_text().splitlines())
+        check_imu_reset(work / 'imu_reset', summary, view, reset_ms)
 
         print('2c. 受信機が起動直後の設定を聞き落とす（SP-23）')
         gnss_deaf_ms = 2000
