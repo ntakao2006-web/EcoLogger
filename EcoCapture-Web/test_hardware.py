@@ -128,6 +128,22 @@ class HardwareTests(unittest.TestCase):
    struct.pack_into('<I',nav,0,itow);state.update(nav=nav.hex(),gnss_at=1900)
    samples,_=decoder.decode(state,self.batch(),Configuration())
    self.assertEqual(samples[0]['values']['GNSSHz'],expected)
+ def test_utc_second_matches_the_itow_fraction_when_the_receiver_rounds_up(self):
+  # 2026-12-10 in a tunnel: sec 10, nano -1 ms, iTOW ...999. Readers add iTOW's fraction to the second.
+  from podium import utc_milliseconds
+  from datetime import datetime,timezone
+  decoder=HardwareDecoder();state=self.state()
+  def utc(itow,sec,nano,minute=34,hour=8,day=10):
+   nav=bytearray(92);struct.pack_into('<I',nav,0,itow);struct.pack_into('<H',nav,4,2026);nav[6:11]=bytes([12,day,hour,minute,sec])
+   nav[11]=7;struct.pack_into('<i',nav,16,nano);state.update(nav=nav.hex(),gnss_at=1900)
+   s=decoder.decode(state,self.batch(),Configuration())[0][0]
+   return s['gnss_utc'],utc_milliseconds(s)
+  ms=lambda text:int(datetime(2026,12,10,8,34,int(text),tzinfo=timezone.utc).timestamp()*1000)
+  self.assertEqual(utc(376467999,10,-1000000),('2026-12-10T08:34:09Z',ms(9)+999))   # was 08:34:10 → 10.999
+  self.assertEqual(utc(376467999,10,-600000)[1],ms(9)+999)                          # rounds to the same ms either way
+  self.assertEqual(utc(376468000,10,-400),('2026-12-10T08:34:10Z',ms(10)))          # a hair before the second stays
+  self.assertEqual(utc(376468100,10,100000000),('2026-12-10T08:34:10Z',ms(10)+100))  # the ordinary 10 Hz solution
+  self.assertEqual(utc(376467999,0,-1000000,minute=0,hour=0,day=11)[0],'2026-12-10T23:59:59Z')  # crosses the day
  def pvt(self,itow,lat_e7,fix=3):
   nav=bytearray(92);struct.pack_into('<I',nav,0,itow);nav[20]=fix;nav[21]=1;nav[23]=20
   struct.pack_into('<i',nav,28,lat_e7);struct.pack_into('<i',nav,60,30000);return nav.hex()
