@@ -49,16 +49,20 @@ static bool newSDLog(){
  if(!sdMounted)return false;uint32_t allocationAt=millis();
  bool part=dirKnown;dirKnown=false;
 scan:
- uint32_t maxIndex=part?logIndex:0,minIndex=0xffffffff,freeSec=0,oldSec=0,freeC=0,oldC=0;uint16_t freeOff=0,oldOff=0;uint32_t c=part?dirFrom:rootCluster,lastRoot=c;
+ uint32_t maxIndex=part?logIndex:0,minIndex=0xffffffff,freeSec=0,oldSec=0,freeC=0,oldC=0,newFirst=0;uint16_t freeOff=0,oldOff=0;uint32_t c=part?dirFrom:rootCluster,lastRoot=c;
  for(unsigned hop=0;hop<(part?2u:128u)&&c>=2&&c<clusters+2;hop++){
   for(unsigned s=0;s<clusterSectors;s++){uint32_t lba=dataBase+(c-2)*clusterSectors+s;if(!cardRead(lba,sectorBuf))return false;
-   for(unsigned off=0;off<512;off+=32){uint8_t*p=sectorBuf+off;if((p[0]==0||p[0]==0xe5)&&!freeSec){freeSec=lba;freeOff=off;freeC=c;}if(p[0]=='E'&&p[1]=='L'&&!memcmp(p+8,"BIN",3)){uint32_t n=0;for(int j=2;j<8;j++){if(p[j]<'0'||p[j]>'9'){n=0;break;}n=n*10+p[j]-'0';}if(n>maxIndex)maxIndex=n;if(n&&n<minIndex){minIndex=n;oldSec=lba;oldOff=off;oldC=c;}}}
+   for(unsigned off=0;off<512;off+=32){uint8_t*p=sectorBuf+off;if((p[0]==0||p[0]==0xe5)&&!freeSec){freeSec=lba;freeOff=off;freeC=c;}if(p[0]=='E'&&p[1]=='L'&&!memcmp(p+8,"BIN",3)){uint32_t n=0;for(int j=2;j<8;j++){if(p[j]<'0'||p[j]>'9'){n=0;break;}n=n*10+p[j]-'0';}if(n>maxIndex){maxIndex=n;newFirst=(u16(p+20)<<16)|u16(p+26);}if(n&&n<minIndex){minIndex=n;oldSec=lba;oldOff=off;oldC=c;}}}
   }lastRoot=c;c=fatGet(c);if(c>=0x0ffffff8)break;
  }
  // A part must hold the oldest when it is about to go, or else a free slot or the chain's end (where it grows)
  if(part&&(sdFull?minIndex!=dirMin:!freeSec&&c<0x0ffffff8)){part=false;goto scan;}
  if(maxIndex>=999999)return false;
  uint32_t count=(1UL*1024*1024)/(clusterSectors*512UL),run=0,first=0;
+ // After mount the free run is looked for from just after the newest file, as while recording (freeCursor), not from
+ // cluster 2: that read the FAT of every file on the card first (760 sectors, ~3 s at 3,046 files, ~30 s when full)
+ // before SD logging and the Linux link started at power-on (SP-31, 2026-12-10).
+ if(newFirst)freeCursor=newFirst+count;
  for(int tries=0;;tries++){
   // Reserve a contiguous 1 MiB file. Only free clusters are changed. Once full, drop the oldest first.
   if(!sdFull||tries){
