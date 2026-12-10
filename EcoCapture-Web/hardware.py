@@ -12,6 +12,23 @@ OILTEMP_STATES = {0:'正常', 1:'オープン', 2:'短絡', 3:'データ異常',
 DEFIVOLT_STATES = {0:'未校正', 1:'下限付近', 2:'上限付近', 3:'データ異常', 4:'通信途絶'}
 STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES}
 
+def pvt_utc_second(nav, itow):
+    """gnss_utc of one NAV-PVT, to the second ('...:SSZ'). Readers add itow%1000 ms for the fraction (podium.py
+    utc_milliseconds, lap.py, overlay_rec.c), so the second must be the one that fraction belongs to. The receiver's
+    sec field is rounded, with the rest in nano (signed): while its clock is coasting (no fix, e.g. a tunnel, 2026-12-10)
+    a solution at 09.999 comes as sec 10, nano -1 ms, iTOW ...999, and sec + iTOW's fraction was 10.999, 1 s ahead."""
+    from datetime import datetime, timedelta, timezone
+    year=struct.unpack_from('<H',nav,4)[0];nano=struct.unpack_from('<i',nav,16)[0]
+    text=f'{year:04}-{nav[6]:02}-{nav[7]:02}T{nav[8]:02}:{nav[9]:02}:{nav[10]:02}Z'
+    fraction=itow%1000/1000;shift=0
+    if fraction-nano/1e9>.5:shift=-1     # 10 with nano -1 ms and fraction .999 is 09.999
+    elif nano/1e9-fraction>.5:shift=1
+    if not shift:return text
+    try:
+        stamp=datetime(year,nav[6],nav[7],nav[8],nav[9],nav[10],tzinfo=timezone.utc)+timedelta(seconds=shift)
+    except ValueError:return text        # a leap second (sec 60) or a broken date: leave it as the receiver wrote it
+    return stamp.strftime('%Y-%m-%dT%H:%M:%SZ')
+
 def unpack_take(raw):
     """logger.take from firmware since SP-21 (2026-12-07): bytes, not JSON with hex (logger_impl.h take()).
     [1][rows length u16][rows][CAN]; row [seq u32][ms u32][n u8][n bytes], CAN [ms u32][id u32][flags u8][n u8][n bytes]
@@ -124,9 +141,7 @@ class HardwareDecoder:
         self.seen_itow=itow
         gps={'GPSFix':nav[20],'GPSSats':nav[23],'GNSSHz':self.gnss_hz}
         utc=None
-        if nav[11]&3==3:
-            year=struct.unpack_from('<H',nav,4)[0]
-            utc=f'{year:04}-{nav[6]:02}-{nav[7]:02}T{nav[8]:02}:{nav[9]:02}:{nav[10]:02}Z'
+        if nav[11]&3==3:utc=pvt_utc_second(nav,itow)
         fix=nav[20]>=3 and bool(nav[21]&1)
         if fix:
             gps.update(Lon=struct.unpack_from('<i',nav,24)[0]*1e-7,Lat=struct.unpack_from('<i',nav,28)[0]*1e-7,Altitude=struct.unpack_from('<i',nav,36)[0]/1000,GPSSpeed=struct.unpack_from('<i',nav,60)[0]*.0036,Yaw=struct.unpack_from('<i',nav,64)[0]*1e-5)
