@@ -22,10 +22,11 @@ static uint32_t millis() { return fakeMs; }
 
 static std::vector<uint8_t> card;
 static std::set<uint32_t> fatSectorsRead;
-static uint32_t fatFirst = 0, fatLast = 0;
+static uint32_t fatFirst = 0, fatLast = 0, dirFirst = 0, dirLast = 0, dirReads = 0;  // dirReads: reads in [dirFirst, dirLast)
 static bool cardRead(uint32_t lba, uint8_t* b) {
   if ((lba + 1) * 512ULL > card.size()) return false;
   if (lba >= fatFirst && lba < fatLast) fatSectorsRead.insert(lba);
+  if (lba >= dirFirst && lba < dirLast) dirReads++;
   memcpy(b, &card[lba * 512ULL], 512); return true;
 }
 static bool cardWrite(uint32_t lba, const uint8_t* b) {
@@ -98,6 +99,7 @@ static void checkConsistent(unsigned expectFiles, uint32_t otherClusters = 0) {
   std::set<uint32_t> used; for (uint32_t rc : rootClusters()) used.insert(rc);
   unsigned el = 0;
   for (auto& e : entries()) {
+    if (!e.first && !e.size && e.name.compare(0, 2, "EL") != 0) continue;  // an empty other file has no clusters
     uint32_t c = e.first, n = 0;
     while (true) { assert(c >= 3 && c < CL + 2); assert(used.insert(c).second); n++; uint32_t next = fatAt(c); if (next >= 0x0ffffff8) break; assert(next == c + 1); c = next; }
     if (e.name.compare(0, 2, "EL") == 0) {
@@ -220,13 +222,63 @@ static void testFatDates() {
   puts("PASS: FAT dates in Japan time from the NAV-PVT (created once, modified each second, day/month/year roll over)");
 }
 
+// SP-31 (2026-12-10): a new file must not read the whole root directory. The 3,046-file card had 3 directory clusters and
+// took 0.6-0.8 s per file; a full 32 GB card (29,808 files) has ~30 and would outlast the SD queue. Here the directory is
+// 40 clusters of 512 bytes (other files' entries), and EL files are made until the card is long full.
+static uint32_t newFileDirReads() { dirReads = 0; assert(newSDLog()); uint32_t n = dirReads;
+  uint8_t mark[512] = {0}; snprintf((char*)mark, sizeof(mark), "file %lu", (unsigned long)logIndex);
+  assert(partitionWrite(dataBase + (logFirst - 2) * clusterSectors, mark));
+  logBytes = logCapacity; assert(logMetadata()); sdLogging = false; fakeMs += 105000; return n; }
+static void testNewFileReadsOnlyPartOfALongDirectory() {
+  makeCard();
+  const uint32_t DIR = 40;  // clusters 2..41: the root and 39 more, all but the last full of other (empty) files
+  setChain(2, DIR);
+  for (uint32_t c = 2; c < 2 + DIR - 1; c++) for (int i = 0; i < 16; i++) {
+    if (c == 2 && i == 0) continue;  // the volume label
+    uint8_t* p = sec(dataLba(c)) + i * 32; char n[12]; snprintf(n, sizeof(n), "O%07uTXT", (unsigned)(c * 16 + i));
+    memcpy(p, n, 11); p[11] = 0x20;
+  }
+  freeCursor = 2 + DIR; assert(mountCard());
+  dirFirst = dataLba(2); dirLast = dataLba(2 + DIR);
+  uint32_t first = newFileDirReads();  // after mount: all of it, as before
+  printf("  directory sectors read: first file after mount %u of %u\n", first, DIR);
+  assert(first == DIR + 1);  // and the sector the new entry goes in, read again to write it
+  uint32_t most = 0, full = 0;
+  for (int i = 2; i <= 60; i++) { uint32_t n = newFileDirReads(); if (n > 3) full++; else if (n > most) most = n; }
+  printf("  files 2-60: whole directory read %u times (the card filled), otherwise at most %u sectors\n", full, most);
+  assert(full <= 1 && most <= 3);  // 2 clusters and the entry; the one whole read: the card filling up, to find the oldest
+  assert(sdFull && rootClusters().size() == DIR);
+  checkConsistent(6);
+  std::set<uint32_t> kept; for (auto& e : entries()) if (e.name.compare(0, 2, "EL") == 0) kept.insert(e.index);
+  assert(kept == (std::set<uint32_t>{55, 56, 57, 58, 59, 60}));
+  // The oldest file is not where it is expected (it never is without a Linux write, which forgets the place): all is read
+  // again, the real oldest goes, and the card stays consistent.
+  for (uint32_t c = 2; c < 2 + DIR; c++) for (int i = 0; i < 16; i++) {
+    uint8_t* p = sec(dataLba(c)) + i * 32;
+    if (!memcmp(p, "EL000055BIN", 11)) { uint32_t f = ((uint32_t)u16(p + 20) << 16) | u16(p + 26); p[0] = 0xe5;
+      for (uint32_t k = 0; k < PER_FILE; k++) for (uint32_t t = 0; t < 2; t++) p32(sec(PART + RES + t * FATSZ) + (f + k) * 4, 0); fatCached = 0xffffffff; }
+  }
+  assert(newFileDirReads() > DIR);
+  kept.clear(); for (auto& e : entries()) if (e.name.compare(0, 2, "EL") == 0) kept.insert(e.index);
+  // A full card drops the oldest first (as before): the real oldest, 56, goes, not a file found in the part read
+  assert(kept == (std::set<uint32_t>{57, 58, 59, 60, 61}));
+  checkConsistent(5);
+  assert(newFileDirReads() <= 3);
+  // Mounting again (and a Linux write, W) forgets the places: the next file reads all of it once.
+  assert(mountCard()); assert(newFileDirReads() > DIR); assert(newFileDirReads() <= 3);
+  checkConsistent(5);
+  dirFirst = dirLast = 0;
+  puts("PASS: a new file reads at most 2 of 40 directory clusters (all of it after mount, when the card fills, and when the oldest is not where it was)");
+}
+
 int main(int argc, char** argv) {
+  testNewFileReadsOnlyPartOfALongDirectory();
   testFillsAndKeepsTheNewest();
   testOtherFilesAreNeverRemoved();
   testNeverRemovesTheOnlyFile();
   testRootDirectoryGrowsIntoItsOwnCluster();
-  testFatDates();
   std::vector<uint8_t> grown = card;  // two directory clusters, EL000015-EL000020 and 15 other files
+  testFatDates();  // after taking `grown` (from 12/9 it ran first and grown.bin was its one-file card)
   if (argc > 1) {  // the card after filling, for the standard FAT reader
     makeCard(); for (int i = 1; i <= 15; i++) assert(logOneFile());
     FILE* f = fopen(argv[1], "wb"); fwrite(card.data(), 1, card.size(), f); fclose(f);

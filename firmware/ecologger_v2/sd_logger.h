@@ -8,6 +8,12 @@ static uint32_t fatCached=0xffffffff,logFirst,logCluster,logSector,logCapacity,l
 static uint16_t dirOffset,logUsed=16;
 static uint32_t sdLogErrors=0,sdBlocks=0,sdFlushAt=0,sdMetaAt=0;
 static bool sdMounted=false;
+// SP-31 (2026-12-10): newSDLog read the whole root directory for every 1 MiB file (every ~42 s). That took 0.6-0.8 s at 3,046
+// files (3 clusters) and grows with the directory; past ~10,000 files it would outlast the 64 KiB SD queue (~2.6 s). Once a
+// file was made since mount, only 2 clusters are read: from the newest entry's cluster (a free slot follows it), or once the
+// card is full, from the oldest file's cluster (its slot is reused). If that part does not hold what is needed, all of it is
+// read as before. Forgotten on mount and on any sector written from Linux (W).
+static bool dirKnown=false;static uint32_t dirFrom,dirMin;
 // Yield after each SD sector so the acquisition thread can service the two CAN2 RX buffers.
 // When recording is stopped, the worker stays idle so read-only sector RPCs see stable state.
 static volatile bool sdLogging=false,sdWorking=false;
@@ -32,7 +38,7 @@ static bool cardWrite(uint32_t lba,const uint8_t*b){
 #endif
 static bool partitionWrite(uint32_t lba,const uint8_t*b){return lba>=partStart&&lba-partStart<partSize&&cardWrite(lba,b);}
 static uint32_t fatGet(uint32_t c){uint32_t sec=c/128;if(sec>=fatSize)return 0xffffffff;if(fatCached!=sec){if(!cardRead(fatBase+sec,fatBuf))return 0xffffffff;fatCached=sec;}return u32(fatBuf+(c%128)*4)&0x0fffffff;}
-static bool mountCard(){if(!sdReady||!cardRead(0,sectorBuf)||sectorBuf[510]!=0x55||sectorBuf[511]!=0xaa)return false;const uint8_t*p=sectorBuf+446;if(p[4]!=11&&p[4]!=12)return false;partStart=u32(p+8);partSize=u32(p+12);if(!partStart||!partSize||partStart+partSize<partStart)return false;if(!cardRead(partStart,sectorBuf)||u16(sectorBuf+11)!=512||u16(sectorBuf+17)!=0)return false;uint16_t info=u16(sectorBuf+48),backup=u16(sectorBuf+50),reserved=u16(sectorBuf+14);clusterSectors=sectorBuf[13];fatCopies=sectorBuf[16];fatSize=u32(sectorBuf+36);rootCluster=u32(sectorBuf+44);fatBase=partStart+u16(sectorBuf+14);dataBase=fatBase+fatCopies*fatSize;if(!clusterSectors||(clusterSectors&(clusterSectors-1))||fatCopies<1||fatCopies>2||!fatSize||dataBase>=partStart+partSize)return false;clusters=(partStart+partSize-dataBase)/clusterSectors;if(rootCluster<2||rootCluster>=clusters+2)return false;fatCached=0xffffffff;uint32_t rootNext=fatGet(rootCluster);if(rootNext<2||rootNext==0xffffffff||rootNext==0x0ffffff7)return false;if(info&&info<reserved){for(unsigned i=0;i<2;i++){uint32_t rel=info+(i?backup:0);if(rel>=reserved)continue;if(cardRead(partStart+rel,sectorBuf)&&u32(sectorBuf)==0x41615252&&u32(sectorBuf+484)==0x61417272){p32(sectorBuf+488,0xffffffff);p32(sectorBuf+492,0xffffffff);if(!partitionWrite(partStart+rel,sectorBuf))return false;}}}return true;}
+static bool mountCard(){dirKnown=false;if(!sdReady||!cardRead(0,sectorBuf)||sectorBuf[510]!=0x55||sectorBuf[511]!=0xaa)return false;const uint8_t*p=sectorBuf+446;if(p[4]!=11&&p[4]!=12)return false;partStart=u32(p+8);partSize=u32(p+12);if(!partStart||!partSize||partStart+partSize<partStart)return false;if(!cardRead(partStart,sectorBuf)||u16(sectorBuf+11)!=512||u16(sectorBuf+17)!=0)return false;uint16_t info=u16(sectorBuf+48),backup=u16(sectorBuf+50),reserved=u16(sectorBuf+14);clusterSectors=sectorBuf[13];fatCopies=sectorBuf[16];fatSize=u32(sectorBuf+36);rootCluster=u32(sectorBuf+44);fatBase=partStart+u16(sectorBuf+14);dataBase=fatBase+fatCopies*fatSize;if(!clusterSectors||(clusterSectors&(clusterSectors-1))||fatCopies<1||fatCopies>2||!fatSize||dataBase>=partStart+partSize)return false;clusters=(partStart+partSize-dataBase)/clusterSectors;if(rootCluster<2||rootCluster>=clusters+2)return false;fatCached=0xffffffff;uint32_t rootNext=fatGet(rootCluster);if(rootNext<2||rootNext==0xffffffff||rootNext==0x0ffffff7)return false;if(info&&info<reserved){for(unsigned i=0;i<2;i++){uint32_t rel=info+(i?backup:0);if(rel>=reserved)continue;if(cardRead(partStart+rel,sectorBuf)&&u32(sectorBuf)==0x41615252&&u32(sectorBuf+484)==0x61417272){p32(sectorBuf+488,0xffffffff);p32(sectorBuf+492,0xffffffff);if(!partitionWrite(partStart+rel,sectorBuf))return false;}}}return true;}
 static bool logMetadata(){if(!sdLogging)return true;if(!cardRead(dirSector,sectorBuf))return false;uint8_t*e=sectorBuf+dirOffset;p32(e+28,logBytes);if(fatDate){if(!u16(e+16)){e[14]=fatTime;e[15]=fatTime>>8;e[16]=fatDate;e[17]=fatDate>>8;}e[18]=e[24]=fatDate;e[19]=e[25]=fatDate>>8;e[22]=fatTime;e[23]=fatTime>>8;}return partitionWrite(dirSector,sectorBuf);}
 static bool fatSet(uint32_t c,uint32_t value){uint32_t sec=c/128;if(!cardRead(fatBase+sec,fatBuf))return false;p32(fatBuf+(c%128)*4,value);for(unsigned f=0;f<fatCopies;f++)if(!partitionWrite(fatBase+f*fatSize+sec,fatBuf))return false;fatCached=0xffffffff;return true;}
 // Dashcam style (2026-11-07): when no free 1 MiB run is left, the oldest ELxxxxxx.BIN (never the
@@ -41,12 +47,16 @@ static bool fatSet(uint32_t c,uint32_t value){uint32_t sec=c/128;if(!cardRead(fa
 static bool sdFull=false;
 static bool newSDLog(){
  if(!sdMounted)return false;uint32_t allocationAt=millis();
- uint32_t maxIndex=0,minIndex=0xffffffff,freeSec=0,oldSec=0;uint16_t freeOff=0,oldOff=0;uint32_t c=rootCluster,lastRoot=c;
- for(unsigned hop=0;hop<128&&c>=2&&c<clusters+2;hop++){
+ bool part=dirKnown;dirKnown=false;
+scan:
+ uint32_t maxIndex=part?logIndex:0,minIndex=0xffffffff,freeSec=0,oldSec=0,freeC=0,oldC=0;uint16_t freeOff=0,oldOff=0;uint32_t c=part?dirFrom:rootCluster,lastRoot=c;
+ for(unsigned hop=0;hop<(part?2u:128u)&&c>=2&&c<clusters+2;hop++){
   for(unsigned s=0;s<clusterSectors;s++){uint32_t lba=dataBase+(c-2)*clusterSectors+s;if(!cardRead(lba,sectorBuf))return false;
-   for(unsigned off=0;off<512;off+=32){uint8_t*p=sectorBuf+off;if((p[0]==0||p[0]==0xe5)&&!freeSec){freeSec=lba;freeOff=off;}if(p[0]=='E'&&p[1]=='L'&&!memcmp(p+8,"BIN",3)){uint32_t n=0;for(int j=2;j<8;j++){if(p[j]<'0'||p[j]>'9'){n=0;break;}n=n*10+p[j]-'0';}if(n>maxIndex)maxIndex=n;if(n&&n<minIndex){minIndex=n;oldSec=lba;oldOff=off;}}}
+   for(unsigned off=0;off<512;off+=32){uint8_t*p=sectorBuf+off;if((p[0]==0||p[0]==0xe5)&&!freeSec){freeSec=lba;freeOff=off;freeC=c;}if(p[0]=='E'&&p[1]=='L'&&!memcmp(p+8,"BIN",3)){uint32_t n=0;for(int j=2;j<8;j++){if(p[j]<'0'||p[j]>'9'){n=0;break;}n=n*10+p[j]-'0';}if(n>maxIndex)maxIndex=n;if(n&&n<minIndex){minIndex=n;oldSec=lba;oldOff=off;oldC=c;}}}
   }lastRoot=c;c=fatGet(c);if(c>=0x0ffffff8)break;
  }
+ // A part must hold the oldest when it is about to go, or else a free slot or the chain's end (where it grows)
+ if(part&&(sdFull?minIndex!=dirMin:!freeSec&&c<0x0ffffff8)){part=false;goto scan;}
  if(maxIndex>=999999)return false;
  uint32_t count=(1UL*1024*1024)/(clusterSectors*512UL),run=0,first=0;
  for(int tries=0;;tries++){
@@ -59,15 +69,16 @@ static bool newSDLog(){
    }
    if(run>=count)break;
   }
+  if(part&&minIndex!=dirMin){part=false;goto scan;}  // the card filled up just now: find the oldest in all of it
   if(tries||!oldSec||minIndex>=maxIndex||!cardRead(oldSec,sectorBuf))return false;
-  uint8_t*p=sectorBuf+oldOff;c=(u16(p+20)<<16)|u16(p+26);p[0]=0xe5;if(!partitionWrite(oldSec,sectorBuf))return false;
+  uint8_t*p=sectorBuf+oldOff;c=(u16(p+20)<<16)|u16(p+26);p[0]=0xe5;if(!partitionWrite(oldSec,sectorBuf))return false;dirMin=minIndex+1;freeC=oldC;
   if(!freeSec){freeSec=oldSec;freeOff=oldOff;}
   freeCursor=c;sdFull=true;
   for(uint32_t k=0;k<clusters&&c>=2&&c<clusters+2;k++){uint32_t next=fatGet(c);if(!fatSet(c,0))return false;if(next>=0x0ffffff8)break;c=next;}
  }
  // Grow the directory by one free cluster outside the run just reserved (not yet in the FAT).
  // 2026-11-11: taking the run's first cluster cross-linked the directory with file 1022 on the SUGO card.
- if(!freeSec){uint32_t extra=0;for(uint32_t n=0,i=freeCursor;n<clusters;n++,i++){if(i>=clusters+2)i=2;if((i<first||i>=first+count)&&fatGet(i)==0){extra=i;break;}}if(!extra)return false;memset(sectorBuf,0,512);for(unsigned j=0;j<clusterSectors;j++)if(!partitionWrite(dataBase+(extra-2)*clusterSectors+j,sectorBuf))return false;if(!fatSet(extra,0x0fffffff)||!fatSet(lastRoot,extra))return false;freeSec=dataBase+(extra-2)*clusterSectors;freeOff=0;freeCursor=extra+1;}
+ if(!freeSec){uint32_t extra=0;for(uint32_t n=0,i=freeCursor;n<clusters;n++,i++){if(i>=clusters+2)i=2;if((i<first||i>=first+count)&&fatGet(i)==0){extra=i;break;}}if(!extra)return false;memset(sectorBuf,0,512);for(unsigned j=0;j<clusterSectors;j++)if(!partitionWrite(dataBase+(extra-2)*clusterSectors+j,sectorBuf))return false;if(!fatSet(extra,0x0fffffff)||!fatSet(lastRoot,extra))return false;freeSec=dataBase+(extra-2)*clusterSectors;freeOff=0;freeC=extra;freeCursor=extra+1;}
  for(uint32_t sec=first/128;sec<=(first+count-1)/128;sec++){
   fatCached=0xffffffff;if(!cardRead(fatBase+sec,fatBuf))return false;
   for(unsigned j=0;j<128;j++){uint32_t k=sec*128+j;if(k>=first&&k<first+count)p32(fatBuf+j*4,k==first+count-1?0x0fffffff:k+1);}
@@ -75,7 +86,8 @@ static bool newSDLog(){
  }
  fatCached=0xffffffff;if(!cardRead(freeSec,sectorBuf))return false;uint8_t*p=sectorBuf+freeOff;memset(p,0,32);char name[12];snprintf(name,sizeof(name),"EL%06luBIN",(unsigned long)(maxIndex+1));memcpy(p,name,11);p[11]=0x20;p[20]=first>>16;p[21]=first>>24;p[26]=first;p[27]=first>>8;
  if(!partitionWrite(freeSec,sectorBuf))return false;
- dirSector=freeSec;dirOffset=freeOff;logIndex=maxIndex+1;logFirst=logCluster=first;logSector=logBytes=0;logCapacity=count*clusterSectors*512UL;logUsed=16;memset(logBuf,0,512);freeCursor=first+count;sdAllocMs=millis()-allocationAt;sdLogging=true;return true;
+ dirSector=freeSec;dirOffset=freeOff;logIndex=maxIndex+1;logFirst=logCluster=first;logSector=logBytes=0;logCapacity=count*clusterSectors*512UL;logUsed=16;memset(logBuf,0,512);freeCursor=first+count;sdAllocMs=millis()-allocationAt;sdLogging=true;
+ if(!part&&!sdFull){dirMin=minIndex==0xffffffff?logIndex:minIndex;}dirFrom=freeC;dirKnown=true;return true;
 }
 static uint32_t blockCRC(const uint8_t*p,int n){uint32_t crc=0xffffffff;for(int i=0;i<n;i++){crc^=p[i];for(int j=0;j<8;j++)crc=(crc>>1)^((crc&1)?0xedb88320:0);}return ~crc;}
 static void sdFailure(){sdLogErrors++;sdLogging=false;}
