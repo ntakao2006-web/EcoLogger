@@ -903,13 +903,19 @@
     - 戻すとき：`.bak-sp32-20261210/`の3つを戻して`deploy.sh`（急ぐなら`docker tag ecocapture-web:pre-sp32-20261210 ecocapture-web:0.2.0`のあと起動し直す）
   - [ ] SP-32-1 **高速道路で確かめる**（2026-12-10、ユーザー「高速道路に入ったら見て。それを残タスクとして残しといて」。ToDoボード`t2600`）：基地局が何度も替わる区間を走ったあと、本体`podium-events.jsonl`の`session_end`が12/10 20:46〜21:03（17分で13本）より減ったか、そのとき`lte_send`の`holds`・`hold_s`・`unacked_max`がどう出たか、5B`data/telemetry/ncec/`に届く行の空き（道具`/tmp/srvlag.py`、消えていれば上の数え方で作り直す）のあとに作り直し（新しいファイル）が来ていないかを見る
 - [ ] SP-33 **EcoCaptureの状態（`/api/status`の`sensors.camera`）が、録画しているのにいつも「未接続」**（2026-12-10、記録の確かめで気づいた）。`EcoCapture-Web/hardware.py`の状態の組み立てで`'camera':'未接続'`が決め打ちになっている。録画の様子は同じ`/api/status`の`video`（`recording`・`file`）に正しく出ている。画面にこの欄を出している所を探し、`video`から出すか欄をやめる。直すのは了承のあと
-- [ ] SP-34 **「あと何分録れるか」の横に、いま本体に何分ぶんの録画が残っているかを出す**（2026-12-10、ユーザー「ドラレコ方式で録画されているわけだから、自分が後で回収したい動画が今入っているかどうかを判断するために、何分間分は保持されているかがいつ見てもわかるようにできた方がいい」）
+- [x] SP-34 **「あと何分録れるか」の横に、いま本体に何分ぶんの録画が残っているかを出す**（2026-12-10、ユーザー「ドラレコ方式で録画されているわけだから、自分が後で回収したい動画が今入っているかどうかを判断するために、何分間分は保持されているかがいつ見てもわかるようにできた方がいい」）
   - 数：`video_store.Store.held_minutes`＝本体にある章（`.ts`）の大きさの合計を、録る速さ（`.recording`の`mbps`、無ければ10 Mbps×1.03）で割った分。回収済み・保護・録画中の章も数える（本体にあるもの全部）。走行の記録（`logs/`）は数えない。録画は絵によらず約9.9 Mbpsで、10分の章が約769.8 MBなので、大きさから長さが出せる（`.csv`の秒の控えを読むより軽い）
   - 道：`/api/status`の`video.held_min`、LTEの「状態を聞く」の`held_min`、`podium.py`が走行の値と一緒に送る`VideoHeld`（`VideoMin`と同じ間引き：変わったときと10秒に1回。録画中は1分に1回ほど変わる）。5Bの`live_bridge.py`が表紙の値に`held_min`として載せる（送ってこない古い本体では None）
   - 書き方：スマホの表紙の「ロガーの様子」の札の下の行に、いつでも「本体に残っている録画は約2時間10分ぶんです。」（札の「録画中 あと約3時間1分」はそのまま。120分を切ったときの知らせはその後ろ）。「状態を聞く」の返事にも同じ行。PCの「いまの様子」の「録画」の項目は「…あと約5時間録れます。本体に残っている録画は約1時間15分ぶん」
   - 試験（PC）：`test_video_store`（全部の章を数える・記録は数えない・速さで変わる・空なら0・10分の章で10分）、`test_podium`（`VideoHeld`が送られ、変わらなければ送らない）、`test_remote_command`（`held_min`、古い本体では None）、`tools/video_collect/test_now_status`（本体の状態・LTEの返事、古い本体では出さない）。5Bの`test_live_bridge`（`held_min`）は5Bの一時フォルダーで流した。前から落ちる`test_page_signs_like_the_logger`の1件以外は通る。スマホのページの`recWords`はnodeで文を確かめた
   - `podium.py`・`test_podium.py`の分は、同じフォルダーで並んで動いていた別の作業のSP-32のコミット（`061608a`）に一緒に入った
-  - まだ：本体（EcoCapture）と5B（`live_bridge.py`・`home.html`）へ入れていない。入れるのは了承のあと（SP-29-2と同じ手順：本体と5Bに控えを取ってから差し替え、`ecorun-vm-bridge`を再起動）。入れたら、表紙に「本体に残っている録画は…」が押さずに出るのを見る
+  - **2026-12-10 22時半ごろ 本体と5Bへ入れた（ユーザー「本体と5Bにも入れて」。走行中）。**
+    - 本体：入れる前に`~/EcoCapture-Web`の`video_store.py`・`server.py`・`remote_command.py`・`podium.py`・`test_video_store.py`・`test_remote_command.py`・`test_podium.py`がリポジトリの直す前（`4dde50e`）と同じことを確かめた（`podium.py`はSP-32で`VideoHeld`入りがすでに入っていた）。控え：PC`Documents\UNOQ_fw_backup\2026-12-10-sp34\`（5つ・`SHA256SUMS.txt`・`README.txt`）、本体`~/EcoCapture-Web/.bak-sp34-20261210/`、像`ecocapture-web:pre-sp34-20261210`。5つを差し替え、本体で`test_video_store`が通るのを見てから、eMMCの片づけの2件を除いた`deploy.sh`の写し（`/tmp/deploy_sp34.sh`、SP-32のものと同じ）で入れ替えた。ほかの試験は全部通った（ログ`~/deploy_sp34_20261210.log`）。eMMCの記録の切れ目は13:28 UTCごろ（新しい記録`LOG_20261210T132827Z_…`）
+    - 入れたあと`/api/status`の`video`は`recording: True, record_min: 4, held_min: 182`（章19本・14.07 GB÷10 Mbps×1.03で182分、合う）。MCUのリセット0・SDは記録中・測位中・時計はパルス・LTEは送信中
+    - 5B：`~/home_telemetry/`の`live_bridge.py`・`home.html`がリポジトリの直す前と同じことを確かめ、`*.20261210-before-sp34`に控えて入れ替え、`ecorun-vm-bridge`を再起動。表紙の値（`/ws?room=ncec&kind=home`）に`rec: True, rec_min: 4, held_min: 183`が届き、ページの印が新しい`home.html`のもの（`2e7994217f76`）になった。開いているスマホはSP-29-3の仕組みで自分で読み直す
+    - 戻すとき：本体は`.bak-sp34-20261210/`の5つを戻して`deploy.sh`（急ぐなら`docker tag ecocapture-web:pre-sp34-20261210 ecocapture-web:0.2.0`のあと起動し直す）。5Bは`*.20261210-before-sp34`を戻して`ecorun-vm-bridge`を再起動
+    - 入れるときに気づいたこと（SP-34とは関係なし）：本体の受信（eMMCの記録の行）が**13:16 UTCから毎秒約81行**に落ちている（SP-32を入れた13:06〜13:15は100行）。入れる前の記録も最後の12分は81行で、入れたあとも同じ。そのときBridgeは`logger.take`が毎秒約27回（1回3行）・忙しさ0.44、`logger.ltex`が毎秒約29回・0.27、`logger.status` 0.10、`logger.lter` 0.09で、ほぼ埋まっている。13:14:15にEcoCaptureの片づけが回収前の章を1本消している（本体の空きが少なく、`record_min`は3〜4分）。STM32のSDは続いているので走行の記録はSDに全部ある。SP-32の側で調べる
+    - まだ見ていないこと：スマホの画面に「本体に残っている録画は…」が出ているところ（5Bの値とページの印までは見た）。PCの「いまの様子」は次に開いたときから効く
 
 ## 順番の目安
 
