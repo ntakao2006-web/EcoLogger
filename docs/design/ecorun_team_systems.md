@@ -125,5 +125,5 @@ Podiumのプロトコルは平文TCP＋改行区切りJSON（認証→チャン�
 - 戻す：`/opt/ecorun-logger/compose.yaml.bak-20261211-pre-podium-packed`（直す前のghcrの像）を戻して`sudo docker compose -f /opt/ecorun-logger/compose.yaml up -d`
 - 5Bの側にも同じ注意を置いた：`/opt/ecorun-logger/compose.yaml`の頭の注記と、同じフォルダーの`README-UPGRADE.txt`
 - PRの説明文の下書き：`docs/share/maruo_share_20261211_pr_podium_packed.md`（出すかはユーザーが決める。出す前にブランチを`origin/master`へ乗せ直す）
-- 直したあとのDBの増え方（2026-12-11の実測）：ロガーがLTEで送っている間、**1時間に約5.2 MB**（直す前は生の行だけで約1.3 MB）。サーバーは古い行を消さない
+- 直したあとのDBの増え方（2026-12-11の実測）：ロガーがLTEで送っている間、**1時間に約5〜6 MB**（直す前は生の行だけで約1.3 MB）。サーバーは古い行を消さない
 
