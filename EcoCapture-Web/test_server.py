@@ -303,6 +303,16 @@ class ServerTests(unittest.TestCase):
         self.s.runtime.sample = self.sample()
         self.s.runtime.received_at = time.monotonic()
 
+    def test_status_camera_item_follows_the_recording(self):
+        # SP-33: it said 未接続 always, even while recording
+        self.connected()
+        self.s.runtime.sensors = {'gnss': '測位中'}
+        with patch.object(self.s, 'video_status', return_value={'recording': True}):
+            self.assertEqual(self.s.runtime.status()['sensors'], {'gnss': '測位中', 'camera': '録画中'})
+        self.s.runtime.received_at = time.monotonic() - 5   # the STM32 quiet: its items wait, the recording still tells
+        with patch.object(self.s, 'video_status', return_value={'recording': False}):
+            self.assertEqual(self.s.runtime.status()['sensors'], {'gnss': '通信待ち', 'camera': '録画していません'})
+
     def test_lap_line_api_and_csv_columns(self):
         from models import LAP_CHANNELS
         self.assertEqual(self.client.post('/api/lap/here', headers=self.headers).status_code, 409)

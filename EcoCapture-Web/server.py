@@ -86,6 +86,12 @@ def video_status(logging_active=False):
     return _video_cache[1]
 
 
+def camera_label(video):
+    """The camera item of /api/status sensors (SP-33): from the recording, which runs apart from the STM32 data.
+    Linux sees no camera without the recording service, so a stopped recording says only that."""
+    return "録画中" if video.get("recording") else "録画していません"
+
+
 def atomic_json(path, data):
     temp = path.with_suffix(path.suffix + ".tmp")
     with temp.open("w", encoding="utf-8") as stream:
@@ -350,6 +356,8 @@ class Runtime:
         age = time.monotonic() - self.received_at if self.sample else None
         fresh = age is not None and age < 1.0
         duration = self.times[-1][0] - self.times[0][0] if len(self.times) > 1 else 0
+        video = video_status(self.recorder.file is not None)
+        sensors = self.sensors if fresh else {k:"通信待ち" for k in self.sensors}
         return {"device": self.config.device_name, "version": "0.2.0", "demo": False,
                 "source": "logger-v2-hardware", "connected": fresh,
                 "age_ms": round(age * 1000) if age is not None else None,
@@ -358,8 +366,8 @@ class Runtime:
                 "bridge_errors": self.bridge_errors, "mcu_resets": self.resets, "error": self.error,
                 "config_error": self.config_error, "storage": "internal-emmc",
                 "storage_free_bytes": self.storage_free(),
-                "video": video_status(self.recorder.file is not None),
-                "sensors": self.sensors if fresh else {k:"通信待ち" for k in self.sensors}, "hardware": self.hardware,
+                "video": video,
+                "sensors": {**sensors, "camera": camera_label(video)}, "hardware": self.hardware,
                 "logging": {**self.recorder.status(),"sd_warning":self.sd_warning()}, "sd_copy": self.sd.status, "podium":self.podium.status(),
                 "imu_mount": self.mount.public(), "loop": self.loop_summary(), "clock": self.clock.status(),
                 "dash_demo": self.remote.dash_demo}  # the parked demo asked for from the phone (remote_command.py)

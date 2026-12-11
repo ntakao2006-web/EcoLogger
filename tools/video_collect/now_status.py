@@ -134,7 +134,8 @@ def checks(status, lap=None):
                     'SDカードを挿し直して、本体の電源を入れ直す（走行記録の控えがSDに残りません）'))
     # record_min が無い古い本体では、いま録っている所が消され始めるまで（minutes_left）を代わりに出す
     rec_min = video.get('record_min', video.get('minutes_left'))
-    detail = f"（カメラ {sensors.get('camera', '?')}" + (f"・未回収 {video.get('uncollected', '?')}本）" if video.get('recording') else '）')
+    # カメラの欄は出さない（SP-33。12/10までの本体は録画していても「未接続」と決め打ちで返していた）。録画中かは video_item が言う
+    detail = f"（未回収 {video.get('uncollected', '?')}本）" if video.get('recording') else ""
     out.append(video_item(video.get('recording'), rec_min, detail, video.get('held_min')))
     radio = podium.get('radio') or {}
     signal = f"（電波 RSRP {radio['rsrp']} dBm）" if radio.get('rsrp') is not None else ''

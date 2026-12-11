@@ -213,6 +213,7 @@ class HardwareTests(unittest.TestCase):
  def test_absent_gps_vehicle_channels_and_finite_imu(self):
   samples,sensors=HardwareDecoder().decode(self.state(),self.batch(),Configuration())
   s=validate_sample(samples[0]);self.assertIsNone(s['values']['RPM']);self.assertIsNone(s['values']['Lat']);self.assertAlmostEqual(s['values']['AccelZ'],9.81);self.assertEqual(s['quaternion'],[1,0,0,0])
+  self.assertNotIn('camera',sensors)  # SP-33: the decoder cannot see the camera; server.py adds it from the recording
  def test_imu_label_tells_when_it_was_set_up_again(self):
   # SP-35: the firmware sets a BNO055 that went back to CONFIG mode up again and counts it
   self.assertEqual(imu_label(self.state()),'正常')                        # a firmware before SP-35 sends no imu_resets

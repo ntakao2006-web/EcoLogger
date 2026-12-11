@@ -903,6 +903,11 @@
     - 戻すとき：`.bak-sp32-20261210/`の3つを戻して`deploy.sh`（急ぐなら`docker tag ecocapture-web:pre-sp32-20261210 ecocapture-web:0.2.0`のあと起動し直す）
   - [ ] SP-32-1 **高速道路で確かめる**（2026-12-10、ユーザー「高速道路に入ったら見て。それを残タスクとして残しといて」。ToDoボード`t2600`）：基地局が何度も替わる区間を走ったあと、本体`podium-events.jsonl`の`session_end`が12/10 20:46〜21:03（17分で13本）より減ったか、そのとき`lte_send`の`holds`・`hold_s`・`unacked_max`がどう出たか、5B`data/telemetry/ncec/`に届く行の空き（道具`/tmp/srvlag.py`、消えていれば上の数え方で作り直す）のあとに作り直し（新しいファイル）が来ていないかを見る
 - [ ] SP-33 **EcoCaptureの状態（`/api/status`の`sensors.camera`）が、録画しているのにいつも「未接続」**（2026-12-10、記録の確かめで気づいた）。`EcoCapture-Web/hardware.py`の状態の組み立てで`'camera':'未接続'`が決め打ちになっている。録画の様子は同じ`/api/status`の`video`（`recording`・`file`）に正しく出ている。画面にこの欄を出している所を探し、`video`から出すか欄をやめる。直すのは了承のあと
+  - **2026-12-11 PCで直して試験した（ユーザー「SP-33を直して」）。PCのEcoLoggerの分は次に開いたときから効く。本体へはまだ（SP-35と一緒に入れる）**
+    - 欄を出していた所：PCのEcoLogger「いまの様子」の録画の行（`tools/video_collect/now_status.py`。録画中でも「録画中（カメラ 未接続・未回収 3本）」と出ていた）と、本体のEcoCaptureのページの状態の並び（`web/app.js`・`public/viewer.js`が`sensors`を全部「CAMERA 未接続」のように並べる）。やめた操作メニュー（`tools/ecologger_menu/`）にもあった
+    - 直し方：本体のLinuxはカメラそのものを見ていない（見ているのは録画のサービスが書く`.recording`だけ）ので、「接続」は言えない。`hardware.py`は欄を作らないようにし、`server.py`の`status()`が`video.recording`から`camera_label`＝「録画中」／「録画していません」を足す。STM32の値が途切れてほかの欄が「通信待ち」になっても、録画は別に動いているのでこの欄はそのまま。PCの「いまの様子」はカメラの欄を読まず、録画中なら「録画中（未回収 n本）」、止まっていれば「録画していません」だけにした（録画中かどうかは前から同じ行が言っている。止まっているときの直し方の「カメラのUSBを確かめる」はそのまま）。**今の本体（「未接続」を返す版）につないでも、PCの側はもう「未接続」と出さない**
+    - 試験：`test_server`に1件（録画中／止まっている、STM32が黙ってもカメラの欄は録画から）、`test_hardware`に1行（解読の側は`camera`を出さない）。PCにfastapiが無いので、作業用の一時フォルダーの仮の環境（fastapi・httpx・setuptools<81）で`test_hardware`・`test_server`・`test_remote_command`・`test_field`を流して全部通った（`test_podium`はmsgpackが無く読み込めない。変更と関係なし）。PCのEcoLoggerの試験197件も通った。`now_status.checks`に「未接続」を返す今の本体の状態を入れ、録画中は「録画中（未回収 3本）。あと約5時間録れます。…」、止まっていれば「録画していません。録画を始めれば…」と出ることを見た
+    - 本体へ入れるのは`hardware.py`・`server.py`・`test_hardware.py`・`test_server.py`の4つで、SP-35の手順の4に足した（SP-35も`hardware.py`を差し替えるので、片方だけ入れない。`hardware.py`だけ入ると`camera`の欄が消えるだけで、壊れはしない）。入れたら、本体の`/api/status`の`sensors.camera`が録画中に「録画中」になるのを見て、この項目に[x]
 - [x] SP-34 **「あと何分録れるか」の横に、いま本体に何分ぶんの録画が残っているかを出す**（2026-12-10、ユーザー「ドラレコ方式で録画されているわけだから、自分が後で回収したい動画が今入っているかどうかを判断するために、何分間分は保持されているかがいつ見てもわかるようにできた方がいい」）
   - 数：`video_store.Store.held_minutes`＝本体にある章（`.ts`）の大きさの合計を、録る速さ（`.recording`の`mbps`、無ければ10 Mbps×1.03）で割った分。回収済み・保護・録画中の章も数える（本体にあるもの全部）。走行の記録（`logs/`）は数えない。録画は絵によらず約9.9 Mbpsで、10分の章が約769.8 MBなので、大きさから長さが出せる（`.csv`の秒の控えを読むより軽い）
   - 道：`/api/status`の`video.held_min`、LTEの「状態を聞く」の`held_min`、`podium.py`が走行の値と一緒に送る`VideoHeld`（`VideoMin`と同じ間引き：変わったときと10秒に1回。録画中は1分に1回ほど変わる）。5Bの`live_bridge.py`が表紙の値に`held_min`として載せる（送ってこない古い本体では None）
@@ -933,12 +938,12 @@
     - EcoCapture（`EcoCapture-Web/hardware.py`）：`imu_resets`が1以上なら状態のIMUを「正常（設定し直し n回）」と出す（`imu_label`）。`test_hardware`に1件、前から落ちる1件（PCに`pyfatfs`が無い）以外は通る
     - **本体へ入れる手順（12/11以降、本体がつながったらすぐ。ユーザー「明日本体が繋がった時にすぐ入れられるように記録しておいて」で12/10夜に了承の上で用意）。** 書くあいだSDの記録・LTE・画面の値が数分止まる（SP-31は約6分）ので、走行中ならユーザーに一言断ってから。録画とeMMCの記録は止まらない
       1. 今の形を確かめる：本体の`~/ecologger_v2`がリポジトリの`caea1ef`（SP-31の版）と同じで、`~/EcoCapture-Web`がリポジトリの`71df61f^`と同じか（違えば止めて聞く）。動いている像は12/10 13:43の`--recover`のあともSP-31の`4d640243…`（本体`~/fw_sp31_20261210/`）
-      2. 控え：PC`Documents\UNOQ_fw_backup\<日付>-sp35\`へSP-31の像と差し替える前の`logger_impl.h`・`hardware.py`・`test_hardware.py`と`SHA256SUMS.txt`、本体`~/fw_sp35_<日付>/*.pre-sp35`、像のタグ`ecocapture-web:pre-sp35-<日付>`
+      2. 控え：PC`Documents\UNOQ_fw_backup\<日付>-sp35\`へSP-31の像と差し替える前の`logger_impl.h`・`hardware.py`・`test_hardware.py`・`server.py`・`test_server.py`（後ろの2つはSP-33の分、2026-12-11に足した）と`SHA256SUMS.txt`、本体`~/fw_sp35_<日付>/*.pre-sp35`、像のタグ`ecocapture-web:pre-sp35-<日付>`
       3. ファーム：`logger_impl.h`を本体の`~/ecologger_v2`へ入れ、`sh ~/ecologger_v2/build.sh`で組む。**静的集計が130,356 B（PCと同じ）で、130,365 Bを超えていないことを見てから**、像を`~/fw_sp35_<日付>/`へ写して`sh ~/EcoCapture-Web/flash-mcu.sh <像>`で書き、読み戻して照合（SP-31と同じ。像はPCより48 B大きい63,144 B前後の見込み）
-      4. EcoCapture：`hardware.py`・`test_hardware.py`を差し替え、eMMCの片づけの2件を除いたdeploy.shの写し（SP-34で使った`/tmp/deploy_sp34.sh`と同じ形）で入れ替える（eMMCの記録が約20秒切れる）
-      5. 入れたあと：`logger.status`に`imu_resets` 0が出る・`imu_irq`が増える・IMU 0x28・受信約100 Hz・IMUを読む間隔10 ms・Gに値が入る・SDのエラー0・MCUのリセット0・時計はパルス・LTEと録画が続く。EcoCaptureの状態のIMUが「正常」
-      6. 戻すとき：`sh ~/EcoCapture-Web/flash-mcu.sh ~/fw_sp31_20261210/logger_compact.elf-zsk.bin`（SP-31の版）、EcoCaptureは控えの2ファイルを戻してdeploy.sh
-      7. 記録：この項目に結果を足して[x]、ARCHITECTURE.md 4章に追記、ToDoボードの`t2610`を完了にしてコミット・push
+      4. EcoCapture：`hardware.py`・`test_hardware.py`と、SP-33の`server.py`・`test_server.py`（2026-12-11に足した）を差し替え、eMMCの片づけの2件を除いたdeploy.shの写し（SP-34で使った`/tmp/deploy_sp34.sh`と同じ形）で入れ替える（eMMCの記録が約20秒切れる）
+      5. 入れたあと：`logger.status`に`imu_resets` 0が出る・`imu_irq`が増える・IMU 0x28・受信約100 Hz・IMUを読む間隔10 ms・Gに値が入る・SDのエラー0・MCUのリセット0・時計はパルス・LTEと録画が続く。EcoCaptureの状態のIMUが「正常」、カメラが録画中に「録画中」（SP-33）
+      6. 戻すとき：`sh ~/EcoCapture-Web/flash-mcu.sh ~/fw_sp31_20261210/logger_compact.elf-zsk.bin`（SP-31の版）、EcoCaptureは控えの4ファイルを戻してdeploy.sh
+      7. 記録：この項目に結果を足して[x]、ARCHITECTURE.md 4章に追記、ToDoボードの`t2610`を完了にしてコミット・push。SP-33の項目にも結果を足して[x]
 
 ## 順番の目安
 
