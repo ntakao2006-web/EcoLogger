@@ -59,10 +59,14 @@ static void imuISR(){irqRise++;}
 // cost more of the static budget (130,365 B is the most known to start); the unused read of the interrupt status (0x37) went for room.
 // SP-36 (2026-12-11): the first look ran at once (imuLook from 0, and the sketch starts with millis() already past 1 s) and found the
 // buffer all 0 before any read, so every start counted one reset. setup() now starts the count, so the first look follows real reads.
-static void imuInit(){uint8_t id=0;for(int a=0x28;a<=0x29;a++)if(!i2c_reg_read_byte(bus,a,0,&id)&&id==0xa0){imuAddr=a;break;}if(!imuAddr)return;iw(7,0);iw(0x3d,0);delay(25);iw(0x3e,0);iw(0x3b,0);iw(0x3f,0x80);delay(20);iw(7,1);iw(0x10,0x40);iw(0x0f,0x40);iw(0x12,0x1c);iw(0x11,8);iw(7,0);iw(0x3d,12);delay(25);}
+// SP-38 (2026-12-11, trial): the BNO055 any-motion interrupt (page 1: INT_EN 0x10, INT_MSK 0x0F, AM threshold/settings 0x11-0x12) is
+// no longer set up, and imuPoll() no longer writes SYS_TRIGGER (0x3F = 0xC0) whenever A5 is high (about 9 times a second on the road;
+// only imu_irq counted it). INT_EN is written 0 because the BNO055 keeps it over an MCU reset, and the 0x3F write in CONFIG mode now
+// also clears a latched interrupt. imu_irq stays in the status and should now stay 0. To see if the writes caused the resets on the road.
+static void imuInit(){uint8_t id=0;for(int a=0x28;a<=0x29;a++)if(!i2c_reg_read_byte(bus,a,0,&id)&&id==0xa0){imuAddr=a;break;}if(!imuAddr)return;iw(7,0);iw(0x3d,0);delay(25);iw(0x3e,0);iw(0x3b,0);iw(0x3f,0xc0);delay(20);iw(7,1);iw(0x10,0);iw(7,0);iw(0x3d,12);delay(25);}
 static void sdRecord(uint8_t,uint32_t,const uint8_t*,int);
 #include "ubx_parse.h"
-static void imuPoll(){bool valid=imuAddr&&!i2c_burst_read(bus,imuAddr,8,raw,46);if(imuAddr&&!valid)imuErrors++;seq++;if(valid){sdRecord(1,millis(),raw,46);if(digitalRead(A5))iw(0x3f,0xc0);}else sdRecord(4,millis(),nullptr,0);uint8_t h[9];put32(h,seq);put32(h+4,millis());h[8]=valid?46:0;if(!queueRow(rows,h,9,raw,h[8])&&recording)dropped++;}
+static void imuPoll(){bool valid=imuAddr&&!i2c_burst_read(bus,imuAddr,8,raw,46);if(imuAddr&&!valid)imuErrors++;seq++;if(valid){sdRecord(1,millis(),raw,46);}else sdRecord(4,millis(),nullptr,0);uint8_t h[9];put32(h,seq);put32(h+4,millis());h[8]=valid?46:0;if(!queueRow(rows,h,9,raw,h[8])&&recording)dropped++;}
 // GNSS over I2C (DDC). NAV-PVT goes to SD and Linux; NAV-SAT (summarised) and the NAV-SLAS header go to SD only,
 // once a second (SP-7-8: which augmentation, SBAS or QZSS SLAS, the solution used). At most 256 bytes per call
 // (about 6 ms of I2C): NAV-SAT is about 0.7 KB and is read over a few calls, so the loop never waits ~18 ms for it.
