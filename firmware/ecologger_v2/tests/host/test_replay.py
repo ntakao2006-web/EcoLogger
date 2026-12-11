@@ -481,7 +481,8 @@ def check_pps(summary, recs, exp, view, complete):
 def check_normal(out, exp, summary, view):
     files = read_card(out)
     sd = sd_records(files)
-    by = {k: [(ms, d) for kk, ms, d in sd if kk == k] for k in range(1, 10)}
+    by = {k: [(ms, d) for kk, ms, d in sd if kk == k] for k in range(1, 11)}
+    assert all(1 <= k <= 10 for k, _, _ in sd), sorted({k for k, _, _ in sd})
     assert not [k for k, _, _ in sd if k not in by], 'SDに知らない種類の記録'
     status = summary['status']
     check_obd(summary, by, status)
@@ -527,6 +528,19 @@ def check_normal(out, exp, summary, view):
         print(f'  {name}: {len(got)}件、入力と同じ。届いてから {min(lag)}〜{max(lag)}ms で読んだ')
     for _, d in by[5] + by[6]:
         gnss_aux(5 if len(d) == 9 else 6, d)
+    # SP-7-8 (2026-12-11): any other frame from the receiver goes to type 10. Here those are the UBX-MON-COMMS the firmware
+    # asks for in its settings (every 50th NAV-PVT on the bench, 5 s; kept whole: 96 bytes) and any ACK-ACK that came while recording.
+    ubx = [gnss_aux(10, d) for _, d in by[10]]
+    comms = [(ms, u) for (ms, _), u in zip(by[10], ubx) if (u['class'], u['id']) == (0x0a, 0x36)]
+    acks = [u for u in ubx if (u['class'], u['id']) == (5, 1)]
+    assert len(comms) + len(acks) == len(ubx), [u for u in ubx if u['class'] not in (5, 0x0a)][:3]
+    assert comms and all([p['port'] for p in u['ports']] == [0, 0x0101] and u['ports'][0]['tx_peak_usage'] == 55 for _, u in comms), comms[:1]
+    gaps = [b[0] - a[0] for a, b in zip(comms, comms[1:])]
+    assert summary['gnss']['comms_rate'] == 50 and len(comms) <= summary['gnss']['comms'], summary['gnss']
+    assert len(comms) >= 0.8 * len(by[2]) / 50 and all(4_500 <= g <= 5_500 for g in gaps), (len(comms), len(by[2]), gaps)
+    assert all(u['acked_class'] == 6 and u['acked_id'] == 0x8a for u in acks)
+    print(f'  ほかの電文（種類10）: MON-COMMS {len(comms)}件（{min(gaps, default=0)}〜{max(gaps, default=0)}msおき、受信機が出した数 {summary["gnss"]["comms"]}）・'
+          f'設定への返事 {len(acks)}件（返事を出した数 {summary["gnss"]["acks"]}）')
     check_pps(summary, by[9], exp, view, complete=True)
 
     # IMU: everything the BNO055 handed over is on the card, with the time it was read.
@@ -580,6 +594,10 @@ def check_stall(out, exp, summary, view, stall):
         gd = [(struct.unpack_from('<I', d, 1)[0], d[5], d[7:7 + d[6]]) for _, _, d in got[3] if d[0] == ch]
         assert is_subsequence(gd, wd), f'CAN{ch}: 残った記録が入力の並びにない'
         missing += len(wd) - len(gd)
+    # type 10 (SP-7-8): every ACK-ACK and MON-COMMS the receiver gave while recording, less those the full queue lost
+    got10 = sum(1 for kk, _, _ in sd if kk == 10)
+    assert got10 <= summary['gnss']['acks'] + summary['gnss']['comms'], (got10, summary['gnss'])
+    missing += summary['gnss']['acks'] + summary['gnss']['comms'] - got10
     print(f'  SDが止まった間（{stall}）: 待ち行列の一番深い量 {status.get("sd_queue_max")}B、捨てた数 sd_queue_dropped={status["sd_queue_dropped"]}、'
           f'SDから欠けた記録 {missing}件、SDの書き込みの最長の待ち {summary["sd"]["max_busy_us"] // 1000}ms、sd_errors={status["sd_errors"]}')
     assert status['sd_queue_dropped'] > 0, 'この止まり方では待ち行列があふれるはず'

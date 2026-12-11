@@ -70,6 +70,8 @@ static void imuPoll(){bool valid=imuAddr&&!i2c_burst_read(bus,imuAddr,8,raw,46);
 // GNSS over I2C (DDC). NAV-PVT goes to SD and Linux; NAV-SAT (summarised) and the NAV-SLAS header go to SD only,
 // once a second (SP-7-8: which augmentation, SBAS or QZSS SLAS, the solution used). At most 256 bytes per call
 // (about 6 ms of I2C): NAV-SAT is about 0.7 KB and is read over a few calls, so the loop never waits ~18 ms for it.
+// Any other good frame (ACK/NAK of the settings, the UBX-MON-COMMS asked for in profile(0)) goes to SD type 10:
+// class, id, length (2), then up to 94 bytes of it (SP-7-8, 2026-12-11: no NAV-SAT or NAV-SLAS ever reached the card).
 static UbxParser ubx;
 static void fatClock(const uint8_t*p);  // sd_logger.h (SP-25)
 // SP-17: the receiver's time pulse (MAX-M10M TIMEPULSE, rising at the top of each second) comes in on D6. The ISR
@@ -97,7 +99,7 @@ static String timeNow(){
  char t[96];snprintf(t,sizeof(t),"[%lu,%lu,%lu,%lu,%lu,%lu,%lu]",(unsigned long)v[0],(unsigned long)v[1],(unsigned long)v[2],(unsigned long)v[3],(unsigned long)v[4],(unsigned long)v[5],(unsigned long)v[6]);
  return String(t);
 }
-static void gnssPoll(){uint8_t n[2];if(i2c_burst_read(bus,0x42,0xfd,n,2)){gnssErrors++;return;}int count=min(256,((int)n[0]<<8)|n[1]);while(count>0){uint8_t b[64];int take=min(64,count);if(i2c_burst_read(bus,0x42,0xff,b,take)){gnssErrors++;break;}count-=take;for(int j=0;j<take;j++){if(!ubx.feed(b[j])||ubx.f[2]!=1)continue;uint8_t *f=ubx.f;if(f[3]==7&&ubx.len==100){uint8_t *nav=f+6;navFix[0]=nav[20];navFix[1]=nav[21];gnssAt=millis();fatClock(nav);ppsPair(nav);sdRecord(2,gnssAt,nav,92);uint8_t h[9];put32(h,seq);put32(h+4,gnssAt);h[8]=92;queueRow(rows,h,9,nav,92);}else if(f[3]==0x35&&ubx.len>=16){uint8_t s[9];memcpy(s,f+6,4);s[4]=f[11];memcpy(s+5,ubx.sat,4);sdRecord(5,millis(),s,9);}else if(f[3]==0x42&&ubx.len>=28)sdRecord(6,millis(),f+6,20);}}}
+static void gnssPoll(){uint8_t n[2];if(i2c_burst_read(bus,0x42,0xfd,n,2)){gnssErrors++;return;}int count=min(256,((int)n[0]<<8)|n[1]);while(count>0){uint8_t b[64];int take=min(64,count);if(i2c_burst_read(bus,0x42,0xff,b,take)){gnssErrors++;break;}count-=take;for(int j=0;j<take;j++){if(!ubx.feed(b[j]))continue;uint8_t *f=ubx.f;bool nv=f[2]==1;if(nv&&f[3]==7&&ubx.len==100){uint8_t *nav=f+6;navFix[0]=nav[20];navFix[1]=nav[21];gnssAt=millis();fatClock(nav);ppsPair(nav);sdRecord(2,gnssAt,nav,92);uint8_t h[9];put32(h,seq);put32(h+4,gnssAt);h[8]=92;queueRow(rows,h,9,nav,92);}else if(nv&&f[3]==0x35&&ubx.len>=16){uint8_t s[9];memcpy(s,f+6,4);s[4]=f[11];memcpy(s+5,ubx.sat,4);sdRecord(5,millis(),s,9);}else if(nv&&f[3]==0x42&&ubx.len>=28)sdRecord(6,millis(),f+6,20);else sdRecord(10,millis(),f+2,(ubx.len<100?ubx.len:100)-2);}}}
 static uint8_t rr(uint8_t a){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(3);sp(a);uint8_t v=sp(255);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);return v;}
 static void wr(uint8_t a,uint8_t v){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(2);sp(a);sp(v);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);}
 static void bm(uint8_t a,uint8_t m,uint8_t v){k_mutex_lock(&spiLock,K_FOREVER);digitalWrite(D10,LOW);sp(5);sp(a);sp(m);sp(v);digitalWrite(D10,HIGH);k_mutex_unlock(&spiLock);}
@@ -155,7 +157,9 @@ static void ubxConfig(uint8_t *p,int n){uint8_t f[160]={0xb5,0x62,6,0x8a,(uint8_
 // wrapped and the settings went out again every 5 s while positions came)
 static uint32_t gnssConfig=0;
 static void profile(int k){gnssConfig+=k==0;
- if(k==0){uint8_t safe[]={0,1,0,0,1,0,0x21,0x30,0xe8,3};ubxConfig(safe,sizeof(safe));return;}
+ // k==0 also asks for UBX-MON-COMMS on I2C every 50th event (SP-7-8, 2026-12-11; CFG-MSGOUT-UBX_MON_COMMS_I2C 0x2091034f):
+ // here and not in k==2, so that a refusal of this key could not cost NAV-PVT. It ends up as SD type 10 (gnssPoll()).
+ if(k==0){uint8_t safe[]={0,1,0,0,1,0,0x21,0x30,0xe8,3,0x4f,3,0x91,0x20,50};ubxConfig(safe,sizeof(safe));return;}
  uint32_t keys[]={0x1031001f,0x10310001,0x10310021,0x10310007,0x10310022,0x1031000d,0x1031000f,0x10310025,0x10310018,0x10310024,0x10310012,0x10310020,0x10310005};
  if(k==1){uint8_t p[80]={0,1,0,0};for(int i=0;i<13;i++){memcpy(p+4+5*i,keys+i,4);p[8+5*i]=i==5?0:1;}ubxConfig(p,69);return;}
  uint8_t rate[]={0,1,0,0,1,0,0x72,0x10,1,2,0,0x72,0x10,0,6,0,0x91,0x20,1,0x15,0,0x91,0x20,10,0x36,3,0x91,0x20,10,1,0,0x21,0x30,100,0,2,0,0x21,0x30,1,0,0x21,0,0x11,0x20,4};ubxConfig(rate,sizeof(rate));

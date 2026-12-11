@@ -65,7 +65,26 @@ def gnss_aux(kind,data):
         if len(data)!=12:raise ValueError('Invalid time pulse record')
         itow,edge,period=struct.unpack('<3I',data)
         return {'kind':'pps','itow_ms':itow,'edge_us':edge,'period_us':period}
+    if kind==10:return ubx_frame(data)
     return None
+
+def ubx_frame(data):
+    """SD record 10 (SP-7-8, 2026-12-11): any other UBX frame from the receiver, as class, id, length (2) and up to 94
+    bytes of it (a frame shorter than 100 bytes also brings its 2 checksum bytes, left out here). ACK-ACK / ACK-NAK
+    (0x05 0x01 / 0x00) name the message they answer; UBX-MON-COMMS (0x0a 0x36, SPG 5.10 3.14.2) gives the TX error
+    bits and the ports that fit (40 bytes each): bytes pending and the peak use of the transmit buffer, bytes skipped."""
+    if len(data)<4:raise ValueError('Invalid UBX frame record')
+    cls,ident,length=struct.unpack_from('<BBH',data);body=data[4:4+length]
+    out={'kind':'ubx','class':cls,'id':ident,'length':length,'data':body.hex()}
+    if cls==5 and ident in (0,1) and len(body)>=2:
+        out.update(ack=bool(ident),acked_class=body[0],acked_id=body[1])
+    if cls==0x0a and ident==0x36 and len(body)>=8:
+        out.update(ports_total=body[1],tx_mem_error=bool(body[2]&1),tx_alloc_error=bool(body[2]&2),ports=[])
+        for at in range(8,len(body)-39,40):
+            port,pending,_,usage,peak=struct.unpack_from('<HHIBB',body,at)
+            overrun=struct.unpack_from('<H',body,at+18)[0];skipped=struct.unpack_from('<I',body,at+36)[0]
+            out['ports'].append({'port':port,'tx_pending':pending,'tx_usage':usage,'tx_peak_usage':peak,'overrun_errors':overrun,'skipped':skipped})
+    return out
 
 def pps_mcu_ms(stamp,edge_us):
     """The pulse of a type 9 record in mcu_ms (fractional): micros() and millis() count the same clock."""
@@ -170,7 +189,7 @@ def convert(source,target,config=None,decoder=None,mount=None):
                 if config is not None:decoder.feed_can([list(frame.values())],config)
                 if data[0]==1 and frame['id']==0x7E8 and not data[5]:obd.frame(stamp,data[7:])
                 continue
-            if kind in (5,6,9):
+            if kind in (5,6,9,10):
                 a=gnss_aux(kind,data);a['mcu_ms']=stamp
                 if kind==9:a['edge_mcu_ms']=pps_mcu_ms(stamp,a['edge_us'])
                 aux.append(json.dumps(a))

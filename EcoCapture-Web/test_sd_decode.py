@@ -71,6 +71,27 @@ class SDDecodeTests(unittest.TestCase):
         self.assertEqual(line,{'kind':'pps','itow_ms':345600000,'edge_us':edge,'period_us':997312,'mcu_ms':stamp,'edge_mcu_ms':stamp-80.5})
         self.assertLess(edge,2**31)  # wrapped: the 32-bit count is far below stamp*1000
         with self.assertRaises(ValueError):gnss_aux(9,bytes(11))
+    def test_other_ubx_frames_go_to_gnss_jsonl(self):
+        """SP-7-8 (2026-12-11): record 10 keeps any other UBX frame: an ACK-ACK with its checksum bytes (shorter than
+        100) and a UBX-MON-COMMS cut at 94 bytes of payload, of which the two whole ports are read."""
+        import json
+        ack=(10,80,bytes([5,1,2,0,6,0x8a,0x99,0xc2]))
+        comms=bytearray(struct.pack('<BBBB4B',0,3,2,0,0,1,0xff,0xff))
+        for port,pending,usage,peak,overrun,skipped in ((0x0000,12,40,97,0,0),(0x0101,0,0,3,2,170),(0x0201,5,1,1,0,0)):
+            p=bytearray(40);struct.pack_into('<HHIBB',p,0,port,pending,123456,usage,peak);struct.pack_into('<H',p,18,overrun);struct.pack_into('<I',p,36,skipped)
+            comms+=p
+        mon=(10,90,bytes([0x0a,0x36])+struct.pack('<H',len(comms))+bytes(comms[:94]))
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/'EL000001.BIN';source.write_bytes(self.log([self.imu(10),ack,mon,self.imu(100)]))
+            out=convert(source,Path(tmp)/'out.csv')
+            self.assertEqual((out['rows'],out['gnss_aux']),(2,2))
+            lines=[json.loads(x) for x in (Path(tmp)/'out.csv.gnss.jsonl').read_text(encoding='utf-8').splitlines()]
+        self.assertEqual(lines[0],{'kind':'ubx','class':5,'id':1,'length':2,'data':'068a','ack':True,'acked_class':6,'acked_id':0x8a,'mcu_ms':80})
+        self.assertEqual((lines[1]['class'],lines[1]['id'],lines[1]['length'],len(lines[1]['data'])),(0x0a,0x36,128,188))
+        self.assertEqual((lines[1]['ports_total'],lines[1]['tx_mem_error'],lines[1]['tx_alloc_error']),(3,False,True))
+        self.assertEqual(lines[1]['ports'],[{'port':0,'tx_pending':12,'tx_usage':40,'tx_peak_usage':97,'overrun_errors':0,'skipped':0},
+                                            {'port':0x0101,'tx_pending':0,'tx_usage':0,'tx_peak_usage':3,'overrun_errors':2,'skipped':170}])
+        with self.assertRaises(ValueError):gnss_aux(10,bytes(3))
     def test_no_gnss_jsonl_without_augmentation_records(self):
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/'EL000001.BIN';source.write_bytes(self.log([self.imu(10)]))

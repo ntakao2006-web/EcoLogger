@@ -86,10 +86,11 @@ static void writeOutputs() {
   fprintf(f, "\"bno055\":{\"reads\":%llu,\"fails\":%llu,\"opr_mode\":%u,\"deaf_refused\":%llu,\"did_reset\":%s,\"zero_reads\":%llu,\"last_zero_ms\":%llu,\"ndof_sets\":%llu},\n", (unsigned long long)bno.reads, (unsigned long long)bno.fails, bno.regs[0x3d], (unsigned long long)bno.deafRefused,
           bno.didReset ? "true" : "false", (unsigned long long)bno.zeroReads, (unsigned long long)(bno.lastZeroUs / 1000), (unsigned long long)bno.ndofSets);
   fprintf(f, "\"pps\":{\"fired\":%llu,\"ignored\":%llu},\n", (unsigned long long)ppsFired, (unsigned long long)ppsIgnored);
-  fprintf(f, "\"gnss\":{\"bytes_in\":%llu,\"bytes_read\":%llu,\"left\":%zu,\"config_ok\":%llu,\"config_bad\":%llu,\"nav_sat_on\":%s,\"nav_slas_on\":%s,\"aux_skipped\":%llu,\"pvt_skipped\":%llu,\"deaf_lost\":%llu,\"pvt_on_ms\":%llu},\n",
+  fprintf(f, "\"gnss\":{\"bytes_in\":%llu,\"bytes_read\":%llu,\"left\":%zu,\"config_ok\":%llu,\"config_bad\":%llu,\"nav_sat_on\":%s,\"nav_slas_on\":%s,\"aux_skipped\":%llu,\"pvt_skipped\":%llu,\"deaf_lost\":%llu,\"pvt_on_ms\":%llu,\"acks\":%llu,\"comms\":%llu,\"comms_rate\":%llu},\n",
           (unsigned long long)gnss.bytesIn, (unsigned long long)gnss.bytesRead, gnss.out.size(), (unsigned long long)gnss.configOk,
           (unsigned long long)gnss.configBad, gnss.satOn ? "true" : "false", gnss.slasOn ? "true" : "false", (unsigned long long)gnss.auxSkipped,
-          (unsigned long long)gnss.pvtSkipped, (unsigned long long)gnss.deafLost, (unsigned long long)(gnss.pvtOnUs / 1000));
+          (unsigned long long)gnss.pvtSkipped, (unsigned long long)gnss.deafLost, (unsigned long long)(gnss.pvtOnUs / 1000),
+          (unsigned long long)gnss.acks, (unsigned long long)gnss.comms, (unsigned long long)gnss.commsRate);
   fprintf(f, "\"can1\":{\"delivered\":%llu,\"fifo_lost\":%llu,\"while_init\":%llu,\"not_listen_only\":%llu,\"bad_ack\":%llu,\"left\":%u},\n",
           (unsigned long long)can1.delivered, (unsigned long long)can1.lost, (unsigned long long)can1.whileInit, (unsigned long long)can1.notListenOnly,
           (unsigned long long)can1.badAck, can1.fill);

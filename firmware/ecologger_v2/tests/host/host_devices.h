@@ -62,10 +62,30 @@ inline Bno055 bno;
 // (CFG-VALSET CFG-MSGOUT-UBX_NAV_SAT_I2C 0x20910015, ..._NAV_SLAS_I2C 0x20910336): older firmware does not.
 // NAV-PVT too comes out only once asked for (..._NAV_PVT_I2C 0x20910006): the receiver starts without it (SP-23).
 // --gnss-deaf-ms: config frames written before then are taken but lost (a receiver still starting up, 12/7).
+// Like the receiver, each CFG-VALSET is answered with UBX-ACK-ACK, and once asked for (CFG-MSGOUT-UBX_MON_COMMS_I2C
+// 0x2091034f) a UBX-MON-COMMS of 2 ports comes after every n-th NAV-PVT (SP-7-8, 2026-12-11: the firmware keeps such
+// frames as SD type 10; on the receiver the event the rate counts may be another, the bench takes the navigation epoch).
 struct Gnss {
   std::deque<uint8_t> out;
-  uint64_t bytesIn = 0, bytesRead = 0, configOk = 0, configBad = 0, auxSkipped = 0, pvtSkipped = 0, deafUntilUs = 0, deafLost = 0, pvtOnUs = 0;
+  uint64_t bytesIn = 0, bytesRead = 0, configOk = 0, configBad = 0, auxSkipped = 0, pvtSkipped = 0, deafUntilUs = 0, deafLost = 0, pvtOnUs = 0,
+           acks = 0, comms = 0, commsRate = 0, epochs = 0;
   bool satOn = false, slasOn = false, pvtOn = false;
+  void reply(uint8_t cls, uint8_t id, const std::vector<uint8_t> &p) {
+    std::vector<uint8_t> f = {0xb5, 0x62, cls, id, (uint8_t)p.size(), (uint8_t)(p.size() >> 8)};
+    f.insert(f.end(), p.begin(), p.end());
+    uint8_t x = 0, y = 0; for (size_t i = 2; i < f.size(); i++) { x += f[i]; y += x; }
+    f.push_back(x); f.push_back(y);
+    out.insert(out.end(), f.begin(), f.end()); bytesIn += f.size();
+  }
+  void monComms() {
+    std::vector<uint8_t> p = {0, 2, 0, 0, 0, 0xff, 0xff, 0xff};
+    for (uint16_t port : {0x0000, 0x0101}) {
+      std::vector<uint8_t> b(40, 0);
+      b[0] = (uint8_t)port; b[1] = port >> 8; b[2] = 3; b[8] = 20; b[9] = 55; b[36] = (uint8_t)comms;
+      p.insert(p.end(), b.begin(), b.end());
+    }
+    reply(0x0a, 0x36, p); comms++;
+  }
   void valset(const uint8_t *p, uint32_t n) {
     for (uint32_t i = 4; i + 4 <= n;) {
       uint32_t key = p[i] | p[i + 1] << 8 | p[i + 2] << 16 | (uint32_t)p[i + 3] << 24; i += 4;
@@ -76,6 +96,7 @@ struct Gnss {
       i += size;
       if (key == 0x20910015) satOn = v != 0;
       if (key == 0x20910336) slasOn = v != 0;
+      if (key == 0x2091034f) commsRate = v;
       if (key == 0x20910006) { if (v && !pvtOn) pvtOnUs = nowUs; pvtOn = v != 0; }
     }
   }
@@ -91,7 +112,7 @@ struct Gnss {
     bool ok = n >= 8 && b[0] == 0xb5 && b[1] == 0x62 && 8u + (b[4] | (b[5] << 8)) == n;
     if (ok) { uint8_t x = 0, y = 0; for (uint32_t i = 2; i < n - 2; i++) { x += b[i]; y += x; } ok = x == b[n - 2] && y == b[n - 1]; }
     if (ok && nowUs < deafUntilUs) { deafLost++; return 0; }
-    if (ok) { configOk++; if (b[2] == 6 && b[3] == 0x8a) valset(b + 6, n - 8); }
+    if (ok) { configOk++; if (b[2] == 6 && b[3] == 0x8a) { valset(b + 6, n - 8); acks++; reply(5, 1, {6, 0x8a}); } }
     else { configBad++; problem("GNSS config frame with a bad length or checksum"); }
     return 0;
   }
@@ -332,7 +353,9 @@ inline void devicesAdvance(uint64_t us) {
       case EV_NAV_SAT: case EV_NAV_SLAS:
         if (!(e.kind == EV_NAV_SAT ? gnss.satOn : gnss.slasOn)) { gnss.auxSkipped++; break; }
         gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
-      case EV_GNSS: if (!gnss.pvtOn) { gnss.pvtSkipped++; break; } gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
+      case EV_GNSS: if (!gnss.pvtOn) { gnss.pvtSkipped++; break; } gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size();
+        if (gnss.commsRate && ++gnss.epochs % gnss.commsRate == 0) gnss.monComms();
+        break;
       case EV_PPS: {  // the receiver's time pulse on D6 (SP-17): the ISR runs at the edge's own time
         auto it = interrupts.find(D6);
         if (it == interrupts.end()) { ppsIgnored++; break; }
