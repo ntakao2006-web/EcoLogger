@@ -59,7 +59,7 @@ RaceCapture互換の車載データロガーを自作するプロジェクト。
 
 - `docs/share/`：人に渡したメモ（`hardware_share_*`・`lintaroh_share_*`・`maruo_share_*`・`ogata_share_*`）と、その回答の一次資料（`hardware_ans_*`・`lintaroh_answer_*`・`maruo_answer_*`）。**新しいメモ・回答もここへ置く。ハード側の話が出たらメモと回答をセットで読む**
   - **Lintarohさんは回路担当と同一人物**（回路・基板・電源）。**UNO QのLinux側のソフト・EcoCapture・STM32のファームは基本こちらで作るので、ソフトを変えても報告用のメモは作らない**（記録は分解ファイルと`ARCHITECTURE.md`だけ）
-  - エコランチーム（GitHub組織`TMCIT-Ecorun`）の**リポジトリは読むだけで変更しない**（例外：`ecorun-logger-server`はMaruo.Sさんの依頼でブランチ＋PR）。詳しくは`docs/design/ecorun_team_systems.md`
+  - エコランチーム（GitHub組織`TMCIT-Ecorun`）の**リポジトリは読むだけで変更しない**（例外：`ecorun-logger-server`はブランチを分ければ直してよい。2026-12-11 Maruo.Sさんの了承をユーザーから。`master`へは入れずPRまで）。詳しくは`docs/design/ecorun_team_systems.md`
 - `docs/design/`：仕様・設計（`ncec_can_spec.md`＝NCECのCAN、`hardware_interface_spec.md`、センサー・筐体の部品と基板、本体のソフトの仕分け一覧）
 - `docs/manual/`：手順書（SUGO・エコランの当日用A4、実車でのCAN測定の手順）
 - `docs/research/`：調査（OBD2・車両CAN、Ver.2の構想`LOGGER_V2_UNOQ_REPORT.md`、LTE、Podium、Defiのセンサー）

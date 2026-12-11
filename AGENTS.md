@@ -18,7 +18,7 @@ Codexなど、Claude以外のエージェントでこのリポジトリを触る
 - 進み具合は分解ファイル（`task_*_breakdown.md`）のチェックで持つ。同じ内容をほかの資料へ書き写さない
 - 消さない。要らなく見えるものは`archive/`へ移す
 - `drive_logs/`は`.gitignore`のまま触らない
-- チームのリポジトリ（GitHub組織`TMCIT-Ecorun`）は読むだけ
+- チームのリポジトリ（GitHub組織`TMCIT-Ecorun`）は読むだけ（例外：`ecorun-logger-server`はブランチを分ければ直してよい。`master`へは入れずPRまで）
 
 ## 置き場所（2026-11-13に整理した）
 
