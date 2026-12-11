@@ -101,10 +101,10 @@ int main() {
     assert(ends.size() == 1 && ends[0] == s.size() - 1);
     assert(p.sat[0] == 3 && p.sat[1] == 0 && p.sat[2] == 0 && p.sat[3] == 3);
   }
-  // 5. A length too long to be a frame (> 1032) is dropped at once and the parser resyncs.
+  // 5. A length too long to be a frame (> 3076) is dropped at once and the parser resyncs.
   {
     UbxParser p;
-    Bytes s = {0xb5, 0x62, 1, 0x35, 0x00, 0x08};
+    Bytes s = {0xb5, 0x62, 1, 0x35, 0x05, 0x0c};  // 0x0c05 = 3077 bytes of payload
     Bytes f = frame(1, 7, pvt(9));
     s.insert(s.end(), f.begin(), f.end());
     auto ends = feedAll(p, s);
@@ -137,5 +137,21 @@ int main() {
       for (size_t i = at; i < at + 64 && i < s.size(); i++) got += p.feed(s[i]);
     assert(got == 11 && p.sat[0] == 44 && p.sat[2] == 44 && p.sat[3] == 0);
   }
-  puts("PASS: NAV-PVT as before; NAV-SAT counted and NAV-SLAS head kept past 100 bytes; bad checksum, too long, back to back, split reads");
+  // 8. NAV-SAT longer than 1032 bytes (90 satellites, 1096 bytes; dropped before 2026-12-11, SP-7-8) and the longest
+  // one (255 satellites, 3076 bytes) are counted, and the NAV-PVT after each still comes through.
+  for (int n : {85, 90, 255}) {
+    UbxParser p;
+    std::vector<Sv> svs;
+    int used = 0, slas = 0;
+    for (int k = 0; k < n; k++) { Sv v = {k % 2 == 0, true, false, k % 6 == 0}; svs.push_back(v); used += v.used; slas += v.used && v.slas; }
+    Bytes s = frame(1, 0x35, navSat(777, svs));
+    assert(s.size() == 16u + 12u * n);
+    Bytes f = frame(1, 7, pvt(5));
+    s.insert(s.end(), f.begin(), f.end());
+    int got = 0, sat0 = -1, sat3 = -1, svCount = -1;
+    for (size_t i = 0; i < s.size(); i++)
+      if (p.feed(s[i])) { got++; if (p.f[3] == 0x35) { sat0 = p.sat[0]; sat3 = p.sat[3]; svCount = p.f[11]; } }
+    assert(got == 2 && sat0 == used && sat3 == slas && svCount == n && p.f[3] == 7);
+  }
+  puts("PASS: NAV-PVT as before; NAV-SAT counted and NAV-SLAS head kept past 100 bytes; bad checksum, too long, back to back, split reads, NAV-SAT up to 255 satellites");
 }
