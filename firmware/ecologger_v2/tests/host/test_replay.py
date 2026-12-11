@@ -19,6 +19,8 @@ drive_logs はリポジトリに入れないので、このリポジトリかそ
 2b2. IMUが走行中に初期の状態へ戻る（SP-35、2026-12-10）：模型のBNO055が起動から3.05秒（1秒ごとの見張りの直後）で自分でリセットし、答えはするが設定前の
    モード（CONFIG）に戻ってデータが全部0になる（12/10に実車で27分Gが0になった形）。loop() が1秒ごとに動作モードを読み、NDOFに
    設定し直して（imu_resets 1）、0の行が1秒ほどで終わり、Gの行がLinuxへ戻るかを見る。ふつうの再生では設定し直さない（imu_resets 0）。
+2b3. スケッチがZephyrの起動から遅れて始まる（SP-36、2026-12-11）：本体ではスケッチが始まるときmillis()がもう1秒を超えている。
+   時計を2.5秒から始め（--boot-ms）、1秒ごとの見張りが最初のIMUの読み取りより先に走って設定し直さない（imu_resets 0、NDOFは起動の1回）かを見る。
 2c. 受信機が起動直後の設定を聞き落とす（SP-23、2026-12-08）：模型の受信機は設定されるまでNAV-PVTを出さず、起動から2秒の設定は
    受け取って捨てる（12/7夜、その電源ONの間ずっと測位が来なかった形）。NAV-PVTが5秒来ないと loop() が設定を送り直し、測位がSDと
    Linuxへ届くかを見る。
@@ -635,6 +637,23 @@ def check_imu_reset(out, summary, view, reset_ms):
           f'（imu_resets 1、NDOFにしたのは起動を含めて{bno["ndof_sets"]}回）、そのあとGの入った行 {len(after)}')
 
 
+def check_late_boot(out, summary, view, boot_ms):
+    """SP-36: on the board the sketch starts long after Zephyr boots (millis() is already large in setup()). The once-a-second look
+    at the last IMU read must not run before the first read, or it finds the empty buffer all 0 and sets the IMU up again at every start
+    (imu_resets 1 on 2026-12-11, the day SP-35 went in)."""
+    assert summary['problem_count'] == 0 and summary['fatal'] is None, (summary['problems'], summary['fatal'])
+    bno = summary['bno055']
+    statuses = [(ms, b) for kind, ms, b in view if kind == 'S']
+    assert statuses and statuses[-1][1].get('imu_resets') == 0, f"起動直後に設定し直した（imu_resets {statuses[-1][1].get('imu_resets') if statuses else None}）"
+    assert bno['ndof_sets'] == 1, f'NDOFにしたのが起動の1回でない: {bno}'
+    assert statuses[-1][1]['imu_address'] == 0x28, statuses[-1][1]['imu_address']
+    sd = sd_records(read_card(out))
+    samples = check_linux(view, sd, 'スケッチが遅れて始まっても')
+    with_g = [s for s in samples if s['values'].get('AccelX') is not None]
+    assert with_g, 'GがLinuxへ届いていない'
+    print(f'  Zephyrの起動から{boot_ms / 1000:.1f}秒でスケッチが始まる → 設定し直し0回（NDOFにしたのは起動の1回）、Gの入った行 {len(with_g)}')
+
+
 def check_gnss_deaf(out, summary, view, deaf_ms):
     """SP-23: the receiver loses the settings written in the first deaf_ms (still starting up) and, like the real one, sends no
     NAV-PVT until asked. With no NAV-PVT for 5 s, loop() must send the settings again, and positions must reach the card and Linux."""
@@ -782,6 +801,13 @@ def main():
         summary = json.loads((work / 'imu_reset' / 'summary.json').read_text())
         view = linux_view((work / 'imu_reset' / 'linux.txt').read_text().splitlines())
         check_imu_reset(work / 'imu_reset', summary, view, reset_ms)
+
+        print('2b3. スケッチがZephyrの起動から遅れて始まる（SP-36）')
+        boot_ms = 2500
+        run_replay(exe, work / 'deaf.bin', work / 'late_boot', f'--boot-ms {boot_ms}')
+        summary = json.loads((work / 'late_boot' / 'summary.json').read_text())
+        view = linux_view((work / 'late_boot' / 'linux.txt').read_text().splitlines())
+        check_late_boot(work / 'late_boot', summary, view, boot_ms)
 
         print('2c. 受信機が起動直後の設定を聞き落とす（SP-23）')
         gnss_deaf_ms = 2000

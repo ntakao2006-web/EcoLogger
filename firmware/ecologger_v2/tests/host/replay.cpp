@@ -3,7 +3,7 @@
 // a drive recorded on the SD card (prepared by test_replay.py). Built and run in WSL:
 //   g++ -std=c++17 -O2 -Itests/host/include -Itests/host -o /tmp/replay tests/host/replay.cpp
 //   /tmp/replay --events EVENTS --out DIR [--sd-busy-us N] [--stall FROM_MS:TO_MS:BUSY_MS]... [--other-files N]
-//               [--card-mib 128] [--cluster-sectors 2] [--rpc-port P [--speed X]] [--imu-deaf-ms N] [--imu-reset-ms N] [--gnss-deaf-ms N]
+//               [--card-mib 128] [--cluster-sectors 2] [--rpc-port P [--speed X]] [--imu-deaf-ms N] [--imu-reset-ms N] [--gnss-deaf-ms N] [--boot-ms N]
 // Without --rpc-port a simulated Linux side (like EcoCapture-Web server.py: logger.status every 0.1 s,
 // logger.take every 0.05 s) runs inside the virtual time. With --rpc-port the Bridge RPC is served on
 // 127.0.0.1:P (MessagePack-RPC like Arduino Router) and the virtual clock follows the wall clock (× speed).
@@ -320,7 +320,7 @@ static void run() {
 int main(int argc, char **argv) {
   using namespace host;
   const char *eventsPath = nullptr;
-  uint32_t cardMiB = 128, clusterSectors = 2; unsigned otherFiles = 0;
+  uint32_t cardMiB = 128, clusterSectors = 2; unsigned otherFiles = 0; uint64_t bootUs = 0;
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     auto next = [&]() { if (i + 1 >= argc) { fprintf(stderr, "missing value for %s\n", a.c_str()); exit(1); } return argv[++i]; };
@@ -336,10 +336,19 @@ int main(int argc, char **argv) {
     else if (a == "--imu-deaf-ms") bno.deafUntilUs = strtoull(next(), nullptr, 10) * 1000;
     else if (a == "--imu-reset-ms") bno.resetAtUs = strtoull(next(), nullptr, 10) * 1000;
     else if (a == "--gnss-deaf-ms") gnss.deafUntilUs = strtoull(next(), nullptr, 10) * 1000;
+    else if (a == "--boot-ms") bootUs = strtoull(next(), nullptr, 10) * 1000;
     else { fprintf(stderr, "unknown argument %s\n", a.c_str()); return 1; }
   }
   if (!eventsPath || outDir.empty()) { fprintf(stderr, "usage: replay --events FILE --out DIR [...]\n"); return 1; }
   loadEvents(eventsPath);
+  // --boot-ms (SP-36, 2026-12-11): on the board the sketch starts well after Zephyr boots, so millis() is already large in setup().
+  // Start the clock there and move every time given above with it, so the times stay counted from the sketch's start.
+  if (bootUs) {
+    nowUs = bootUs;
+    for (auto &e : events) e.us += bootUs;
+    for (auto &st : sd.stalls) { st.from += bootUs; st.to += bootUs; }
+    for (uint64_t *t : {&bno.deafUntilUs, &bno.resetAtUs, &gnss.deafUntilUs}) if (*t) *t += bootUs;
+  }
   endUs = events.empty() ? 0 : events.back().us + 1500000;
   formatCard(cardMiB * 2048, (uint8_t)clusterSectors, otherFiles);
   hookRegisters();
