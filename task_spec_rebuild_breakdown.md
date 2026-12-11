@@ -974,6 +974,17 @@
     - 入れたあと：`imu_resets` **0**、EcoCaptureの状態のIMUは「正常」、受信毎秒100行・IMU 0x28・`imu_errors` 0・Gに値（Z 9.64 m/s²）・SDは記録中でエラー0・MCUのリセット0・時計はパルスに戻った・LTEと録画も続く。`dropped`はSTM32を起こし直した間の421行で、そのあと増えていない
     - 戻すとき：`sh ~/EcoCapture-Web/flash-mcu.sh ~/fw_sp35_20261211/logger_compact.elf-zsk.bin`（SP-35の版）
 
+- [ ] SP-37 **5Bの2枚目のSD（`/mnt/backup`、`mmcblk1p1`、ext4）が2026-10-23から書き込めず、走行データ・設定の控え（ER-8-7）が止まっている**（2026-12-11、ユーザー「読むだけで調べる。戻せない手当ては影響を書いてから。再起動が要るなら止めて聞く」）
+  - 手当ての前に書いた影響（2026-12-11 12:40ごろ）：このSDを使っているのは`/usr/local/bin/ecorun-backup`（タイマー`ecorun-backup-telemetry`・`ecorun-backup-config`）だけで、受信のコンテナ`ecorun-logger`（`/home/ntakao/ecorun-logger-server/data`→`/data`だけを持つ）・Grafana・VictoriaMetrics・`ecorun-vm-bridge`（`live_bridge.py`）・fstab以外の設定はこのSDに触れない。`/mnt/backup`を外す（`umount -l`）と、5Bの中で`/mnt/backup`の下を見に行く道具（`find /`・`du`・`ls`）が止まらなくなるだけで、上の4つには影響しない。止まっている処理（Dの状態の11本）は外しても消えず、負荷平均の約11も残る（消えるのは再起動のときだけ）。`mount /mnt/backup`で同じものを付け直せる
+  - 調べたこと（読むだけ、2026-12-11 12:30ごろ）
+    - カード：`SD32G`（製造者0x27、2023-04）。10/15に5BのOSを入れていた元のSDをext4にしたもの（ER-8-7）
+    - **カードへの書き込み2件が戻らないまま**（`/sys/block/mmcblk1/inflight`が読み0・書き2、`stat`の数は5秒たっても動かない）。ファイルシステムの記録係（`jbd2/mmcblk1p1-8`）もDの状態で、カードかSDの口の側で要求が返らなくなっている。カーネルの記録（dmesg）は51日動いているうちに流れて、止まった時の行は残っていない。ファイルシステムの頭（`dumpe2fs -h`）は読めて、最後の書き込みは**2026-10-23 02:33**、状態はclean、使っているのは約1.2 GB
+    - このカードを使う仕組みは`/usr/local/bin/ecorun-backup`の2つのタイマーだけ（cronは無し）。`ecorun-backup-telemetry`（1分ごとに走行データ`data/telemetry/`をrsync）は**2026-10-23 03:20:38**に始まった回から戻らず、`ecorun-backup-config`（毎日0時にGrafanaのDB・設定）は**10/24 0:00**の回の`mkdir`で止まった。タイマーは「実行中」のままなので次の回が来ない
+    - **控えが止まっている期間**：走行データの写しは10/23 03:20から（今日まで49日）、設定の写しは10/23の分が最後（10/24から）。NASの`Z:\general\EcoLogger\server\`にあるDBの写しは11/4が最後。**10/23以降の5Bの走行データ（`data/telemetry/`約1 GB）とDBは、5BのeMMCにしか無い**
+    - Dの状態で残っていた処理11本：上の2つの写し（rsync・mkdir）、カーネルの係2本、10/23の`du`、10/24の`ls`、10/26の`fstrim`、12/5の`find /`、12/11の組み立ての`mkdir`・`ls`・`du`（SP-9-5）。**負荷平均の約11はこの11本**（CPUは使っていない）
+  - 手当て（2026-12-11 12:30）：`sudo umount -l /mnt/backup`で外した（すぐ戻り、`/proc/mounts`から消えた）。受信のコンテナ・Grafana・VictoriaMetrics・`ecorun-vm-bridge`は動いたまま。これで`find /`・`du`などが`/mnt/backup`の下で止まることは無くなった。止まっていた11本と負荷平均は、上に書いたとおり残る。fstab（`nofail`）は変えていないので、再起動すると付け直そうとする
+  - 残り（ユーザー）：**再起動が要る**（止まった11本とカードの口を元に戻すには5Bの再起動しか無い）。再起動すると受信のコンテナ・Grafana・`live_bridge`が1〜2分止まり、ロガーはつなぎ直す。再起動のあとカードが読めても、同じ止まり方をもう一度しうるので、カードを替える（別のSD、またはNASへ写す形）か、fstabの行を外してから再起動するかを決める。決まるまで5Bのデータの控えは無い
+
 ## 順番の目安
 
 1. SP-1（確かめる）と SP-2-1（表紙）
