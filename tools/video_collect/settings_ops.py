@@ -82,6 +82,7 @@ TOOLS = {
     'radio_start': ('LTEの電波の記録を始める（30分）', REPO / 'tools' / 'dev' / 'lte_antenna' / 'Start-RadioWalk.cmd', (), False),
     'radio_fetch': ('電波の記録を止めて回収する', REPO / 'tools' / 'dev' / 'lte_antenna' / 'Fetch-RadioWalk.cmd', (), False),
     'desktop_icons': ('デスクトップにアイコンを置き直す', REPO / 'tools' / 'video_collect' / 'Make-Desktop-Icons.cmd', (), False),
+    'dash_sound': ('車載画面の警告音を1回鳴らす（約10秒）', REPO / 'tools' / 'sugo_setup' / 'Dash-Sound.cmd', (), True),   # SP-12-3（2026-12-11）
 }
 OPENED = {
     'hud_preview': 'hud.ini を保存するたびに描き直します。',
@@ -90,6 +91,7 @@ OPENED = {
     'radio_start': '30分たつと本体が自分で止めます。歩き終えたら「止めて回収する」。',
     'radio_fetch': '記録は drive_logs へ入ります。',
     'desktop_icons': '「EcoLogger」と「EcoLogger Analysis」を置き直します。',
+    'dash_sound': '3秒数えてから、モニターのスピーカーで「ピピピ…」を6回（約10秒、音量0.3）鳴らします。',
 }
 PIP_NAMES = {'PIL': 'pillow', 'cv2': 'opencv-python', 'numpy': 'numpy'}
 

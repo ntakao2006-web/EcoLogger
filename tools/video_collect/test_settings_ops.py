@@ -419,11 +419,14 @@ class RulesTest(Base):
         self.app.link.kind = 'テザリング'
         self.ops.action('/api/op/set_open', {'tool': 'lens_preview'})
         self.assertEqual(self.launched[-1], ('Lens-Preview.cmd', []))
+        self.ops.action('/api/op/set_open', {'tool': 'dash_sound'})   # 車載画面の警告音（SP-12-3）。本体を探すのは dash_check.py
+        self.assertEqual(self.launched[-1], ('Dash-Sound.cmd', []))
         with self.assertRaises(KeyError):
             self.ops.action('/api/op/set_open', {'tool': 'cmd'})
         self.assertEqual([(p.name, p.exists()) for _, p, _, _ in so.TOOLS.values()],
                          [('Preview-HUD.cmd', True), ('Lens-View.cmd', True), ('Lens-Preview.cmd', True),
-                          ('Start-RadioWalk.cmd', True), ('Fetch-RadioWalk.cmd', True), ('Make-Desktop-Icons.cmd', True)])   # 操作メニューから移した道具も（SP-14-2）
+                          ('Start-RadioWalk.cmd', True), ('Fetch-RadioWalk.cmd', True), ('Make-Desktop-Icons.cmd', True),
+                          ('Dash-Sound.cmd', True)])   # 操作メニューから移した道具も（SP-14-2）
 
     def test_the_app_itself_does_not_load_pillow_or_opencv(self):
         code = ('import sys; sys.path.insert(0, r"%s"); import video_collect, app_ops, settings_ops; settings_ops.tools(); settings_ops.pc_view(); '
