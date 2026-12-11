@@ -113,3 +113,17 @@ Podiumのプロトコルは平文TCP＋改行区切りJSON（認証→チャン�
 - 公開リポジトリ`2026-logger-frontpanel`に、通話サーバーを公開しているメンバー個人PCのTailscaleホスト名が
   そのまま書かれている（`src/main.c`、`docs/development.md`）。秘密情報ではないが個人PCの公開にあたるので、
   伝えるかどうかはユーザー判断。Discordのトークンはコミットされていない。
+
+## 7. 5Bの像を上げるとき（2026-12-11）
+
+> **⚠️ 5Bの`ecorun-logger`の像を上げる（入れ替える）前に必ず読む。**
+
+- 2026-12-11 11:48から、5Bの`ecorun-logger`はチームの`ecorun-logger-server`のブランチ`fix/podium-packed-rows`（コミット`38cba9c`、push済み）を5Bで組んだ像`ecorun-logger-server-local:podium-packed-38cba9c`で動いている。EcoLoggerの詰めたPodiumの行を読む直し（SP-9-5）
+- **この直しは`master`にまだ入っていない（PRも出していない）**。直しの入っていない像（ghcrの`latest`・`sha-…`など）へ上げると、EcoLoggerの行がまた読めなくなり、記録に`skipping Podium sample without usable metadata`が並び、DBに`podium`の値が入らなくなる（自前の5Bの画面・Grafana・表紙は生の行を読むので影響しない）
+- 上げる前に：上げたい版に`decode packed Podium rows`のコミットが入っているかを`git log`で見る。入っていなければ`38cba9c`を足して5Bで組む（組み立ての場所は`/dev/shm`。`/mnt/backup`は使えない、SP-37）
+- 上げたあと：`docker logs ecorun-logger`に`skipping Podium sample`が出ないこと、DBの`telemetry`に`source='podium'`の行が増えることを見る
+- 戻す：`/opt/ecorun-logger/compose.yaml.bak-20261211-pre-podium-packed`（直す前のghcrの像）を戻して`sudo docker compose -f /opt/ecorun-logger/compose.yaml up -d`
+- 5Bの側にも同じ注意を置いた：`/opt/ecorun-logger/compose.yaml`の頭の注記と、同じフォルダーの`README-UPGRADE.txt`
+- PRの説明文の下書き：`docs/share/maruo_share_20261211_pr_podium_packed.md`（出すかはユーザーが決める。出す前にブランチを`origin/master`へ乗せ直す）
+- 直したあとのDBの増え方（2026-12-11の実測）：ロガーがLTEで送っている間、**1時間に約5.2 MB**（直す前は生の行だけで約1.3 MB）。サーバーは古い行を消さない
+
