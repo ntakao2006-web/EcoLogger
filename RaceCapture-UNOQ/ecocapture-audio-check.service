@@ -1,0 +1,12 @@
+[Unit]
+Description=EcoCapture: make sure the monitor's sound card is up (restart the audio DSP once or twice if not)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/logger-v2-racecapture/audio_card_check.py
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
