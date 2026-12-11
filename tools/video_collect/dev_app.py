@@ -49,11 +49,11 @@ import video_collect  # noqa: E402
 GOOD = {
     'connected': True, 'receive_hz': 99.8, 'storage_free_bytes': 20 * 2**30,
     'logging': {'active': True, 'elapsed_s': 754, 'name': 'LOG_20261113_101500', 'error': None, 'sd_warning': None},
-    'sensors': {'gnss': '測位中', 'sd': '記録中', 'camera': '接続'},
+    'sensors': {'gnss': '測位中', 'sd': '記録中', 'camera': '録画中'},
     'video': {'recording': True, 'minutes_left': 412, 'uncollected': 3},
     'podium': {'enabled': True, 'state': 'streaming', 'message': '送信中', 'radio': {'rsrp': -97}},
 }
-BAD = {**GOOD, 'sensors': {'gnss': '測位待ち', 'sd': '記録中', 'camera': '未接続'}, 'video': {'recording': False},
+BAD = {**GOOD, 'sensors': {'gnss': '測位待ち', 'sd': '記録中', 'camera': '録画していません'}, 'video': {'recording': False},
        'podium': {'enabled': True, 'state': 'reconnecting', 'message': 'つなぎ直しています', 'radio': {'rsrp': -118}}}
 LAP = {'values': {'LapCount': 12}, 'line': {'enabled': True}}
 

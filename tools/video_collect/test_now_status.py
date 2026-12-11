@@ -49,7 +49,7 @@ class ChecksTest(unittest.TestCase):
             ('録画', changed(video={'record_min': 40}), 'あと約40分録れます。過ぎると、回収していない動画・記録が古い順に消え始めます'),
             ('録画', changed(video={'recording': False, 'record_min': 188}), '録画を始めれば、あと約3時間8分録れます'),
             ('録画', changed(video={'record_min': 40, 'held_min': 130}), '古い順に消え始めます。本体に残っている録画は約2時間10分ぶん'),
-            ('録画', changed(video={'recording': False, 'held_min': 0}), '録画していません（カメラ'),
+            ('録画', changed(video={'recording': False, 'held_min': 0}), '録画していません'),
             ('LTE', changed(podium={'enabled': False}), '送信がOFF'),
             ('LTE', changed(podium={'state': 'reconnecting', 'message': 'つなぎ直しています'}), 'つなぎ直しています'),
         ]
