@@ -30,8 +30,8 @@ SRC = REPO / 'RaceCapture-UNOQ'
 sys.path.insert(0, str(REPO / 'tools' / 'collect_logs'))
 
 WORK = '/tmp/ecocapture-dash-check'
-CHECK_FILES = ['ecocapture_dash.py', 'dash_model.py', 'test_dash_model.py', 'display_load_control.py', 'Oswald-wght.ttf']
-INSTALL_FILES = ['ecocapture_dash.py', 'dash_model.py', 'Oswald-wght.ttf', 'OFL-Oswald.txt', 'display_load_control.py', 'dash_switch.sh',
+CHECK_FILES = ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py', 'test_dash_model.py', 'display_load_control.py', 'Oswald-wght.ttf']
+INSTALL_FILES = ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py', 'Oswald-wght.ttf', 'OFL-Oswald.txt', 'display_load_control.py', 'dash_switch.sh',
                  'ecocapture-dash.service', 'ecocapture-dash.sudoers', 'install-dash.sh']
 STATES = ['normal', 'start', 'pit', 'pitbox', 'pitlane', 'shift', 'limit', 'warn', 'warnpress', 'warn2', 'warn3', 'lost', 'stale', 'batt']
 SOUND_DEVICE = 'plughw:CARD=ArduinoImolaHPH,DEV=3'
@@ -132,7 +132,7 @@ amixer -c ArduinoImolaHPH cget name='{SOUND_ROUTE}' | tail -1; aplay -q -D {SOUN
 
 def sound(dev, kind, volume):
     dev.run(f'rm -rf {WORK}')
-    stage(dev, ['ecocapture_dash.py', 'dash_model.py'], WORK)
+    stage(dev, ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py'], WORK)  # ecocapture_dash imports dash_demo (2026-12-11: without it nothing played)
     length = '高い「ピピピ…」を6回（約10秒）'
     for k in (3, 2, 1):
         print(f'{k}秒後に本体のHDMIから鳴らします：{length}、音量{volume}')
