@@ -325,6 +325,12 @@ def records_raw(b):
         pos += 6 + n
 
 
+def aux_on(summary, kind):
+    # Whether the receiver puts out NAV-SAT (5) / NAV-SLAS (6): asked for, and for NAV-SAT also UART1's NMEA off (SP-7-8, 12/12).
+    g = summary['gnss']
+    return g['nav_sat_on'] and not g.get('uart1_nmea', False) if kind == 5 else g['nav_slas_on']
+
+
 def is_subsequence(part, whole):
     it = iter(whole)
     return all(any(x == y for y in it) for x in part)
@@ -516,9 +522,12 @@ def check_normal(out, exp, summary, view):
     assert status['can_counts'] == [len(exp.can[1]), len(exp.can[2])]
 
     # GNSS: every NAV-PVT, and one NAV-SAT summary and NAV-SLAS head a second.
+    # SP-7-8 (2026-12-12): a firmware that asks for NAV-SAT must also stop NMEA on UART1, or the receiver never builds it.
+    g = summary['gnss']
+    assert not (g['nav_sat_on'] and g['uart1_nmea']), f'UART1のNMEAが出たまま：受信機の送り出しが詰まり、NAV-SATが出ない（捨てた {g["sat_starved"]}件）'
     for kind, want, name in ((2, exp.nav, 'NAV-PVT'), (5, exp.sat, 'NAV-SAT の要約（種類5）'), (6, exp.slas, 'NAV-SLAS の頭（種類6）')):
         got = by[kind]
-        if kind != 2 and not summary['gnss']['nav_sat_on' if kind == 5 else 'nav_slas_on']:
+        if kind != 2 and not aux_on(summary, kind):
             assert not got, name
             print(f'  {name}: このファームは受信機に頼まない（受信機も出さない）')
             continue
@@ -579,7 +588,7 @@ def check_stall(out, exp, summary, view, stall):
         assert is_subsequence(got[k], want[k]), f'種類{k}: 残った記録が入力の並びにない'
         missing += len(want[k]) - len(got[k])
     for k, w in ((2, exp.nav), (5, exp.sat), (6, exp.slas)):
-        wd = [d for _, d in w] if k == 2 or summary['gnss']['nav_sat_on' if k == 5 else 'nav_slas_on'] else []
+        wd = [d for _, d in w] if k == 2 or aux_on(summary, k) else []
         gd = [d for _, _, d in got[k]]
         assert is_subsequence(gd, wd), f'種類{k}: 残った記録が入力の並びにない'
         missing += len(wd) - len(gd)

@@ -159,7 +159,10 @@ static uint32_t gnssConfig=0;
 static void profile(int k){gnssConfig+=k==0;
  // k==0 also asks for UBX-MON-COMMS on I2C every 50th event (SP-7-8, 2026-12-11; CFG-MSGOUT-UBX_MON_COMMS_I2C 0x2091034f):
  // here and not in k==2, so that a refusal of this key could not cost NAV-PVT. It ends up as SD type 10 (gnssPoll()).
- if(k==0){uint8_t safe[]={0,1,0,0,1,0,0x21,0x30,0xe8,3,0x4f,3,0x91,0x20,50};ubxConfig(safe,sizeof(safe));return;}
+ // k==0 also stops NMEA on UART1 (CFG-UART1OUTPROT-NMEA 0x10740002 = 0; nothing reads D0/D1 since the move to I2C): left at
+ // its default it cannot keep up at 10 Hz, and the receiver's shared TX memory ran out (MON-COMMS on the board 12/12: UART1 99% full,
+ // tx_alloc_error), so the long NAV-SAT never came out (SD type 5 was 0 from 12/2).
+ if(k==0){uint8_t safe[]={0,1,0,0,1,0,0x21,0x30,0xe8,3,0x4f,3,0x91,0x20,50,2,0,0x74,0x10,0};ubxConfig(safe,sizeof(safe));return;}
  uint32_t keys[]={0x1031001f,0x10310001,0x10310021,0x10310007,0x10310022,0x1031000d,0x1031000f,0x10310025,0x10310018,0x10310024,0x10310012,0x10310020,0x10310005};
  if(k==1){uint8_t p[80]={0,1,0,0};for(int i=0;i<13;i++){memcpy(p+4+5*i,keys+i,4);p[8+5*i]=i==5?0:1;}ubxConfig(p,69);return;}
  uint8_t rate[]={0,1,0,0,1,0,0x72,0x10,1,2,0,0x72,0x10,0,6,0,0x91,0x20,1,0x15,0,0x91,0x20,10,0x36,3,0x91,0x20,10,1,0,0x21,0x30,100,0,2,0,0x21,0x30,1,0,0x21,0,0x11,0x20,4};ubxConfig(rate,sizeof(rate));
