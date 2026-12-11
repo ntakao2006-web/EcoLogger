@@ -199,7 +199,7 @@ G-Gのページ（`/live/gg?room=<room>`）は10/24夜にダッシュボード�
 
 5Bの機材に結びついていて、そのまま写していないもの：
 
-- **microSDへのバックアップ**（`ecorun-backup`）：5BのeMMCが壊れたとき用。先輩のサーバーはディスクが冗長構成なので、
+- **控え**（`ecorun-backup`）：5BのeMMCが壊れたとき用。前はmicroSDへ写していたが、カードが2026-10-23に傷んだので、2026-12-11から自宅のNASへ写す（SP-37）。先輩のサーバーはディスクが冗長構成なので、
   必要なら8章のボリュームのバックアップを定期実行してください
 - **5BのeMMCの空き**（2026-12-05）：15GBが満杯（空き29MB）になった。受信サーバーのソースを5Bでビルドした跡（`~/ecorun-logger-server/target`・`~/els-dev/target`、計2.7GB）を、
   できあがった実行ファイル`target/release/ecorun-logger-server`だけ残して消した（受信はDockerの像で動いていて、残した実行ファイルは止めてある`ecorun-logger-server.service`の予備）。
