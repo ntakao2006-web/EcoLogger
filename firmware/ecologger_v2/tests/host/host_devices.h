@@ -65,11 +65,15 @@ inline Bno055 bno;
 // Like the receiver, each CFG-VALSET is answered with UBX-ACK-ACK, and once asked for (CFG-MSGOUT-UBX_MON_COMMS_I2C
 // 0x2091034f) a UBX-MON-COMMS of 2 ports comes after every n-th NAV-PVT (SP-7-8, 2026-12-11: the firmware keeps such
 // frames as SD type 10; on the receiver the event the rate counts may be another, the bench takes the navigation epoch).
+// Like the receiver, NMEA goes out on UART1 until CFG-UART1OUTPROT-NMEA (0x10740002) is set to 0. At 10 Hz UART1 cannot keep up and
+// the TX memory the ports share runs out, so the long NAV-SAT is never built (seen on the board 12/12: MON-COMMS UART1 99%,
+// tx_alloc_error, SD type 5 at 0). The bench drops every NAV-SAT while UART1's NMEA is on.
 struct Gnss {
   std::deque<uint8_t> out;
   uint64_t bytesIn = 0, bytesRead = 0, configOk = 0, configBad = 0, auxSkipped = 0, pvtSkipped = 0, deafUntilUs = 0, deafLost = 0, pvtOnUs = 0,
            acks = 0, comms = 0, commsRate = 0, epochs = 0;
-  bool satOn = false, slasOn = false, pvtOn = false;
+  bool satOn = false, slasOn = false, pvtOn = false, uartNmea = true;
+  uint64_t satStarved = 0;
   void reply(uint8_t cls, uint8_t id, const std::vector<uint8_t> &p) {
     std::vector<uint8_t> f = {0xb5, 0x62, cls, id, (uint8_t)p.size(), (uint8_t)(p.size() >> 8)};
     f.insert(f.end(), p.begin(), p.end());
@@ -97,6 +101,7 @@ struct Gnss {
       if (key == 0x20910015) satOn = v != 0;
       if (key == 0x20910336) slasOn = v != 0;
       if (key == 0x2091034f) commsRate = v;
+      if (key == 0x10740002) uartNmea = v != 0;
       if (key == 0x20910006) { if (v && !pvtOn) pvtOnUs = nowUs; pvtOn = v != 0; }
     }
   }
@@ -352,6 +357,7 @@ inline void devicesAdvance(uint64_t us) {
       case EV_IMU_FAIL: bno.pendingFails++; break;
       case EV_NAV_SAT: case EV_NAV_SLAS:
         if (!(e.kind == EV_NAV_SAT ? gnss.satOn : gnss.slasOn)) { gnss.auxSkipped++; break; }
+        if (e.kind == EV_NAV_SAT && gnss.uartNmea) { gnss.satStarved++; break; }
         gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size(); break;
       case EV_GNSS: if (!gnss.pvtOn) { gnss.pvtSkipped++; break; } gnss.out.insert(gnss.out.end(), e.data.begin(), e.data.end()); gnss.bytesIn += e.data.size();
         if (gnss.commsRate && ++gnss.epochs % gnss.commsRate == 0) gnss.monComms();
