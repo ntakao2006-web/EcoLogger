@@ -54,6 +54,7 @@ SUGO 120分耐久向けに、HDMIにはRaceCaptureアプリの代わりに見る
 | `dash_switch.sh` | `dash`／`racecapture`（`--boot`で電源ON時も）。`ecocapture-dash.sudoers`で`arduino`から使える |
 | `boot_splash.py`・`ecocapture-splash.service` | 起動画像（2026-12-03）。表示の土台が立ち上がってからDASHが出るまで、黒地に「EcoLogger V2」を出し、下の管理画面を止めておく。隣に`boot_logo.png`を置くと文字の代わりにその画像。DASHが電源ONの画面のときだけ動く。`--snapshot out.png`で絵を書き出せる |
 | `install-splash.sh` | rootで実行。起動画像を入れ、起動の設定に`quiet`を足してLinuxの文字を消し、tty1のログイン待ちを止める（次の電源ONから）。`--undo`で全部戻す |
+| `audio_card_check.py`・`ecocapture-audio-check.service`・`install-audio-check.sh` | 起動のたびにモニターへの音の出口（`ArduinoImolaHPH`）があるかを見て、無ければ音声DSP（`adsp`）を動かし直す（2026-12-11、SP-12-3。12/10の2回の起動で出口が作られず、警告音が鳴らなかった）。起動から90秒は自然にできるのを待ち、そのあと最大2回動かし直す。結果は`/run/ecocapture-audio.json`と記録。`--check`は読むだけ。`install-audio-check.sh`はrootで実行。試験は`python -m unittest test_audio_card_check` |
 
 警告の温度・音の出し方は`~/.config/ecocapture-dash.json`で変えられます（`dash_model.py`の`DEFAULTS`。送信の印が「未送信」になるまでの秒数は`send_stale_s`、既定5。例：`{"oil_warn": 120, "water_warn": 110, "sound": {"device": "default", "volume": 0.8}}`）。
 ベスト比は、ベストの周の軌跡を`~/.cache/ecocapture-dash/lapref.json`に残し、DASHを起動し直しても続きから使います。
