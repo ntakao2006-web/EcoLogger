@@ -28,6 +28,12 @@ docker run --rm --network=none --entrypoint python3 \
   -v "$PWD/test_hardware.py:/app/test_hardware.py:ro" ecocapture-web:0.2.0 -m unittest -v test_hardware
 docker run --rm --network=none --entrypoint python3 \
   -v "$PWD/test_sd_decode.py:/app/test_sd_decode.py:ro" ecocapture-web:0.2.0 /app/test_sd_decode.py
+# RF（D-13、2026-12-13）: the two tests for files the image already holds (video_store.py, sd_timestamp.py).
+# test_video_store skips its shared scenarios here (they are in tools/unoq_overlay_enc/testdata/, not on the board).
+docker run --rm --network=none --entrypoint python3 \
+  -v "$PWD/test_video_store.py:/app/test_video_store.py:ro" ecocapture-web:0.2.0 /app/test_video_store.py
+docker run --rm --network=none --entrypoint python3 \
+  -v "$PWD/test_sd_timestamp.py:/app/test_sd_timestamp.py:ro" ecocapture-web:0.2.0 /app/test_sd_timestamp.py
 docker run --rm --network=none --entrypoint python3 \
   -v "$PWD/test_imu_mount.py:/app/test_imu_mount.py:ro" ecocapture-web:0.2.0 /app/test_imu_mount.py
 docker run --rm --network=none --entrypoint python3 \
