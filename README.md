@@ -41,10 +41,10 @@
 |---|---|
 | `RaceCapture-UNOQ/` | Ver.2のLinux側（車載画面DASH・見守り役など） |
 | `EcoCapture-Web/` | Ver.2の上で動くEcoCapture（設定・ログ管理・LTE送信） |
-| `tools/` | PCで使う道具（操作メニュー・回収・解析・動画）と、本体の録画のソフト`tools/unoq_overlay_enc/` |
+| `tools/` | PCで使う道具（デスクトップの「EcoLogger」アプリ・回収・解析・動画）と、本体の録画のソフト`tools/unoq_overlay_enc/` |
 | `tools/dev/` | 開発・調べもの用の道具 |
-| `firmware/` | Ver.1のファームウェア（PlatformIO / ESP-IDF） |
-| `android-logger/` | スマホのアプリ（エコランの車載画面） |
+| `firmware/` | ファームウェア。**Ver.2の本体のSTM32は`firmware/ecologger_v2/`**（Arduino）、Ver.1は`firmware/logger_v1/`。直下の`src/`・`platformio.ini`はPhase 1の試作（ESP32、PlatformIO / ESP-IDF）、ほかは机の上の試験用 |
+| `android-logger/` | スマホのアプリ2つ：「EcoLogger DASH」（`app/`、エコランの車載画面とサーキットの面）と「EcoLogger 操作」（`operate/`） |
 | `circuit/` | 回路・基板（KiCad） |
 | `docs/design/` | 仕様・設計 |
 | `docs/manual/` | 手順書 |

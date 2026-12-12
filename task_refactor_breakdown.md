@@ -243,7 +243,7 @@ FW-1・FW-3-4・FW-3-5・FW-3-1・FW-3-6・FW-3-7のあとは**43,784 B**（起�
 | 案-RP-13 | `firmware/`の古い試験用プロジェクト（`logger_v2_bench`など7つ、ESP32の頃の4つと直下の`src/`）を`firmware/archive/`へ。`can_logger`・`can_obd_logger`はNCECのチェックリストが使うので残す。**`CLAUDE.md`の「よく使うコマンド」が組むのはPhase 1の試作の`firmware/src`で、Ver.1でもVer.2でもない** | 不要 | M |
 | 案-RP-14 | `pic18f26q84_blink.X`はDefiのPIC v8のファームの本体（使っている）。名前を`firmware/sensorhub_pic_defi/`にする案（回路担当の了承のうえ）。`reference/`の重複1つを外す | 要 | S |
 | 案-RP-15 | `EcoCapture-Web/ncec_can_spec.md`の古い写し → **12/13に案内だけにした** | — | — |
-| 案-RP-16 | 古い案内（`README.md`の`firmware/`の表、`CLAUDE.md`のよく使うコマンド） | 不要 | S |
+| 案-RP-16 | 古い案内（`README.md`の`firmware/`の表、`CLAUDE.md`のよく使うコマンド） | 不要 | **12/13済み**（表紙の`tools/`・`firmware/`・`android-logger/`の行と、`CLAUDE.md`のよく使うコマンド） |
 | 案-RP-17 | `circuit/`のKiCadの控え・`tmp/`（235本、約87 MB）を今後は無視する（今あるものは回路担当の判断） | 要（回路担当） | S |
 | 案-RP-18 | 他社のデータシートPDF（68本・約114 MB。同じものの重複あり）。`outputs/`のものはURLと照合値に | 要 | M |
 | 案-RP-19 | 改行の決まりを`.gitattributes`に（`.cmd`21本のうち9本がLFのまま。cmd.exeで誤動作することがある） | 不要 | **12/13済み**（`*.cmd`・`*.bat`を`eol=crlf`に。作業フォルダーの6本をCRLFにした。`firmware/logger_v1/`は自分の`.gitattributes`で全部LFと決めているので、そこの3本はLFのまま） |
