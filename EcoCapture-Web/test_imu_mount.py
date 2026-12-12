@@ -150,4 +150,90 @@ class DecoderTests(unittest.TestCase):
         self.assertAlmostEqual(s['values']['LongAccel'],0,delta=1e-9)  # the car is still: not BNO055's 0.05 G
         self.assertEqual(s['imu_mount']['up'],[0,0,1.0]);json.dumps(s['imu_mount'])
 
+REPO = Path(__file__).resolve().parent.parent
+PARITY = REPO / 'tools' / 'dev' / 'parity' / 'imu_mount.json'
+
+
+# The device's update (EcoCapture-Web/deploy.sh) runs this file without the rest of the repository:
+# there the samples are not there, so the class is skipped. Inside the repository a missing file still fails.
+@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), 'outside the repository (the device update): the samples are only in tools/dev/parity/')
+class MountParityTest(unittest.TestCase):
+    """The shared mounting samples (RF-2-3): the phone's Mount.kt (MountParityTest.kt) reads the same file.
+    tools/dev/parity/README.md explains it; make_imu_mount.py writes it from this imu_mount.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(PARITY.read_text(encoding='utf-8'))  # missing file: the test fails, never skips
+
+    def same(self, got, want, where):
+        tol = self.data['tolerance']
+        if isinstance(want, float) or isinstance(got, float):
+            self.assertIsNotNone(got, where)
+            self.assertIsNotNone(want, where)
+            self.assertLessEqual(abs(got - want), tol * max(1.0, abs(want)), f'{where}: {got!r} != {want!r}')
+        elif isinstance(want, list):
+            self.assertIsInstance(got, list, where)
+            self.assertEqual(len(got), len(want), where)
+            for k, (g, w) in enumerate(zip(got, want)):
+                self.same(g, w, f'{where}[{k}]')
+        elif isinstance(want, dict):
+            self.assertEqual(sorted(got), sorted(want), where)
+            for k in want:
+                self.same(got[k], want[k], f'{where}.{k}')
+        else:
+            self.assertEqual(got, want, where)
+
+    def answers(self, case):
+        import imu_mount
+        vec = lambda v: None if v is None else [float(x) for x in v]
+        if case['kind'] == 'call':
+            out = []
+            for fn, *args in case['calls']:
+                try:
+                    v = getattr(imu_mount, fn)(*args)
+                except ZeroDivisionError:
+                    out.append({'error': 'ZeroDivisionError'})
+                    continue
+                out.append(float(v) if isinstance(v, (int, float)) else vec(v))
+            return out
+        self.assertEqual(case['kind'], 'mount')
+        m = ImuMount()
+        out = []
+        for op in case['ops']:
+            if op[0] == 'row':  # one 0.1 s row of the samples = 10 rows of 100 Hz
+                for _ in range(10 * op[4]):
+                    m.add(list(op[1]), list(op[2]), op[3])
+            elif op[0] == 'fix':
+                m.on_fix(op[1], op[2], op[3])
+            elif op[0] == 'level':
+                out.append(m.level_now())
+            elif op[0] == 'clear':
+                m.clear()
+            elif op[0] == 'check':
+                out.append({'up': vec(m.up), 'g': m.g if m.up is not None else None, 'manual': m.manual, 'moved': m.moved,
+                            'forward_weight': m.forward_weight, 'learned': m.forward_learned, 'forward': vec(m.forward()),
+                            'vehicle': [vec(m.vehicle(list(a))) for a in op[1]]})
+            elif op[0] == 'public':
+                p = m.public()
+                out.append({'tilt_deg': p['tilt_deg'], 'forward_from_x_deg': p['forward_from_x_deg']})
+            else:
+                self.fail(f'unknown op {op[0]}')
+        return out
+
+    def test_cases_exist(self):
+        self.assertGreaterEqual(len(self.data['cases']), 20)
+        self.assertEqual(len({c['id'] for c in self.data['cases']}), len(self.data['cases']))
+        self.assertEqual(self.data['G'], G)
+
+    def test_imu_mount_matches_the_samples(self):
+        for case in self.data['cases']:
+            with self.subTest(case['id']):
+                self.same(self.answers(case), case['expect']['imu_mount.py']['results'], case['id'])
+
+    def test_every_case_has_an_expectation_for_the_phone(self):
+        for case in self.data['cases']:
+            kt = case['expect'].get('Mount.kt')
+            self.assertIsNotNone(kt, case['id'])
+            self.assertTrue('skip' in kt or 'results' in kt, case['id'])
+
 if __name__=='__main__':unittest.main()
