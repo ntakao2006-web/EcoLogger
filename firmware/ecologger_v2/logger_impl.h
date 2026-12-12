@@ -1,5 +1,9 @@
 static void loggerBridgeSerialInit();
 #define LOGGER_BRIDGE_SERIAL_INIT_HOOK loggerBridgeSerialInit
+// FW-3-4 (2026-12-13): skip the library's Monitor and HCI (we never call their begin(); their constructors
+// register nothing). Monitor alone kept its Stream vtable and four RpcDecoder::get_response instances: -2,928 B static.
+#define BRIDGE_MONITOR_H
+#define BRIDGE_HCI_H
 #include <Arduino_RouterBridge.h>
 #include <Arduino.h>
 #include <vector>
