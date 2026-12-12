@@ -62,3 +62,9 @@ tools/setups/courses/local-*.json
 
 # 作手の内輪の解析：走行ログの写し（位置情報を含む）
 outputs/tsukude_inner_rear_hop_20261205/cache/
+
+# 机の上で取った記録は作業場所の位置が入るので追跡しない（2026-12-13、RF-1。ファイルはPCに残してある）
+outputs/**/EL*.BIN
+outputs/**/LOG_*.csv
+v1_test/board_test_2026-08-31*.log
+v1_test/racecapture_usb_2026-08-31*.log
