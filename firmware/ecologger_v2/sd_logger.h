@@ -103,7 +103,11 @@ static void sdFiles(unsigned skip=0){result="[";uint32_t c=rootCluster;unsigned 
 
 #ifndef SD_LOGGER_TEST_CARD
 // Single acquisition producer and SD consumer. No sensor work waits for filesystem writes.
-static uint8_t sdQueue[65536];
+// FW-1 (2026-12-13): the queue is taken once with malloc at the top of setup(), from the base firmware's
+// malloc arena (about 424 KiB beyond the 128 KiB sketch area), so it no longer counts in the static total.
+// Keep SD_QUEUE_BYTES a power of two: the indexes below wrap with &(SD_QUEUE_BYTES-1). No queue = SD error.
+static constexpr uint32_t SD_QUEUE_BYTES=65536;
+static uint8_t*sdQueue=nullptr;
 // sdQueueMax: the deepest the queue has been since boot, in bytes (status sd_queue_max). Measured before
 // anyone shrinks the 64 KiB queue: SUGO wrote about 25 KB/s, so 64 KiB is about 2.5 s of SD stall.
 static volatile uint32_t sdHead=0,sdTail=0,sdQueueDropped=0,sdQueueMax=0;
@@ -111,11 +115,11 @@ static bool sdFailed=false;
 static void sdRecord(uint8_t type,uint32_t ms,const uint8_t*p,int n){
  if(!recording||!sdMounted||sdFailed)return;
  uint32_t h=__atomic_load_n(&sdHead,__ATOMIC_RELAXED),t=__atomic_load_n(&sdTail,__ATOMIC_ACQUIRE);
- if(h-t+6+n>=sizeof(sdQueue)){sdQueueDropped++;return;}
+ if(!sdQueue||h-t+6+n>=SD_QUEUE_BYTES){sdQueueDropped++;return;}
  if(h-t+6+n>sdQueueMax)sdQueueMax=h-t+6+n;
  uint8_t hdr[6]={type,(uint8_t)n};p32(hdr+2,ms);
- for(int i=0;i<6;i++)sdQueue[(h++)&65535]=hdr[i];
- for(int i=0;i<n;i++)sdQueue[(h++)&65535]=p[i];
+ for(int i=0;i<6;i++)sdQueue[(h++)&(SD_QUEUE_BYTES-1)]=hdr[i];
+ for(int i=0;i<n;i++)sdQueue[(h++)&(SD_QUEUE_BYTES-1)]=p[i];
  __atomic_store_n(&sdHead,h,__ATOMIC_RELEASE);
 }
 K_THREAD_STACK_DEFINE(sdStack,4096);
@@ -123,12 +127,12 @@ static struct k_thread sdThread;
 static void sdWorker(void*,void*,void*){
  uint8_t packet[98];
  while(true){
-  if(sdMounted&&!sdFailed&&(recording||sdLogging||sdHead!=sdTail)){sdWorking=true;
+  if(sdQueue&&sdMounted&&!sdFailed&&(recording||sdLogging||sdHead!=sdTail)){sdWorking=true;
    if(recording&&!sdLogging&&!newSDLog()){sdFailure();sdFailed=true;}
    for(int batch=0;batch<32;batch++){
     uint32_t t=__atomic_load_n(&sdTail,__ATOMIC_RELAXED),h=__atomic_load_n(&sdHead,__ATOMIC_ACQUIRE);
     if(t==h)break;
-    int n=sdQueue[(t+1)&65535];for(int i=0;i<n+6;i++)packet[i]=sdQueue[(t+i)&65535];__atomic_store_n(&sdTail,t+n+6,__ATOMIC_RELEASE);sdAppend(packet[0],u32(packet+2),packet+6,n);
+    int n=sdQueue[(t+1)&(SD_QUEUE_BYTES-1)];for(int i=0;i<n+6;i++)packet[i]=sdQueue[(t+i)&(SD_QUEUE_BYTES-1)];__atomic_store_n(&sdTail,t+n+6,__ATOMIC_RELEASE);sdAppend(packet[0],u32(packet+2),packet+6,n);
    }
    if(!recording&&sdLogging&&sdHead==sdTail)sdStop();
    sdTick(millis());if(sdLogErrors){sdFailed=true;sdTail=sdHead;}sdWorking=false;
