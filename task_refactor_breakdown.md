@@ -81,3 +81,154 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 ## 案（まだ作業にしていないもの）
 
 2026-12-13夜に洗い出した候補は下に足していく。作業にすると決めたら上へ番号を付けて移す。
+
+> 2026-12-13夜、5つの領域を読むだけの調べで出した（合わせて約100件）。番号は`案-領域-番号`。
+> 大きさ：S＝1時間以内・M＝半日・L＝それ以上。「本体」「5B」「スマホ」は入れる先（入れるのは了承のあと）。
+> 推測のものは（推測）と書いた。**動きが変わるもの（不具合の疑い）は、下の「見つかった食い違い」に分けた。**
+
+### 見つかった食い違い（リファクタリングの外。直すかはユーザーが決める）
+
+| # | どこ | 何が違うか | 入れる先 |
+|---|---|---|---|
+| D-1 | `EcoCapture-Web/lap.py`↔`tools/analysis_export/export_session.py` | 粗い測位（hacc>25 m）をはさんで線を越えたとき、本体は数えず、書き出しは1秒以内なら数える。本体は時刻をミリ秒に丸め、書き出しは丸めない | 本体かPC |
+| D-2 | `RaceCapture-UNOQ/dash_model.py`↔`Circuit.kt` | ちょうど.5の丸め：Pythonは偶数へ、Kotlinは四捨五入。速度・回転数の表示、警告の値（122.5）、ピットロードの60.5 km/hの色が分かれる | 本体かスマホ |
+| D-3 | 同上 | 今の周の時計：本体は12/4（TS-1-7）から`lap_clock`でなめらかに進めるが、スマホは届いた値のまま | スマホ |
+| D-4 | `lap.py`↔`LapTimer.kt` | 測位を覚えておく数`KEEP_INSIDE`：Python 1200、Kotlin 600（`LapTimer.kt`冒頭の違いの一覧にも無い） | スマホ |
+| D-5 | `tools/setups/setups.py`↔`lap.py` | 線の向き360°を`setups.py check`は通し、本体は断る | PC |
+| D-6 | `SettingsActivity.kt:394` | 「温度は1秒続けたら出る」と書いてあるが、値は5秒（`Circuit.kt:78`） | スマホ |
+| D-7 | `android-logger/README.md:88` | もう無い`PodiumDirect.kt`の段が残る | — |
+| D-8 | `EcoCapture-Web/server.py:1171-1182` | SDのダウンロードが「操作中か」を見てから印を付けるまでに`await`があり、同時に2本来ると両方通る（推測。データはロックで守られるが、先に終わった方が印を消す） | 本体 |
+| D-9 | `EcoCapture-Web/server.py:240-275` | `.meta.json`が壊れていると`stop()`から例外が漏れ、集めるループで「bridgeのエラー」と数えられる（推測） | 本体 |
+| D-10 | `RaceCapture-UNOQ/boot_communication_check.py:46`↔`mcu-supervisor.py` | 起動時の確かめは`flash-mcu.sh`のロックを取らずにルーターを起こし直す。見守り役の待ち（120秒）と重なりうる（推測） | 本体 |
+| D-11 | `EcoCapture-Web/device_agent.py:100-128` | `Metrics.sample()`がロックの外で値を書き換え、2つのスレッドから呼ばれる | 本体 |
+| D-12 | `tools/home_telemetry/deploy/bridge.Dockerfile:7` | `home.html`・`laps.html`をCOPYしていないが`live_bridge.py`は出している。x86の手順で組むと`/home`が開かない（推測。5Bは別の入れ方かも） | 5B |
+| D-13 | `EcoCapture-Web/deploy.sh` | 像に入る`test_video_store.py`・`test_sd_timestamp.py`を本体の更新のたびに回していない | 本体 |
+| D-14 | `tools/video_collect/course_lines.py`↔`course_sync.py` | 線の控えの置き場が`course-backups`（ハイフン）と`course_backups`（下線）で2つに分かれている | PC |
+| D-15 | `tools/video_collect/settings_ops.py:81` | 「settings.jsのST_TOOLSへ足す」と書いてあるがST_TOOLSはどこにも無い（ボタンは`video_collect.html:254`にじか書き） | PC |
+| D-16 | STM32の`loop()`（ライブラリの`__loopHook`） | `provide_safe`を使っていないのに、ループのたびに最大10 ms待ってから1 ms寝ている疑い（推測、ライブラリのコードから） | 本体 |
+
+### STM32のファーム（`firmware/ecologger_v2/`）— 静的集計をさらに減らす
+
+FW-1・FW-3-4のあとは61,932 B（起動を確かめた130,365 Bまで約68 KB）。急ぎではない。数字は11/16の地図ファイルとライブラリのソースからの見込み（A1だけは12/13に組んで測った）。
+
+| 案 | 中身 | 減る量 | 危険 | 大きさ |
+|---|---|---|---|---|
+| 案-FW-A1 | ライブラリのMonitorとHCIを読み込まない | **2,928 B（測った）** | 低 | **FW-3-4で済み** |
+| 案-FW-A2 | RPCliteの受け口の数を3→1（`build.sh`の直しに足す。使う伝送は1本だけ） | 2,112 B | 低 | S |
+| 案-FW-A3 | 受け取りの検査で`unpackObject`を通さず、`rpc_frame.h`で種類と数を読む（float・ext・mapなどを読む部品が外れる） | 約1.5〜3 KB | 低〜中。先に案-FW-C4の試験 | M |
+| 案-FW-A4 | `attachInterrupt`をやめ、ZephyrのGPIOの割り込みを直接使う（全ポート分の表1,332 Bが外れる） | 約1.4〜1.6 KB | 中 | M |
+| 案-FW-A5 | 残りの固定の入れ物（CAN1の待ち行列・LTEの入れ物・SDの512 B×4・スレッドの構造体）もFW-1と同じく`malloc`へ。`sizeof`の落とし穴をgrepで確かめる | 約7.8 KB | 低 | M |
+| 案-FW-A6 | 状態のJSONを`String::replace`4回でなく、エスケープしながら直接写す | 約400〜500 B | 低 | S |
+| 案-FW-A7 | 命令の読み分けで一時の`String`を作らない（`startsWith`6か所・`substring`・値渡し） | 約300〜450 B | 低。先に案-FW-C1の試験 | S〜M |
+| 案-FW-A8 | `lteRead`を1字ずつ`String+=`でなく1回の確保で作る。16進の表を1つに | 約80〜120 B、ヒープの断片化も減る | 低 | S |
+| 案-FW-A9 | SDの1セクターの読み書きを1か所に（`sdWrite`↔`cardWrite`、`sectorRead`↔`cardRead`） | 約150〜250 B | 中（待ち時間が変わる） | M |
+| 案-FW-A10 | 数えの変数を構造体にまとめる（関数ごとに持つ変数のアドレスが減る） | 約200〜600 B（推測） | 低 | M |
+| 案-FW-A11 | ライブラリの`__loopHook`の中身を`k_yield()`だけにする（D-16） | 約200〜300 B、ループも速くなる | 中（ループの速さが変わる） | S |
+| 案-FW-A12 | RPCの受け取りの入れ物を1024→256 B（入ってくるのは64 B以下） | A2のあと約770 B | 中〜低 | S |
+| 案-FW-A13 | 受信機の設定3通を`static const`の表1つに | 約40〜80 B | 低 | S |
+| 案-FW-A14 | 小物（`sdReady`をstatic、`execute`を参照渡し） | 約30〜80 B | 低 | S |
+| 案-FW-A15 | `sdScratch`と`sectorBuf`を同じ512 Bに（記録中はHを断る） | 512 B | 中 | S |
+| （やらない） | printf系の手書き（libcは土台の側なので増える）、状態の項目を減らす（1項目約20 B）、CAN1・LTEの入れ物を小さくする（IMUの設定の70 msでCAN1があふれる計算） | — | — | — |
+
+**分け方の続き（像を変えずにできる）**：案-FW-B1 ファイルの途中にある`#include`（`sd_logger.h`・`lte_uart.h`・`obd_query.h`・`ubx_parse.h`）を`logger_impl.h`の並びへ上げる（ファイルをその前後で切る）／案-FW-B2 前方宣言（`sdRecord`・`fatClock`）を`logger_shared.h`の頭へ／案-FW-B3 各ファイルの頭に「前のファイルから使う名前」を1行。**像が変わる原因**：定義の順番を変える・`.cpp`にする・システムのヘッダの順を変える・staticの付け外し。
+
+**試験の穴**：案-FW-C1 H・W・R→sdreadの一連とその端（`H:`、奇数の長さ、512超）の段が再生の試験台に無い／案-FW-C2 LTE（電源の順・20秒で切る・流量制御）の試験が無い／案-FW-C3 命令を断る場面（記録中のSD・FILES・W、不正なC）／案-FW-C4 `build.sh`が手直ししたRPCliteの本物を一度もPCで組んでいない（MsgPackは見出しだけなのでg++で組める）／案-FW-C5 大きさの上限を超えたら落とす検査を`run_tests.py`へ／案-FW-C6 WSLのg++は`unsigned long`が64ビット（`-m32`の段を足す）／案-FW-C7 FW-1の`malloc`が取れなかったときの段
+
+**録画のソフト（`tools/unoq_overlay_enc/`）の読みやすさ**：案-REC-1 `overlay_rec.c`の`main()`（約350行）を段ごとの関数に／案-REC-2 環境変数17個を1つの表に／案-REC-3 `hud_layout.h`の種類の表3つと文字列とenumを1つの表に／案-REC-4 `hud_draw`・`hud_item`を種類ごとの関数に（頂点の順を変えなければ`hud_dump.c`で1画素まで比べられる）／案-REC-5 スレッドで分け合う値を構造体にまとめて型で区別。どれも本体・M前後
+
+### 本体のLinux（`EcoCapture-Web/`・`RaceCapture-UNOQ/`）— どれも本体へ入れる
+
+| 案 | 中身 | 大きさ |
+|---|---|---|
+| 案-LX-1 | `server.py`（1,237行）を記録・SD・機器の受け口などに分ける。試験の差し替え先（`self.s.LOGS`を30回など）がずれないように。案-LX-2・3が先 | L |
+| 案-LX-2 | 記録の開始・停止を`Runtime`の中へ（いまはクラスとAPIの関数が呼び合い、外から差し込んでいる） | M |
+| 案-LX-3 | 本体の中心のループ`collect()`（89行）に試験が無い。作り物のbridgeで3点を押さえてから分ける | M |
+| 案-LX-4 | root権限の手伝い役への問い合わせ（同じ組み立てが3回）を1つの関数に | S |
+| 案-LX-5 | 「一時ファイルに書いて置き換える」8通りの書き方を`atomic.py`へ（引数はいまのまま） | M |
+| 案-LX-6 | NAV-PVTとIMUの読み方（同じオフセットが3か所）を`sd_decode.py`の関数1つに | M |
+| 案-LX-7 | FAT32の読み方とセクターの書き込み（3か所・2か所）をまとめる | M |
+| 案-LX-8 | SDの要約（距離・速さ・軌跡の間引き）をAPIから純粋な関数へ出して試験 | S |
+| 案-LX-9 | SD操作の状態を書く所を1か所に（D-8の下ごしらえ） | M |
+| 案-LX-10 | `podium.py`（834行）から通話とWebSocketを外に出す | M |
+| 案-LX-11 | 送れなかった理由の文字列を1か所に（どこでも出していない文が混ざっている） | S |
+| 案-LX-12 | 使われていないコード（`SIM7070.readline`・`TelemetryBridge.read`・たどり着かない枝など） | S |
+| 案-LX-13 | 参照の無い設定（`racecapture-app-control.sudoers`・`arduino-router-vehicle.conf`・`router-stop-timeout.conf`）と一度きりの`verify_*.py`を`archive/`へ | S（本体は不要） |
+| 案-LX-14 | `EcoCapture-Web/public/`は`deploy.sh`が毎回作り直すのに追跡していて、`web/`と中身が違う。追跡をやめるか同じかを見る試験 | S |
+| 案-LX-15 | `deploy.sh`で回していない試験2本を足し、同じ`docker run`15回をループに（D-13） | S |
+| 案-LX-16 | `hardware.decode()`の1行約600字の状態の文を関数に分ける | M |
+| 案-LX-17 | CSVの列・ログの名前・付属ファイルの一覧を1か所で決める | M |
+| 案-LX-18 | 散らばった設定値（版`0.2.0`が19か所、`127.0.0.1:8080`が9本のファイル）を定数に | S |
+| 案-LX-19 | DASHの描き方（`paint`137行・`run_gui`179行）を分ける。`--snapshot`の17画面がPNGで1画素まで同じかで確かめられる | M |
+| 案-LX-20 | D-10の重なりをいまは注釈と試験で押さえる | M |
+| 案-LX-21 | D-11をロックの中にし、400字超の行を分ける | S |
+| 案-LX-22 | `.meta.json`の更新とエラーの扱いを1つの関数に（D-9の下ごしらえ） | S |
+
+### PCの道具（`tools/`）
+
+| 案 | 中身 | 入れる先 | 大きさ |
+|---|---|---|---|
+| 案-PC-1 | 線の通過の見本データ（D-1）→ **RF-2-1で作業中** | — | M |
+| 案-PC-2 | 周の拾い方が4か所（`run_laps`・`lap_video`・`export_session`・`race_analysis`）で少しずつ違う。まず`lap_video`の時計の直しを`run_index.clock_correction`に（式は同じ） | PC | S→M〜L |
+| 案-PC-3 | 時刻を読む関数4つ・日本時間の定義5つを標準ライブラリだけの`timeutil.py`へ | PC | S |
+| 案-PC-4 | 本体でコマンドを動かす部品5通り・本体のAPIを呼ぶ部品3通りを`unoq_link`へ | PC | S〜M |
+| 案-PC-5 | 本体の置き場所・APIの番地のじか書きを1か所に | PC | S |
+| 案-PC-6 | 焼き込みの3つの道具（HUD・レンズ・露出）の同じ形の部分を`overlay_device.py`へ（`lens_apply`は試験を先に） | PC | M |
+| 案-PC-7 | 5Bへの書き込みの鍵の式が3か所。試験がソースの文字列で比べているのをやめ、答えの決まった見本で比べる | PC | S |
+| 案-PC-8 | `live_bridge.py`（1,171行）の計算の部分を標準ライブラリだけの`bridge_core.py`へ。いまはwebsocketsが無いとPCで試験が読み込めない | 5B | M |
+| 案-PC-9 | ピットのページのJS（時計を合わせる式が5ページ、ほか）を`pit_common.js`へ | 5B・スマホ | M |
+| 案-PC-10 | EcoLoggerアプリの画面の送り方（9か所）を`api()`1つに、道具のボタンと`TOOLS`が1対1かの試験（D-15） | PC | S |
+| 案-PC-11 | 使われていないコード（`collect_logs`の古いadbの関数、線の保存の2つの受け口と`course_lines`の`save_plan`・`save`。D-14も片付く）。**外の`EcoLogger-Analysis`から呼ばれていないかユーザーに確かめてから** | PC | S |
+| 案-PC-12 | 依存の向きと輪を直す（共通の`unoq_link`が道具の`collect_logs`を読む、`collect_logs`↔`video_collect`の輪、`remote_command_pc`が1,404行の`video_collect`を丸ごと読む） | PC | S |
+| 案-PC-13 | **RF-3の具体案**：`tools/lib/`（`toolpath.py`・`unoq_link.py`・`timeutil.py`・`geo.py`・`paths.py`）。入口は2行に。本体のファイルは読んでよい一覧で縛って後ろへ足す。`tools/`そのものはsys.pathに入れない（同じ名前の落とし穴） | PC | L（1歩ずつS） |
+| 案-PC-14 | **RF-4の具体案**：`video_collect.py`を`collect_core.py`（85-792行）と`app_server.py`（1170-1328行）に。試験の差し替え先（`vc.shutil`など）を同じコミットで直す | PC | M〜L |
+| 案-PC-15 | 画面からの道の受け方（POSTのif/elifが24本）を表に | PC | S〜M |
+| 案-PC-16 | 線の形の確かめ方4通りを`line_rules.py`へ（D-5を見本で押さえる） | PC | M |
+| 案-PC-17 | 緯度経度をメートルに直す定数（111320が12か所。南北だけ110540の所は名前を付けてそのまま） | PC | S |
+| 案-PC-18 | ffmpegの探し方を1つに（見つからなければNoneを返す） | PC | S |
+| 案-PC-19 | `race_analysis.py`（854行）は読み込むだけで走る作り。出力の指紋の試験を作ってから`main(cfg)`に包む | PC | L |
+| 案-PC-20 | 試験が無い所：`lap_passes.py`（値を消す処理）・`sd_gnss.py`・`lens_apply.py`・`vehicle_health.py`・`build_dashboard.py` | PC | 各S |
+| 案-PC-21 | `sugo_setup`（役目は`setups_apply.py`へ移った）を、答えの値を見本に固めてから`archive/`へ | PC | M |
+| 案-PC-22 | 小さな重複（SHA-256の関数2つ、コースの設定のフォルダーの組み立て7か所、`~/.ecologger`17か所） | PC | S |
+
+### スマホのアプリ（`android-logger/`）
+
+| 案 | 中身 | 大きさ |
+|---|---|---|
+| 案-AN-1〜4 | 共通の見本データ：サーキットの面（`circuit_dash.json`、D-2・D-3の場面を含む）・周回と線のQR（**RF-2-1で作業中**）・取付の向き・送信の札・合言葉のQR・Podiumの項目表。期待値はPythonが作り、Kotlinは同じJSONを読む。わざと違う所は理由つきで書く | M |
+| 案-AN-5 | `SettingsActivity.kt`（635行）を節ごとのファイルに（中身の文と順番は変えずに移すだけ。エミュレーターで前後の写真を比べる） | M |
+| 案-AN-6 | 設定画面の中の計算（規定時間の読み・URLの読み・距離）を純粋な関数にして試験（いま0件） | S |
+| 案-AN-7 | 設定の写し出し・読み込みのキーが2か所に手書き。一致と往復の試験を置く | M |
+| 案-AN-8 | `DashboardView.kt`の「何を出すか」を純粋な`EcorunTiles.kt`へ | M |
+| 案-AN-9 | `Circuit.kt`は`dash_model.py`と同じ順に並んでいるのが頼りなので**分けない**。見出しの注だけ足す | S |
+| 案-AN-10 | 書くだけで読まれない値、`if (…) red else red`のような同じ答えの枝、同じ初期値の重複 | S |
+| 案-AN-11 | 重なっている小さな部品（idの計算2つ、規定時間の表示3つ、ポート8082のじか書き、回転数のバー40コマが2か所） | S |
+| 案-AN-12 | ロガーからの受け取りと「ロガーに合わせる」判定（10/24の取りこぼしが起きた所）を純粋な関数にして試験 | M |
+| 案-AN-13 | ほかの純粋な所の試験（`Race`の保存の往復、主→予備のサーバー、探す範囲、`CircuitFeed.parse`） | S〜M |
+| 案-AN-14 | `app`と`operate`の共通のビルド設定を1か所に（署名が変わらないことを`apksigner`で確かめる） | S〜M |
+
+### リポジトリ全体
+
+| 案 | 中身 | ユーザーの判断 | 大きさ |
+|---|---|---|---|
+| 案-RP-1 | 配布zip・ドライバーを追跡から外す → **RF-1-1で済み**（Releasesへ置くかは未定） | Releases | — |
+| 案-RP-2 | 履歴から消す（`git filter-repo`、packが約432→約236 MiB）。コミットの番号が変わり、資料の中の番号（約156か所）がたどれなくなる。PRの`refs/pull/*`はGitHubに頼まないと消えない。Lintarohさんは取り直しが要る | **要（force push）** | L |
+| 案-RP-3 | `.claude/worktrees/`の古い作業ツリー3つ（1.78 GB、未コミットの変更0）と、リモートの`claude/*`・`ccr-*`ブランチ19本を片付ける（masterに無いコミットを持つものは1本ずつ確かめる） | 要（リモートの削除） | S |
+| 案-RP-4 | 位置の入った机の上の記録 → **RF-1-0-1で済み**（履歴はRF-1-0-2） | 要 | — |
+| 案-RP-5 | `other/`のDiscordの書き出し（ほかの人の投稿1,088件。中にGoogleのAPIキーの形の文字列があり、GitHubの秘密情報の検査に掛かりうる）と私的なメモを、公開から外してPCに置く。7月の移行のときは「そのまま」と決めた記録がある | **要** | S |
+| 案-RP-6 | 公開の点検を自動に（10 MB以上・`EL*.BIN`・小数4桁以上の緯度経度・`PRIVATE KEY`を止める`tools/dev/public_check.py`）。GitHubのsecret scanningとpush protection（公開なら無料）を有効に | 要（設定） | S |
+| 案-RP-7 | 直下のCAN調査のデータを`archive/v1_can_survey/`へ（RF-1-2）。**手順書が直下の出力の名前を書いているので、次のNCECの測定（12/19の富士が候補）のあとに** | 不要 | M |
+| 案-RP-8 | 直下のCAN調査のPython一式を`tools/can_survey/`へ。手順書の43行のコマンドを書き換える。これも次の測定のあと | 不要 | M |
+| 案-RP-9 | 直下のPi・ROCK 5Bのシェルスクリプトを`archive/dashcam/`・`EcoCapture/packaging/`へ（`unoq_video_check.sh`は直下に残す） | 不要 | S |
+| 案-RP-10 | やめた操作メニュー → **RF-1-3で済み** | — | — |
+| 案-RP-11 | 閉じた系統の分解ファイル（`task_kart_20261129_breakdown.md`。コードからの参照0）を`archive/`へ | 要（8章） | S |
+| 案-RP-12 | `EcoCapture/`（Godot版）はVer.1の試験と出荷の道具がパスで頼っているので、いまは動かさない。SP-9-3でVer.1と一緒に出す | 要 | L |
+| 案-RP-13 | `firmware/`の古い試験用プロジェクト（`logger_v2_bench`など7つ、ESP32の頃の4つと直下の`src/`）を`firmware/archive/`へ。`can_logger`・`can_obd_logger`はNCECのチェックリストが使うので残す。**`CLAUDE.md`の「よく使うコマンド」が組むのはPhase 1の試作の`firmware/src`で、Ver.1でもVer.2でもない** | 不要 | M |
+| 案-RP-14 | `pic18f26q84_blink.X`はDefiのPIC v8のファームの本体（使っている）。名前を`firmware/sensorhub_pic_defi/`にする案（回路担当の了承のうえ）。`reference/`の重複1つを外す | 要 | S |
+| 案-RP-15 | `EcoCapture-Web/ncec_can_spec.md`の古い写し → **12/13に案内だけにした** | — | — |
+| 案-RP-16 | 古い案内（`README.md`の`firmware/`の表、`CLAUDE.md`のよく使うコマンド） | 不要 | S |
+| 案-RP-17 | `circuit/`のKiCadの控え・`tmp/`（235本、約87 MB）を今後は無視する（今あるものは回路担当の判断） | 要（回路担当） | S |
+| 案-RP-18 | 他社のデータシートPDF（68本・約114 MB。同じものの重複あり）。`outputs/`のものはURLと照合値に | 要 | M |
+| 案-RP-19 | 改行の決まりを`.gitattributes`に（`.cmd`21本のうち9本がLFのまま。cmd.exeで誤動作することがある） | 不要 | S |
+| 案-RP-20 | 日本語を含む`.ps1`3本（`RaceCapture-UNOQ/`）にBOMが無く、Windows PowerShell 5.1で文字化けや構文エラーの元 | 不要 | S |
+| 案-RP-21 | 試験の入口 → **RF-0-1で作った**（`tools/dev/run_tests.py`） | — | — |
+| 案-RP-22 | GitHub Actions（公開なら無料）でRF-0-1を回す。LFSは取らない（無料枠は月1 GiB）、要るフォルダーだけ取る。最初は結果を見るだけ | 要（Actions） | M |
