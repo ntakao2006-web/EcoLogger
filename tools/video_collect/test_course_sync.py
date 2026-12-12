@@ -122,11 +122,25 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(self.sync(5000)['phone'], [])
 
     def test_key_and_signature_match_the_server(self):
-        """5Bの live_bridge.py と同じ鍵・署名（websockets が無いPCでも比べられるよう、式を並べて見る）"""
-        src = (Path(__file__).resolve().parents[1] / 'home_telemetry' / 'live_bridge.py').read_text(encoding='utf-8')
-        self.assertIn("hmac.new(bytes.fromhex(secret_hex), b'ecologger-5b-store', hashlib.sha256).hexdigest()", src)
-        self.assertIn("f'{t}|{kind}|{text}'.encode('utf-8')", src)
-        self.assertEqual(len(cs.store_key('00' * 32)), 64)
+        """5Bの live_bridge.py と同じ鍵・署名。式の文字を比べる代わりに、答えの決まった見本
+        （tools/dev/parity/store_key.json、案-PC-7）で、PCの式と5Bの式の両方を確かめる。
+        live_bridge.py は websockets が無いPCでは読み込めないので、2つの関数の定義だけを抜き出して動かす。"""
+        import ast
+        import hashlib
+        import hmac
+        tools = Path(__file__).resolve().parents[1]
+        data = json.loads((tools / 'dev' / 'parity' / 'store_key.json').read_text(encoding='utf-8'))
+        tree = ast.parse((tools / 'home_telemetry' / 'live_bridge.py').read_text(encoding='utf-8'))
+        defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('store_key', 'store_sig')]
+        self.assertEqual(len(defs), 2)
+        server = {'hmac': hmac, 'hashlib': hashlib}
+        exec(compile(ast.Module(body=defs, type_ignores=[]), 'live_bridge.py', 'exec'), server)
+        self.assertGreaterEqual(len(data['cases']), 3)
+        for case in data['cases']:
+            for name, impl in (('PC', cs), ('5B', types.SimpleNamespace(**server))):
+                self.assertEqual(impl.store_key(case['secret']), case['store_key'], name)
+                for m in case['sigs']:
+                    self.assertEqual(impl.store_sig(case['store_key'], m['t'], m['kind'], m['text']), m['sig'], (name, m['t']))
 
     def test_run_once_reports_unreachable(self):
         app = types.SimpleNamespace(now={})

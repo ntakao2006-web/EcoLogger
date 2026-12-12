@@ -1,0 +1,95 @@
+{
+ "about": "5Bの線の置き場へ書く鍵と署名（tools/dev/parity/make_store_key.py が作る。合言葉は作りもの）",
+ "cases": [
+  {
+   "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+   "store_key": "c82aecb1eb3ea51ac40e616cce71e7ceb15437417fb6e9e24a72e173d96357b8",
+   "sigs": [
+    {
+     "t": 1765580000000,
+     "kind": "course",
+     "text": "{\"name\":\"作手\",\"updated\":1}",
+     "sig": "97a3be490556bbe986679646eaf4cb1cc6d0fa81e5344f2b899a15db397f6303"
+    },
+    {
+     "t": 1765580001234,
+     "kind": "line",
+     "text": "{\"lat\":35.0,\"lon\":137.0,\"bearing\":90,\"width\":20}",
+     "sig": "9f8ff2e1ba3f7767b3beed5e3e24254364c88963f2d43dcdd5ad4b9d9394ce3d"
+    },
+    {
+     "t": 0,
+     "kind": "course",
+     "text": "",
+     "sig": "8ac7f55bb696c8c2828eac22eebb4489397d1752fa04c657572f6470687ca8c5"
+    },
+    {
+     "t": 1765580009999,
+     "kind": "line",
+     "text": "ちょうど ascii と 日本語 と \"quote\" と \\ と 改行\nのまじり",
+     "sig": "71b2ab718f2ed383edd84f57fb00b7d72e633bc51594ff2ed7a7196dc8e99894"
+    }
+   ]
+  },
+  {
+   "secret": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "store_key": "3884a1acc26819fb0f48276fbf0d54abe1009f4199c98608a3c20c26ab7846f3",
+   "sigs": [
+    {
+     "t": 1765580000000,
+     "kind": "course",
+     "text": "{\"name\":\"作手\",\"updated\":1}",
+     "sig": "f6b3124d41c5813fae251f5dafc2c09e6dcb541795430dfcdeb1448c536d75d1"
+    },
+    {
+     "t": 1765580001234,
+     "kind": "line",
+     "text": "{\"lat\":35.0,\"lon\":137.0,\"bearing\":90,\"width\":20}",
+     "sig": "6905e1cad8f297d39b56f4653e42ac6ac58db5d94dc1d68ce627fbcf1bc8cf4a"
+    },
+    {
+     "t": 0,
+     "kind": "course",
+     "text": "",
+     "sig": "29b8a8f792bcfbbe2adcd3905a7430bfa8db52817cd50a9ff2152b015b810579"
+    },
+    {
+     "t": 1765580009999,
+     "kind": "line",
+     "text": "ちょうど ascii と 日本語 と \"quote\" と \\ と 改行\nのまじり",
+     "sig": "aeaee709a4bb8952e030621a57b48b8597be0a5162456b229b2361e315e063db"
+    }
+   ]
+  },
+  {
+   "secret": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+   "store_key": "f0266a0075ddf95d99e2d49fa2a4701932a9cb54b19030221cb5f85387ce6ffe",
+   "sigs": [
+    {
+     "t": 1765580000000,
+     "kind": "course",
+     "text": "{\"name\":\"作手\",\"updated\":1}",
+     "sig": "0e69504d31aaf03df8a31a76ea36f7afcdae647794880f540a949ffc2fdd5ade"
+    },
+    {
+     "t": 1765580001234,
+     "kind": "line",
+     "text": "{\"lat\":35.0,\"lon\":137.0,\"bearing\":90,\"width\":20}",
+     "sig": "3eec8d4863557bf24be84bfc42c637f32a3ab4fbadfa59ad3646ceb2968146a5"
+    },
+    {
+     "t": 0,
+     "kind": "course",
+     "text": "",
+     "sig": "b530c4a823e7be873cbf85478b9b1de6403070e0d8b9b559c29b7a0fea9b98dd"
+    },
+    {
+     "t": 1765580009999,
+     "kind": "line",
+     "text": "ちょうど ascii と 日本語 と \"quote\" と \\ と 改行\nのまじり",
+     "sig": "af136485732721e03f1306ec205db746835b152b2ae48c28c019807747111c98"
+    }
+   ]
+  }
+ ]
+}
