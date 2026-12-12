@@ -1,0 +1,72 @@
+{
+  "image_bytes": 58344,
+  "image_sha256": "4307e246e6a8b0c47cafd1963e855ab91cd6611a7b43fb06e39c28f059693dcb",
+  "partition_bytes": 65536,
+  "partition_remaining_bytes": 7192,
+  "static_allocated_bytes": 43788,
+  "llext_heap_bytes_reference": 131072,
+  "heap_remaining_before_loader_overhead_bytes": 87284,
+  "sections": [
+    {
+      "name": ".text",
+      "bytes": 33988,
+      "alignment": 8,
+      "zero_fill": false
+    },
+    {
+      "name": ".rodata",
+      "bytes": 2580,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": ".data",
+      "bytes": 92,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": "._k_mutex.static.lteLock_",
+      "bytes": 20,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": "._k_mutex.static.spiLock_",
+      "bytes": 20,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": "._k_mutex.static.lock_",
+      "bytes": 20,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": ".bss",
+      "bytes": 7048,
+      "alignment": 8,
+      "zero_fill": true
+    },
+    {
+      "name": ".exported_sym",
+      "bytes": 8,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": ".init_array",
+      "bytes": 8,
+      "alignment": 4,
+      "zero_fill": false
+    },
+    {
+      "name": ".fini_array",
+      "bytes": 4,
+      "alignment": 4,
+      "zero_fill": false
+    }
+  ],
+  "scope": "Static sections only; loader overhead and runtime heap growth are not included."
+}

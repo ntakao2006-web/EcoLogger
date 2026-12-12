@@ -7,6 +7,10 @@ set -eu
 HERE=${ARDUINO_UNOQ:-$HOME/arduino-unoq}
 SRC=$1; OUT=$2
 T=$HERE/data/packages/zephyr/tools/arm-zephyr-eabi/0.16.8/bin/arm-zephyr-eabi-
+# 本体の build.sh は組むたびに bridge.h の更新の待ちを k_msleep(1) に直す（bridge_patch.py）。PCの写しに無いと
+# プログラムが4 B違って本体と比べられない（2026-12-13、FW-1〜FW-3を入れる前に見つけた）
+grep -q 'k_msleep(1);' "$HERE/data/packages/arduino/hardware/zephyr/0.52.0/libraries/Arduino_RouterBridge/src/bridge.h" || {
+  echo "PCの bridge.h に本体の build.sh の手直し（k_msleep(1)）がありません。本体の ~/.arduino15/.../Arduino_RouterBridge/src/bridge.h を写してください" >&2; exit 1; }
 rm -rf "$OUT"; mkdir -p "$OUT/sketch/ecologger_v2"
 cp "$SRC"/*.ino "$SRC"/*.h "$OUT/sketch/ecologger_v2/"
 "$HERE/bin/arduino-cli.exe" --config-file "$HERE/arduino-cli.yaml" compile -b arduino:zephyr:unoq --libraries "$HERE/unoq_ref/ecologger_v2_libraries" --output-dir "$OUT/build" "$OUT/sketch/ecologger_v2" > "$OUT/compile.log" 2>&1 || { tail -30 "$OUT/compile.log"; exit 1; }

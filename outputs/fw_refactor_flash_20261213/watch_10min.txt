@@ -1,0 +1,11 @@
+08:25:02 mcu_s 59 hz 100.0 dropped 352 sdq_max 410 sdq_drop 0 sd_err 0 sd_file 4189 sd_blocks 1139 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 5336 gnss 測位中 video True lte_sends 28
+08:26:03 mcu_s 120 hz 96.0 dropped 352 sdq_max 1498 sdq_drop 0 sd_err 0 sd_file 4190 sd_blocks 2358 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 11449 gnss 測位中 video True lte_sends 72
+08:27:04 mcu_s 181 hz 95.4 dropped 352 sdq_max 1498 sdq_drop 0 sd_err 0 sd_file 4190 sd_blocks 3559 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 17533 gnss 測位中 video True lte_sends 115
+08:28:05 mcu_s 242 hz 99.7 dropped 352 sdq_max 1792 sdq_drop 0 sd_err 0 sd_file 4191 sd_blocks 4769 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 23623 gnss 測位中 video True lte_sends 159
+08:29:07 mcu_s 303 hz 100.5 dropped 352 sdq_max 1792 sdq_drop 0 sd_err 0 sd_file 4191 sd_blocks 5983 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 29737 gnss 測位中 video True lte_sends 204
+08:30:08 mcu_s 364 hz 99.1 dropped 352 sdq_max 1792 sdq_drop 0 sd_err 0 sd_file 4192 sd_blocks 7188 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 35845 gnss 測位中 video True lte_sends 247
+08:31:09 mcu_s 425 hz 98.5 dropped 352 sdq_max 1792 sdq_drop 0 sd_err 0 sd_file 4193 sd_blocks 8400 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 41944 gnss 測位中 video True lte_sends 290
+08:32:10 mcu_s 486 hz 98.6 dropped 352 sdq_max 1792 sdq_drop 0 sd_err 0 sd_file 4193 sd_blocks 9611 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 48034 gnss 測位中 video True lte_sends 334
+08:33:11 mcu_s 547 hz 101.3 dropped 352 sdq_max 1906 sdq_drop 0 sd_err 0 sd_file 4194 sd_blocks 10818 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 54147 gnss 測位中 video True lte_sends 378
+08:34:12 mcu_s 608 hz 100.6 dropped 352 sdq_max 1906 sdq_drop 0 sd_err 0 sd_file 4194 sd_blocks 12031 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 60246 gnss 測位中 video True lte_sends 422
+08:35:14 mcu_s 669 hz 98.9 dropped 352 sdq_max 1906 sdq_drop 0 sd_err 0 sd_file 4195 sd_blocks 13246 imu_rst 0 gnss_err 0 lte_ovf 0 can_ovf [0, 1] br_err 0 mcu_rst 0 rows 66354 gnss 測位中 video True lte_sends 465
