@@ -1,4 +1,4 @@
-param([string]$Serial = '3263089125')
+﻿param([string]$Serial = '3263089125')
 
 $ErrorActionPreference = 'Stop'
 $adb = Join-Path $PSScriptRoot '..\other\uno_q_tools\platform-tools\adb.exe'

@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 $taskWatcher=Join-Path $PSScriptRoot 'Watch-RaceCapture-USB.ps1'
 $taskStartup=Join-Path ([Environment]::GetFolderPath('Startup')) 'RaceCapture LoggerV2 USB.lnk'
 $taskShell=New-Object -ComObject WScript.Shell

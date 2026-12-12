@@ -239,6 +239,6 @@ FW-1・FW-3-4・FW-3-5・FW-3-1のあとは**44,772 B**（起動を確かめた1
 | 案-RP-17 | `circuit/`のKiCadの控え・`tmp/`（235本、約87 MB）を今後は無視する（今あるものは回路担当の判断） | 要（回路担当） | S |
 | 案-RP-18 | 他社のデータシートPDF（68本・約114 MB。同じものの重複あり）。`outputs/`のものはURLと照合値に | 要 | M |
 | 案-RP-19 | 改行の決まりを`.gitattributes`に（`.cmd`21本のうち9本がLFのまま。cmd.exeで誤動作することがある） | 不要 | S |
-| 案-RP-20 | 日本語を含む`.ps1`3本（`RaceCapture-UNOQ/`）にBOMが無く、Windows PowerShell 5.1で文字化けや構文エラーの元 | 不要 | S |
+| 案-RP-20 | 日本語を含む`.ps1`3本（`RaceCapture-UNOQ/`）にBOMが無く、Windows PowerShell 5.1で文字化けや構文エラーの元 | 不要 | **12/13済み**（BOMを付けた。付ける前は`Configure-OilTemp.ps1`・`Open-RaceCapture.ps1`が5.1の構文の読みで1件ずつエラー、付けたあとは3本とも0） |
 | 案-RP-21 | 試験の入口 → **RF-0-1で作った**（`tools/dev/run_tests.py`） | — | — |
 | 案-RP-22 | GitHub Actions（公開なら無料）でRF-0-1を回す。LFSは取らない（無料枠は月1 GiB）、要るフォルダーだけ取る。最初は結果を見るだけ | 要（Actions） | M |

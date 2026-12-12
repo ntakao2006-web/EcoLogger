@@ -1,4 +1,4 @@
-param([string]$Serial='3263089125')
+﻿param([string]$Serial='3263089125')
 $ErrorActionPreference='Stop'
 $taskAdb=Join-Path $PSScriptRoot '..\other\uno_q_tools\platform-tools\adb.exe'
 & $taskAdb -s $Serial forward tcp:6080 tcp:6080
