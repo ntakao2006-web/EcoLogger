@@ -167,3 +167,7 @@ Gradleは見本のJSONを試験の入力として見ていないので、**JSON�
 - 今の周の時計：本体は`lap_clock`で、届く値の合間も自分で進め、届いた値で少しずつ寄せる。スマホは届いた値のまま（上の「対象外」）
 - 温度の警告は両方とも5秒続いたら出る（`DEFAULTS`の`hold_on_s`、`CircuitConfig.holdOnS`、見本の`defaults`）。スマホの設定の画面の文（`SettingsActivity.kt`の「温度は1秒・油圧は0.5秒続けたら出て」）だけが古い。直していない
 - 電圧の値の出どころ：本体は`values`の`BatteryVolt`だけを読む。スマホへは`field.py`の`dash_frame`が`pick('BatteryVolt')`（CANの信号を先に）で渡す。いまは`BatteryVolt`を`values`にだけ入れる（`hardware.py`）ので同じになる。CANの信号に同じ名前を足すと分かれる。field.pyの話なのでここでは試していない
+
+## 本体の更新で回る試験に足すとき（2026-12-13）
+
+`EcoCapture-Web/deploy.sh`（本体の更新）と`tools/sugo_setup`は、Pythonの試験ファイルだけを本体へ写して回す。そこには`tools/dev/parity/`が無いので、見本を読む試験クラスには`@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), ...)`を付けて、リポジトリの外では飛ばす（`test_lap.py`・`test_dash_model.py`のとおり）。リポジトリの中で見本が無いときは飛ばさず落とす。

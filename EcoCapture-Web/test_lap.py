@@ -446,9 +446,13 @@ class LineCodeTest(unittest.TestCase):
         self.assertAlmostEqual(t.state['last_s'], 80, places=1)
 
 
-PARITY = Path(__file__).resolve().parent.parent / 'tools' / 'dev' / 'parity' / 'lap_crossings.json'
+REPO = Path(__file__).resolve().parent.parent
+PARITY = REPO / 'tools' / 'dev' / 'parity' / 'lap_crossings.json'
 
 
+# The device's update (EcoCapture-Web/deploy.sh, tools/sugo_setup) runs this file without the rest of the repository:
+# there the samples are not there, so the class is skipped. Inside the repository a missing file still fails.
+@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), 'outside the repository (the device update): the samples are only in tools/dev/parity/')
 class LapParityTest(unittest.TestCase):
     """The shared lap-line samples (RF-2-1): export_session.py and LapTimer.kt read the same file.
     tools/dev/parity/README.md explains it; make_lap_crossings.py writes it from this lap.py."""
