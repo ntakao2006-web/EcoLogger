@@ -129,13 +129,19 @@ void loop(){loopHeartbeat=millis();String c;k_mutex_lock(&lock,K_FOREVER);c=queu
  if(now-st>=50){
   st=now;
   leds(128|(ltePower==3?2:0)|(hostAt&&now-hostAt<2000?4:0)|(gnssAt&&(int32_t)(now-gnssAt)<1000&&((navFix[0]>=3&&(navFix[1]&1))||((now/500)&1))?16:0)|(recording?32:0)|(imuErrors||gnssErrors||sdLogErrors||sdQueueDropped?64:0)|(canAt&&now-canAt<100?1:0));
-  String escaped=result;
-  escaped.replace("\\","\\\\");
-  escaped.replace("\"","\\\"");
-  escaped.replace("\n","\\n");
-  escaped.replace("\r","\\r");
   char h[4000];
-  snprintf(h,sizeof(h),"{\"mcu_ms\":%lu,\"seq\":%lu,\"imu_address\":%u,\"imu_errors\":%lu,\"imu_irq\":%lu,\"imu_resets\":%lu,\"gnss_errors\":%lu,\"gnss_config\":%lu,\"dropped\":%lu,\"can1_ready\":%d,\"can2_mode\":%u,\"can_counts\":[%lu,%lu],\"can_overflow\":[%lu,%lu],\"sd_ready\":%d,\"sd_mounted\":%d,\"sd_logging\":%d,\"sd_file\":%lu,\"sd_bytes\":%lu,\"sd_errors\":%lu,\"sd_queue_dropped\":%lu,\"sd_blocks\":%lu,\"sd_alloc_ms\":%lu,\"sd_queue_max\":%lu,\"completed\":%lu,\"result\":\"%s\"",(unsigned long)millis(),(unsigned long)seq,imuAddr,(unsigned long)imuErrors,(unsigned long)irqRise,(unsigned long)imuResets,(unsigned long)gnssErrors,(unsigned long)gnssConfig,(unsigned long)dropped,can1Ready,can2Mode,(unsigned long)canCount[0],(unsigned long)canCount[1],(unsigned long)canOverflow[0],(unsigned long)canOverflow[1],sdReady,sdMounted,sdLogging,(unsigned long)logIndex,(unsigned long)logBytes,(unsigned long)sdLogErrors,(unsigned long)sdQueueDropped,(unsigned long)sdBlocks,(unsigned long)sdAllocMs,(unsigned long)sdQueueMax,(unsigned long)completed,escaped.c_str());
+  snprintf(h,sizeof(h),"{\"mcu_ms\":%lu,\"seq\":%lu,\"imu_address\":%u,\"imu_errors\":%lu,\"imu_irq\":%lu,\"imu_resets\":%lu,\"gnss_errors\":%lu,\"gnss_config\":%lu,\"dropped\":%lu,\"can1_ready\":%d,\"can2_mode\":%u,\"can_counts\":[%lu,%lu],\"can_overflow\":[%lu,%lu],\"sd_ready\":%d,\"sd_mounted\":%d,\"sd_logging\":%d,\"sd_file\":%lu,\"sd_bytes\":%lu,\"sd_errors\":%lu,\"sd_queue_dropped\":%lu,\"sd_blocks\":%lu,\"sd_alloc_ms\":%lu,\"sd_queue_max\":%lu,\"completed\":%lu,\"result\":\"",(unsigned long)millis(),(unsigned long)seq,imuAddr,(unsigned long)imuErrors,(unsigned long)irqRise,(unsigned long)imuResets,(unsigned long)gnssErrors,(unsigned long)gnssConfig,(unsigned long)dropped,can1Ready,can2Mode,(unsigned long)canCount[0],(unsigned long)canCount[1],(unsigned long)canOverflow[0],(unsigned long)canOverflow[1],sdReady,sdMounted,sdLogging,(unsigned long)logIndex,(unsigned long)logBytes,(unsigned long)sdLogErrors,(unsigned long)sdQueueDropped,(unsigned long)sdBlocks,(unsigned long)sdAllocMs,(unsigned long)sdQueueMax,(unsigned long)completed);
+  // FW-3-6（案-FW-A6、2026-12-13）: result is escaped straight into h (\ " newline CR, as the four
+  // String::replace calls did), leaving room for the closing quote; no copy of result on the heap.
+  size_t n=strlen(h);
+  if(n>sizeof(h)-3)n=sizeof(h)-3;
+  for(const char*r=result.c_str();*r&&n<sizeof(h)-3;r++){
+   char e=*r=='\\'?'\\':*r=='"'?'"':*r=='\n'?'n':*r=='\r'?'r':0;
+   if(e){h[n++]='\\';h[n++]=e;}
+   else h[n++]=*r;
+  }
+  h[n++]='"';
+  h[n]=0;
   String s=h;
   char lt[160];
   snprintf(lt,sizeof(lt),",\"lte_power\":%lu,\"lte_overflows\":%lu,\"obd\":[%u,%lu,%lu,%lu]}",(unsigned long)ltePower,(unsigned long)lteOver,obdState,(unsigned long)obdSent,(unsigned long)obdRejected,(unsigned long)obdSnapshots);
