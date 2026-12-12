@@ -72,6 +72,7 @@ RaceCapture互換の車載データロガーを自作するプロジェクト。
 - `EcoCapture-Web/`：UNO Q上のEcoCapture（設定・ログ管理・Podium送信`podium.py`）
 - `android-logger/`：スマホのアプリ2つ。`app/`は「EcoLogger DASH」（エコランの車載画面と、本体のDASHと同じ画面の「サーキット」の面。**本体の`dash_model.py`・`ecocapture_dash.py`を変えたらここの`Circuit.kt`・`CircuitView.kt`もそろえる**）。`operate/`は「EcoLogger 操作」（5Bのページを中で開く殻。操作を直すのはページの側。SP-16）
 - `circuit/`：回路・基板（KiCad）。`datasheet/`：部品の資料
+- `mechanical/`：3Dプリント部品（OpenSCAD。寸法を変数で変えられる形で置く）。`gnss_rollbar_mount/`＝GNSSアンテナJCA002のロールバー用マウント
 - `ecorun/`：エコランチームの用事（記録表）
 - `outputs/`：確かめの記録（`<名前>_<日付>/`）
 - `archive/`：閉じた系統の資料（ダッシュカム・通話・Phase 0・カート）。消さずにここへ移す
