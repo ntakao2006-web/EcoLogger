@@ -12,4 +12,7 @@
 *.conf text eol=lf
 *.service text eol=lf
 *.sudoers text eol=lf
+# Windowsのcmd.exeで動かす入口はCRLFで作業ツリーに置く（LFのままだとラベルやかっこの中で読み違えることがある。2026-12-13、案-RP-19）
+*.cmd text eol=crlf
+*.bat text eol=crlf
 pic18f26q84_blink.X/ipecmd_diag_20260830.log filter=lfs diff=lfs merge=lfs -text
