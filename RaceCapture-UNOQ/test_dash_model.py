@@ -542,5 +542,163 @@ class SoundAndConfigTests(unittest.TestCase):
             self.assertEqual((press_limit(c, 1900), press_limit(c, 3000), press_limit(c, 6000)), (None, 200, 250))
 
 
+PARITY = Path(__file__).resolve().parent.parent / 'tools' / 'dev' / 'parity' / 'circuit_dash.json'
+
+
+class CircuitParityTest(unittest.TestCase):
+    """The shared dash samples (RF-2-2): the phone's circuit screen (android-logger Circuit.kt, CircuitParityTest.kt)
+    reads the same file. tools/dev/parity/README.md explains it; make_circuit_dash.py writes it from this dash_model.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(PARITY.read_text(encoding='utf-8'))  # missing file: the test fails, never skips
+
+    def same(self, got, want, where):
+        if isinstance(want, float) or isinstance(got, float):
+            self.assertIsNotNone(got, where)
+            self.assertIsNotNone(want, where)
+            self.assertAlmostEqual(got, want, places=9, msg=where)
+        elif isinstance(want, list):
+            self.assertIsInstance(got, list, where)
+            self.assertEqual(len(got), len(want), where)
+            for k, (g, w) in enumerate(zip(got, want)):
+                self.same(g, w, f'{where}[{k}]')
+        elif isinstance(want, dict):
+            self.assertEqual(sorted(got), sorted(want), where)
+            for k in want:
+                self.same(got[k], want[k], f'{where}.{k}')
+        else:
+            self.assertEqual(got, want, where)
+
+    def config(self, case):
+        c = json.loads(json.dumps(DEFAULTS))
+        c.update(case.get('config') or {})
+        return c
+
+    def envelope(self, f):
+        """A frame of the samples as /api/telemetry (the phone gets the same values from field.py's dash block)."""
+        if f is None:
+            return None
+        status = {'connected': f.get('connected', True), 'logging': {'active': f.get('rec', False)}}
+        if 'video' in f:
+            status['video'] = f['video']
+        if f.get('send') is not None:
+            status['podium'] = self.data['podium_for_send'][f['send']]
+        values = {name: f[k] for k, name in (('lat', 'Lat'), ('lon', 'Lon'), ('speed', 'GPSSpeed'), ('rpm', 'RPM'),
+                                             ('batt', 'BatteryVolt')) if f.get(k) is not None}
+        can = {name: f[k] for k, name in (('oil', 'OilTemp'), ('water', 'WaterTemp'), ('press', 'OilPress'))
+               if f.get(k) is not None}
+        sample = {'values': values, 'can_signals': can, 'lap': f.get('lap', {})}
+        if f.get('utc') is not None:
+            sample['gnss_utc'] = f['utc']
+        return {'status': status, 'sample': sample}
+
+    def answers(self, case):
+        from datetime import datetime, timedelta, timezone
+        from dash_model import JST, Alarm, parse_utc
+        c, kind, fn = self.config(case), case['kind'], case.get('fn')
+        if kind == 'call':
+            out = []
+            for a in case['calls']:
+                if fn == 'fmt_lap':
+                    out.append(fmt_lap(a[0], a[1]))
+                elif fn == 'fmt_hms':
+                    out.append(fmt_hms(a[0]))
+                elif fn == 'fmt_signed':
+                    out.append(fmt_signed(a[0]))
+                elif fn == 'parse_utc':
+                    stamp = parse_utc(a[0])
+                    out.append(None if stamp is None else (stamp - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(milliseconds=1))
+                elif fn == 'segment_colours':
+                    out.append(''.join(segment_colours(a[0])))
+                elif fn == 'rpm_bar':
+                    out.append(list(rpm_bar(c, a[0])))
+                elif fn == 'press_limit':
+                    v = press_limit(c, a[0])
+                    out.append(None if v is None else float(v))
+                elif fn == 'batt_bad':
+                    out.append(batt_bad(c, a[0], a[1]))
+                elif fn == 'sensor_light':
+                    out.append(list(sensor_light(a[0], a[1])))
+                elif fn == 'send_light':
+                    text, light = send_light(a['podium'], c['send_stale_s'])
+                    self.assertEqual(light, a['send'], 'the phone gets field.py send_state, the same rule as the kind here')
+                    out.append([text, light])
+                else:
+                    self.fail(f'unknown fn {fn}')
+            return out
+        if kind == 'steps':
+            out = []
+            if fn == 'alarm':
+                a = case['alarm']
+                alarm = Alarm(a['label'], a['unit'], a['hold_on_s'], a['hold_off_s'])
+                for now, bad, value in case['steps']:
+                    came = alarm.update(now, bad, value)
+                    out.append([came, alarm.on, alarm.value, alarm.on_at])
+            elif fn == 'warning':
+                w = Warning(c)
+                for now, oil, water, press, rpm in case['steps']:
+                    sound = w.update(now, oil, water, press, rpm)
+                    out.append([sound == 'warn', w.on, [[a.label, a.value] for a in w.active()], w.flashing(now)])
+            elif fn == 'lapref':
+                ref = LapRef(None)
+                out = [ref.update(*row) for row in case['steps']]
+            elif fn == 'pit_speed':
+                m = DashModel(c)
+                out = [m.pit_speed(*row) for row in case['steps']]
+            else:
+                self.fail(f'unknown fn {fn}')
+            return out
+        if kind == 'model':
+            m = DashModel(c)
+            wall = parse_utc(case['wall_utc']).astimezone(JST)
+            out = []
+            for i, s in enumerate(case['steps']):
+                state, sound = m.update(self.envelope(s['frame']), s['t'], wall)
+                if s['check']:
+                    shown = dict(state, sound=sound == 'warn', sensor=list(state['sensor']),
+                                 warns=[[w['label'], w['value'], w['unit']] for w in state['warns']], step=i)
+                    shown.pop('lap_clock')  # dash_model.py only (the phone shows the lap time as it came)
+                    out.append(shown)
+            return out
+        if kind == 'tone':
+            out = []
+            for volume, repeat in case['calls']:
+                with wave.open(io.BytesIO(tone_wav('warn', volume, repeat=repeat))) as w:
+                    raw = w.readframes(w.getnframes())
+                s = struct.unpack(f'<{len(raw) // 2}h', raw)
+                at = [k for k, _ in case['expect']['dash_model.py']['results'][len(out)]['at']]
+                out.append({'n': len(s), 'sum': sum(s), 'abs_sum': sum(abs(v) for v in s), 'peak': max(abs(v) for v in s),
+                            'at': [[k, s[k] if k < len(s) else None] for k in at]})
+            return out
+        if kind == 'defaults':
+            import dash_model
+            want = case['expect']['dash_model.py']['results'][0]
+            return [{'config': [[k, DEFAULTS[k]] for k, _ in want['config']],
+                     'constants': {k: getattr(dash_model, k) for k in want['constants']},
+                     'dash_model_only': want['dash_model_only']}]
+        self.fail(f'unknown kind {kind}')
+
+    def test_cases_exist(self):
+        self.assertGreaterEqual(len(self.data['cases']), 30)
+        self.assertEqual(len({c['id'] for c in self.data['cases']}), len(self.data['cases']))
+
+    def test_dash_model_matches_the_samples(self):
+        for case in self.data['cases']:
+            with self.subTest(case['id']):
+                want = case['expect']['dash_model.py']['results']
+                self.same(self.answers(case), want, case['id'])
+
+    def test_every_case_has_an_expectation_for_the_phone(self):
+        for case in self.data['cases']:
+            kt = case['expect'].get('Circuit.kt')
+            self.assertIsNotNone(kt, case['id'])
+            self.assertTrue('skip' in kt or 'results' in kt, case['id'])
+            if 'results' in kt:  # where the phone answers otherwise, the sample says why
+                self.assertEqual(len(kt['results']), len(case['expect']['dash_model.py']['results']), case['id'])
+                if kt['results'] != case['expect']['dash_model.py']['results']:
+                    self.assertTrue(kt.get('differs'), case['id'])
+
+
 if __name__ == '__main__':
     unittest.main()
