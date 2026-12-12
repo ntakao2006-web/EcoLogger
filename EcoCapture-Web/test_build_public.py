@@ -30,7 +30,7 @@ class BuildPublicTest(unittest.TestCase):
             self.assertTrue((self.root / 'public' / name).is_file(), name)
 
     def test_no_admin_parts(self):
-        for text in ('/app.js', '/device.js', '/podium.js', '/lap.js', 'config-form', 'delete-dialog', 'start-log'):
+        for text in ('/app.js', '/device.js', '/podium.js', '/lap.js', 'config-form', 'delete-dialog', 'start-log', 'imu-level', 'imu-reset'):
             self.assertNotIn(text, self.html)
         self.assertIn('WEB / VIEWER', self.html)
 
