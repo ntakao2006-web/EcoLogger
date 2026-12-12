@@ -89,6 +89,7 @@
 - [ ] RF-3 **Pythonの道具どうしの読み込みを整える**：71本が`sys.path.insert`で読み合い、PCの道具約20本が本体用の`EcoCapture-Web/`を直接読む。本体へ配るファイルは動かさず、読み込み方を1か所の決まりにまとめる
 
 - [ ] RF-4 **大きいファイルを分ける**：`tools/video_collect/video_collect.py`（1,404行）から。`EcoCapture-Web/server.py`（本体）・`tools/home_telemetry/live_bridge.py`（5B）は入れるのに了承が要るので後
+  - [x] RF-4-1 `video_collect.py`を、本体から集める・PCに置く・消す部品の`collect_core.py`（元の43〜789行を順番も中身もそのまま、760行）と、画面とHTTPの`video_collect.py`（660行）に分けた（2026-12-13済み。外から`vc.<名前>`で使っていた名前は`video_collect.py`から全部読み直して出す。試験の差し替えは`collect`の1か所だけ`collect_core`へ直した（呼ぶ側が移ったため。差し替えが届いていることを数えて確かめた）。`tools/video_collect`の試験198件・`collect_logs` 24件・`remote_command` 19件が分ける前と同じく全部通る。本体を探しに行かない形でサーバーを起こし、`/`・`/api/state`・`/api/settings`が答えることを確かめた）
 
 - [ ] RF-5 **名前を外す**（SP-9-7に乗る。パスが変わるのでRF-3のあと）
 
@@ -205,7 +206,7 @@ FW-1・FW-3-4・FW-3-5・FW-3-1・FW-3-6・FW-3-7のあとは**43,784 B**（起�
 | 案-PC-11 | 使われていないコード（`collect_logs`の古いadbの関数、線の保存の2つの受け口と`course_lines`の`save_plan`・`save`。D-14も片付く）。**外の`EcoLogger-Analysis`から呼ばれていないかユーザーに確かめてから** | PC | S |
 | 案-PC-12 | 依存の向きと輪を直す（共通の`unoq_link`が道具の`collect_logs`を読む、`collect_logs`↔`video_collect`の輪、`remote_command_pc`が1,404行の`video_collect`を丸ごと読む） | PC | S |
 | 案-PC-13 | **RF-3の具体案**：`tools/lib/`（`toolpath.py`・`unoq_link.py`・`timeutil.py`・`geo.py`・`paths.py`）。入口は2行に。本体のファイルは読んでよい一覧で縛って後ろへ足す。`tools/`そのものはsys.pathに入れない（同じ名前の落とし穴） | PC | L（1歩ずつS） |
-| 案-PC-14 | **RF-4の具体案**：`video_collect.py`を`collect_core.py`（85-792行）と`app_server.py`（1170-1328行）に。試験の差し替え先（`vc.shutil`など）を同じコミットで直す | PC | M〜L |
+| 案-PC-14 | **RF-4の具体案**：`video_collect.py`を`collect_core.py`（85-792行）と`app_server.py`（1170-1328行）に。試験の差し替え先（`vc.shutil`など）を同じコミットで直す | PC | 前半（`collect_core.py`）は**RF-4-1で済み**。`App`（約380行）と`make_server`の分けは残り |
 | 案-PC-15 | 画面からの道の受け方（POSTのif/elifが24本）を表に | PC | S〜M |
 | 案-PC-16 | 線の形の確かめ方4通りを`line_rules.py`へ（D-5を見本で押さえる） | PC | M |
 | 案-PC-17 | 緯度経度をメートルに直す定数（111320が12か所。南北だけ110540の所は名前を付けてそのまま） | PC | S |

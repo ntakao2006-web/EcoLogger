@@ -1,6 +1,6 @@
 // MPEG-TS の書き出し（overlay_rec.c と、PCで試す audio_mux_test.c で同じものを使う）
 //   番組1つ。映像（H.264、PID 0x100、PCRもここ）と、ts_audio のときは音（MPEG-1 Layer II、PID 0x101）
-//   書き出す先は out（188バイトのパケットだけを書く。回収アプリ video_collect.py の ts_pts_range もこれを前提に読む）
+//   書き出す先は out（188バイトのパケットだけを書く。回収アプリ（tools/video_collect/collect_core.py）の ts_pts_range もこれを前提に読む）
 #pragma once
 #include <stdint.h>
 #include <stdio.h>

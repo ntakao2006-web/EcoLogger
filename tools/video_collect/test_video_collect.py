@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent))
 import video_collect as vc  # noqa: E402
+import collect_core  # noqa: E402  collect_everything の中から呼ぶ名前は、こちらを差し替える（2026-12-13、RF-4で移した）
 
 SH = shutil.which('sh')
 BOOT = 'aaaaaaaa-1111-2222-3333-444444444444'
@@ -297,7 +298,7 @@ class CollectTests(unittest.TestCase):
         port = server.server_port
         self.link.open_forward = lambda: (port, lambda: None)
         try:
-            with patch.object(vc, 'collect', return_value=0):  # 動画はこの試験では取らない
+            with patch.object(collect_core, 'collect', return_value=0):  # 動画はこの試験では取らない
                 job = vc.Job('回収')
                 r = vc.collect_everything(self.link, self.pc, job, [])
             self.assertEqual(r['logs'], 2)
