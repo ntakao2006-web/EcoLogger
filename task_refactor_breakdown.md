@@ -106,7 +106,7 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-3 | 同上 | 今の周の時計：本体は12/4（TS-1-7）から`lap_clock`でなめらかに進めるが、スマホは届いた値のまま | スマホ |
 | D-4 | `lap.py`↔`LapTimer.kt` | 測位を覚えておく数`KEEP_INSIDE`：Python 1200、Kotlin 600（`LapTimer.kt`冒頭の違いの一覧にも無い） | スマホ |
 | D-5 | `tools/setups/setups.py`↔`lap.py` | 線の向き360°を`setups.py check`は通し、本体は断る | PC |
-| D-6 | `SettingsActivity.kt:394` | 「温度は1秒続けたら出る」と書いてあるが、値は5秒（`Circuit.kt:78`） | スマホ |
+| D-6 | `SettingsActivity.kt:394` | 「温度は1秒続けたら出る」と書いてあるが、値は5秒（`Circuit.kt:78`） | スマホ（**12/13に文を5秒へ直した**。本体の`dash_model.py`も5秒。スマホへは次に入れるときに入る） |
 | D-7 | `android-logger/README.md:88` | もう無い`PodiumDirect.kt`の段が残る | — |
 | D-8 | `EcoCapture-Web/server.py:1171-1182` | SDのダウンロードが「操作中か」を見てから印を付けるまでに`await`があり、同時に2本来ると両方通る（推測。データはロックで守られるが、先に終わった方が印を消す） | 本体 |
 | D-9 | `EcoCapture-Web/server.py:240-275` | `.meta.json`が壊れていると`stop()`から例外が漏れ、集めるループで「bridgeのエラー」と数えられる（推測） | 本体 |
