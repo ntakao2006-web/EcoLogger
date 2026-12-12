@@ -260,5 +260,46 @@ class LineTests(unittest.TestCase):
             self.assertEqual(send.call_args.args[:2], ('status', None))
 
 
+class SetupTests(unittest.TestCase):
+    """合言葉を入れる（案-PC-12）：渡された道をそのまま使い、無いときだけ collect_core で探す"""
+
+    class Link:
+        def __init__(self):
+            self.ran = []
+
+        def label(self):
+            return 'USB（作りもの）'
+
+        def run(self, cmd):
+            self.ran.append(cmd)
+            return json.dumps({'config': {'server_url': 'wss://relay.example/ws/audio/dev'}}) if 'api/podium' in cmd else ''
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = mock.patch.object(pc, 'LOCAL', Path(tmp.name) / 'remote_command.json')
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_the_given_link_is_used_without_looking(self):
+        import collect_core
+        link = self.Link()
+        with mock.patch.object(collect_core, 'find_link', side_effect=AssertionError('探さない')):
+            local = pc.setup(log=lambda *a: None, link=link)
+        self.assertEqual(local['url'], 'wss://relay.example/ws/audio/dev')
+        self.assertEqual(len(local['secret']), 64)
+        self.assertTrue(any('remote_command.json' in c for c in link.ran))
+
+    def test_without_a_link_it_looks_with_collect_core(self):
+        import collect_core
+        link = self.Link()
+        with mock.patch.object(collect_core, 'find_link', return_value=link) as find:
+            pc.setup(log=lambda *a: None)
+        self.assertEqual(find.call_args.args, ('unoq',))
+        with mock.patch.object(collect_core, 'find_link', return_value=None):
+            with self.assertRaises(SystemExit):
+                pc.setup(log=lambda *a: None)
+
+
 if __name__ == '__main__':
     unittest.main()

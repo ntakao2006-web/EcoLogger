@@ -100,10 +100,12 @@ def save_local(data):
     LOCAL.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8')
 
 
-def setup(log=print, new=False):
-    """合言葉を作り（あればそのまま。new なら作り直す）、本体へ入れ、本体が使っている中継のURLを覚える"""
-    import video_collect
-    link = video_collect.find_link('unoq', log=lambda *a, **k: None)
+def setup(log=print, new=False, link=None):
+    """合言葉を作り（あればそのまま。new なら作り直す）、本体へ入れ、本体が使っている中継のURLを覚える。
+    link はいまつながっている本体への道（EcoLoggerアプリから。無ければ自分で探す）"""
+    if link is None:
+        import collect_core  # 本体を探す部品だけ（画面とHTTPの video_collect は読まない。案-PC-12）
+        link = collect_core.find_link('unoq', log=lambda *a, **k: None)
     if not link:
         raise SystemExit('本体が見つかりません（USBのケーブル、またはPCと本体が同じテザリングにいるか）')
     log(f'本体: {link.label()}')
