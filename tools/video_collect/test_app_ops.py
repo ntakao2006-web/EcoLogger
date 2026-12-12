@@ -126,9 +126,8 @@ class OpsTest(unittest.TestCase):
         link = unoq_link.SshLink('unoq')
         seen = {}
 
-        def setup(log=print, new=False):
-            import video_collect
-            seen['link'], seen['new'] = video_collect.find_link('unoq'), new
+        def setup(log=print, new=False, link=None):
+            seen['link'], seen['new'] = link, new
             log('合言葉を本体とPCに入れました')
         self.patch(rc, 'setup', side_effect=setup)
         app = FakeApp(link)

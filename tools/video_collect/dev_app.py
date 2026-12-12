@@ -164,7 +164,7 @@ def main():
             'logging': True, 'log_s': 754, 'hz': 99.8, 'gnss': True, 'sd': True, 'video': not flag('bad'),
             'lap': {'enabled': True, 'count': laps['count'], 'current': laps['count'] + 1, 'running': True, 'race_min': 18.4}}}
 
-    def fake_setup(log=print, new=False):
+    def fake_setup(log=print, new=False, link=None):
         time.sleep(1.5)
         secret_file.write_text(json.dumps({'secret': 'ab' * 32, 'url': 'wss://relay.example/ws/audio/dev'}))
         log('合言葉を本体とPCに入れました（作りもの）。中継: relay.example（ルーム dev）')

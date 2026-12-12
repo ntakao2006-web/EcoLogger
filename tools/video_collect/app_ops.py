@@ -161,13 +161,8 @@ class Ops:
         def work():
             lines = []
             cmd = rc()
-            # remote_command_pc.setup は自分で本体を探す。ここでは、いまつながっている道をそのまま使わせる
-            import video_collect
-            original, video_collect.find_link = video_collect.find_link, lambda *a, **k: link
-            try:
-                cmd.setup(log=lines.append, new=new)
-            finally:
-                video_collect.find_link = original
+            # いまつながっている道をそのまま使わせる（渡さないと remote_command_pc.setup が自分で探し直す）
+            cmd.setup(log=lines.append, new=new, link=link)
             if new:
                 lines.append('前の合言葉を渡したスマホからは送れなくなりました。「スマホへ合言葉を渡す」でQRを読み直してください')
             return True, lines
