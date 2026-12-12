@@ -446,5 +446,76 @@ class LineCodeTest(unittest.TestCase):
         self.assertAlmostEqual(t.state['last_s'], 80, places=1)
 
 
+PARITY = Path(__file__).resolve().parent.parent / 'tools' / 'dev' / 'parity' / 'lap_crossings.json'
+
+
+class LapParityTest(unittest.TestCase):
+    """The shared lap-line samples (RF-2-1): export_session.py and LapTimer.kt read the same file.
+    tools/dev/parity/README.md explains it; make_lap_crossings.py writes it from this lap.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(PARITY.read_text(encoding='utf-8'))  # missing file: the test fails, never skips
+
+    def sample(self, f):
+        from datetime import datetime, timezone
+        t, lat, lon, hacc, kmh, yaw = f
+        utc = self.data['base_utc_ms'] + t
+        itow = (utc - 315964800000 + 18000) % 604_800_000  # GPS time of week, as the receiver sends it
+        values = {'Lat': lat, 'Lon': lon}
+        if kmh is not None:
+            values['GPSSpeed'] = kmh
+        if yaw is not None:
+            values['Yaw'] = yaw
+        return {'values': values, 'gnss_itow_ms': itow, 'gnss_hacc_m': hacc,
+                'gnss_utc': datetime.fromtimestamp(utc // 1000, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
+
+    def test_cases_exist(self):
+        self.assertGreaterEqual(len(self.data['cases']), 10)
+
+    def test_lap_timer_matches_the_samples(self):
+        base = self.data['base_utc_ms']
+        rel = lambda v: None if v is None else v - base
+        for case in self.data['cases']:
+            with self.subTest(case['id']), tempfile.TemporaryDirectory() as tmp:
+                want, line = case['expect']['lap.py'], case['line']
+                t = LapTimer(tmp)
+                t.configure(LapLine(enabled=True, lat=line['lat'], lon=line['lon'], bearing=line['bearing'],
+                                    width_m=line['width_m'], min_lap_s=case['min_lap_s'], max_lap_s=case['max_lap_s']))
+                for f in case['fixes']:
+                    t.update(self.sample(f))
+                s = t.state
+                self.assertEqual([rel(p['utc_ms']) for p in s['passes']], want['passes_ms'])
+                self.assertEqual(s['count'], want['count'])
+                self.assertEqual(len(s['laps']), len(want['laps_s']))
+                for got, exp in zip(s['laps'], want['laps_s']):
+                    self.assertAlmostEqual(got['s'], exp, places=6)
+                self.assertEqual(rel(s['race_start_ms']), want['race_start_ms'])
+                self.assertEqual(rel(s['lap_start_ms']), want['lap_start_ms'])
+                self.assertEqual(t.line.bearing, want['bearing'])
+
+    def test_line_crossing_between_neighbours_matches_the_samples(self):
+        # The pure functions, the way export_session.py uses them: poor fixes dropped first, then
+        # every pair of neighbours at most MAX_FIX_GAP_MS apart (no re-arming).
+        from lap import MAX_FIX_GAP_MS, MAX_HACC_M, line_crossing, offset_m
+        base = self.data['base_utc_ms']
+        for case in self.data['cases']:
+            want, line = case['expect']['lap.py']['pairwise_ms'], case['line']
+            if line['bearing'] is None:
+                self.assertIsNone(want)
+                continue
+            with self.subTest(case['id']):
+                usable = [f for f in case['fixes'] if f[3] is None or f[3] <= MAX_HACC_M]
+                got = []
+                for p, q in zip(usable, usable[1:]):
+                    if 0 < q[0] - p[0] <= MAX_FIX_GAP_MS:
+                        a = (base + p[0], *offset_m(line['lat'], line['lon'], p[1], p[2]))
+                        b = (base + q[0], *offset_m(line['lat'], line['lon'], q[1], q[2]))
+                        at = line_crossing(line['bearing'], line['width_m'] / 2, a, b)
+                        if at is not None:
+                            got.append(at - base)
+                self.assertEqual(got, want)
+
+
 if __name__ == '__main__':
     unittest.main()
