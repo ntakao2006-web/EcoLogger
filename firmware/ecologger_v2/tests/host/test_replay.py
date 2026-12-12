@@ -750,6 +750,7 @@ async def rpc_client(port, end_ms):
                 break
             await asyncio.sleep(max(0, .05 - (time.monotonic() - tick)))
         wall = time.monotonic() - t0
+        refusals = await commands_while_recording(bridge)
         assert await bridge.command('LOG0') == 'stopped'
         files = json.loads(await bridge.command('FILES0'))
         lines.append(f'S 0 {await bridge.call("logger.status")}')
@@ -760,10 +761,50 @@ async def rpc_client(port, end_ms):
         spc, reserved, fats, fat = bpb[13], struct.unpack_from('<H', bpb, 14)[0], bpb[16], struct.unpack_from('<I', bpb, 36)[0]
         lba = part + reserved + fats * fat + (files[0]['cluster'] - 2) * spc
         block = bytes.fromhex((await bridge.sector(lba))[5:])
+        refusals += await sector_write_cycle(bridge, part, struct.unpack_from('<I', mbr, 446 + 12)[0])
         await bridge.close()
     assert block[:4] == b'ELB2' and zlib.crc32(block[:508]) == struct.unpack_from('<I', block, 508)[0]
     assert struct.unpack_from('<II', block, 4) == (files[0]['index'], 0)
+    print(f'  命令の段（FW-C1・C3）：{len(refusals)}通り。' + '・'.join(refusals))
     return lines, files, wall, refused
+
+
+async def commands_while_recording(bridge):
+    """While logging, the SD commands that would race the SD worker are refused (FW-C3, 2026-12-13)."""
+    seen = []
+    for text, want in (('FILES0', 'SD_BUSY_RECORDING'), ('SD', 'SD_BUSY_RECORDING'), ('W1', 'SD_BUSY_RECORDING'),
+                       ('R0', 'SD_READ_REJECTED'), ('C123', 'invalid bitrate'), ('X', 'unsupported')):
+        got = await bridge.command(text)
+        assert got == want, f'記録中の {text}: {got!r}（{want!r} のはず）'
+        seen.append(f'記録中{text}→{want}')
+    return seen
+
+
+async def sector_write_cycle(bridge, part, size):
+    """H (load the scratch sector 16 bytes at a time) → W → R/sdread, the way EcoCapture-Web's
+    sd_storage.py and sd_timestamp.py write a sector, then the same to put the sector back (FW-C1, 2026-12-13).
+    The last sector of the partition is past anything the replay wrote."""
+    lba = part + size - 1
+    seen = []
+    for text, want in (('H511:0000', 'rejected'), ('H0:abc', 'rejected'), ('H0:zz', 'rejected'), ('H5', 'rejected'),
+                       ('H:', 'loaded'),  # no bytes: accepted as is (characterises the firmware; nothing is changed)
+                       (f'R{part + size}', 'SD_READ_REJECTED'), (f'R{part - 1}', 'SD_READ_REJECTED')):
+        got = await bridge.command(text)
+        assert got == want, f'{text}: {got!r}（{want!r} のはず）'
+        seen.append(f'{text}→{want}')
+    original = bytes.fromhex((await bridge.sector(lba))[5:])
+    pattern = bytes((i * 7 + 3) & 255 for i in range(512))
+    assert pattern != original
+    for data in (pattern, original):
+        for offset in range(0, 512, 16):
+            got = await bridge.command(f'H{offset}:' + data[offset:offset + 16].hex())
+            assert got == 'loaded', f'H{offset}: {got!r}'
+        got = await bridge.command(f'W{lba}')
+        assert 'accepted=1 busy_done=1' in got, f'W{lba}: {got!r}'
+        back = bytes.fromhex((await bridge.sector(lba))[5:])
+        assert back == data, f'W{lba} のあと読み戻した中身が違う（{"試しの模様" if data is pattern else "元の中身"}）'
+    seen.append(f'H×32→W→読み戻し（試しの模様と元の中身の2回）')
+    return seen
 
 
 def main():
