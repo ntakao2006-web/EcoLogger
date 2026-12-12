@@ -35,11 +35,12 @@ static void bridgeWorker(void*,void*,void*){
  Bridge.provide("logger.ltex",lteWrite);
 }
 
-static void execute(String c){watchdogPaused=true;if(0){}
+static void execute(const String&c){  // FW-3-7: no copies of c (strncmp and c[0] instead of startsWith/substring)
+watchdogPaused=true;if(0){}
 #ifdef LOGGER_BENCH_FORMAT
 else if(c=="FORMAT16")format16GB();
 #endif
-else if(c.startsWith("FILES")){
+else if(!strncmp(c.c_str(),"FILES",5)){
  if(sdLogging||sdWorking||recording)result="SD_BUSY_RECORDING";
  else sdFiles(strtoul(c.c_str()+5,nullptr,10));
 }
@@ -47,8 +48,8 @@ else if(c=="SD"){
  if(sdLogging||sdWorking)result="SD_BUSY_RECORDING";
  else sdInit();
 }
-else if(c.startsWith("R"))sdRead(strtoul(c.c_str()+1,nullptr,10));
-else if(c.startsWith("W")){
+else if(c[0]=='R')sdRead(strtoul(c.c_str()+1,nullptr,10));
+else if(c[0]=='W'){
  if(sdLogging||sdWorking)result="SD_BUSY_RECORDING";
  else {
   sdWrite(c);
@@ -56,13 +57,13 @@ else if(c.startsWith("W")){
   dirKnown=false;
  }
 }
-else if(c.startsWith("H")){
+else if(c[0]=='H'){
  int colon=c.indexOf(':');
- unsigned offset=strtoul(c.substring(1,colon).c_str(),nullptr,10);
+ unsigned offset=strtoul(c.c_str()+1,nullptr,10);  // stops at the colon
  int n=(c.length()-colon-1)/2;
- result=colon>0&&offset+n<=512&&decode(c.substring(colon+1),sdScratch+offset,n)==n?"loaded":"rejected";
+ result=colon>0&&offset+n<=512&&decodeHex(c.c_str()+colon+1,c.length()-colon-1,sdScratch+offset,n)==n?"loaded":"rejected";
 }
-else if(c.startsWith("C")){
+else if(c[0]=='C'){
  uint32_t bitrate=strtoul(c.c_str()+1,nullptr,10);
  if(bitrate==125000||bitrate==250000||bitrate==500000||bitrate==1000000){
   can1Init(bitrate);

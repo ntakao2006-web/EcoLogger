@@ -62,8 +62,8 @@ static void sdInit(){
  result=sdReady?"SD ready":"SD not detected";
  k_mutex_unlock(&spiLock);
 }
-static void sdWrite(String c){
- uint32_t sector=strtoul(c.substring(1).c_str(),nullptr,10);
+static void sdWrite(const String&c){
+ uint32_t sector=strtoul(c.c_str()+1,nullptr,10);
  if(!sdReady){
   result="SD_WRITE_REJECTED";
   return;

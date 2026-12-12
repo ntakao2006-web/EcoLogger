@@ -57,15 +57,17 @@ static void leds(uint8_t v){
  k_mutex_unlock(&spiLock);
 }
 static int nib(char c){return c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:-1;}
-static int decode(String s,uint8_t *b,int max){
- if(s.length()%2||s.length()/2>(unsigned)max)return -1;
- for(unsigned i=0;i<s.length()/2;i++){
+// FW-3-7 (案-FW-A7, 2026-12-13): reads the hex in place (the H command passed a substring copy before).
+static int decodeHex(const char*s,unsigned len,uint8_t *b,int max){
+ if(len%2||len/2>(unsigned)max)return -1;
+ for(unsigned i=0;i<len/2;i++){
   int a=nib(s[2*i]),c=nib(s[2*i+1]);
   if(a<0||c<0)return -1;
   b[i]=(a<<4)|c;
  }
- return s.length()/2;
+ return len/2;
 }
+static int decode(const String&s,uint8_t *b,int max){return decodeHex(s.c_str(),s.length(),b,max);}
 static String readState(){k_mutex_lock(&lock,K_FOREVER);String s=state;k_mutex_unlock(&lock);return s;}
 // [1][rows length u16][rows][CAN frames] (EcoCapture-Web hardware.unpack_take); goes out as MessagePack bin.
 static std::vector<uint8_t> take(){
