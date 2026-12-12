@@ -120,7 +120,7 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-9 | `EcoCapture-Web/server.py:240-275` | `.meta.json`が壊れていると`stop()`から例外が漏れ、集めるループで「bridgeのエラー」と数えられる（推測） | 本体 |
 | D-10 | `RaceCapture-UNOQ/boot_communication_check.py:46`↔`mcu-supervisor.py` | 起動時の確かめは`flash-mcu.sh`のロックを取らずにルーターを起こし直す。見守り役の待ち（120秒）と重なりうる（推測） | 本体 |
 | D-11 | `EcoCapture-Web/device_agent.py:100-128` | `Metrics.sample()`がロックの外で値を書き換え、2つのスレッドから呼ばれる | 本体 |
-| D-12 | `tools/home_telemetry/deploy/bridge.Dockerfile:7` | `home.html`・`laps.html`をCOPYしていないが`live_bridge.py`は出している。x86の手順で組むと`/home`が開かない（推測。5Bは別の入れ方かも） | 5B |
+| D-12 | `tools/home_telemetry/deploy/bridge.Dockerfile:7` | `home.html`・`laps.html`をCOPYしていないが`live_bridge.py`は出している。x86の手順で組むと`/home`が開かない（推測。5Bは別の入れ方かも） | 5B（**12/13にCOPYへ2つ足した**。`/home`は`page_version`がファイルを読むので、無いと開くたびに落ちていた。5Bは別の入れ方なので変わらない） |
 | D-13 | `EcoCapture-Web/deploy.sh` | 像に入る`test_video_store.py`・`test_sd_timestamp.py`を本体の更新のたびに回していない（**12/13に足した**。本体へは次の更新で入る。`test_video_store`の共通の場面はリポジトリの外では飛ぶ。どちらも本体と同じく単独のフォルダーとWSLの環境で通ることを確かめた） | 本体 |
 | D-14 | `tools/video_collect/course_lines.py`↔`course_sync.py` | 線の控えの置き場が`course-backups`（ハイフン）と`course_backups`（下線）で2つに分かれている | PC |
 | D-15 | `tools/video_collect/settings_ops.py:81` | 「settings.jsのST_TOOLSへ足す」と書いてあるがST_TOOLSはどこにも無い（ボタンは`video_collect.html:254`にじか書き）（**12/13に注釈を直し、ボタンと`TOOLS`・`OPENED`が1対1か・`.cmd`があるかを見る試験`ToolButtonsTest`を足した**） | PC |

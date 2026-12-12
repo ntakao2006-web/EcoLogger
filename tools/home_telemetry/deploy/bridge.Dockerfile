@@ -4,6 +4,7 @@ FROM python:3.13.5-slim
 RUN pip install --no-cache-dir websockets==15.0.1 \
  && mkdir /data && chown 1000:1000 /data   # 名前付きボリュームはこの所有者で作られる
 WORKDIR /app
-COPY live_bridge.py map.html gg.html clock.html owntracks.html replay_sender.py ./
+# live_bridge.py が出すページは全部入れる（/home・/laps は2026-11に足した。12/13まで入っていなかった、D-12）
+COPY live_bridge.py map.html gg.html clock.html laps.html home.html owntracks.html replay_sender.py ./
 USER 1000:1000
 ENTRYPOINT ["python", "-u", "live_bridge.py"]
