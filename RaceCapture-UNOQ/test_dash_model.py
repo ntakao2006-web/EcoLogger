@@ -542,9 +542,13 @@ class SoundAndConfigTests(unittest.TestCase):
             self.assertEqual((press_limit(c, 1900), press_limit(c, 3000), press_limit(c, 6000)), (None, 200, 250))
 
 
-PARITY = Path(__file__).resolve().parent.parent / 'tools' / 'dev' / 'parity' / 'circuit_dash.json'
+REPO = Path(__file__).resolve().parent.parent
+PARITY = REPO / 'tools' / 'dev' / 'parity' / 'circuit_dash.json'
 
 
+# The device's update (EcoCapture-Web/deploy.sh, tools/sugo_setup) runs this file without the rest of the repository:
+# there the samples are not there, so the class is skipped. Inside the repository a missing file still fails.
+@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), 'outside the repository (the device update): the samples are only in tools/dev/parity/')
 class CircuitParityTest(unittest.TestCase):
     """The shared dash samples (RF-2-2): the phone's circuit screen (android-logger Circuit.kt, CircuitParityTest.kt)
     reads the same file. tools/dev/parity/README.md explains it; make_circuit_dash.py writes it from this dash_model.py."""
