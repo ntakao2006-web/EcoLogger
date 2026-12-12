@@ -204,7 +204,7 @@ FW-1・FW-3-4・FW-3-5・FW-3-1・FW-3-6・FW-3-7のあとは**43,784 B**（起�
 | 案-PC-9 | ピットのページのJS（時計を合わせる式が5ページ、ほか）を`pit_common.js`へ | 5B・スマホ | M |
 | 案-PC-10 | EcoLoggerアプリの画面の送り方（9か所）を`api()`1つに、道具のボタンと`TOOLS`が1対1かの試験（D-15） | PC | S |
 | 案-PC-11 | 使われていないコード（`collect_logs`の古いadbの関数、線の保存の2つの受け口と`course_lines`の`save_plan`・`save`。D-14も片付く）。**外の`EcoLogger-Analysis`から呼ばれていないかユーザーに確かめてから** | PC | S |
-| 案-PC-12 | 依存の向きと輪を直す（共通の`unoq_link`が道具の`collect_logs`を読む、`collect_logs`↔`video_collect`の輪、`remote_command_pc`が1,404行の`video_collect`を丸ごと読む） | PC | S（**12/13に3つ目の半分**：`remote_command_pc.setup`は本体への道を引数で受け、無いときだけ`collect_core`で探す。前は`app_ops`が`video_collect.find_link`を一時的に差し替えて渡していて、RF-4-1のあと`collect_core`を直に読むとその差し替えが届かなくなる落とし穴だった） |
+| 案-PC-12 | 依存の向きと輪を直す（共通の`unoq_link`が道具の`collect_logs`を読む、`collect_logs`↔`video_collect`の輪、`remote_command_pc`が1,404行の`video_collect`を丸ごと読む） | PC | S（**12/13に3つ目の半分**：`remote_command_pc.setup`は本体への道を引数で受け、無いときだけ`collect_core`で探す。前は`app_ops`が`video_collect.find_link`を一時的に差し替えて渡していて、RF-4-1のあと`collect_core`を直に読むとその差し替えが届かなくなる落とし穴だった）。同じ日に`collect_logs`も、本体を探すのは同じフォルダーの`unoq_link`、動画の吸い出しは`collect_core`を読むようにした（画面とHTTPの`video_collect`を読まない）。残りは`unoq_link`→`collect_logs.find_adb`の向き） |
 | 案-PC-13 | **RF-3の具体案**：`tools/lib/`（`toolpath.py`・`unoq_link.py`・`timeutil.py`・`geo.py`・`paths.py`）。入口は2行に。本体のファイルは読んでよい一覧で縛って後ろへ足す。`tools/`そのものはsys.pathに入れない（同じ名前の落とし穴） | PC | L（1歩ずつS） |
 | 案-PC-14 | **RF-4の具体案**：`video_collect.py`を`collect_core.py`（85-792行）と`app_server.py`（1170-1328行）に。試験の差し替え先（`vc.shutil`など）を同じコミットで直す | PC | 前半（`collect_core.py`）は**RF-4-1で済み**。`App`（約380行）と`make_server`の分けは残り |
 | 案-PC-15 | 画面からの道の受け方（POSTのif/elifが24本）を表に | PC | S〜M |

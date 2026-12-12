@@ -236,9 +236,8 @@ def find_adb():
 
 
 def _uno_q_serial():
-    sys.path.insert(0, str(REPO / 'tools' / 'video_collect'))
-    import video_collect
-    link = video_collect.find_link(None)
+    import unoq_link  # 同じフォルダー。画面とHTTPの video_collect は読まない（案-PC-12）
+    link = unoq_link.find_link(None)
     return link.serial if link else None
 
 
@@ -257,14 +256,14 @@ def list_uno_q_videos(adb=None):
 
 def video_link():
     """動画を吸い出す相手（USBのadbでつないだUNO Qだけ。試験では差し替える）"""
-    import video_collect
-    return video_collect.find_link(None)
+    import unoq_link
+    return unoq_link.find_link(None)
 
 
 def collect_video(out, log):
     """回収アプリ（tools/video_collect）と同じ処理で未回収の動画を吸い出す。取った本数を返す"""
     sys.path.insert(0, str(REPO / 'tools' / 'video_collect'))
-    import video_collect
+    import collect_core as video_collect  # 吸い出しの部品だけ（2026-12-13、RF-4-1で分けた側）
     link = video_link()
     if not link:
         log('  USBでつないだUNO Qが見つかりません（動画はUSBのときだけ回収。ドックを外してPCへ直接つなぐ）。')
