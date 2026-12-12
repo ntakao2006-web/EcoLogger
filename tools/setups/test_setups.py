@@ -116,6 +116,7 @@ class ValidateTest(unittest.TestCase):
     def test_course_problems_are_named(self):
         cases = [
             (lambda c: c['line'].update(bearing=400), 'コントロールライン：向き'),
+            (lambda c: c['line'].update(bearing=360), 'コントロールライン：向き'),   # 本体は360を断る（D-5）
             (lambda c: c['line']['sectors'][1].update(width_m=0), 'セクター2の終わりの線：幅'),
             (lambda c: c['line'].update(start={'lat': 38.1, 'lon': 140.7}), 'スタートの線：向き'),
             (lambda c: c['line'].pop('pit_offset_m'), 'line の項目が足りません（pit_offset_m）'),
