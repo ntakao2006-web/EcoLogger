@@ -33,7 +33,9 @@ RaceCapture互換の車載データロガーを自作するプロジェクト。
 - push対象に個人を特定しうる情報（車台番号(VIN)等）を含めない。コミット前に必ず内容を確認する。
 
 ## よく使うコマンド
-- ファームウェアのビルド：`cd firmware && python -m platformio run`
+- 試験をまとめて回す：`python tools/dev/run_tests.py`（Python・ファームのg++・node。`--all`で再生の試験台・Android・ファームの大きさも。`--only fwsize`でVer.2のファームを組んで静的集計が上限を超えないかだけ見る）。基準は`outputs/refactor_baseline_20261213/`
+- Ver.2のファーム（本体のSTM32）をPCで組んで大きさを測る：`sh firmware/ecologger_v2/build_pc.sh firmware/ecologger_v2 <出力のフォルダ>`（Git Bash。書き込みはしない。本体へ書くのは本体で組んだ像）
+- Ver.1・Phase 1の試作のファームのビルド：`cd firmware && python -m platformio run`（**組むのはPhase 1の試作の`firmware/src`**。Ver.1は`firmware/logger_v1`）
 - RaceCaptureモックデバイスの起動（実機なしでのプロトコル検証用）：`python rcp_mock_device.py`
 
 ## ファイル構成
