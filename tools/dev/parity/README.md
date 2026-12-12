@@ -76,3 +76,94 @@
 
 試験にしていない差：`split_laps`は周の両端・前の境目から5秒（`SPLIT_EDGE_S`）以内の通過を使わない（`lap.py`の最短ラップは5秒以上なので、ふつうは出ない）。
 `LapTimer.kt`のスタートラインを見落としたときの扱い（`startFallback`）・`lap.py`のピット・セクターは線の通過のあとの話なので、ここでは扱わない。
+
+## 車載画面の計算（RF-2-2）
+
+本体のEcoCapture DASH（`RaceCapture-UNOQ/dash_model.py`）と、スマホの「サーキット」の面（`android-logger/.../Circuit.kt`、dash_model.pyの移植）。
+描く側（`ecocapture_dash.py`・`CircuitView.kt`）は対象にしない。
+
+| ファイル | 中身 |
+|---|---|
+| `circuit_dash.json` | 見本（41場面）。座標は作りもの（緯度35.0・経度137.0の架空の点のまわり）、時刻（`t`）は単調な秒、壁時計は`wall_utc` |
+| `make_circuit_dash.py` | 見本を作る。`dash_model.py`の答えを書き出し、`Circuit.kt`の違う所の期待を足す（`OVERRIDES`。`known`は作業の前から分かっていた差か）。標準ライブラリと`dash_model.py`だけ |
+
+見本を読む試験：
+
+| 実装 | 試験 | 回し方 |
+|---|---|---|
+| 本体 `RaceCapture-UNOQ/dash_model.py` | `RaceCapture-UNOQ/test_dash_model.py`の`CircuitParityTest` | `cd RaceCapture-UNOQ && python -m unittest test_dash_model` |
+| スマホ `android-logger/.../Circuit.kt` | `android-logger/app/src/test/.../CircuitParityTest.kt` | `cd android-logger && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ./gradlew :app:testDebugUnitTest --rerun` |
+
+Gradleは見本のJSONを試験の入力として見ていないので、**JSONだけを書き直したときは`--rerun`を付ける**（付けないと前の結果のまま「通った」になる。RF-2-1の`lap_crossings.json`も同じ）。
+スマホの試験はPCのJava（JBR）の`String.format`で回る。端末のAndroidの`Formatter`もOpenJDKのものだが、端末の上では確かめていない。
+
+### 見本の形
+
+`kind`ごとに入力が違う。答え（`expect`の`results`）は入力の1つずつに1つ：
+
+- `call`：関数を1回ずつ呼ぶ（`calls`）。`config`は`DEFAULTS`の名前で書いた設定の書き換え（スマホは`CircuitConfig`へ写す。写せない名前があれば落ちる）
+- `steps`：状態を持つものに順に入れる（`steps`）。`alarm`は`[時刻, 悪いか, 値]`→`[出た瞬間か, 出ているか, 値, 出た時刻]`、`warning`は`[時刻, 油温, 水温, 油圧, 回転数]`→`[鳴らすか, 出ているか, 帯の並び, 点滅か]`、`lapref`は`[緯度, 経度, 周, 周の経過秒, 前周秒, ベスト秒]`→差（秒）、`pit_speed`は`[ピットで始まった周か, 周, km/h]`→色
+- `model`：`DashModel.update`・`CircuitModel.update`に1こまずつ入れ、`check`の付いたこまの画面を`dash_model`の`state`の名前で比べる（`sound`は鳴らすか）。こまの`frame`は両方に共通の形（`connected`・`rec`・`lat`・`lon`・`speed`・`rpm`・`oil`・`water`・`press`・`batt`・`utc`・`video`・`send`・`lap`）で、本体の試験は`/api/telemetry`の形に、スマホの試験は`CircuitInput`に組み直す。`send`（field.pyの`send_state`の答え）は、本体の側では`podium_for_send`のpodium.pyの形に戻す
+- `tone`：警告音の波形（長さ・和・絶対値の和・最大・決まった位置の値）。`defaults`：既定の設定値と定数、本体にしか無いもの（`dash_model_only`）
+
+### 対応させた関数
+
+| dash_model.py | Circuit.kt |
+|---|---|
+| `fmt_lap`・`fmt_hms`・`fmt_signed`・`parse_utc` | `CircuitFormat.lap`・`hms`・`signed`・`utc` |
+| `segment_colours`・`rpm_bar` | `segmentColours`・`rpmBar` |
+| `press_limit`・`batt_bad`・`sensor_light` | `pressLimit`・`battBad`・`sensorLight` |
+| `send_light`（podium.pyのstatus()から） | `sendLight`（field.pyの`send_state`の答えから。field.pyの2つのつながりは`EcoCapture-Web/test_field.py`） |
+| `Alarm`・`Warning`・`LapRef` | `WarnAlarm`・`Warnings`・`LapRef` |
+| `DashModel.pit_speed`・`DashModel.update` | `CircuitModel.pitSpeed`・`CircuitModel.update` |
+| `tone_wav` | `AlarmTone.samples` |
+| `DEFAULTS`・`STOPPED_KMH`・`LR_*` | `CircuitConfig()`・`CircuitModel.STOPPED_KMH`・`LapRef.MAX`/`MATCH_M`/`EDGE_S` |
+
+片方にしか無いもの（対象外）：`lap_now`・`DashModel.lap_clock`（今の周の時計をなめらかに進める。スマホは届いた値のまま`fmt_lap(elapsed, 1)`を出す。画面の`lap_now`は両方にあるので比べる）、`load_config`、`send_light`の`stale_s`（スマホはfield.pyが決めた結果を受ける）、`DEFAULTS`の`api`・`sound`・`send_stale_s`。スマホの`CircuitFeed.kt`（field.pyの流れを`CircuitInput`にする）と`LapRef`のファイルの読み書きも対象にしない。
+
+### 直したとき
+
+- `dash_model.py`を変えた：`python tools/dev/parity/make_circuit_dash.py --check`で違う場面が出る。意図どおりなら書き直し、スマホの試験も回す（そろえるか、`OVERRIDES`に違いとして書く）
+- `Circuit.kt`を変えた：スマホの試験が落ちたら、そろえるか、`OVERRIDES`に期待と理由を書いて見本を書き直す。違いをそろえたら、その`OVERRIDES`を消す（本体と同じ答えの書き換えが残っていると、作るときに止まる）
+- 場面を足す：`cases()`に足す。答えの番号（`OVERRIDES`の`results`の鍵）は`calls`・`steps`の順、`model`は`check`の付いたこまの順
+
+### 場面
+
+| 場面 | 確かめること |
+|---|---|
+| `fmt_lap`・`fmt_hms`・`fmt_signed` | 表示の形（切り捨て・1e-6の余裕・10秒と100秒で桁を減らす・0.005未満は0.00・0.005ちょうどは`+0.01`で色は「同じ」） |
+| `parse_utc` | Z・小数・+09:00・時差なし（UTCとして）・空・壊れた値・無い月 |
+| `segment_colours`・`rpm_bar`・`rpm_bar_custom`・`rpm_bar_degenerate` | コマの色の数、コマの点き方（1コマ目・全部点く手前・点滅・数字の反転）、始まり＝点滅の設定 |
+| `press_limit`・`press_limit_unsorted`・`press_limit_empty` | 油圧の線（間は直線・外は平ら・1500rpm未満は見ない） |
+| `batt_bad`・`sensor_light`・`send_light` | 電圧の範囲の境目、センサーの灯の6通り、送信の灯の8通り |
+| `alarm_hold`・`alarm_dip` | 5秒ちょうどで出る・5秒戻って消える・読めない間は前の値・途中で戻っても消えない |
+| `warning_keyoff_spike`・`warning_temps_and_press` | キーを切ったときの約1秒の油温の跳ね上がりでは出ない、水温だけでも出る、油圧は0.5秒・回転数で線が変わる、帯の並び、点滅は60秒 |
+| `lapref_gap` | ベスト比：1周目を覚え、1割遅い2周目の差。線から500m・ベストが変わった・0,0は差なし |
+| `pit_speed` | ピットで始まった周の速さの色、80km/hを超えたらピットを出た、次の周がまたピットで始まる |
+| `tone`・`defaults` | 警告音の波形、既定値と定数 |
+| `model_screen`・`model_waiting_lost_stale` | ふつうの画面、つながっていないこま、スタート待ち・0,0・時刻なし（壁時計）・2秒を超えて古い |
+| `model_pit_stop`・`model_sector_and_note` | PIT IN・PIT OUT・前周がピット、セクターの差（セクター0は出さない）と前周の差 |
+| `model_temperature_hold` | 油温125℃：4.5秒では出ない・5秒で帯と音・5秒戻って消える |
+| `model_video`・`model_sensor_light`・`model_gap_to_best` | 録画の灯、センサーの灯の移り変わり、ベスト比の表示・色・棒の長さ |
+| 下の「違う所」の場面 | それぞれの違い |
+
+### 違う所（2026-12-13）
+
+| 場面 | dash_model.py | Circuit.kt | 理由 | 既知か |
+|---|---|---|---|---|
+| `fmt_signed_half` | `+0.12`・`+0.62`・`+12.2`・`+122`・`+0.01`（0.015）・`+1.00`・`+2.67`・`+9.99`（9.995） | `+0.13`・`+0.63`・`+12.3`・`+123`・`+0.02`・`+1.01`・`+2.68`・`+10.00` | 丸め方：Pythonは2進の値そのものを、ちょうど半分なら偶数へ。Javaの`Formatter`は最短の10進にしてから半分を上へ。**ちょうど半分でなくても（0.015＝0.01499…）分かれる** | 半分は既知、半分の近くは新しい |
+| `pit_speed_half`・`model_round_speed_rpm` | 60.5km/hは`60`で黄、7500.5rpmは`7500`、62.5は`62` | `61`で赤、`7501`、`63` | `round`（偶数へ）と`Math.round`（上へ）。ちょうど半分のときだけ | 既知 |
+| `model_warn_value_half` | 油温122.5℃は`122`、油圧84.5kPaは`84` | `123`・`85` | 帯の値の`{:.0f}`と`"%.0f"`（上と同じ） | 既知 |
+| `model_batt_value` | 12.25Vは`12.2V`、12.35Vは`12.3V`、13.85Vは`13.8V` | `12.3V`・`12.4V`・`13.9V` | 電圧の灯の`{:.1f}`と`"%.1f"`。12.35・13.85は2進では半分の少し下 | 新しい |
+| `segment_colours_half` | 15・35・55コマで黄4・10・16 | 黄5・11・17（赤が1つ減る） | 黄の数 n×0.3 がちょうどx.5（`round`と`Math.round`）。既定の40コマでは出ない | 新しい |
+| `segment_colours_below_3` | 1・2コマは`gy`（2コマ） | `gyr`（3にしてから分ける） | 3にするのが本体は呼ぶ側（`rpm_segments`）、スマホは関数の中。画面では出ない | 新しい |
+| `press_limit_duplicate_rpm` | 同じ回転数の点は油圧の小さい順に並べる（1800rpmで100） | 書いた順のまま（200） | 並べ方（組で並べる・回転数だけで並べる）。同じ回転数の点を2つ書いた設定でだけ。スマホは油圧の線を設定できない | 新しい |
+| `parse_utc_forms` | 日付と時刻の間が空白、日付だけ（0時）も読む | 読めない（時計は壁時計になる） | `fromisoformat`と`OffsetDateTime.parse`の受ける形。EcoCaptureはいつもTとZの形なので実際には出ない | 新しい |
+| `model_send_not_connected` | 本体（STM32）がつながっていないこまでも送信の灯を出す（`送信中`など） | `送信 --`（色なし） | スマホは`live`のときだけ`send`を読む（`sendLight(if (live) f?.send else null)`） | 新しい |
+| `model_video_negative` | 残り-5.5分は`録画 -1:55` | `録画 0:-5` | `//`・`%`は下へ、Kotlinの`/`・`%`は0へ。`minutes_left`は負にならないので実際には出ない | 新しい |
+
+試験にしていない差・食い違い：
+
+- 今の周の時計：本体は`lap_clock`で、届く値の合間も自分で進め、届いた値で少しずつ寄せる。スマホは届いた値のまま（上の「対象外」）
+- 温度の警告は両方とも5秒続いたら出る（`DEFAULTS`の`hold_on_s`、`CircuitConfig.holdOnS`、見本の`defaults`）。スマホの設定の画面の文（`SettingsActivity.kt`の「温度は1秒・油圧は0.5秒続けたら出て」）だけが古い。直していない
+- 電圧の値の出どころ：本体は`values`の`BatteryVolt`だけを読む。スマホへは`field.py`の`dash_frame`が`pick('BatteryVolt')`（CANの信号を先に）で渡す。いまは`BatteryVolt`を`values`にだけ入れる（`hardware.py`）ので同じになる。CANの信号に同じ名前を足すと分かれる。field.pyの話なのでここでは試していない
