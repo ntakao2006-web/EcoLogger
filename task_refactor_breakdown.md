@@ -77,7 +77,7 @@
 - [ ] RF-2 **言語をまたいで同じ計算を、共通の見本データで縛る**（HUDの`hud_layout.py`↔`hud_layout.h`と同じやり方）
   - [x] RF-2-1 ラップの線の通過：`EcoCapture-Web/lap.py`・`LapTimer.kt`・`tools/analysis_export/export_session.py`（2026-12-13済み。見本`tools/dev/parity/lap_crossings.json`（17場面、架空の点）と作る道具`make_lap_crossings.py`（`--check`）。3つの試験（`test_lap.py`・`test_export_session.py`・`LapParityTest.kt`）が同じ見本を読む。製品のコードは変えていない。わざと違う所は見本に理由つきで書き、一覧は`tools/dev/parity/README.md`）
   - [x] RF-2-2 DASHの計算：`RaceCapture-UNOQ/dash_model.py`↔`android-logger/app`の`Circuit.kt`（2026-12-13済み。見本`tools/dev/parity/circuit_dash.json`（41場面）と`make_circuit_dash.py`（`--check`）。`test_dash_model.py`の`CircuitParityTest`と`CircuitParityTest.kt`が同じ見本を読む。製品のコードは変えていない。見本のJSONだけを直したときはGradleに`--rerun`が要る）
-  - [ ] RF-2-3 取付の向き：`EcoCapture-Web/imu_mount.py`↔`Mount.kt`
+  - [x] RF-2-3 取付の向き：`EcoCapture-Web/imu_mount.py`↔`Mount.kt`（2026-12-13済み。見本`tools/dev/parity/imu_mount.json`（27場面）と`make_imu_mount.py`（`--check`）。`test_imu_mount.py`の`MountParityTest`と`MountParityTest.kt`が同じ見本を読む。本体の更新ではリポジトリの外なので飛ぶ。製品のコードは変えていない）
 
 - [ ] RF-3 **Pythonの道具どうしの読み込みを整える**：71本が`sys.path.insert`で読み合い、PCの道具約20本が本体用の`EcoCapture-Web/`を直接読む。本体へ配るファイルは動かさず、読み込み方を1か所の決まりにまとめる
 
@@ -122,6 +122,7 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-20 | `dash_model.py`↔`Circuit.kt` | 本体のSTM32から何も来ていない間、本体のDASHは送信の灯を出し続け（`送信中`など）、スマホは`送信 --`にする（RF-2-2の見本で見つけた。実際に起こりうる） | 本体かスマホ |
 | D-21 | 同上 | 文字にするときの丸め：Pythonは2進の値のまま、Javaの`String.format`は10進に直してから上へ丸めるので、ちょうど半分でない値でも分かれる（ベスト比の0.015秒→`+0.01`と`+0.02`、電圧12.25 V→`12.2V`と`12.3V`）。回転数のバーの黄のコマ数（15・35・55コマのとき。既定の40コマでは出ない）、負の録画残り時間の形なども少し違う（RF-2-2の見本に全部入れた） | 本体かスマホ |
 | D-22 | `EcoCapture-Web/build_public.py` | 本体の更新のたびに作る閲覧専用のページ（ポート8081の`public/index.html`）が、`web/index.html`にあとから足された`podium.js`・`lap.js`の読み込みを残すが、その2つは`public/`へ写していないので読めない（12/13にPCで作り直して見つけた。リポジトリの`public/index.html`は古い形のままで、本体で作るものと違う。案-LX-14） | 本体 |
+| D-23 | `EcoCapture-Web/imu_mount.py`↔`Mount.kt` | 取付の向きの細かな違い（RF-2-3の見本で見つけた）：(1) 止まって1Gを取るとき、ゆれて取れないと本体は2秒後に取り直し、スマホは次の行から毎回試す（1.5秒の差）。(2) 前方を覚えたあとに手で「1Gを取る」と、本体は10°を超えて違えば覚えた前方を忘れ、スマホは残す（付け直したあとに出る）。(3) 消した直後の手の1Gを、本体は断り、スマホは取る。上下のGの0と1・覚える前の前方の決め方は、両方の注釈にある既知の違い | 本体かスマホ |
 | D-16 | STM32の`loop()`（ライブラリの`__loopHook`） | `provide_safe`を使っていないのに、ループのたびに最大10 ms待ってから1 ms寝ている疑い（推測、ライブラリのコードから） | 本体 |
 
 ### STM32のファーム（`firmware/ecologger_v2/`）— 静的集計をさらに減らす

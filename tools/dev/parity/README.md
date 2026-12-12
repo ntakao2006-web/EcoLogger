@@ -168,6 +168,77 @@ Gradleは見本のJSONを試験の入力として見ていないので、**JSON�
 - 温度の警告は両方とも5秒続いたら出る（`DEFAULTS`の`hold_on_s`、`CircuitConfig.holdOnS`、見本の`defaults`）。スマホの設定の画面の文（`SettingsActivity.kt`の「温度は1秒・油圧は0.5秒続けたら出て」）だけが古い。直していない
 - 電圧の値の出どころ：本体は`values`の`BatteryVolt`だけを読む。スマホへは`field.py`の`dash_frame`が`pick('BatteryVolt')`（CANの信号を先に）で渡す。いまは`BatteryVolt`を`values`にだけ入れる（`hardware.py`）ので同じになる。CANの信号に同じ名前を足すと分かれる。field.pyの話なのでここでは試していない
 
+## 取付の向き（RF-2-3）
+
+センサーの軸を車の前後・左右・上下へ直す計算。本体の`EcoCapture-Web/imu_mount.py`（`ImuMount`）と、スマホの`android-logger/.../Mount.kt`（`Mount`）。
+
+| ファイル | 中身 |
+|---|---|
+| `imu_mount.json` | 見本（27場面）。場所・座標は入っていない（加速度・ジャイロ・速さ・向き・時刻だけ） |
+| `make_imu_mount.py` | 見本を作る。`imu_mount.py`の答えを書き出し、`Mount.kt`の違う所の期待を足す（`overrides()`。`known`は作業の前から分かっていた差か、`real`は実際に起こりうるか）。標準ライブラリと`imu_mount.py`だけ |
+
+見本を読む試験：
+
+| 実装 | 試験 | 回し方 |
+|---|---|---|
+| 本体 `EcoCapture-Web/imu_mount.py` | `EcoCapture-Web/test_imu_mount.py`の`MountParityTest`（下の節のとおり、リポジトリの外では飛ばす） | `cd EcoCapture-Web && python -m unittest test_imu_mount` |
+| スマホ `android-logger/.../Mount.kt` | `android-logger/app/src/test/.../MountParityTest.kt` | `cd android-logger && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ./gradlew :app:testDebugUnitTest --rerun` |
+
+小数は`|答え−期待| ≤ 1e-9×max(1, |期待|)`で比べる（見本の`tolerance`）。`imu_mount.py`は100Hzの行を10ずつ平均し、Pythonの`sum`は誤差を補って足すので、`Mount.kt`とは最後の桁が少し違う。
+
+### 見本の形
+
+- `call`：形の関数を1回ずつ呼ぶ（`calls`の`[関数, 引数...]`。`dot`・`norm`・`unit`・`cross`・`horizontal`・`angle_deg`）
+- `mount`：新しい`ImuMount()`・`Mount()`に`ops`を順に入れる。`["row", 加速度, ジャイロ, km/h, n]`は0.1秒の行をn回（本体は同じ値の100Hzの行を10×n回`add`、スマホは`onRow`をn回）、`["fix", ms, m/s, 向き]`は`on_fix`・`onFix`、`["level"]`は`level_now`・`calibrateNow`（答えは受けたか）、`["clear"]`、`["check", [加速度...]]`はその時の`up`・`manual`・`moved`・`forward_weight`・`learned`・`forward`と、加速度ごとの`vehicle`、`["public"]`は本体の`public()`の角度（本体だけ）
+- 上下のGは全部の場面で違う（`systematic.vertical`）：本体は測った重力`g`を引いて止まっていると0、スマホは引かずに約1。スマホの期待は本体の答えに`g/G`を足して作る。`g`は本体の答えにだけある
+
+### 対応させた関数
+
+| imu_mount.py | Mount.kt |
+|---|---|
+| `dot`・`norm`・`unit`・`cross`・`horizontal`・`angle_deg` | `Mount.dot`・`norm`・`unit`・`cross`・`horizontal`・`angleDeg` |
+| `ImuMount.add`（100Hzの行。10行で0.1秒） | `Mount.onRow`（0.1秒の行） |
+| `ImuMount.on_fix` | `Mount.onFix` |
+| `ImuMount.level_now`・`clear` | `Mount.calibrateNow`・`clearCalibration` |
+| `up`・`manual`・`moved`・`forward_weight`・`forward_learned`・`forward()`・`vehicle()` | `up`・`manual`・`moved`・`forwardWeight`・`forwardLearned`・`forward()`・`vehicle()` |
+
+片方にしか無いもの（対象外）：本体の`g`（上の`systematic`）、`public()`の文と角度（場面`public_*`はスマホは`skip`。スマホの画面の文は`Imu.kt`の`describe()`で、角度は「画面の向き（−Z）から」の符号の無い`forwardOffsetDeg()`を`"%.0f"`で出す。基準の軸が違うので比べない）、起動ごとの扱い（`new_mounting`・`fresh`・`FORWARD_KEEP`）・保存のファイル・`on_pvt`・出力の低域フィルター（`LowPass`。比べるのはフィルター前の`vehicle()`）。スマホの`twoWheel`（二輪は走りながら1Gを取る）、`null`の行、`save`・`load`の9個の数、`forwardOffsetDeg`。
+
+### 直したとき
+
+- `imu_mount.py`を変えた：`python tools/dev/parity/make_imu_mount.py --check`で違う場面が出る。意図どおりなら書き直し、スマホの試験も回す（そろえるか、`overrides()`に違いとして書く）
+- `Mount.kt`を変えた：スマホの試験が落ちたら、そろえるか、`overrides()`に期待と理由を書いて見本を書き直す。そろえたらその書き換えを消す（本体と同じ答えの書き換えが残っていると、作るときに止まる）
+- 場面を足す：`cases()`に足す。答えの番号は`level`・`check`・`public`の順。覚える前の前方の仮定が違う（下の表）ので、条件だけを試す場面は横倒し（Xが上）にすると、仮定が両方とも−Zになって違いが条件だけに出る
+- 画面の角度の丸めの場面（`public_*`）の入力は、丸める前の値がちょうど45.25°などになるものを探して書いた。作るときにちょうどの値かを確かめ、違えば止まる
+
+### 場面
+
+| 場面 | 確かめること |
+|---|---|
+| `helpers_angle`・`helpers_vectors`・`helpers_unit_zero` | 形の関数（acosの端を丸めて出さない、長さ0） |
+| `flat_auto_level`・`side_mount`・`nearly_side_80`・`upside_down`・`tilted_40` | 水平・横倒し・Zから80°（Xの水平の成分が0.3未満）・逆さ・40°傾き。2秒で1G、覚える前の前方と車の軸のG |
+| `still_conditions`・`steady_limits`・`shaky_then_steady` | 止まっている、の条件（ちょうど1 km/h・2°/sは取らない）、ゆれ（±0.09は断り±0.07は取る）・重力の大きさ（10.5は断り10.3は取る）、ゆれが収まったあと取る時 |
+| `blend_and_remount` | 前方を覚えたあと、2°違う停車は混ぜ、15°違う停車は付け直し |
+| `manual_level`・`manual_level_refused`・`manual_level_after_learning`・`clear`・`clear_then_level` | 手で取る1G（固定・moved・断る3通り・前方を覚えたあと）、校正を消す |
+| `forward_1hz`・`forward_oblique`・`forward_10hz` | 前方を走って覚える（90°回して付けた、斜め、点が0.1秒おき） |
+| `turn_4deg_per_s`・`turn_20deg_per_s`・`fix_limits`・`no_level_no_learning`・`gnss_week_rollover` | 覚える組の条件：ちょうど4°/s（0°をまたぐ）、2 m/sちょうど、0.29と、小数で0.3より少し小さい`2.59−2.29`、1.6秒ちょうど・1.7秒、向きなし、行が0.4秒・0.5秒、測位が切れた、1Gの前、週の終わり |
+| `public_tilt_rounding`・`public_offset_rounding` | 本体の画面の傾き（小数1けた）：ちょうど45.25°→45.2、45.75°→45.8、2進で半分の少し下の40.15°→40.1、少し上の40.35°→40.4。X軸からの角度（整数）：ちょうど±0.5°→0。Pythonの`round`は偶数へ（スマホは対象外） |
+
+### 違う所（2026-12-13）
+
+| 場面 | imu_mount.py | Mount.kt | 理由 | 既知か | 起こりうるか |
+|---|---|---|---|---|---|
+| 全部（`systematic.vertical`） | 上下のGは止まっていると0 | 約1 | 本体は測った重力を引く、スマホは引かない（両方の注釈に書いてある） | 既知 | いつも |
+| `flat_auto_level`・`upside_down`・`tilted_40`・`blend_and_remount` | 覚える前の前方は+X（水平の成分が0.3未満なら−Z） | −Z（0.3未満なら+Y）。水平・逆さでは+Y、40°傾きでは(0, cos40°, −sin40°) | 付け方の決まりが違う：BNO055の+Xを前に付ける・画面が運転手を向く（両方の注釈にある） | 既知 | いつも（覚えるまで） |
+| `forward_10hz` | 0.95秒たつまで足して約1秒の組にし、覚える | 点ごとに組にするので0.1秒おきの点では覚えない | 本体は10Hzの受信機に合わせた（`FIX_MS`） | 既知 | スマホの位置は1秒おきなので出ない |
+| `shaky_then_steady` | ゆれて取れないと数え直し、2秒後（40行目）に取る | 次の行から毎行試し、25行目に取る | `steadyMean() ?: return`が`stillRows = 0`より前 | 新しい | 停車の直後に出る（1.5秒の遅れだけ） |
+| `manual_level_after_learning` | 手で取る1Gが前と10°超え違うと前方を忘れる | 前方の和を残し、新しい上に対する水平の成分を前にし続ける | `calibrateNow`は前方を消さない | 新しい | 付け直してから「1Gを取る」を押すと出る |
+| `clear_then_level` | 消すと直前の2秒の行も捨て、すぐの「1Gを取る」は断る | 行を残すので、消す前の2秒で取る | `clear`は`restart`も呼ぶ、`clearCalibration`は1Gと前方だけ | 新しい | 出る（害は小さい） |
+| `gnss_week_rollover` | iTOWの週の終わりをまたいでも1秒 | 差が負なので使わない | 本体はiTOW、スマホはUTCのミリ秒 | 新しい | 出ない（スマホの時刻は戻らない） |
+| `helpers_unit_zero` | ZeroDivisionError | NaNが3つ | 割り算の違い | 新しい | 出ない（呼ぶ前に長さを見る） |
+
+試験にしていない差：`Mount.kt`の`onRow`はジャイロが`null`でも止まっているとみる（本体はジャイロをいつも受ける）。`onFix`で向きが`NaN`の点は、スマホは断り、本体は`NaN`のまま比べて通してしまう（本体の向きはUBXの整数から作るので`NaN`にならない）。スマホの画面の角度（`Imu.kt`の`"%.0f"`）は上へ丸めるが、本体と基準の軸が違うので比べていない。
+
 ## 本体の更新で回る試験に足すとき（2026-12-13）
 
 `EcoCapture-Web/deploy.sh`（本体の更新）と`tools/sugo_setup`は、Pythonの試験ファイルだけを本体へ写して回す。そこには`tools/dev/parity/`が無いので、見本を読む試験クラスには`@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), ...)`を付けて、リポジトリの外では飛ばす（`test_lap.py`・`test_dash_model.py`のとおり）。リポジトリの中で見本が無いときは飛ばさず落とす。
