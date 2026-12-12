@@ -18,7 +18,8 @@
   android  android-logger の :app と :operate の testDebugUnitTest（Android Studio の jbr が要る）
   fwsize   本体のSTM32のファームを build_pc.sh で組み、静的集計が起動を確かめた上限（FW_LIMIT）を超えたら落とす
            （~/arduino-unoq の組み立ての道具が要る。書き込みはしない）
-既定は python,cpp,node。--all で全部。道具が無い組は「飛ばした」と理由を出す（落ちた扱いにしない）。
+  eol      .gitattributes で LF と決めたファイル（.sh・.py など本体へ写すもの）が、作業ツリーで CRLF になっていないか
+既定は eol,python,cpp,node。--all で全部。道具が無い組は「飛ばした」と理由を出す（落ちた扱いにしない）。
 
 手で回すもの（引数や機器が要るので、ここでは回さない）は最後に一覧で出す。
 """
@@ -178,6 +179,15 @@ def suite_android(files, args):
            'seconds': round(sec, 1), 'tail': '' if status == 'pass' else out[-2000:]}
 
 
+def suite_eol(files, args):
+    # 本体の更新は作業ツリーから写すので、CRLF の .sh は本体で動かない（2026-09-01 に踏んだ。2026-12-13 は書き換えの道具で17本）
+    code, out, sec = run(['git', 'ls-files', '--eol'], REPO, 60)
+    bad = [line.split('\t')[-1] for line in out.splitlines() if 'w/crlf' in line and 'eol=lf' in line]
+    yield {'suite': 'eol', 'name': '改行（LFと決めたファイル）', 'status': 'fail' if code or bad else 'pass',
+           'seconds': round(sec, 1), 'note': f'CRLFのもの {len(bad)}本' if bad else 'すべてLF',
+           'tail': '\n'.join(bad[:50]) or out[-500:] if code or bad else ''}
+
+
 FW_LIMIT = 130365  # 起動を確かめた静的集計の最大（firmware/ecologger_v2/README.md）。130,601 B は起動しなかった
 
 
@@ -205,8 +215,8 @@ def suite_fwsize(files, args):
 
 
 SUITES = {'python': suite_python, 'cpp': suite_cpp, 'node': suite_node,
-          'replay': suite_replay, 'android': suite_android, 'fwsize': suite_fwsize}
-DEFAULT = ['python', 'cpp', 'node']
+          'replay': suite_replay, 'android': suite_android, 'fwsize': suite_fwsize, 'eol': suite_eol}
+DEFAULT = ['eol', 'python', 'cpp', 'node']
 MARK = {'pass': '○', 'fail': '×', 'error': '×', 'timeout': '×', 'skip': '－', 'manual': '手'}
 
 
