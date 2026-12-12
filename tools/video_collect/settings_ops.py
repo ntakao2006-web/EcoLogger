@@ -78,7 +78,7 @@ TOOLS = {
     'hud_preview': ('計器の配置をPCで見る', HUD_DIR / 'Preview-HUD.cmd', ('PIL', 'numpy'), False),
     'lens_view': ('レンズをPCで見る', LENS_DIR / 'Lens-View.cmd', ('cv2', 'numpy'), False),
     'lens_preview': ('レンズを本体のモニターで決める', LENS_DIR / 'Lens-Preview.cmd', (), True),
-    # 操作メニューから移した道具（2026-12-03、SP-14-2）。新しい .cmd は、ここと settings.js の ST_TOOLS へ足す
+    # 操作メニューから移した道具（2026-12-03、SP-14-2）。新しい .cmd は、ここと OPENED と、video_collect.html の「道具」の段のボタン（data-st="open:名前"）へ足す（test_settings_ops の ToolButtonsTest が1対1かを見る）
     'radio_start': ('LTEの電波の記録を始める（30分）', REPO / 'tools' / 'dev' / 'lte_antenna' / 'Start-RadioWalk.cmd', (), False),
     'radio_fetch': ('電波の記録を止めて回収する', REPO / 'tools' / 'dev' / 'lte_antenna' / 'Fetch-RadioWalk.cmd', (), False),
     'desktop_icons': ('デスクトップにアイコンを置き直す', REPO / 'tools' / 'video_collect' / 'Make-Desktop-Icons.cmd', (), False),
