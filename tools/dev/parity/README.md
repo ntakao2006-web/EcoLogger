@@ -239,6 +239,20 @@ Gradleは見本のJSONを試験の入力として見ていないので、**JSON�
 
 試験にしていない差：`Mount.kt`の`onRow`はジャイロが`null`でも止まっているとみる（本体はジャイロをいつも受ける）。`onFix`で向きが`NaN`の点は、スマホは断り、本体は`NaN`のまま比べて通してしまう（本体の向きはUBXの整数から作るので`NaN`にならない）。スマホの画面の角度（`Imu.kt`の`"%.0f"`）は上へ丸めるが、本体と基準の軸が違うので比べていない。
 
+## 5Bの線の置き場へ書く鍵と署名（案-PC-7）
+
+同じ式が3か所にある（PCの`tools/video_collect/course_sync.py`、5Bの`tools/home_telemetry/live_bridge.py`、スマホの操作のページ`tools/home_telemetry/home.html`）。鍵＝HMAC-SHA256(合言葉, `ecologger-5b-store`)、署名＝HMAC-SHA256(鍵, `{t}|{kind}|{text}`)。前はPCの試験が5Bのソースの文字を並べて見ていたのを、答えの決まった見本に変えた。
+
+| ファイル | 中身 |
+|---|---|
+| `store_key.json` | 見本（作りものの合言葉3つ×電文4つ）。日本語・引用符・改行を含む電文も入れた |
+| `make_store_key.py` | 見本を作る。実装を読まず、標準ライブラリの`hmac`だけで期待を作る |
+
+| 実装 | 試験 | 回し方 |
+|---|---|---|
+| PC `course_sync.py`と5B `live_bridge.py` | `tools/video_collect/test_course_sync.py`の`test_key_and_signature_match_the_server`（`live_bridge.py`はwebsocketsが要るので、`store_key`・`store_sig`の定義だけを抜き出して動かす） | `cd tools/video_collect && python -m unittest test_course_sync` |
+| スマホのページ `home.html`（`hmacHex`、ブラウザのWebCrypto） | `tools/home_telemetry/test_store_key.cjs`（Nodeの同じWebCryptoで動かす） | `node tools/home_telemetry/test_store_key.cjs` |
+
 ## 本体の更新で回る試験に足すとき（2026-12-13）
 
 `EcoCapture-Web/deploy.sh`（本体の更新）と`tools/sugo_setup`は、Pythonの試験ファイルだけを本体へ写して回す。そこには`tools/dev/parity/`が無いので、見本を読む試験クラスには`@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), ...)`を付けて、リポジトリの外では飛ばす（`test_lap.py`・`test_dash_model.py`のとおり）。リポジトリの中で見本が無いときは飛ばさず落とす。
