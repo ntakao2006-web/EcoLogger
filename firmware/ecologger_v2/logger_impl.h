@@ -22,7 +22,20 @@ static void loggerBridgeSerialInit();
 #include "obd_poll.h"
 #include "watchdog.h"
 #include "bridge_rpc.h"
+// FW-3（案-FW-A5、2026-12-13）: like sdQueue (FW-1), the other big buffers come from the base firmware's
+// malloc arena (about 424 KiB), not from the 128 KiB that holds the sketch. Their sizes stay written out where
+// they are used (never sizeof: these are pointers now). Taken first in setup(), before anything uses them; with
+// nothing allocated yet a failure means the board is broken, so setup() then stops with only the error LED on.
+static bool allocateBuffers(){
+ uint8_t*b=(uint8_t*)malloc(4*512+512+2048+128*sizeof(Can1Packet));
+ if(!b)return false;
+ fatBuf=b;sectorBuf=b+512;logBuf=b+1024;sdScratch=b+1536;
+ lteTx=b+2048;lteRx=b+2560;
+ can1Queue=(Can1Packet*)(b+4608);
+ return true;
+}
 void setup(){
+ bool buffers=allocateBuffers();
  sdQueue=(uint8_t*)malloc(SD_QUEUE_BYTES);
  rows.b=(uint8_t*)malloc(rows.cap);
  canRows.b=(uint8_t*)malloc(canRows.cap);
@@ -45,6 +58,10 @@ void setup(){
  attachInterrupt(A5,imuISR,RISING);
  attachInterrupt(D6,ppsISR,RISING);
  leds(128);
+ if(!buffers){
+  leds(64);
+  while(true)k_msleep(1000);
+ }
  i2c_configure(bus,I2C_MODE_CONTROLLER|I2C_SPEED_SET(I2C_SPEED_FAST));
  for(int k=0;k<3;k++){
   profile(k);

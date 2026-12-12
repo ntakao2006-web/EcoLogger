@@ -15,7 +15,7 @@ static uint32_t hostAt=0,canAt=0;
 static volatile uint32_t loopHeartbeat=0;
 static volatile bool watchdogPaused=false;
 static uint32_t completed=0,seq=0,imuErrors=0,imuResets=0,imuLook=0,gnssErrors=0,dropped=0,gnssAt=0,imuAt=0,canCount[2]={0,0},canOverflow[2]={0,0};
-static uint8_t imuAddr=0,raw[46],navFix[2]={0},sdScratch[512];
+static uint8_t imuAddr=0,raw[46],navFix[2]={0},*sdScratch=nullptr;  // sdScratch: 512 B from allocateBuffers() (FW-3, 案-FW-A5)
 static volatile bool recording=true;static volatile uint32_t irqRise=0;
 static void out(int p,int v){digitalWrite(p,v);pinMode(p,OUTPUT);digitalWrite(p,v);}
 static unsigned spiDelay=2;

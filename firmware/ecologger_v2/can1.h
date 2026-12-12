@@ -5,7 +5,7 @@ static volatile bool can1Ready=false;
 // JSON generation and filesystem latency. Timestamps are taken at capture.
 // 17 bytes, packed (SP-11 needed the RAM): id holds the extended flag in bit 31 and the remote flag in bit 30.
 struct __attribute__((packed)) Can1Packet { uint32_t ms,id; uint8_t n,data[8]; };
-static Can1Packet can1Queue[128];
+static Can1Packet*can1Queue=nullptr;  // 128 packets from allocateBuffers() (FW-3, 案-FW-A5)
 static uint32_t can1Head=0,can1Tail=0;
 K_THREAD_STACK_DEFINE(can1Stack,1536);
 static struct k_thread can1Thread;
