@@ -45,7 +45,7 @@
     1. いまのmasterのファームには、**前からPCで止まっているSP-38-1（IMUの動きの割り込みを外す、12/11）も入っている**。一緒に入れてよいかを先に決める（入れないなら、SP-38-1の行だけを戻した写しを別に作って組む）
     2. 控え：本体で動いているのは12/10のSP-31の像（本体で組んだ静的集計130,292 B・`4d640243…`）。`v2_firmware_backup_20261110.md`の4-1の形で戻せるよう、本体の`~/ecologger_v2/`をまるごと写して日付つきで残す
     3. 送るもの：`firmware/ecologger_v2/`をまるごと（FW-2-1で増えた11本を含む）。`EcoCapture-Web/Update-UNOQ.ps1 -Firmware`はフォルダーごとtarで送り、本体の元のソースも`~/ecologger-source-backups/`とPCへ控えるが、**組んですぐ書く**（`build-mcu.sh`）。下の4を挟むなら、送って展開するところまでを手で行い、`sh ~/ecologger_v2/build.sh`だけを先に回す。古いファイルが本体に残っていても読まれない（`logger_impl.h`が読む名前だけ使う）
-    4. 本体で`sh build.sh`→`image-audit.json`の静的集計と像のSHA-256を、PCで組んだ値（**43,784 B・`3b6dc72f…`**。ライブラリが同じなら一致するはず）と比べる。違ったら書かずに止めて理由を調べる
+    4. 本体で`sh build.sh`→`image-audit.json`の静的集計と区画ごとの大きさを、PCで組んだ値（**静的集計43,784 B**、`build_pc.sh`の`image-audit.json`）と比べる。11/16に確かめたとおり、同じソースならこの2つは本体とPCで同じになる（像のファイルは記号の名前の分だけ違うので、SHA-256は比べない）。違ったら書かずに止めて理由を調べる
     5. `sh ~/EcoCapture-Web/flash-mcu.sh ~/ecologger_v2_build/logger_compact.elf-zsk.bin`で書く。起動して、エラーのLEDだけが点いて止まったら、取れなかった入れ物がある（FW-3-1のカーネルのヒープが一番疑わしい）→ 控えの像へ戻す
     6. 確かめ：状態のJSON（`sd_queue_dropped`・`dropped`・`can_overflow`が0のまま、`sd_queue_max`）、SDの記録が増える、IMU・GNSS・CAN1・CAN2の値、LTEの送信、録画とDASH。少なくとも10分、できれば1時間の走行かガレージでの通電
 
