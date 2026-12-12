@@ -3,7 +3,7 @@
 // 512-byte ELB2 blocks: 16-byte header, TLV records, CRC32 at offset 508.
 static uint32_t freeCursor=2,sdAllocMs=0;
 static uint32_t partStart,partSize,fatBase,fatSize,dataBase,clusters,rootCluster;
-static uint8_t clusterSectors,fatCopies,fatBuf[512],sectorBuf[512],logBuf[512];
+static uint8_t clusterSectors,fatCopies,*fatBuf=nullptr,*sectorBuf=nullptr,*logBuf=nullptr;  // 512 B each from allocateBuffers() (FW-3, 案-FW-A5)
 static uint32_t fatCached=0xffffffff,logFirst,logCluster,logSector,logCapacity,logBytes,logIndex,dirSector;
 static uint16_t dirOffset,logUsed=16;
 static uint32_t sdLogErrors=0,sdBlocks=0,sdFlushAt=0,sdMetaAt=0;

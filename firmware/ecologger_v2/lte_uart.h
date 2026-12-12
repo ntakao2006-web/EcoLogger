@@ -4,7 +4,7 @@
 #include <zephyr/drivers/uart.h>
 K_MUTEX_DEFINE(lteLock);
 static const device* lteDev=DEVICE_DT_GET(DT_PHANDLE_BY_IDX(DT_PATH(zephyr_user),serials,0));
-static uint8_t lteTx[512],lteRx[2048];  // 2048 since SP-17 (was 4 KiB) to make room for the time pulse; RTS stops the modem at 1536
+static uint8_t*lteTx=nullptr,*lteRx=nullptr;  // 512 and 2048 B from allocateBuffers() (FW-3, 案-FW-A5). 2048 since SP-17 (was 4 KiB) to make room for the time pulse; RTS stops the modem at 1536
 static uint32_t txHead=0,txTail=0,rxHead=0,rxTail=0,ltePower=0;
 static uint32_t lteSeen=0,lteStep=0,lteOver=0,lteReceived=0,lteSent=0;
 static bool lteWant=false;

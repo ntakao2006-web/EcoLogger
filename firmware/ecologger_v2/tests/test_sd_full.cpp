@@ -311,6 +311,8 @@ static void testFirstFileAfterMountLooksAfterTheNewest() {
 }
 
 int main(int argc, char** argv) {
+  static uint8_t sectors[3][512];  // allocateBuffers() in logger_impl.h gives these on the board (FW-3, 案-FW-A5)
+  fatBuf = sectors[0]; sectorBuf = sectors[1]; logBuf = sectors[2];
   testNewFileReadsOnlyPartOfALongDirectory();
   testHolesInTheDirectory();
   if (TEST_SPC != 1) return 0;
