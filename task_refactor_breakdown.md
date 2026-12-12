@@ -122,7 +122,7 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-11 | `EcoCapture-Web/device_agent.py:100-128` | `Metrics.sample()`がロックの外で値を書き換え、2つのスレッドから呼ばれる | 本体 |
 | D-12 | `tools/home_telemetry/deploy/bridge.Dockerfile:7` | `home.html`・`laps.html`をCOPYしていないが`live_bridge.py`は出している。x86の手順で組むと`/home`が開かない（推測。5Bは別の入れ方かも） | 5B（**12/13にCOPYへ2つ足した**。`/home`は`page_version`がファイルを読むので、無いと開くたびに落ちていた。5Bは別の入れ方なので変わらない） |
 | D-13 | `EcoCapture-Web/deploy.sh` | 像に入る`test_video_store.py`・`test_sd_timestamp.py`を本体の更新のたびに回していない（**12/13に足した**。本体へは次の更新で入る。`test_video_store`の共通の場面はリポジトリの外では飛ぶ。どちらも本体と同じく単独のフォルダーとWSLの環境で通ることを確かめた） | 本体 |
-| D-14 | `tools/video_collect/course_lines.py`↔`course_sync.py` | 線の控えの置き場が`course-backups`（ハイフン）と`course_backups`（下線）で2つに分かれている | PC |
+| D-14 | `tools/video_collect/course_lines.py`↔`course_sync.py` | 線の控えの置き場が`course-backups`（ハイフン）と`course_backups`（下線）で2つに分かれている | PC（**12/13に`course_backups`の1つへまとめた**。このPCにはどちらのフォルダーもまだ無かった） |
 | D-15 | `tools/video_collect/settings_ops.py:81` | 「settings.jsのST_TOOLSへ足す」と書いてあるがST_TOOLSはどこにも無い（ボタンは`video_collect.html:254`にじか書き）（**12/13に注釈を直し、ボタンと`TOOLS`・`OPENED`が1対1か・`.cmd`があるかを見る試験`ToolButtonsTest`を足した**） | PC |
 | D-17 | `export_session.py`の`line_crossings` | 線の上でふらつくと、本体・スマホは1回と数えるが、書き出しの`line_crossings`は越えるたびに全部返す（再武装が無い）。`split_laps`は5秒以内の通過を使わないので周は同じ。向きの無い線を渡すと空でなくTypeError（RF-2-1の見本で見つけた） | PC |
 | D-18 | `lap.py`↔`LapTimer.kt`↔`export_session.py` | 越えた時刻がちょうどx.5 msのとき、本体は偶数へ丸め、スマホは上へ丸め、書き出しは丸めない（D-2と同じ根。RF-2-1の見本に入れた） | 本体かスマホ |

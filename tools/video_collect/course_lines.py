@@ -13,7 +13,7 @@
   view(app)               画面へ渡すまとめ（/api/state の course）
   save_plan(line, id, name)  引いた線をPCのコースの設定（tools/setups/courses/<id>.json）に残すと変わる所（書かない）
   save(line, id, name)    残す（2026-12-03、ユーザー「本体にも入れる・設定にも残す」）。前のファイルは
-                          %USERPROFILE%\\.ecologger\\course-backups\\ に控える。変えるのは線（場所・向き・幅・スタート・ゴール・
+                          %USERPROFILE%\\.ecologger\\course_backups\\ に控える。変えるのは線（場所・向き・幅・スタート・ゴール・
                           セクター）だけで、1周の最短・ピットの値・車載画面の値・確認の速さは今のファイルのまま。
                           ここだけが tools/setups/courses/ を書き換える（このリポジトリは公開なので、サーキットの線だけを残す）
 
@@ -47,7 +47,7 @@ SAME_PLACE_M = 0.005        # これより近ければ「場所は同じ」
 M_PER_DEG = 111320.0
 COURSES_KEEP_S = 5
 _courses = (0.0, [])
-BACKUPS = Path.home() / '.ecologger' / 'course-backups'   # PCのコースの設定を書き換える前の控え
+BACKUPS = Path.home() / '.ecologger' / 'course_backups'   # PCのコースの設定を書き換える前の控え（course_sync.py と同じ所。12/13まで別の名前だった、D-14）
 SAVE_GATE_KEYS = ('lat', 'lon', 'bearing', 'width_m', 'start', 'goal', 'sectors')   # 設定に残すときに書き換える所（線だけ）
 # 新しいコースの仮の値。1周の最短は本体の下限の5秒（SP-15-1）：同じ通過を2度数えないのは本体の Watch（線の幅より離れるまで
 # 次を取らない）が受け持つので、最短を長くしておく意味が無く、1周がそれより短いショートコースで2周が1周にまとまる事故だけが残る
