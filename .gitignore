@@ -68,3 +68,7 @@ outputs/**/EL*.BIN
 outputs/**/LOG_*.csv
 v1_test/board_test_2026-08-31*.log
 v1_test/racecapture_usb_2026-08-31*.log
+
+# メーカーのドライバーは配り直さない（2026-12-13、RF-1-1。このPCに残してある。取り先と照合値は v1_test/drivers/README.md）
+v1_test/drivers/*
+!v1_test/drivers/README.md
