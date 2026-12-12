@@ -2,7 +2,7 @@
 
 2026-10-03 実機確認: CAN2の20MHz発振子に合わせたビットタイミング、SDの書込み待ち中のSPI解放、停止中のSD読出し競合を修正。125/250/500/1000kbpsの外部折返しと約100フレーム/秒の継続試験で計14,400フレームが一致。SDファイル切替を含む同時取得でも欠落0。試験送信は一時ファームのみ。通常ファームはCAN1がリッスンオンリー、CAN2がセンサーハブ受信とACKのための通常モードで、アプリケーション用CANフレームは送信しない（CAN2の通常モードを実機へ書き込んだのは2026-10-09。それまでの稼働版はCAN2も受信専用だった）。詳細は `outputs/hardware_check_20261003/RESULT.txt`。
 
-`ecologger_v2.ino` → `logger_impl.h` と `sd_logger.h`。UNO Q STM32U585 / Arduino Zephyr core 0.52.0。
+`ecologger_v2.ino` → `logger_impl.h`。`logger_impl.h`は役割ごとのファイルを順に読む（FW-2-1、2026-12-13。行を順番のまま移しただけで、組んだ像は分ける前と1バイトまで同じ）：`bridge_uart.h`（LPUART1）→`logger_shared.h`（ロック・状態・logger.takeの待ち行列・SPIの手回し・LED）→`imu.h`→`gnss.h`→`can2.h`（MCP25625、`frame()`はCAN1も使う）→`can1.h`（FDCAN1・OBDの送り口）→`gnss_profile.h`（受信機の設定）→`sd_card.h`（SDのSPI。続けて`sd_logger.h`・`sd_format.h`）→`obd_poll.h`→`watchdog.h`→`bridge_rpc.h`（Linuxとの受け口・命令）→`setup()`/`loop()`。順番には意味がある（後のファイルは前のファイルの名前を使う）。**本体の`~/ecologger_v2/`へ入れるときは、増えたファイルも全部送る**（`build.sh`はフォルダーの中身を組む）。UNO Q STM32U585 / Arduino Zephyr core 0.52.0。
 
 - BNO055: I2C2 0x28/29、400kHz、NDOF 100Hz、A5の高加速度割り込み。
 - MAX-M10M: I2C 0x42、4衛星系統/10HzのRAM設定。OTPの再書き込みなし。NAV-PVTは10Hz、NAV-SAT・NAV-SLASは1秒に1回（SP-7-8、下）。読み手が追う電文の長さは3,076バイト（衛星255機のNAV-SAT）まで（2026-12-11に1,032から上げた）。
