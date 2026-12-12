@@ -214,6 +214,7 @@
 | `kart_logger_study_*`・`kart_parts_list_*`・`kart_gnss_carrier_*`（11/13〜11/16は`docs/research/`・`docs/design/`） | `archive/kart/` |
 | `tools/race_replay`・`tools/podium_replay`・`tools/unoq_spi_sd_test`・`tools/lte_antenna` | `tools/dev/` |
 | `tools/voice_gate`・`tools/discord_bridge`・`handoff_20261020_voice_field_test.md` | `archive/voice/` |
+| `tools/ecologger_menu/`（2026-12-13に移した、RF-1-3） | `archive/ecologger_menu/` |
 | `tools/record_sheet`・`ecorun_record_sheet_20261024.xlsx` | `ecorun/record_sheet/` |
 
 ### 日付順の追記（新しいものが上）
