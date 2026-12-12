@@ -138,8 +138,8 @@ def _gate_problems(gate, label):
     out = []
     if not _number(gate.get('lat'), -90, 90) or not _number(gate.get('lon'), -180, 180):
         out.append(f'{label}：場所（lat・lon）が範囲の外です')
-    if not _number(gate.get('bearing'), 0, 360):
-        out.append(f'{label}：向き（bearing）が 0〜360 の外です')
+    if not _number(gate.get('bearing'), 0, 360) or gate['bearing'] == 360:   # 本体（lap.py）は 0 以上 360 未満（D-5）
+        out.append(f'{label}：向き（bearing）が 0以上360未満 の外です')
     if not _number(gate.get('width_m'), 5, 200):   # 本体の決まり（EcoCapture-Web/lap.py の width_m）と同じ範囲
         out.append(f'{label}：幅（width_m）が 5〜200 m の外です')
     return out
