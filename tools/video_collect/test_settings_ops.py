@@ -527,5 +527,20 @@ class ShellTest(unittest.TestCase):
         self.assertEqual(so.parse_read(self.sh(so.read_command()))[0]['prev/lens.json'][0], '{"a": 2}')
 
 
+class ToolButtonsTest(unittest.TestCase):
+    """The 「道具」 buttons (data-st="open:…" in video_collect.html, b('open:…') in settings.js) and
+    settings_ops.TOOLS / OPENED name the same tools, and every .cmd is there (案-PC-10, 2026-12-13)."""
+
+    def test_buttons_and_tools_match(self):
+        import re
+        here = Path(__file__).resolve().parent
+        pages = (here / 'video_collect.html').read_text(encoding='utf-8') + (here / 'settings.js').read_text(encoding='utf-8')
+        buttons = set(re.findall(r"open:([a-z_]+)", pages))
+        self.assertEqual(buttons, set(so.TOOLS), 'ボタンと settings_ops.TOOLS が1対1でない')
+        self.assertEqual(set(so.OPENED), set(so.TOOLS), 'OPENED（開いたあとの一言）と TOOLS が1対1でない')
+        for key, (_, cmd, _, _) in so.TOOLS.items():
+            self.assertTrue(Path(cmd).is_file(), f'{key}: {cmd} が無い')
+
+
 if __name__ == '__main__':
     unittest.main()

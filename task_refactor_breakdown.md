@@ -109,7 +109,7 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-12 | `tools/home_telemetry/deploy/bridge.Dockerfile:7` | `home.html`・`laps.html`をCOPYしていないが`live_bridge.py`は出している。x86の手順で組むと`/home`が開かない（推測。5Bは別の入れ方かも） | 5B |
 | D-13 | `EcoCapture-Web/deploy.sh` | 像に入る`test_video_store.py`・`test_sd_timestamp.py`を本体の更新のたびに回していない（**12/13に足した**。本体へは次の更新で入る。`test_video_store`の共通の場面はリポジトリの外では飛ぶ。どちらも本体と同じく単独のフォルダーとWSLの環境で通ることを確かめた） | 本体 |
 | D-14 | `tools/video_collect/course_lines.py`↔`course_sync.py` | 線の控えの置き場が`course-backups`（ハイフン）と`course_backups`（下線）で2つに分かれている | PC |
-| D-15 | `tools/video_collect/settings_ops.py:81` | 「settings.jsのST_TOOLSへ足す」と書いてあるがST_TOOLSはどこにも無い（ボタンは`video_collect.html:254`にじか書き） | PC |
+| D-15 | `tools/video_collect/settings_ops.py:81` | 「settings.jsのST_TOOLSへ足す」と書いてあるがST_TOOLSはどこにも無い（ボタンは`video_collect.html:254`にじか書き）（**12/13に注釈を直し、ボタンと`TOOLS`・`OPENED`が1対1か・`.cmd`があるかを見る試験`ToolButtonsTest`を足した**） | PC |
 | D-17 | `export_session.py`の`line_crossings` | 線の上でふらつくと、本体・スマホは1回と数えるが、書き出しの`line_crossings`は越えるたびに全部返す（再武装が無い）。`split_laps`は5秒以内の通過を使わないので周は同じ。向きの無い線を渡すと空でなくTypeError（RF-2-1の見本で見つけた） | PC |
 | D-18 | `lap.py`↔`LapTimer.kt`↔`export_session.py` | 越えた時刻がちょうどx.5 msのとき、本体は偶数へ丸め、スマホは上へ丸め、書き出しは丸めない（D-2と同じ根。RF-2-1の見本に入れた） | 本体かスマホ |
 | D-19 | `sd_card.h`の`sdWrite`（Wの命令） | カードが書き込みで忙しい間、SPIのロックを持ったまま眠らずに待つ（最大3秒）。記録の書き込み（`sd_logger.h`の`cardWrite`）はロックを離して1 msずつ眠る。Wは記録していないときだけ通るので害は小さいが、その間CAN2（同じSPI）が読めない。区画の外へも書ける（Rは区画の中だけ） | 本体 |
