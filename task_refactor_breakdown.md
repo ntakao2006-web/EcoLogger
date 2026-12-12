@@ -115,6 +115,7 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-19 | `sd_card.h`の`sdWrite`（Wの命令） | カードが書き込みで忙しい間、SPIのロックを持ったまま眠らずに待つ（最大3秒）。記録の書き込み（`sd_logger.h`の`cardWrite`）はロックを離して1 msずつ眠る。Wは記録していないときだけ通るので害は小さいが、その間CAN2（同じSPI）が読めない。区画の外へも書ける（Rは区画の中だけ） | 本体 |
 | D-20 | `dash_model.py`↔`Circuit.kt` | 本体のSTM32から何も来ていない間、本体のDASHは送信の灯を出し続け（`送信中`など）、スマホは`送信 --`にする（RF-2-2の見本で見つけた。実際に起こりうる） | 本体かスマホ |
 | D-21 | 同上 | 文字にするときの丸め：Pythonは2進の値のまま、Javaの`String.format`は10進に直してから上へ丸めるので、ちょうど半分でない値でも分かれる（ベスト比の0.015秒→`+0.01`と`+0.02`、電圧12.25 V→`12.2V`と`12.3V`）。回転数のバーの黄のコマ数（15・35・55コマのとき。既定の40コマでは出ない）、負の録画残り時間の形なども少し違う（RF-2-2の見本に全部入れた） | 本体かスマホ |
+| D-22 | `EcoCapture-Web/build_public.py` | 本体の更新のたびに作る閲覧専用のページ（ポート8081の`public/index.html`）が、`web/index.html`にあとから足された`podium.js`・`lap.js`の読み込みを残すが、その2つは`public/`へ写していないので読めない（12/13にPCで作り直して見つけた。リポジトリの`public/index.html`は古い形のままで、本体で作るものと違う。案-LX-14） | 本体 |
 | D-16 | STM32の`loop()`（ライブラリの`__loopHook`） | `provide_safe`を使っていないのに、ループのたびに最大10 ms待ってから1 ms寝ている疑い（推測、ライブラリのコードから） | 本体 |
 
 ### STM32のファーム（`firmware/ecologger_v2/`）— 静的集計をさらに減らす
@@ -163,7 +164,7 @@ FW-1・FW-3-4・FW-3-5・FW-3-1のあとは**44,772 B**（起動を確かめた1
 | 案-LX-11 | 送れなかった理由の文字列を1か所に（どこでも出していない文が混ざっている） | S |
 | 案-LX-12 | 使われていないコード（`SIM7070.readline`・`TelemetryBridge.read`・たどり着かない枝など） | S |
 | 案-LX-13 | 参照の無い設定（`racecapture-app-control.sudoers`・`arduino-router-vehicle.conf`・`router-stop-timeout.conf`）と一度きりの`verify_*.py`を`archive/`へ | S（本体は不要） |
-| 案-LX-14 | `EcoCapture-Web/public/`は`deploy.sh`が毎回作り直すのに追跡していて、`web/`と中身が違う。追跡をやめるか同じかを見る試験 | S |
+| 案-LX-14 | `EcoCapture-Web/public/`は`deploy.sh`が毎回作り直すのに追跡していて、`web/`と中身が違う。追跡をやめるか同じかを見る試験。**作るのは`index.html`・`style.css`・`map-view.js`の3つだけで、`viewer.js`は手で書いたもの（追跡を続ける）**。先にD-22を決める | S |
 | 案-LX-15 | `deploy.sh`で回していない試験2本を足し、同じ`docker run`15回をループに（D-13） | S |
 | 案-LX-16 | `hardware.decode()`の1行約600字の状態の文を関数に分ける | M |
 | 案-LX-17 | CSVの列・ログの名前・付属ファイルの一覧を1か所で決める | M |
