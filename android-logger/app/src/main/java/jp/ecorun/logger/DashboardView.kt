@@ -76,7 +76,7 @@ class DashboardView(context: Context) : View(context) {
         val stripH = h * 0.13f
         val chipW = (w - pad * 5) / 4
         val rec = if (d.running) (if (d.recordingOk) "● " + clock(d.recSeconds.toDouble(), false) else "記録できていません") else "停止中"
-        chip(c, pad, pad, chipW, stripH, "記録", rec, if (!d.running) grey else if (d.recordingOk) red else red)
+        chip(c, pad, pad, chipW, stripH, "記録", rec, if (!d.running) grey else red)  // red both ways: the ● of a recording, or the warning text (案-AN-10)
         // On the phone's own GNSS while a logger is set up, never green: the logger is missing.
         val gnssColor = when { d.fix == 0 -> red; d.source == "スマホ" || d.fix == 2 || (d.accuracyM ?: 99.0) > 10 -> yellow; else -> green }
         val gnss = if (d.fix == 0) "測位なし" else "${if (d.fix == 3) "3D" else "2D"} ${d.sats}衛星" + (d.accuracyM?.let { (if (it < 10) " ±%.1fm" else " ±%.0fm").format(it) } ?: "")
