@@ -255,7 +255,11 @@ struct SdCard : SpiDevice {
   bool busy() const { return nowUs < busyUntil; }
   uint8_t nextOut() override {
     if (!out.empty()) { uint8_t v = out.front(); out.pop_front(); return v; }
-    return busy() ? 0x00 : 0xff;
+    if (!busy()) return 0xff;
+    // A byte clocked while the card programs takes about 1 us on the board's SPI bus, so a loop that polls
+    // without sleeping (the W command's sdWrite) still sees the card finish, as on the board (FW-C1, 2026-12-13).
+    nowUs += 1; devicesAdvance(nowUs);
+    return 0x00;
   }
   void respond(std::initializer_list<uint8_t> r) { out.push_back(0xff); out.insert(out.end(), r); }
   void execute() {
