@@ -396,7 +396,8 @@ static void sdRecord(uint8_t type,uint32_t ms,const uint8_t*p,int n){
  for(int i=0;i<n;i++)sdQueue[(h++)&(SD_QUEUE_BYTES-1)]=p[i];
  __atomic_store_n(&sdHead,h,__ATOMIC_RELEASE);
 }
-K_THREAD_STACK_DEFINE(sdStack,4096);
+static constexpr size_t SD_STACK_BYTES=4096;
+static k_thread_stack_t*sdStack=nullptr;  // from the kernel heap in allocateBuffers() (FW-3-1)
 static struct k_thread sdThread;
 static void sdWorker(void*,void*,void*){
  uint8_t packet[98];
@@ -418,6 +419,6 @@ static void sdWorker(void*,void*,void*){
  }
 }
 static void startSDWorker(){
- k_thread_create(&sdThread,sdStack,K_THREAD_STACK_SIZEOF(sdStack),sdWorker,nullptr,nullptr,nullptr,6,0,K_NO_WAIT);
+ k_thread_create(&sdThread,sdStack,SD_STACK_BYTES,sdWorker,nullptr,nullptr,nullptr,6,0,K_NO_WAIT);
 }
 #endif

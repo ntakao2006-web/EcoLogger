@@ -22,7 +22,7 @@ static void loggerBridgeSerialInit();
 #include "obd_poll.h"
 #include "watchdog.h"
 #include "bridge_rpc.h"
-// FW-3（案-FW-A5、2026-12-13）: like sdQueue (FW-1), the other big buffers come from the base firmware's
+// FW-3-5（案-FW-A5、2026-12-13）: like sdQueue (FW-1), the other big buffers come from the base firmware's
 // malloc arena (about 424 KiB), not from the 128 KiB that holds the sketch. Their sizes stay written out where
 // they are used (never sizeof: these are pointers now). Taken first in setup(), before anything uses them; with
 // nothing allocated yet a failure means the board is broken, so setup() then stops with only the error LED on.
@@ -32,7 +32,13 @@ static bool allocateBuffers(){
  fatBuf=b;sectorBuf=b+512;logBuf=b+1024;sdScratch=b+1536;
  lteTx=b+2048;lteRx=b+2560;
  can1Queue=(Can1Packet*)(b+4608);
- return true;
+ // FW-3-1: the thread stacks come from the kernel heap (CONFIG_HEAP_MEM_POOL_SIZE, 128 KiB), the way the
+ // RouterBridge library already takes its 8 KiB update stack, instead of the 128 KiB that holds the sketch.
+ bridgeStack=k_thread_stack_alloc(BRIDGE_STACK_BYTES,0);
+ can1Stack=k_thread_stack_alloc(CAN1_STACK_BYTES,0);
+ lteStack=k_thread_stack_alloc(LTE_STACK_BYTES,0);
+ sdStack=k_thread_stack_alloc(SD_STACK_BYTES,0);
+ return bridgeStack&&can1Stack&&lteStack&&sdStack;
 }
 void setup(){
  bool buffers=allocateBuffers();
@@ -74,13 +80,13 @@ void setup(){
  sdMounted=mountCard();
  if(sdMounted&&(!sdQueue||!newSDLog()))sdFailure();
  startSDWorker();
- k_thread_create(&can1Thread,can1Stack,K_THREAD_STACK_SIZEOF(can1Stack),can1Capture,nullptr,nullptr,nullptr,2,0,K_NO_WAIT);
+ k_thread_create(&can1Thread,can1Stack,CAN1_STACK_BYTES,can1Capture,nullptr,nullptr,nullptr,2,0,K_NO_WAIT);
  imuAt=imuLook=millis();
  loopHeartbeat=millis();
  k_timer_init(&watchdogTimer,loopWatchdog,nullptr);
  k_timer_start(&watchdogTimer,K_SECONDS(5),K_SECONDS(5));
- k_thread_create(&lteThread,lteStack,K_THREAD_STACK_SIZEOF(lteStack),lteWorker,nullptr,nullptr,nullptr,4,0,K_NO_WAIT);
- k_thread_create(&bridgeThread,bridgeStack,K_THREAD_STACK_SIZEOF(bridgeStack),bridgeWorker,nullptr,nullptr,nullptr,5,0,K_NO_WAIT);
+ k_thread_create(&lteThread,lteStack,LTE_STACK_BYTES,lteWorker,nullptr,nullptr,nullptr,4,0,K_NO_WAIT);
+ k_thread_create(&bridgeThread,bridgeStack,BRIDGE_STACK_BYTES,bridgeWorker,nullptr,nullptr,nullptr,5,0,K_NO_WAIT);
 }
 void loop(){loopHeartbeat=millis();String c;k_mutex_lock(&lock,K_FOREVER);c=queued;queued="";k_mutex_unlock(&lock);
 #ifdef LOGGER_STALL_TEST

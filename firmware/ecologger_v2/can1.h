@@ -7,7 +7,8 @@ static volatile bool can1Ready=false;
 struct __attribute__((packed)) Can1Packet { uint32_t ms,id; uint8_t n,data[8]; };
 static Can1Packet*can1Queue=nullptr;  // 128 packets from allocateBuffers() (FW-3, 案-FW-A5)
 static uint32_t can1Head=0,can1Tail=0;
-K_THREAD_STACK_DEFINE(can1Stack,1536);
+static constexpr size_t CAN1_STACK_BYTES=1536;
+static k_thread_stack_t*can1Stack=nullptr;  // from the kernel heap in allocateBuffers() (FW-3-1)
 static struct k_thread can1Thread;
 static void can1Capture(void*,void*,void*) {
  while(true) {
