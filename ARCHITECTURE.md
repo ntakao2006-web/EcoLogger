@@ -2229,6 +2229,7 @@
 | Ver.2の映像（焼き込み・録画） | `V-x`・`D-x` | `unoq_video_check_procedure.md` | 本体へ導入済み（10/30から常駐、11/4にv2）。車載はSG-2-5・SG-2-7 | SUGOで車載 |
 | Ver.1本編（ESP32-S3、`firmware/logger_v1`） | `X-Y-Z`（Phase 0〜6） | 下のPhase 0〜6と`task_phase1/2/4/5/6_breakdown.md`（Phase 0は`archive/`、Phase 3は分解なし） | **保険機として据え置き**。機能の追加は10/28に凍結。残りは実車・実コースでの確かめと`firmware/logger_v1/HANDOFF.md`の残作業1〜5 | 実車に繋ぐ機会 |
 | 仕様書に合わせた作り直し（誰でも使える形） | `SP-x` | `task_spec_rebuild_breakdown.md`（要求は`SPEC.md`） | 2026-11-13起票。PC側（解析アプリSP-10など）を進めている。本体に入れる分は、次に本体をつないだときにまとめて入れる了承あり（11/16、本体は11月いっぱい貸し出し中）。自宅のサーバーの分はユーザーの了承のあと | 次に本体をつないだとき（先に`v2_firmware_backup_20261110.md`で今の形を確かめる） |
+| リファクタリング（動きを変えずに作りを直す） | `RF-x`・`FW-x` | `task_refactor_breakdown.md` | 2026-12-13起票。STM32の枠の空きが25 Bなので、SDの待ち行列を枠の外へ移す（FW-1）を先にする。本体に入れる分はPCで試験までで、入れるのはユーザーの了承のあと | FW-1を本体へ入れるとき |
 | NCECの実車でしか解けない宿題 | — | `ncec_next_session_checklist.md` | NCECに実車接続する前に必ず開く | — |
 | ダッシュカム（ROCK 5B） | `DC-x` | `task_dashcam_breakdown.md` | **10/28に全項目を閉じた**（廃止・凍結）。ROCK 5Bは今は自宅サーバー | 凍結の条件がそろうまで触らない |
 | 作業フォルダのGoogle Drive脱出 | — | `archive/task_migrate_off_googledrive*.md` | 2026-07に完了（0-7）。11/4に`archive/`へ移した | — |
