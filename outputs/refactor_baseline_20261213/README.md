@@ -18,3 +18,7 @@
 | `RaceCapture-UNOQ/test_prefetch_kanto.py` | 飛ばした | WSLの環境に`gi`（GTK）が無い |
 | `tools/home_telemetry/test_live_bridge.py` | 飛ばした | WSLの環境に`websockets`が無い（案-PC-8で計算の部分を分ければ回る） |
 | 手で回す3本 | — | 引数か本体が要るもの（`run_tests.py`の`MANUAL`） |
+
+## 夜の作業のあと（2026-12-13 2時ごろ、`after_night.json`）
+
+`python tools/dev/run_tests.py --all`：通った72・落ちた2・飛ばした3・手で回す3。落ちた2本と飛ばした3本は上の基準と同じもの（環境の都合）。基準から増えたのは改行の組（`eol`）・ファームの大きさ（`fwsize`、静的集計43,784 B）・`tools/home_telemetry/test_store_key.cjs`で、`tools/ecologger_menu/test_ecologger_menu.py`は`archive/`へ移したので数に入らない。この回のあとに足した`EcoCapture-Web/test_build_public.py`と、直した`tools/setups`・`tools/video_collect`・`tools/collect_logs`・`tools/remote_command`の試験も別に回して全部通った。

@@ -1,0 +1,843 @@
+{
+ "python": "3.14.4",
+ "suites": [
+  "python",
+  "cpp",
+  "node",
+  "replay",
+  "android",
+  "fwsize",
+  "eol"
+ ],
+ "results": [
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_bridge.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_device_agent.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_field.py",
+   "status": "pass",
+   "tests": 10,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 2.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_flash_mcu.py",
+   "status": "pass",
+   "tests": 11,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 26.8,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_gnss_clock.py",
+   "status": "pass",
+   "tests": 15,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_hardware.py",
+   "status": "fail",
+   "tests": 30,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.9,
+   "tail": ".....................E........\n======================================================================\nERROR: test_sd_copy_real_fat_preserves_existing_file (test_hardware.HardwareTests.test_sd_copy_real_fat_preserves_existing_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<repo>/EcoCapture-Web/test_hardware.py\", line 257, in test_sd_copy_real_fat_preserves_existing_file\n    from pyfatfs.PyFatFS import PyFatFS\n  File \"<repo>/EcoCapture-Web/vendor/pyfatfs/PyFatFS.py\", line 11, in <module>\n    from fs.base import FS\n  File \"<repo>/EcoCapture-Web/vendor/fs/__init__.py\", line 4, in <module>\n    __import__(\"pkg_resources\").declare_namespace(__name__)  # type: ignore\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'pkg_resources'\n\n----------------------------------------------------------------------\nRan 30 tests in 0.270s\n\nFAILED (errors=1)\n"
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_imu_mount.py",
+   "status": "pass",
+   "tests": 25,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 1.0,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_lap.py",
+   "status": "pass",
+   "tests": 37,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.8,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_mcu_diagnostics.py",
+   "status": "pass",
+   "tests": 2,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_mcu_supervisor.py",
+   "status": "pass",
+   "tests": 9,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_ncec.py",
+   "status": "pass",
+   "tests": 8,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_podium.py",
+   "status": "pass",
+   "tests": 69,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 138.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_public.py",
+   "status": "pass",
+   "tests": 4,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 1.2,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_remote_command.py",
+   "status": "pass",
+   "tests": 44,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_sd_decode.py",
+   "status": "pass",
+   "tests": 15,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_sd_timestamp.py",
+   "status": "pass",
+   "tests": 2,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_server.py",
+   "status": "pass",
+   "tests": 35,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 6.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_video_store.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "EcoCapture-Web/test_voice_agent.py",
+   "status": "skip",
+   "tests": 1,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "wslに numpy が無い",
+   "seconds": 0.4,
+   "tail": "E\n======================================================================\nERROR: test_voice_agent (unittest.loader._FailedTest.test_voice_agent)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_voice_agent\nTraceback (most recent call last):\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"<repo>/EcoCapture-Web/test_voice_agent.py\", line 11, in <module>\n    import numpy as np\nModuleNotFoundError: No module named 'numpy'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_audio_card_check.py",
+   "status": "pass",
+   "tests": 8,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_boot_communication_check.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_bridge.py",
+   "status": "pass",
+   "tests": 7,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_dash_demo.py",
+   "status": "pass",
+   "tests": 10,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_dash_model.py",
+   "status": "pass",
+   "tests": 41,
+   "skipped": 1,
+   "where": "wsl",
+   "note": "",
+   "seconds": 1.0,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_display_mitigation.py",
+   "status": "pass",
+   "tests": 9,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 10.1,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_incident_monitor.py",
+   "status": "pass",
+   "tests": 3,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "RaceCapture-UNOQ/test_prefetch_kanto.py",
+   "status": "skip",
+   "tests": 1,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "wslに gi が無い",
+   "seconds": 0.3,
+   "tail": "E\n======================================================================\nERROR: test_prefetch_kanto (unittest.loader._FailedTest.test_prefetch_kanto)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_prefetch_kanto\nTraceback (most recent call last):\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"<repo>/RaceCapture-UNOQ/test_prefetch_kanto.py\", line 4, in <module>\n    import prefetch_kanto as pack\n  File \"<repo>/RaceCapture-UNOQ/prefetch_kanto.py\", line 4, in <module>\n    import gi\nModuleNotFoundError: No module named 'gi'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+  },
+  {
+   "suite": "python",
+   "name": "firmware/ecologger_v2/test_audit_image.py",
+   "status": "pass",
+   "tests": 2,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "firmware/ecologger_v2/test_bridge_patch.py",
+   "status": "pass",
+   "tests": 3,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.2,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "firmware/ecologger_v2/test_compare_sources.py",
+   "status": "pass",
+   "tests": 1,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "firmware/logger_v1/tests/test_gnss_comparison.py",
+   "status": "pass",
+   "tests": 9,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "firmware/logger_v1/tests/test_pc_tools.py",
+   "status": "pass",
+   "tests": 5,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "firmware/logger_v1/tests/test_vehicle_contract.py",
+   "status": "pass",
+   "tests": 3,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.2,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/analysis_export/test_export_session.py",
+   "status": "pass",
+   "tests": 28,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 7.2,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/collect_logs/test_collect_logs.py",
+   "status": "pass",
+   "tests": 12,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 20.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/collect_logs/test_unoq_link.py",
+   "status": "pass",
+   "tests": 12,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/home_telemetry/test_live_bridge.py",
+   "status": "skip",
+   "tests": 1,
+   "skipped": 0,
+   "where": "wsl",
+   "note": "wslに websockets が無い",
+   "seconds": 4.5,
+   "tail": "E\n======================================================================\nERROR: test_live_bridge (unittest.loader._FailedTest.test_live_bridge)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_live_bridge\nTraceback (most recent call last):\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"<repo>/tools/home_telemetry/test_live_bridge.py\", line 13, in <module>\n    import live_bridge\n  File \"<repo>/tools/home_telemetry/live_bridge.py\", line 71, in <module>\n    from websockets.asyncio.server import serve\nModuleNotFoundError: No module named 'websockets'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+  },
+  {
+   "suite": "python",
+   "name": "tools/lap_video/test_lap_video.py",
+   "status": "pass",
+   "tests": 9,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 16.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/remote_command/test_phone_key.py",
+   "status": "pass",
+   "tests": 9,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 2.5,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/remote_command/test_remote_command_pc.py",
+   "status": "pass",
+   "tests": 12,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 1.0,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/setups/test_setups.py",
+   "status": "pass",
+   "tests": 16,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/setups/test_setups_apply.py",
+   "status": "pass",
+   "tests": 7,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.8,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/setups/test_thresholds.py",
+   "status": "pass",
+   "tests": 4,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/sugo_setup/test_defi_temp_setup.py",
+   "status": "pass",
+   "tests": 5,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 2.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/sugo_setup/test_defi_volt_setup.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.8,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/sugo_setup/test_install_sectors.py",
+   "status": "fail",
+   "tests": 4,
+   "skipped": 4,
+   "where": "windows",
+   "note": "",
+   "seconds": 11.7,
+   "tail": ": 新しい版が入っている\n   /tmp/tmpuq55c5ge/web/test_podium.py: 新しい版が入っている\n   /tmp/tmpuq55c5ge/opt/dash_model.py: 新しい版が入っている\n   /tmp/tmpuq55c5ge/opt/ecocapture_dash.py: 新しい版が入っている\n1. 控え: /tmp/tmplqpia6c9/web/.bak-sectors-T/、イメージ ecocapture-web:pre-sectors-T\n2. deploy.sh を流しています（本体の試験を全部流してから作り直す。数分かかる）\n2. deploy.sh: 済み（{\"line\": {\"sectors\": []}, \"values\": {\"Sector\": null}} Up 3 seconds True True）\n...E\n======================================================================\nERROR: test_install_backs_up_deploys_and_puts_the_dash_in (test_install_sectors.InstallTests.test_install_backs_up_deploys_and_puts_the_dash_in)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<repo>\\tools\\sugo_setup\\test_install_sectors.py\", line 97, in test_install_backs_up_deploys_and_puts_the_dash_in\n    self.assertEqual(ins.install_device(self.device(), 'T', True, False, 'unoq'), 0)\n                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>\\tools\\sugo_setup\\install_sectors.py\", line 137, in install_device\n    sys.exit(f'3. ★DASHの試験が本体で通りません（DASHは入れ替えていません）: {out}')\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSystemExit: 3. ★DASHの試験が本体で通りません（DASHは入れ替えていません）: FAILED (errors=3, skipped=4)\n\n----------------------------------------------------------------------\nRan 4 tests in 11.408s\n\nFAILED (errors=1)\n"
+  },
+  {
+   "suite": "python",
+   "name": "tools/sugo_setup/test_podium_channels_setup.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/sugo_setup/test_sugo_setup.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_analysis_open.py",
+   "status": "pass",
+   "tests": 13,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.9,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_app_ops.py",
+   "status": "pass",
+   "tests": 11,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_course_lines.py",
+   "status": "pass",
+   "tests": 32,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 1.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_course_sync.py",
+   "status": "pass",
+   "tests": 9,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_desktop_icons.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_ecologger_window.py",
+   "status": "pass",
+   "tests": 3,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 1.1,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_lap_clip.py",
+   "status": "pass",
+   "tests": 10,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 2.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_now_status.py",
+   "status": "pass",
+   "tests": 11,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_pit_links.py",
+   "status": "pass",
+   "tests": 4,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_report_draft.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_report_ops.py",
+   "status": "pass",
+   "tests": 11,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 1.4,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_run_index.py",
+   "status": "pass",
+   "tests": 15,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 1.0,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_run_laps.py",
+   "status": "pass",
+   "tests": 8,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 0.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_sd_card.py",
+   "status": "pass",
+   "tests": 6,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 4.3,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_settings_ops.py",
+   "status": "pass",
+   "tests": 34,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 7.1,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_collect/test_video_collect.py",
+   "status": "pass",
+   "tests": 19,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 86.6,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_exposure/test_exposure_apply.py",
+   "status": "pass",
+   "tests": 4,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 2.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_hud/test_hud_apply.py",
+   "status": "pass",
+   "tests": 14,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 2.7,
+   "tail": ""
+  },
+  {
+   "suite": "python",
+   "name": "tools/video_hud/test_hud_layout.py",
+   "status": "pass",
+   "tests": 16,
+   "skipped": 0,
+   "where": "windows",
+   "note": "",
+   "seconds": 4.8,
+   "tail": ""
+  },
+  {
+   "suite": "cpp",
+   "name": "firmware/ecologger_v2/tests/test_obd_query.cpp",
+   "status": "pass",
+   "seconds": 12.2,
+   "tail": ""
+  },
+  {
+   "suite": "cpp",
+   "name": "firmware/ecologger_v2/tests/test_rpc_frame.cpp",
+   "status": "pass",
+   "seconds": 0.8,
+   "tail": ""
+  },
+  {
+   "suite": "cpp",
+   "name": "firmware/ecologger_v2/tests/test_sd_full.cpp",
+   "status": "pass",
+   "seconds": 2.3,
+   "tail": ""
+  },
+  {
+   "suite": "cpp",
+   "name": "firmware/ecologger_v2/tests/test_ubx_parse.cpp",
+   "status": "pass",
+   "seconds": 1.3,
+   "tail": ""
+  },
+  {
+   "suite": "node",
+   "name": "EcoCapture-Web/test_map.cjs",
+   "status": "pass",
+   "seconds": 0.2,
+   "tail": ""
+  },
+  {
+   "suite": "node",
+   "name": "tools/home_telemetry/test_store_key.cjs",
+   "status": "pass",
+   "seconds": 0.1,
+   "tail": ""
+  },
+  {
+   "suite": "replay",
+   "name": "firmware/ecologger_v2/tests/host/test_replay.py",
+   "status": "pass",
+   "seconds": 62.9,
+   "tail": "2095）、表示 {'imu': '正常', 'gnss': '未受信', 'can': 'CAN1 13762 フレーム（OBD読み出し中 送信4・一括1回） / CAN2 センサーハブ 185 フレーム', 'sd': '認識済み', 'lte': '電源OFF / SIM・アンテナ未接続'}\n  1秒パルス（D6）: 20回、SDの種類9 20件、1秒の長さ 997500〜997501us（入力の傾き 997500.8）。logger.time 23回、パルスの直線からのずれ 最大 0.86us\nPASS: 再生の試験台（SDの記録・待ち行列の数え方・Linuxへの行・状態のJSON）\n"
+  },
+  {
+   "suite": "android",
+   "name": "android-logger :app :operate",
+   "status": "pass",
+   "seconds": 36.4,
+   "tail": ""
+  },
+  {
+   "suite": "fwsize",
+   "name": "firmware/ecologger_v2（静的集計）",
+   "status": "pass",
+   "seconds": 27.1,
+   "note": "静的集計 43,784 B（上限 130,365 B まで 86,581 B）・像 58,344 B・3b6dc72f",
+   "static_bytes": 43784,
+   "image_bytes": 58344,
+   "image_sha256": "3b6dc72f06415ac4590e7f32fe337cf9b5e7daf2797750e2159cfddc8f6419b7"
+  },
+  {
+   "suite": "eol",
+   "name": "改行（LFと決めたファイル）",
+   "status": "pass",
+   "seconds": 9.0,
+   "note": "すべてLF",
+   "tail": ""
+  },
+  {
+   "suite": "manual",
+   "name": "firmware/ecologger_v2/tests/test_sd_full_fat.py",
+   "status": "manual",
+   "note": "test_sd_full が書き出したカードの像を引数に取る"
+  },
+  {
+   "suite": "manual",
+   "name": "RaceCapture-UNOQ/test_native_controls.cpp",
+   "status": "manual",
+   "note": "GTK・libcurl・Xvfb と本体のAPIが要る"
+  },
+  {
+   "suite": "manual",
+   "name": "RaceCapture-UNOQ/test_native_gestures.cpp",
+   "status": "manual",
+   "note": "GTK・libcurl・Xvfb が要る"
+  }
+ ]
+}
