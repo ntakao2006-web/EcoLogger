@@ -35,7 +35,7 @@
 
 - [ ] RF-0 **試験を1つのコマンドで回す**（PCだけ）
   - [x] RF-0-1 散らばった試験（Pythonの`test_*.py`約100本・WSLのg++の試験・再生の試験台・`test_map.cjs`・Androidの単体試験）を1つの入口から回す道具を作る。重いもの・道具が無いと回らないものは飛ばして、飛ばした理由を出す（2026-12-13済み。`tools/dev/run_tests.py`。本体・5Bで動くフォルダーの試験はWSLの`/root/ecocap-venv`で回す（Windowsではfcntl・os.getuid・unixソケットが無く落ちていた）。組は python・cpp・node・replay・android・fwsize（ファームを組んで静的集計が130,365 Bを超えたら落とす）。使い方は`CLAUDE.md`の「よく使うコマンド」）
-  - [ ] RF-0-2 いま通るもの・落ちるものを基準として記録する（`outputs/refactor_baseline_<日付>/`）
+  - [x] RF-0-2 いま通るもの・落ちるものを基準として記録する（`outputs/refactor_baseline_<日付>/`）（2026-12-13済み。`outputs/refactor_baseline_20261213/`。通った70・落ちた2・飛ばした3。落ちた2本と飛ばした3本は環境のせいと見ている。理由は同じフォルダーの`README.md`）
 
 - [ ] FW-1 **SDの待ち行列（64 KiB）を枠の外（`malloc`）へ移す**（PCで試験まで。本体は了承のあと）
   - [x] FW-1-1 `sdQueue`を`setup()`の頭で1回だけ`malloc`で取る。計算（`&65535`）は変えない。取れなかったらSDの記録を始めず状態に出す。2026-12-13の試し（リポジトリの外の写し）で静的集計130,340 B→64,820 B、コード+16 B
