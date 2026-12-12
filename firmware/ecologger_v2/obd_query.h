@@ -31,7 +31,7 @@ static bool obdSend(uint32_t id,uint8_t len,uint8_t mode,uint8_t pid,uint32_t no
 }
 struct Obd {
  uint32_t mask[4]={0,0,0,0},mask9=0,at=0,file=0,kat=0;  // kat: when the last periodic slot came
- uint16_t cur=0xffff;            // snapshot position: 0x000-0x07f mode 01 PID, 0x100/0x101 mode 03/07, 0x200-0x21f mode 09 PID; 0xffff none
+  uint16_t cur=0xffff;            // snapshot position: 0x000-0x07f mode 01 PID, 0x100/0x101 mode 03/07, 0x200-0x21f mode 09 PID; 0xffff none
  uint8_t wait=0,mode=0,pid=0,turn=0;  // wait: 0 free, 1 single frame expected, 2 multi-frame running
  static bool supp(uint32_t m,unsigned p){return p&&p<=32&&(m>>(32-p)&1);}   // bit for PID p (1..32) of a support mask
  bool has(unsigned p){return p&&p<=128&&supp(mask[(p-1)/32],(p-1)%32+1);}
@@ -40,7 +40,13 @@ struct Obd {
   if(c==0x100||c==0x101)return true;
   unsigned p=c-0x200;return p==0||(p!=2&&supp(mask9,p));
  }
- void start(uint32_t now,uint32_t f,uint8_t why){file=f;cur=0;if(why==2)mask[0]=mask[1]=mask[2]=mask[3]=mask9=0;obdSnapshots++;sdRecord(8,now,&why,1);}
+  void start(uint32_t now,uint32_t f,uint8_t why){
+  file=f;
+  cur=0;
+  if(why==2)mask[0]=mask[1]=mask[2]=mask[3]=mask9=0;
+  obdSnapshots++;
+  sdRecord(8,now,&why,1);
+ }
  // One step: call often (every loop). alive: the car's frames are being received and sending is allowed.
  void tick(uint32_t now,bool alive){
   if(wait==1&&now-at>60)wait=0;          // no answer: unsupported or the ECU is busy
@@ -66,7 +72,11 @@ struct Obd {
   if(pci||wait!=1||n<2)return;
   if(d[1]==0x7f){wait=0;return;}
   if(d[1]!=(mode|0x40))return;
-  if(n>=7&&d[0]>=6&&d[2]==pid&&pid%32==0){uint32_t m=(uint32_t)d[3]<<24|(uint32_t)d[4]<<16|d[5]<<8|d[6];if(mode==1&&pid<128)mask[pid/32]=m;else if(mode==9&&!pid)mask9=m;}
+    if(n>=7&&d[0]>=6&&d[2]==pid&&pid%32==0){
+   uint32_t m=(uint32_t)d[3]<<24|(uint32_t)d[4]<<16|d[5]<<8|d[6];
+   if(mode==1&&pid<128)mask[pid/32]=m;
+   else if(mode==9&&!pid)mask9=m;
+  }
   wait=0;
  }
 };
