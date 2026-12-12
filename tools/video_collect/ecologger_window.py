@@ -129,7 +129,7 @@ def set_app_id(app_id=APP_ID):
 def hide_child_consoles(has_console=None):
     """黒い窓を持たずに動いているとき（デスクトップのアイコン＝pythonw）、裏で呼ぶ ssh・adb などに窓を出させない。
     放っておくと、本体を探す・読むたびに（数秒ごとに）黒い窓が開いては閉じる（2026-12-04）。
-    やめた操作メニューの ecologger_menu.py と同じやり方。窓を出すと決めて呼ぶもの（CREATE_NEW_CONSOLE）はそのまま"""
+    やめた操作メニューの archive/ecologger_menu/ecologger_menu.py と同じやり方。窓を出すと決めて呼ぶもの（CREATE_NEW_CONSOLE）はそのまま"""
     if os.name != 'nt' or getattr(subprocess.Popen, 'no_window', False):
         return
     if has_console is None:

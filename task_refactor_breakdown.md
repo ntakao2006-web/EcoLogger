@@ -60,7 +60,7 @@
     - [x] RF-1-0-1 追跡を外し、今後入らないよう`.gitignore`へ足した（ファイルはPCに残した）：`outputs/hardware_check_20261003/`の`EL000042.BIN`・`EL000043.BIN`・`LOG_20261002T171909Z_7235bf5a.csv`（位置の入った36,004行が全部0.01度の同じ1区画）、`outputs/logger_v2_bench_20261001/production/`の`EL*.BIN` 3本、`v1_test/`の8月31日のログ8本（同じ区画）。8月〜10月の机の上で同じ場所なので、作業場所（自宅の可能性が高い）とみた
     - [ ] RF-1-0-2 **履歴からも消すか（ユーザーが決める）**：いまの版からは消えたが、過去のコミットには残っている。消すにはforce pushが要り、コミットの番号が変わる（RF-1-1の配布zipと一緒に1回でやるのがよい）
   - [ ] RF-1-2 直下のVer.1のCAN調査のCSV・ログ・JSONを`archive/`へ
-  - [ ] RF-1-3 12/3にやめた操作メニュー`tools/ecologger_menu/`を`archive/`へ
+  - [x] RF-1-3 12/3にやめた操作メニュー`tools/ecologger_menu/`を`archive/`へ（2026-12-13済み。`git mv`で`archive/ecologger_menu/`へ。`README.md`・`tools/README.md`・`CLAUDE.md`・コードの注釈2か所を直し、4章の読み替えの表に1行足した。設計の資料（`SPEC.md`・`docs/design/pc_app_requirements.md`）はやめる前の記録なのでそのまま）
   - [ ] RF-1-4 `EcoCapture/`（Godot版）がいまも使われるかを確かめ、使わないなら`archive/`へ
 
 - [ ] RF-2 **言語をまたいで同じ計算を、共通の見本データで縛る**（HUDの`hud_layout.py`↔`hud_layout.h`と同じやり方）

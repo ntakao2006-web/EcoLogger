@@ -117,7 +117,7 @@ def make_run(link):
 
 
 def launch(path, args):
-    """道具の .cmd を新しい窓で開く（tools/ecologger_menu/ecologger_menu.py の launch と同じやり方）"""
+    """道具の .cmd を新しい窓で開く（やめた操作メニュー archive/ecologger_menu/ecologger_menu.py の launch と同じやり方）"""
     subprocess.Popen(['cmd', '/c', str(path), *args], cwd=str(path.parent), creationflags=subprocess.CREATE_NEW_CONSOLE)
 
 

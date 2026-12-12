@@ -20,7 +20,7 @@
 
 - 当日の手順書（A4で印刷）：[`docs/manual/sugo_day_manual_20261108.html`](docs/manual/sugo_day_manual_20261108.html)（サーキット）、[`docs/manual/ecorun_day_manual_20261024.html`](docs/manual/ecorun_day_manual_20261024.html)（エコラン）
 - 困ったとき：[`docs/manual/ecologger_troubleshooting.html`](docs/manual/ecologger_troubleshooting.html)
-- PCの操作メニュー：`tools/ecologger_menu/`（デスクトップの「EcoLogger Ver.2」）
+- PCの操作メニュー：2026-12-03にやめた（`archive/ecologger_menu/`）。いまの入口はデスクトップの「EcoLogger」（`tools/video_collect/`）
 - 走行ログ・動画の回収：`tools/video_collect/Collect-Video.cmd`
 
 ### チーム
