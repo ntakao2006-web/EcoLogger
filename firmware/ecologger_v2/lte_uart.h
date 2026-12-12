@@ -8,7 +8,8 @@ static uint8_t*lteTx=nullptr,*lteRx=nullptr;  // 512 and 2048 B from allocateBuf
 static uint32_t txHead=0,txTail=0,rxHead=0,rxTail=0,ltePower=0;
 static uint32_t lteSeen=0,lteStep=0,lteOver=0,lteReceived=0,lteSent=0;
 static bool lteWant=false;
-K_THREAD_STACK_DEFINE(lteStack,1024);
+static constexpr size_t LTE_STACK_BYTES=1024;
+static k_thread_stack_t*lteStack=nullptr;  // from the kernel heap in allocateBuffers() (FW-3-1)
 static struct k_thread lteThread;
 static void lteIRQ(const device*d,void*){
  while(uart_irq_update(d)&&uart_irq_is_pending(d)){

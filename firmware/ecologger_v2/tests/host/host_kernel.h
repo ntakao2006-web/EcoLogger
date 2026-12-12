@@ -113,6 +113,8 @@ inline int k_mutex_unlock(k_mutex *m) {
 
 #define K_THREAD_STACK_DEFINE(name, size) static char name[size]
 #define K_THREAD_STACK_SIZEOF(name) sizeof(name)
+typedef char k_thread_stack_t;  // the threads run on the host's own stacks; k_thread_create ignores this one
+inline k_thread_stack_t *k_thread_stack_alloc(size_t size, int) { return (k_thread_stack_t *)malloc(size); }
 struct k_thread { host::Task *task = nullptr; };
 typedef k_thread *k_tid_t;
 inline k_tid_t k_thread_create(k_thread *t, char *, size_t, void (*entry)(void *, void *, void *), void *a, void *b, void *c, int prio, uint32_t, k_timeout_t delay) {

@@ -1,5 +1,6 @@
 // bridge_rpc.h：Linuxとの受け口（Bridge）：logger.*の登録・セクターの読み出し・命令の実行（FW-2-1、2026-12-13に logger_impl.h から行を順番のまま移した。読み込む順は logger_impl.h のとおり）
-K_THREAD_STACK_DEFINE(bridgeStack,4096);
+static constexpr size_t BRIDGE_STACK_BYTES=4096;
+static k_thread_stack_t*bridgeStack=nullptr;  // from the kernel heap in allocateBuffers() (FW-3-1)
 static struct k_thread bridgeThread;
 static String sectorRead(){
  if(!sectorCursorValid||!sectorBounds(sectorCursor))return String("");
