@@ -64,7 +64,7 @@
   - [ ] RF-1-4 `EcoCapture/`（Godot版）がいまも使われるかを確かめ、使わないなら`archive/`へ
 
 - [ ] RF-2 **言語をまたいで同じ計算を、共通の見本データで縛る**（HUDの`hud_layout.py`↔`hud_layout.h`と同じやり方）
-  - [ ] RF-2-1 ラップの線の通過：`EcoCapture-Web/lap.py`・`LapTimer.kt`・`tools/analysis_export/export_session.py`
+  - [x] RF-2-1 ラップの線の通過：`EcoCapture-Web/lap.py`・`LapTimer.kt`・`tools/analysis_export/export_session.py`（2026-12-13済み。見本`tools/dev/parity/lap_crossings.json`（17場面、架空の点）と作る道具`make_lap_crossings.py`（`--check`）。3つの試験（`test_lap.py`・`test_export_session.py`・`LapParityTest.kt`）が同じ見本を読む。製品のコードは変えていない。わざと違う所は見本に理由つきで書き、一覧は`tools/dev/parity/README.md`）
   - [ ] RF-2-2 DASHの計算：`RaceCapture-UNOQ/dash_model.py`↔`android-logger/app`の`Circuit.kt`
   - [ ] RF-2-3 取付の向き：`EcoCapture-Web/imu_mount.py`↔`Mount.kt`
 
@@ -105,6 +105,8 @@ RF-0 → FW-1 → FW-2 → RF-1 → RF-2 → RF-3 → RF-4 → RF-5
 | D-13 | `EcoCapture-Web/deploy.sh` | 像に入る`test_video_store.py`・`test_sd_timestamp.py`を本体の更新のたびに回していない | 本体 |
 | D-14 | `tools/video_collect/course_lines.py`↔`course_sync.py` | 線の控えの置き場が`course-backups`（ハイフン）と`course_backups`（下線）で2つに分かれている | PC |
 | D-15 | `tools/video_collect/settings_ops.py:81` | 「settings.jsのST_TOOLSへ足す」と書いてあるがST_TOOLSはどこにも無い（ボタンは`video_collect.html:254`にじか書き） | PC |
+| D-17 | `export_session.py`の`line_crossings` | 線の上でふらつくと、本体・スマホは1回と数えるが、書き出しの`line_crossings`は越えるたびに全部返す（再武装が無い）。`split_laps`は5秒以内の通過を使わないので周は同じ。向きの無い線を渡すと空でなくTypeError（RF-2-1の見本で見つけた） | PC |
+| D-18 | `lap.py`↔`LapTimer.kt`↔`export_session.py` | 越えた時刻がちょうどx.5 msのとき、本体は偶数へ丸め、スマホは上へ丸め、書き出しは丸めない（D-2と同じ根。RF-2-1の見本に入れた） | 本体かスマホ |
 | D-16 | STM32の`loop()`（ライブラリの`__loopHook`） | `provide_safe`を使っていないのに、ループのたびに最大10 ms待ってから1 ms寝ている疑い（推測、ライブラリのコードから） | 本体 |
 
 ### STM32のファーム（`firmware/ecologger_v2/`）— 静的集計をさらに減らす
@@ -167,7 +169,7 @@ FW-1・FW-3-4のあとは61,932 B（起動を確かめた130,365 Bまで約68 KB
 
 | 案 | 中身 | 入れる先 | 大きさ |
 |---|---|---|---|
-| 案-PC-1 | 線の通過の見本データ（D-1）→ **RF-2-1で作業中** | — | M |
+| 案-PC-1 | 線の通過の見本データ（D-1）→ **RF-2-1で済み** | — | — |
 | 案-PC-2 | 周の拾い方が4か所（`run_laps`・`lap_video`・`export_session`・`race_analysis`）で少しずつ違う。まず`lap_video`の時計の直しを`run_index.clock_correction`に（式は同じ） | PC | S→M〜L |
 | 案-PC-3 | 時刻を読む関数4つ・日本時間の定義5つを標準ライブラリだけの`timeutil.py`へ | PC | S |
 | 案-PC-4 | 本体でコマンドを動かす部品5通り・本体のAPIを呼ぶ部品3通りを`unoq_link`へ | PC | S〜M |
@@ -194,7 +196,7 @@ FW-1・FW-3-4のあとは61,932 B（起動を確かめた130,365 Bまで約68 KB
 
 | 案 | 中身 | 大きさ |
 |---|---|---|
-| 案-AN-1〜4 | 共通の見本データ：サーキットの面（`circuit_dash.json`、D-2・D-3の場面を含む）・周回と線のQR（**RF-2-1で作業中**）・取付の向き・送信の札・合言葉のQR・Podiumの項目表。期待値はPythonが作り、Kotlinは同じJSONを読む。わざと違う所は理由つきで書く | M |
+| 案-AN-1〜4 | 共通の見本データ：サーキットの面（`circuit_dash.json`、D-2・D-3の場面を含む）・周回と線のQR（周回は**RF-2-1で済み**）・取付の向き・送信の札・合言葉のQR・Podiumの項目表。期待値はPythonが作り、Kotlinは同じJSONを読む。わざと違う所は理由つきで書く | M |
 | 案-AN-5 | `SettingsActivity.kt`（635行）を節ごとのファイルに（中身の文と順番は変えずに移すだけ。エミュレーターで前後の写真を比べる） | M |
 | 案-AN-6 | 設定画面の中の計算（規定時間の読み・URLの読み・距離）を純粋な関数にして試験（いま0件） | S |
 | 案-AN-7 | 設定の写し出し・読み込みのキーが2か所に手書き。一致と往復の試験を置く | M |

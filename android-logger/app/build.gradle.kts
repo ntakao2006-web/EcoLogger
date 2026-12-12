@@ -33,4 +33,6 @@ dependencies {
     // QR reading of the Ver.2 reference lines through Google Play services (no camera permission).
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     testImplementation("junit:junit:4.13.2")
+    // The lap-line samples shared with lap.py (LapParityTest); android.jar's org.json is only a stub in unit tests.
+    testImplementation("org.json:json:20240303")
 }

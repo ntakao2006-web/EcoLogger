@@ -435,3 +435,64 @@ class AttitudeTest(unittest.TestCase):
     def test_without_quaternion_nothing(self):
         import pandas as pd
         self.assertIsNone(ex.car_attitude(pd.DataFrame({'Speed': [1.0]})))
+
+
+# ---------------------------------------------------------------- ラップの線の通過の見本（RF-2-1）
+PARITY = Path(__file__).resolve().parents[2] / 'tools' / 'dev' / 'parity' / 'lap_crossings.json'
+
+
+class LapParityTest(unittest.TestCase):
+    """本体の lap.py・スマホの LapTimer.kt と同じ見本（tools/dev/parity/lap_crossings.json）を読み、
+    書き出しの line_crossings・split_laps の答えが見本の export_session.py の期待と同じかを見る。
+    測位の点は本体の記録の列（gnss_itow_ms・gnss_utc・Lat・Lon・gnss_hacc_m）にして gnss_from_log から通す
+    （粗い点を落とすのも、解の時刻を itow から出すのも書き出しと同じ道）。説明は同じフォルダーの README.md"""
+    TOL_MS = 0.01
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(PARITY.read_text(encoding='utf-8'))   # 見本が無ければ飛ばさず落ちる
+
+    def gnss(self, case):
+        base = self.data['base_utc_ms']
+        rows = {'gnss_itow_ms': [], 'gnss_utc': [], 'Lat': [], 'Lon': [], 'GPSFix': [], 'gnss_hacc_m': []}
+        for t, lat, lon, hacc, _kmh, _yaw in case['fixes']:
+            utc = base + t
+            rows['gnss_itow_ms'].append(float((utc - ex.GPS_EPOCH * 1000 + ex.LEAP * 1000) % 604_800_000))
+            rows['gnss_utc'].append(datetime.fromtimestamp(utc // 1000, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+            rows['Lat'].append(lat)
+            rows['Lon'].append(lon)
+            rows['GPSFix'].append(3)
+            rows['gnss_hacc_m'].append(ex.np.nan if hacc is None else hacc)
+        return ex.gnss_from_log(ex.pd.DataFrame(rows))
+
+    def assert_times(self, got_s, want_ms):
+        base = self.data['base_utc_ms']
+        got = [(float(x) * 1000 - base) for x in got_s]
+        self.assertEqual(len(got), len(want_ms), f'{got} と {want_ms}')
+        for a, b in zip(got, want_ms):
+            self.assertAlmostEqual(a, b, delta=self.TOL_MS)
+
+    def test_cases_exist(self):
+        self.assertGreaterEqual(len(self.data['cases']), 10)
+
+    def test_crossings_and_split_match_the_samples(self):
+        compared = 0
+        for case in self.data['cases']:
+            want = case['expect']['export_session.py']
+            if 'skip' in want:
+                continue
+            compared += 1
+            with self.subTest(case['id']):
+                g = self.gnss(case)
+                self.assertEqual(len(g), sum(1 for f in case['fixes'] if f[3] is None or f[3] <= ex.MAX_HACC))
+                cross = ex.line_crossings(g, case['line'])
+                self.assert_times(cross, want['crossings_exact_ms'])
+                if want['split_exact_ms'] is None:
+                    continue
+                # 本体が最初の通過から最後の通過までを1周に数えた（線を越えた時刻に置けた）として、split_laps が分ける所
+                lap = {'lap': 1, 'start': float(cross[0]), 'end': float(cross[-1]),
+                       'time_s': round(float(cross[-1] - cross[0]), 3), 'sectors': [], 'snapped': True}
+                laps = [lap]
+                ex.split_laps(laps, cross, g, case['line'])
+                self.assert_times([x['start'] for x in laps] + [laps[-1]['end']], want['split_exact_ms'])
+        self.assertGreater(compared, 0)
