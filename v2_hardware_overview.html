@@ -329,8 +329,8 @@ footer { font-size: 13px; color: var(--muted); }
 <line class="ln" x1="627" y1="542" x2="627" y2="556" marker-end="url(#cm)"/>
 <g class="b-disp"><rect x="264" y="558" width="138" height="48" rx="6"/></g>
 <text class="th" x="333" y="574" text-anchor="middle">焼き込み録画</text><text class="ts" x="333" y="592" text-anchor="middle">overlay_rec</text>
-<g class="b-off"><rect x="411" y="558" width="138" height="48" rx="6"/></g>
-<text class="th" x="480" y="574" text-anchor="middle">RaceCapture</text><text class="ts" x="480" y="592" text-anchor="middle">公式アプリ・控え</text>
+<g class="b-disp"><rect x="411" y="558" width="138" height="48" rx="6"/></g>
+<text class="th" x="480" y="574" text-anchor="middle">HDMIの土台</text><text class="ts" x="480" y="592" text-anchor="middle">ecologger-display</text>
 <g class="b-disp"><rect x="558" y="558" width="138" height="48" rx="6"/></g>
 <text class="th" x="627" y="574" text-anchor="middle">車載画面 DASH</text><text class="ts" x="627" y="592" text-anchor="middle">ecocapture_dash.py</text>
 
@@ -450,7 +450,7 @@ footer { font-size: 13px; color: var(--muted); }
       <tr><td>UNO QのLinux</td><td>EcoCapture DASH</td><td>車載画面（今の周・ベスト比・警告）と警告音をHDMIへ</td><td><code>RaceCapture-UNOQ/ecocapture_dash.py</code></td></tr>
       <tr><td>UNO QのLinux</td><td>焼き込み録画</td><td>カメラの映像にメーター・コース図・Gを描いて、音と一緒に保存。10分ごとに区切り、空きが減ると古い順に消す</td><td><code>tools/unoq_overlay_enc/</code></td></tr>
       <tr><td>UNO QのLinux</td><td>見守り役3つ</td><td>STM32との通信を戻す・突然の電源断の記録・Wi-Fiなどの設定をする小さな係</td><td><code>EcoCapture-Web/</code>・<code>RaceCapture-UNOQ/</code></td></tr>
-      <tr><td>UNO QのLinux</td><td>RaceCapture公式アプリ（控え。外す予定）</td><td>もとのRaceCaptureの画面。値は<code>rcp_bridge.py</code>が渡す。2026-11-13に外すと決めた（本体から取り除くのは、展示のあと）</td><td><code>RaceCapture-UNOQ/</code></td></tr>
+      <tr><td>UNO QのLinux</td><td>HDMIの土台と見張り</td><td>DASHが描く画面（Xorg）と、モニター・ドックが戻ったときに映し直す係。もとのRaceCapture公式アプリとRCPに変える部品は2026-12-13に本体から外した</td><td><code>RaceCapture-UNOQ/</code></td></tr>
       <tr><td>自宅のサーバー</td><td>ecorun-logger-server</td><td>ロガーからの値を受けて保存する（チームのサーバー）</td><td>チームのリポジトリ</td></tr>
       <tr><td>自宅のサーバー</td><td>ブリッジ・VictoriaMetrics・Grafana</td><td>値の保存と、スマホの操作アプリ<b>EcoLogger 操作</b>（いまの要点・LTEの操作・線を作る・直す）・保存してある線の置き場・グラフ・地図・周回表・時計</td><td><code>tools/home_telemetry/</code></td></tr>
       <tr><td>PC</td><td>EcoLogger（デスクトップのアイコン、専用の窓）</td><td>「いまの様子」（記録・測位・SD・録画・LTEを○×と直し方で出す・コースを替える・ラップを0周に戻す・スマホで直した線を本体へ入れる）・「回収」・「ピットの画面」（自宅のサーバーの画面を開く）・「設定」（焼き込み・道具）。操作メニューは2026-12-03にやめた</td><td><code>tools/video_collect/</code></td></tr>

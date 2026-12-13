@@ -18,11 +18,12 @@ sh install-mcu-supervisor.sh
 # The admin helper (Wi-Fi status and the numeric address for the course-walk QR) was missed on
 # the 2026-10-21 move; without it phones only get uno-q.local, which Android cannot open.
 sh install-device-agent.sh
-# Boot handshake check and touch UI from the first board (Lintaroh), if copied.
+# Boot handshake check from the first board (Lintaroh), if copied. (Its touch admin window,
+# ecocapture-native, went with the RaceCapture app on 2026-12-13: SP-7-3.)
 if [ -f /home/arduino/opt.tar ]; then
   tar xf /home/arduino/opt.tar -C /
   systemctl daemon-reload
-  systemctl enable ecocapture-boot-check.service ecocapture-native.service
+  systemctl enable ecocapture-boot-check.service
 fi
 # A fresh board ships with ssh and mDNS off; development over the phone's tethering
 # needs both (ssh unoq = uno-q.local). Joining the tethering itself is per-user:

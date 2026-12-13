@@ -1,5 +1,6 @@
 [Unit]
-Description=RaceCapture GPU accelerated display
+# The HDMI screen (Xorg :2) the DASH and the boot splash draw on. Was racecapture-display.service until 2026-12-13 (SP-9-7).
+Description=EcoLogger HDMI screen (Xorg :2)
 After=network.target
 Conflicts=lightdm.service
 [Service]

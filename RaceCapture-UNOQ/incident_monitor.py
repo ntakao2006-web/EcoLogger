@@ -195,7 +195,7 @@ def collect_snapshot(boot_id: str) -> dict[str, Any]:
                 "arduino-router.service",
                 "arduino-router-serial.service",
                 "ecocapture-web-start.service",
-                "racecapture-app.service",
+                "ecocapture-dash.service",
             )
         },
     }

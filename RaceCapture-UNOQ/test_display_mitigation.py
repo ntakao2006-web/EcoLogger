@@ -1,6 +1,5 @@
 import os
 import shutil
-import signal
 import subprocess
 import tempfile
 import time
@@ -8,7 +7,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import display_load_control as load
 import hdmi_display
 
 
@@ -49,27 +47,14 @@ class DisplayMitigationTests(unittest.TestCase):
         self.assertEqual(calls[1], ["/usr/bin/xrandr", "--output", "DP-1", "--off"])
         self.assertEqual(calls[2][:5], ["/usr/bin/xrandr", "--output", "DP-1", "--mode", "1920x1080"])
 
-    def test_signals_only_display_service_cgroup(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            group = root / "ecocapture-native.service"
-            group.mkdir()
-            (group / "cgroup.procs").write_text("123\n456\n")
-            with patch.object(load, "CGROUP_ROOT", root), patch.object(load.os, "kill") as kill:
-                self.assertEqual(load.set_paused("ecocapture-native", True), 2)
-            kill.assert_any_call(123, signal.SIGSTOP)
-            kill.assert_any_call(456, signal.SIGSTOP)
-            with self.assertRaises(ValueError):
-                load.set_paused("ecocapture-web-start", True)
 
-
-TRANSPORT = Path(__file__).with_name("display_transport.sh")
+WATCH = Path(__file__).with_name("display_watch.sh")
 TICK = 0.05  # the script's 1 s, sped up
 
 
-@unittest.skipUnless(shutil.which("sh") and os.name == "posix", "display_transport.sh needs a POSIX sh")
-class DisplayTransportTests(unittest.TestCase):
-    """display_transport.sh vnc against a made-up connector status and dock USB hub (SP-7-4, 2026-12-12): on the
+@unittest.skipUnless(shutil.which("sh") and os.name == "posix", "display_watch.sh needs a POSIX sh")
+class DisplayWatchTests(unittest.TestCase):
+    """display_watch.sh (display_transport.sh vnc until 2026-12-13) against a made-up connector status and dock USB hub (SP-7-4, 2026-12-12): on the
     UNO Q a dock whose cable was out for a second or two came back by itself, but the monitor stayed dark until
     hdmi_display.py cycled the output, because the 3 s loop never saw the 2 s without HDMI."""
 
@@ -96,7 +81,7 @@ class DisplayTransportTests(unittest.TestCase):
             self.dock.mkdir()
         env = {**os.environ, "LOGGER_V2_DP_STATUS": str(self.status), "LOGGER_V2_DOCK_USB": str(self.dock),
                "LOGGER_V2_HDMI_SET": str(self.setter), "LOGGER_V2_DISPLAY_TICK": str(TICK)}
-        self.proc = subprocess.Popen(["sh", str(TRANSPORT), "vnc"], env=env,
+        self.proc = subprocess.Popen(["sh", str(WATCH)], env=env,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.wait(12)
 

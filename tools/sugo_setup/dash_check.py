@@ -4,7 +4,7 @@
   1. 一式を本体の /tmp/ecocapture-dash-check に置き、本体のPythonでDASHの試験（test_dash_model）を流す
   2. 本体のXorg :2（HDMIの画面。モニターが無くても動いている）で全部の状態を描き、PCへ持ち帰る
   3. 本物の走行データで1枚描く（いまの値がどう出るか）
-  4. 作り物の走行で30秒動かして、CPU・メモリを測る（同じ間のRaceCaptureアプリと比べる）
+  4. 作り物の走行で30秒動かして、CPU・メモリを測る
   5. HDMIへの音の出口を無音で開け、流せるかだけを見る（音は出ない）
   終わったら /tmp の一式を消す。画像と結果は outputs/dash_check_<日時>/ へ。
 --sound warn     : モニターをつないだ状態で、HDMIから警告音（高い「ピピピ…」を6回、約10秒）を1回鳴らす（--volume 既定0.3）。鳴らす前に3秒数える
@@ -30,15 +30,15 @@ SRC = REPO / 'RaceCapture-UNOQ'
 sys.path.insert(0, str(REPO / 'tools' / 'collect_logs'))
 
 WORK = '/tmp/ecocapture-dash-check'
-CHECK_FILES = ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py', 'test_dash_model.py', 'display_load_control.py', 'Oswald-wght.ttf']
-INSTALL_FILES = ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py', 'Oswald-wght.ttf', 'OFL-Oswald.txt', 'display_load_control.py', 'dash_switch.sh',
+CHECK_FILES = ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py', 'test_dash_model.py', 'Oswald-wght.ttf']
+INSTALL_FILES = ['ecocapture_dash.py', 'dash_model.py', 'dash_demo.py', 'Oswald-wght.ttf', 'OFL-Oswald.txt', 'dash_switch.sh',
                  'ecocapture-dash.service', 'ecocapture-dash.sudoers', 'install-dash.sh']
 STATES = ['normal', 'start', 'pit', 'pitbox', 'pitlane', 'shift', 'limit', 'warn', 'warnpress', 'warn2', 'warn3', 'lost', 'stale', 'batt']
 SOUND_DEVICE = 'plughw:CARD=ArduinoImolaHPH,DEV=3'
 SOUND_ROUTE = 'SEC_MI2S_RX Audio Mixer MultiMedia4'
 # root on the UNO Q without a password (memory: project_unoq_adb_access): the EcoCapture image, nsenter into PID 1
 AS_ROOT = 'docker run --rm --privileged --pid=host --user 0 --entrypoint /usr/bin/nsenter ecocapture-web:0.2.0 -t 1 -m -p -- /bin/sh -c '
-DASH = f'cd {WORK} && DISPLAY=:2 GDK_BACKEND=x11 timeout 40 python3 ecocapture_dash.py --no-pause'
+DASH = f'cd {WORK} && DISPLAY=:2 GDK_BACKEND=x11 timeout 40 python3 ecocapture_dash.py'
 
 
 class Device:
@@ -86,8 +86,6 @@ def check(dev, out_dir):
 
     _, screen = dev.run("DISPLAY=:2 xdpyinfo 2>/dev/null | grep dimensions | awk '{print $2}'; cat /sys/class/drm/card0-DP-1/status")
     note(f'2. 画面 :2 の大きさと、HDMI: {" / ".join(screen.split())}')
-    if dev.run('systemctl is-active racecapture-touch.service')[1].strip() == 'active':
-        note('   （画像の上の暗い帯は、動いているタッチの切り替えバーが重なったもの。DASHを入れるとバーは止まる）')
     for state in STATES:
         code, out = dev.run(f'{DASH} --config {WORK}/quiet.json --state {state} --snapshot {WORK}/{state}.png')
         got = code == 0 and dev.get(f'{WORK}/{state}.png', out_dir / f'{state}.png')
@@ -100,22 +98,21 @@ def check(dev, out_dir):
     measure = f"""
 cd {WORK}
 hz=$(getconf CLK_TCK)
-DISPLAY=:2 GDK_BACKEND=x11 python3 ecocapture_dash.py --no-pause --demo --config {WORK}/quiet.json >/dev/null 2>&1 &
+DISPLAY=:2 GDK_BACKEND=x11 python3 ecocapture_dash.py --demo --config {WORK}/quiet.json >/dev/null 2>&1 &
 P=$!
 sleep 8
 ticks() {{ [ $# -gt 0 ] || {{ echo 0; return; }}; awk '{{s+=$14+$15}} END {{print s+0}}' "$@" </dev/null 2>/dev/null; }}
-rc() {{ for p in $(cat /sys/fs/cgroup/system.slice/racecapture-app.service/cgroup.procs 2>/dev/null); do echo /proc/$p/stat; done; }}
-a=$(ticks /proc/$P/stat); r1=$(ticks $(rc)); sleep 30
-b=$(ticks /proc/$P/stat); r2=$(ticks $(rc))
+a=$(ticks /proc/$P/stat); sleep 30
+b=$(ticks /proc/$P/stat)
 rss=$(awk '/VmRSS/ {{print $2}}' /proc/$P/status)
 temp=$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1)
 kill $P; wait $P 2>/dev/null
-echo "$(( (b - a) * 100 / (30 * hz) )) $(( (r2 - r1) * 100 / (30 * hz) )) $rss $temp"
+echo "$(( (b - a) * 100 / (30 * hz) )) $rss $temp"
 """
     code, out = dev.run(measure, timeout=120)
     try:
-        dash_cpu, rc_cpu, rss, temp = out.split()[-4:]
-        note(f'4. 負荷（30秒）: DASH 1コアの{dash_cpu}%・{int(rss) // 1024}MB、同じ間のRaceCaptureアプリ {rc_cpu}%、本体の温度 {int(temp) / 1000:.0f}℃')
+        dash_cpu, rss, temp = out.split()[-3:]
+        note(f'4. 負荷（30秒）: DASH 1コアの{dash_cpu}%・{int(rss) // 1024}MB、本体の温度 {int(temp) / 1000:.0f}℃')
     except ValueError:
         note(f'4. 負荷: ★測れない {out[-300:]}')
 
@@ -148,8 +145,6 @@ def sound(dev, kind, volume):
 
 def install(dev):
     stage(dev, INSTALL_FILES, '/home/arduino/RaceCapture-UNOQ')
-    _, before = dev.run('systemctl is-enabled racecapture-app.service racecapture-touch.service 2>&1 | tr "\\n" " "')
-    print(f'入れる前の電源ON時の起動: racecapture-app・racecapture-touch = {before}')
     code, out = dev.run(AS_ROOT + shlex.quote('sh /home/arduino/RaceCapture-UNOQ/install-dash.sh'), timeout=300)
     print(out[-1500:])
     if code:

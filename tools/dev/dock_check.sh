@@ -21,7 +21,7 @@ snapshot() {
     echo "== UDC"; for u in /sys/class/udc/*; do printf '%s: ' "$u"; cat "$u/state" 2>&1; done
     echo "== HDMI"; for c in /sys/class/drm/card*-*; do printf '%s: ' "$c"; cat "$c/status" 2>&1; done
     echo "== video4linux・音"; ls /dev/video* 2>&1 | tr '\n' ' '; echo; cat /proc/asound/cards 2>&1
-    echo "== サービス"; for s in ecologger-video ecocapture-dash racecapture-display; do printf '%s: ' "$s"; systemctl is-active "$s" 2>&1; done
+    echo "== サービス"; for s in ecologger-video ecocapture-dash ecologger-display ecologger-display-watch; do printf '%s: ' "$s"; systemctl is-active "$s" 2>&1; done
     echo "== root：USBの役割（debugfs）とカーネルの記録の最後"
     host_sh -c 'cat /sys/kernel/debug/usb/4e00000.usb/mode 2>&1; dmesg | tail -n 25'
 }

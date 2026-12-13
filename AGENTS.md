@@ -49,4 +49,4 @@ Codexなど、Claude以外のエージェントでこのリポジトリを触る
 
 - リポジトリ名を`RaceCapture`から`EcoLogger`へ変えた。古いURLは転送されるが、リモートは直しておく：
   `git remote set-url origin https://github.com/ntakao2006-web/EcoLogger.git`
-- Ver.2を「RaceCaptureから離れる」方向で作り直している（`task_spec_rebuild_breakdown.md`のSP-9）。公式アプリ・RCPに変える部品（`RaceCapture-UNOQ/rcp_bridge.py`など）・公式のPodiumへ直接送る道は外す予定。**これらに手を入れる前に持ち主へ確かめる**
+- Ver.2を「RaceCaptureから離れる」方向で作り直している（`task_spec_rebuild_breakdown.md`のSP-9）。公式アプリ・RCPに変える部品は2026-12-13に本体から外した（ファイルは`archive/racecapture_app/`）。公式のPodiumへ直接送る道も外す予定。**これらに手を入れる前に持ち主へ確かめる**

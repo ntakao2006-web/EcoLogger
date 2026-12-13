@@ -38,8 +38,6 @@ EXCLUDE = re.compile(r'^(archive/|outputs/|\.claude/)|/vendor/|pymcuprog|^pic18f
 # 引数・機器・画面が要るので自動では回さないもの（理由つき）
 MANUAL = {
     'firmware/ecologger_v2/tests/test_sd_full_fat.py': 'test_sd_full が書き出したカードの像を引数に取る',
-    'RaceCapture-UNOQ/test_native_controls.cpp': 'GTK・libcurl・Xvfb と本体のAPIが要る',
-    'RaceCapture-UNOQ/test_native_gestures.cpp': 'GTK・libcurl・Xvfb が要る',
     'firmware/ecologger_v2/tests/host/test_replay.py': '--only replay（または --all）で回す',
 }
 JBR = Path(r'C:\Program Files\Android\Android Studio\jbr')

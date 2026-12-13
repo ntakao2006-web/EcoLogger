@@ -158,8 +158,6 @@ def screen_text(text):
     text = text or ''
     if 'ecocapture-dash: active' in text:
         return 'EcoCapture DASH'
-    if 'racecapture-app: active' in text:
-        return 'RaceCaptureアプリ'
     said = ' ／ '.join(line.strip() for line in text.splitlines()[:2] if line.strip())
     return '★' + (said[:80] + ('…' if len(said) > 80 else '') if said else '分かりません')   # 長い返事で画面をあふれさせない
 

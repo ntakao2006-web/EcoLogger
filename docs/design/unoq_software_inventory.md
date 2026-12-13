@@ -1,5 +1,9 @@
 # 本体（UNO Q）のソフトの仕分け一覧（2026-11-13、SP-2-4）
 
+> **2026-12-13 SP-7-3で外した。** 下の「公式アプリ用」と、古い候補の`ecocapture_native.cpp`ほか、`display_load_control.py`は`archive/racecapture_app/`へ移し、本体からも外した（ユニットと`/opt/racecapture`は本体の`~/racecapture_app_removed_20261213/`へ移しただけで、消していない）。
+> 例外が2つ：`display_transport.sh`は12/12からDASHをHDMIへ映し直す役も持っていたので、VNCの役を外して`display_watch.sh`（`ecologger-display-watch.service`）にした。`racecapture-display`は`ecologger-display`へ名前を変えた。
+> 本体でいま有効なもの（12/13、入れ替えて再起動したあと）：`ecologger-display`・`ecologger-display-watch`・`ecocapture-dash`・`ecocapture-splash`・`ecocapture-audio-check`・`ecologger-video`・`logger-v2-incident-monitor`・`ecocapture-boot-check`・EcoCaptureの4つ・ルーター。下の表は11/13の仕分けの記録として残す。
+
 `RaceCapture-UNOQ/`と`EcoCapture-Web/`の中身を、「いま動いているもの／公式アプリ用／試験／古い候補」に分けた一覧。
 **ファイルは動かしていない。** 公式のRaceCaptureアプリを本体から外すとき（`task_spec_rebuild_breakdown.md` SP-7-3）に、止めるもの・残すものを分ける材料にする。
 

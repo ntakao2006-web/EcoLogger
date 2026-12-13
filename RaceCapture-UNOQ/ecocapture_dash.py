@@ -1,9 +1,8 @@
 #!/usr/bin/python3
 """EcoCapture DASH: the driver screen on the UNO Q's HDMI (Xorg :2), drawn from EcoCapture's telemetry.
 
-Runs as ecocapture-dash.service in place of the RaceCapture app: the two units conflict, so
-starting one stops the other (dash_switch.sh). Acquisition, eMMC/SD recording and RCP are not
-touched; the EcoCapture admin window underneath is paused as touch_launcher.py does. What is
+Runs as ecocapture-dash.service, the only app on the HDMI screen (the RaceCapture app and the admin window
+underneath it went on 2026-12-13, SP-7-3). Acquisition and eMMC/SD recording are not touched. What is
 shown is worked out in dash_model.py. Settings: ~/.config/ecocapture-dash.json (dash_model.DEFAULTS).
 
   ecocapture_dash.py                    the dash
@@ -19,7 +18,6 @@ shown is worked out in dash_model.py. Settings: ~/.config/ecocapture-dash.json (
                                         EcoCapture asks (status.dash_demo, from the phone) and the car stands
   --size 1920x1080 --snapshot out.png   window size; --snapshot paints the screen into a PNG and exits
                                         (no window; --flash-dark: the dark half of the flashing)
-  --no-pause                            leave the other display apps alone (checking on a running UNO Q)
 """
 from __future__ import annotations
 
@@ -707,14 +705,6 @@ def run_gui(args, config):
                 time.sleep(max(.005, gap - (time.monotonic() - started)))
         threading.Thread(target=poll, daemon=True).start()
 
-    if not args.no_pause:  # the covered admin window, as touch_launcher.py does
-        try:
-            from display_load_control import set_paused
-            set_paused('ecocapture-native', True)
-            atexit.register(set_paused, 'ecocapture-native', False)
-        except Exception:
-            pass
-
     def stop(*_args):
         GLib.idle_add(Gtk.main_quit)
     signal.signal(signal.SIGTERM, stop)
@@ -734,7 +724,6 @@ def main(argv=None):
     parser.add_argument('--rpm', type=float, help='with --state: this engine speed instead of the state\'s own')
     parser.add_argument('--size')
     parser.add_argument('--snapshot')
-    parser.add_argument('--no-pause', action='store_true')
     parser.add_argument('--flash-dark', action='store_true', help='with --snapshot: the dark half of the flashing')
     parser.add_argument('--volume', type=float, help='with --sound: 0 (silent, checks the path) to 1')
     parser.add_argument('--demo-laps', default=str(DEMO_PATH), help='the laps of the parked demo (dash_demo.py)')

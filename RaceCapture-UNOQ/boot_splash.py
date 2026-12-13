@@ -2,16 +2,14 @@
 """EcoCapture boot splash: one full-screen picture on the HDMI screen (Xorg :2) from the moment the X server is
 up until the EcoCapture DASH is on screen (2026-12-03, the user's idea: like a car's emblem at start-up).
 
-What it hides: the black screen after Linux hands over to X, and the EcoCapture admin window
-(ecocapture-native), which starts a few seconds before the DASH and was seen for about 5 s at every
-power-on. The admin window is paused (SIGSTOP, as the DASH itself does once it is up) and the splash keeps
-itself on top; once the DASH window is there the splash stops raising itself, the DASH comes over it
-(ecocapture_dash.py raises itself every second) and the splash exits. The DASH keeps the admin window
-paused. If the DASH never comes (TIMEOUT_S), the admin window is let go again and the splash exits.
+What it hides: the black screen after Linux hands over to X (until 2026-12-13 also the EcoCapture admin
+window, ecocapture-native, which went with the RaceCapture app, SP-7-3). The splash keeps itself on top;
+once the DASH window is there the splash stops raising itself, the DASH comes over it (ecocapture_dash.py
+raises itself every second) and the splash exits. If the DASH never comes (TIMEOUT_S), the splash exits.
 
 Runs as ecocapture-splash.service, only while the DASH is the power-on screen (ExecCondition).
 Linux's own boot messages are kept off the screen by `quiet` in the boot entry (install-splash.sh).
-Acquisition, recording and RCP are not touched.
+Acquisition and recording are not touched.
 
 The picture: boot_logo.png beside this file when there is one (fitted to the screen on black); otherwise
 the words EcoLogger V2 in Oswald (the DASH's number font).
@@ -33,7 +31,6 @@ sys.path.insert(0, str(HERE))
 
 LOGO_PATH = HERE / 'boot_logo.png'
 DASH_TITLE = b'EcoCapture DASH'  # ecocapture_dash.py's window title
-COVERED = 'ecocapture-native'  # the admin window that starts before the DASH
 TEXT = 'EcoLogger V2'  # the user's pick (2026-12-03)
 TEXT_COLOUR = (0xf2 / 255, 0xf2 / 255, 0xf2 / 255)  # the DASH's white
 TEXT_HEIGHT = 0.14  # the word's font size over the screen height
@@ -162,7 +159,6 @@ def run_gui():
     gi.require_version('Pango', '1.0')
     gi.require_version('PangoCairo', '1.0')
     from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
-    from display_load_control import set_paused
     try:
         from ecocapture_dash import add_own_fonts
         add_own_fonts()  # Oswald, for this process only
@@ -199,14 +195,12 @@ def run_gui():
         if now - started < FADE_IN_S + 0.2:
             area.queue_draw()
         if state['dash_since'] is None:
-            set_paused(COVERED, True)  # no-op until it has started; the DASH takes over the pause later
             window = win.get_window()
             if window:
                 window.raise_()
             if x.has_window(DASH_TITLE):
                 state['dash_since'] = now
             elif now - started > TIMEOUT_S:  # no DASH: show what there is
-                set_paused(COVERED, False)
                 Gtk.main_quit()
                 return False
         elif now - state['dash_since'] > AFTER_DASH_S:

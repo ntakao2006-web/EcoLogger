@@ -1,0 +1,13 @@
+[Unit]
+# Sets the HDMI mode again when the monitor or the dock comes back (display_watch.sh, SP-7-4).
+# Until 2026-12-13 this was racecapture-vnc.service, which also put the screen on VNC for the RaceCapture app (SP-7-3).
+Description=EcoLogger HDMI watch (sets the mode again after a dock reset)
+Requires=ecologger-display.service
+After=ecologger-display.service
+[Service]
+User=arduino
+ExecStart=/opt/logger-v2-racecapture/display_watch.sh
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

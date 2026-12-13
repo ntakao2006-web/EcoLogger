@@ -70,7 +70,7 @@ RaceCapture互換の車載データロガーを自作するプロジェクト。
   - PC側の合言葉・記録の置き場は`%USERPROFILE%\.ecologger`。**`%LOCALAPPDATA%`はClaudeのアプリから動かしたときだけ振り替えられるので使わない**
   - `tools/dev/`：開発・調べもの用
 - `firmware/`：ESP32（Seeed Studio XIAO ESP32C3）向けPlatformIO（ESP-IDF）プロジェクト
-- `RaceCapture-UNOQ/`：Ver.2ロガー（Arduino UNO Q）のLinux側一式（RCP変換・公式アプリ表示・HDMI表示・障害記録・検証スクリプト）。最初はLintarohさんが作ったもので、今は基本こちらで更新する。入口は`README.md`。SUGO用の車載画面**EcoCapture DASH**（`ecocapture_dash.py`・`dash_model.py`、SG-2-6）もここ
+- `RaceCapture-UNOQ/`：Ver.2ロガー（Arduino UNO Q）のLinux側の画面と見守り（HDMIの土台・障害記録・検証スクリプト。公式アプリとRCP変換は2026-12-13に外して`archive/racecapture_app/`へ）。最初はLintarohさんが作ったもので、今は基本こちらで更新する。入口は`README.md`。SUGO用の車載画面**EcoCapture DASH**（`ecocapture_dash.py`・`dash_model.py`、SG-2-6）もここ
 - `EcoCapture-Web/`：UNO Q上のEcoCapture（設定・ログ管理・Podium送信`podium.py`）
 - `android-logger/`：スマホのアプリ2つ。`app/`は「EcoLogger DASH」（エコランの車載画面と、本体のDASHと同じ画面の「サーキット」の面。**本体の`dash_model.py`・`ecocapture_dash.py`を変えたらここの`Circuit.kt`・`CircuitView.kt`もそろえる**）。`operate/`は「EcoLogger 操作」（5Bのページを中で開く殻。操作を直すのはページの側。SP-16）
 - `circuit/`：回路・基板（KiCad）。`datasheet/`：部品の資料
