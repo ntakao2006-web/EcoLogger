@@ -179,7 +179,7 @@ FW-1・FW-3-4・FW-3-5・FW-3-1・FW-3-6・FW-3-7のあとは**43,784 B**（起�
 | 案-LX-10 | `podium.py`（834行）から通話とWebSocketを外に出す | M |
 | 案-LX-11 | 送れなかった理由の文字列を1か所に（どこでも出していない文が混ざっている） | S |
 | 案-LX-12 | 使われていないコード（`SIM7070.readline`・`TelemetryBridge.read`・たどり着かない枝など） | S |
-| 案-LX-13 | 参照の無い設定（`racecapture-app-control.sudoers`・`arduino-router-vehicle.conf`・`router-stop-timeout.conf`）と一度きりの`verify_*.py`を`archive/`へ | S（本体は不要） |
+| 案-LX-13 | 参照の無い設定（`arduino-router-vehicle.conf`。説明の文書にしか出てこない）と一度きりの`verify_*.py`を`archive/`へ。**12/13に訂正**：`racecapture-app-control.sudoers`は`touch_launcher.py`の`sudo -n systemctl start/stop racecapture-app`の許可でまだ要る（手で入れたらしい）ので、SP-7-3で`racecapture-touch`と一緒に外す側へ。`router-stop-timeout.conf`は本体に入っていて、同じ中身（`TimeoutStopSec=8s`）を`EcoCapture-Web/setup-root.sh:15`がprintfでも書いているので、消さずに二重の書き方を1つにする | S（本体は不要） |
 | 案-LX-14 | `EcoCapture-Web/public/`は`deploy.sh`が毎回作り直すのに追跡していて、`web/`と中身が違う。追跡をやめるか同じかを見る試験。**作るのは`index.html`・`style.css`・`map-view.js`の3つだけで、`viewer.js`は手で書いたもの（追跡を続ける）**。先にD-22を決める | S |
 | 案-LX-15 | `deploy.sh`で回していない試験2本を足し、同じ`docker run`15回をループに（D-13） | S |
 | 案-LX-16 | `hardware.decode()`の1行約600字の状態の文を関数に分ける | M |
