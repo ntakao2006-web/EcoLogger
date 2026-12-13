@@ -29,7 +29,8 @@
 
 - 入れ替えの最中（01:38:19〜36）のeMMCの記録で、行番号が63・35・415・95…と飛び、合わせて約900行欠けた。Linuxの受け取りが遅れた分で、STM32のSDの側は`sd_queue_dropped` 0（待ち行列の最大6,285）。
 - `dash_switch.sh status`は`ecocapture-dash: active (power-on: enabled)`で、PCのEcoLoggerアプリが読む形のまま。`arduino`のsudoの許しはDASHの4つだけになった。
-- 本体の`/`の空きは635 MB→1,018 MB（`/opt/racecapture`は移しただけなので、消せばさらに371 MB）。
+- 本体の`/`の空きは635 MB→1,018 MB。`/home/arduino`は別の区画なので、`/opt/racecapture`を`~/racecapture_app_removed_20261213/`へ移した時点で`/`の371 MBは空いていた。
+- そのあとユーザーの了承（「消してよい」）で、移した`opt/racecapture`（371 MB）を消した。`/home/arduino`（録画・記録の区画）の空きが1.4 GBになった。`/`は1,018 MBのまま。ユニットと小さなファイル（2.2 MB）は戻し方のために残してある。
 
 ## 確かめていないこと
 

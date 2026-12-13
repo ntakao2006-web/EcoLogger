@@ -9,7 +9,7 @@ Ver.2（UNO Q）で、公式の**RaceCapture App 2.19.0 ARM64**を動かし、�
 - ユニット：`logger-v2-rcp`（RCPへ変える）・`racecapture-app`・`racecapture-touch`（タッチの切り替え）・`racecapture-web`（noVNC）・`ecocapture-native`（DASHの前の管理画面。DASHの下で止めてあった）。
   `racecapture-display`は`ecologger-display`、`racecapture-vnc`は`ecologger-display-watch`（VNCの役を外したもの）へ名前を変えて残した
 - `/opt/racecapture`（371 MB）と、`/opt/logger-v2-racecapture/`の公式アプリ用のファイル（`rcp_bridge.py`・`launch.sh`・`fit_window.py`・`touch_launcher.py`・`display_transport.sh`・`display_load_control.py`・`configure_hdmi_profile.py`・`ecocapture-native`・`web/`）
-- どれも消さずに、本体の`/home/arduino/racecapture_app_removed_20261213/`（`units/`・`opt/`）へ移した。入れ替える前の控えは本体の`~/sp7-3_backup_20261213/`とPCの`Documents\UNOQ_fw_backup\2026-12-13-sp7-3\`（ユニット・`/opt/logger-v2-racecapture`・`~/RaceCapture-UNOQ`のtarとSHA-256、入れ替える前のユニットの一覧、sudoersの写し）
+- どれも本体の`/home/arduino/racecapture_app_removed_20261213/`（`units/`・`opt/`）へ移した。そのうち`opt/racecapture`（公式の配布パッケージを展開したもの）だけは、2026-12-13にユーザーの了承で消した（`/home`の区画が371 MB空いた。`/`の371 MBは移した時点で空いていた）。ほかは残っている。入れ替える前の控えは本体の`~/sp7-3_backup_20261213/`とPCの`Documents\UNOQ_fw_backup\2026-12-13-sp7-3\`（ユニット・`/opt/logger-v2-racecapture`・`~/RaceCapture-UNOQ`のtarとSHA-256、入れ替える前のユニットの一覧、sudoersの写し）
 
 ## 戻し方
 
@@ -18,7 +18,7 @@ rootで（`docker run --rm --privileged --pid=host --user 0 --entrypoint /usr/bi
 ```sh
 M=/home/arduino/racecapture_app_removed_20261213
 systemctl disable --now ecologger-display-watch.service ecologger-display.service
-mv $M/opt/racecapture /opt/
+apt-get install --reinstall ./racecapture_linux_raspberrypi_2.19.0.deb   # /opt/racecapture は消したので、配布パッケージを入れ直す（取り方とSHA-256は下の「配布元」）
 mv $M/opt/* /opt/logger-v2-racecapture/
 mv $M/units/*.service /etc/systemd/system/
 tar xf /home/arduino/sp7-3_backup_20261213/etc-units.tar -C /etc/systemd/system   # 入れ替える前のDASH・起動画像のユニット
