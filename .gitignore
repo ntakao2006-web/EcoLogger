@@ -72,3 +72,19 @@ v1_test/racecapture_usb_2026-08-31*.log
 # メーカーのドライバーは配り直さない（2026-12-13、RF-1-1。このPCに残してある。取り先と照合値は v1_test/drivers/README.md）
 v1_test/drivers/*
 !v1_test/drivers/README.md
+
+# 机の上の検証記録のうち、作業場所の位置（lat_e7・lon_e7など）が入っているもの（2026-12-14、RF-1-0-3。ファイルはPCに残してある）
+outputs/logger_v2_bench_20261001/after_can2.json
+outputs/logger_v2_bench_20261001/after_sd.json
+outputs/logger_v2_bench_20261001/can2_final_state.json
+outputs/logger_v2_bench_20261001/can_final.json
+outputs/logger_v2_bench_20261001/final_status.json
+outputs/logger_v2_bench_20261001/left_on_device.json
+outputs/logger_v2_bench_20261001/sd_retest.json
+outputs/logger_v2_bench_20261001/summary.json
+outputs/logger_v2_bench_20261001/production/EL*.csv
+outputs/logger_v2_bench_20261001/device_logs/**/gnss_100k.*
+outputs/logger_v2_bench_20261001/device_logs/**/gnss_400k.*
+outputs/logger_v2_bench_20261001/device_logs/**/gnss10_actual.*
+outputs/logger_v2_bench_20261001/device_logs/**/can2_final.jsonl
+outputs/logger_v2_bench_20261001/device_logs/**/can2_final.summary.json
