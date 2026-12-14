@@ -106,7 +106,7 @@
 
 ## 凍結した版（T0で記入）
 
-- UNO Qのソフト：`d06f7b5`（10/23 0時台に照合：音声エージェントと、コンテナ内の`podium.py`・`sim7070.py`・`lap.py`・`server.py`・`field.py`がこのコミットと一致。`deploy.sh`のテストはまだ流していない）
+- UNO Qのソフト：`116718a`（10/23 0時台に照合：音声エージェントと、コンテナ内の`podium.py`・`sim7070.py`・`lap.py`・`server.py`・`field.py`がこのコミットと一致。`deploy.sh`のテストはまだ流していない）
   - 同時に確認：`config_error`なし、受信約99Hz、SD（`EL*.BIN`）とeMMCの両方で記録中、MCU監視役は稼働。公式RaceCaptureアプリはこのUNO Qには入っていない。障害記録（`logger-v2-incident-monitor`）も入っていない（大会には影響しない）
   - 送信設定はまだ試験用（Wi-Fiで中継サーバー）→ T1で本番の設定にする
 - 本番の設定の控え：

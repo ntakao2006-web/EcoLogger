@@ -387,7 +387,7 @@ cd firmware/logger_v1/tools && python provision_ncec.py --port COM8 --output ../
 - [x] `provision_ncec.py` が `PASS` を出した（`ncProfile=true`・OBD受動・SD記録中）
       → 2026-09-10実施済み。ハードリセット後もNVSに保持されることまで確認
 - [x] 実機に焼かれている版と現行ソースの版が一致している
-      → 2026-09-10、クリーンツリー（git `0d95e7c`）からのビルドを書込み済み。
+      → 2026-09-10、クリーンツリー（git `4e7aa90`）からのビルドを書込み済み。
       **`getVer`の`git_info`は版の判別に使えない**（同じタグで中身が違うビルドが存在する）ため、
       SHA-256 `cdcb4dba…` とブートローダーのコンパイル時刻で確認した
 - [ ] **屋外でGNSSの測位を確認する**（卓上検証は屋内のため`gnss_fix`と`gps_utc_fraction_preserved`の

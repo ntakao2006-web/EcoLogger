@@ -1,6 +1,6 @@
 {
-  "published_commit": "36b7a49d0e2c04e12fa44567aa0481b41807543c",
-  "local_commit": "9f36ca96cbbf510c8c3d5630e95b75d9b5f6e0fd",
+  "published_commit": "a50257220c4926caed8f0f67047f81777c30d6b8",
+  "local_commit": "58ff17095beb42002fbe04f2441966bd2ffa39a5",
   "files": [
     "circuit/SensorHub/.gitignore",
     "circuit/SensorHub/SensorHub.kicad_pcb",

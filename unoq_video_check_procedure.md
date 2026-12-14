@@ -1201,7 +1201,7 @@ TSの書き出し（`put`・`ts_tables`・`ts_frame`）は`overlay_rec.c`から`
 
 **本体へ入れた（2026-11-07 8:28〜8:30、ユーザー了承「つないだら進めて」、テザリングのssh）**：
 1. 自分の置き場`~/video_test/install_audio_20261107/`へ13ファイルを送り（PCとSHA-256が同じ）、共通の`~/video_test/install/`は変えていない
-2. 控え：`/opt/ecologger-video/overlay_rec.pre-audiofix-20261107`・`run-video.sh.pre-audiofix-20261107`（その前の版はリポジトリの`600f1c4`と同じだった）
+2. 控え：`/opt/ecologger-video/overlay_rec.pre-audiofix-20261107`・`run-video.sh.pre-audiofix-20261107`（その前の版はリポジトリの`f7024c4`と同じだった）
 3. rootで`install-video.sh ~/video_test/install_audio_20261107`。journalに`audio: highpass 100 Hz, gain 0 dB, limiter on`・`audio: mic Mic,0 -> [84%] [-14.85dB]`・`audio: first data`
 4. 新しい章の頭45秒：`mp2 48000Hz 1ch`、音の誤り無し、映像30コマ/秒、**上限への張りつき0%**（最大0.710＝リミッターの上限）
 
@@ -1248,7 +1248,7 @@ TSの書き出し（`put`・`ts_tables`・`ts_frame`）は`overlay_rec.c`から`
 - `hud_draw`に補間した値を渡す口を足した。渡さないとき（`hud_dump`）の頂点は、前の版と36通り（9つの状態×4つの設定）で1点も変わらない。`tools/video_hud`の試験26件も通る。`overlay_rec.c`はWSLで組み上がる
 
 **本体へ入れた（2026-11-08 6:38、ユーザー了承「つないだら入れて」、テザリングのssh）**：
-- 自分の置き場`~/video_test/install_smooth_20261108/`へ14ファイルを送り（PCとSHA-256が同じ、`ea322f5`の版）、rootで`install-video.sh ~/video_test/install_smooth_20261108`。組み上がってサービスが起動し直した
+- 自分の置き場`~/video_test/install_smooth_20261108/`へ14ファイルを送り（PCとSHA-256が同じ、`33c45e5`の版）、rootで`install-video.sh ~/video_test/install_smooth_20261108`。組み上がってサービスが起動し直した
 - 控え：`/opt/ecologger-video/overlay_rec.pre-smooth-20261108`（sha256 `0cf73aa5…`）・`run-video.sh.pre-smooth-20261108`（`e0a56c95…`）・`/etc/systemd/system/ecologger-video.service.pre-smooth-20261108`
 - 入れたときはカメラ（ドック）がつながっておらず（`/dev/v4l/by-id/`が無い）、録画はカメラ待ちのまま
 
@@ -1274,7 +1274,7 @@ TSの書き出し（`put`・`ts_tables`・`ts_frame`）は`overlay_rec.c`から`
 
 **戻すとき**：`~/ecologger-video/smooth_ms`に`0`、`telemetry_hz`に`10`と書いて録画を再起動すると、前と同じ描き方・読み方になる
 
-- **2026-12-02 本体へ入れた（1660783、作手の前のまとめて入れる分 TS-2-2）**：一式を`~/video_install_20261202/`へ送ってPCとSHA-256を照らし、rootで`install-video.sh`。組み直しは通り、サービスは起動し直した。戻す用は`/opt/ecologger-video/overlay_rec.pre-drift-20261202`・`run-video.sh.pre-drift-20261202`。**机の上でカメラが無く、録画が始まっていないので、上の1〜5（journalの`mcu_clock_slow`が約+2600など）はまだ**。車でカメラをつないだときに見る
+- **2026-12-02 本体へ入れた（01665a7、作手の前のまとめて入れる分 TS-2-2）**：一式を`~/video_install_20261202/`へ送ってPCとSHA-256を照らし、rootで`install-video.sh`。組み直しは通り、サービスは起動し直した。戻す用は`/opt/ecologger-video/overlay_rec.pre-drift-20261202`・`run-video.sh.pre-drift-20261202`。**机の上でカメラが無く、録画が始まっていないので、上の1〜5（journalの`mcu_clock_slow`が約+2600など）はまだ**。車でカメラをつないだときに見る
 
 ### 5-25. 1周だけの切り出しと、人に見せる音（風切りを下げる）（2026-11-09、ユーザー依頼）
 
@@ -1469,7 +1469,7 @@ ELPは**ゲインが露出より2コマ早く効く**ので、その2コマは�
 - 曇り・霧・林道など露出が10〜30msになる所を走って、白く光る・暗く沈む2コマが無くなったか（今回の測り方：窓の範囲の平均が2コマだけずれて戻るコマを数える）
 - もし逆向き（露出を縮めたときに暗く沈む）の2コマが出たら、遅らせ過ぎ。`exposure.ini`に`gain_delay = 1`（それでも出れば`0`）と書けば再起動なしで変わる
 
-**2026-12-07 11:39に本体へ入れた**（テザリングのssh、カメラをつないで録画中）：12/2の置き場`~/video_install_20261202/`がリポジトリの1660783と全部同じことを確かめてから`~/video_install_20261207/`へ写し、`overlay_rec.c`・`auto_exposure.h`だけを差し替えた（PCとSHA-256を照合）。本体で試しに組んでから、rootで`install-video.sh ~/video_install_20261207`。
+**2026-12-07 11:39に本体へ入れた**（テザリングのssh、カメラをつないで録画中）：12/2の置き場`~/video_install_20261202/`がリポジトリの01665a7と全部同じことを確かめてから`~/video_install_20261207/`へ写し、`overlay_rec.c`・`auto_exposure.h`だけを差し替えた（PCとSHA-256を照合）。本体で試しに組んでから、rootで`install-video.sh ~/video_install_20261207`。
 控えは`/opt/ecologger-video/overlay_rec.pre-gaindelay-20261207`・`run-video.sh.pre-gaindelay-20261207`。録画の切れ目は約1.4秒（同じ走行の次の章）、`exposure.ini.status`に`gain_delay=2`。曇り・霧の走行の動画で2コマの光り・沈みを数えるのはまだ
 
 ## 6. V-4：GPUのOpenGL ESが有効か（ダッシュGUI描画用）

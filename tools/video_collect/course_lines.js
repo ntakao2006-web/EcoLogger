@@ -6,7 +6,7 @@
 //   航空写真（国土地理院のタイル）の上に、本体の線かPCのコースの設定の線を、本当の幅と向きで描く。写真が読めない所は、方眼の上に同じ縮尺で描く
 //   PCにある設定の線を、そのまま本体へ入れる（コースを替える）。入れる前に変わる所を見せる。LTEのときと、レーシングスピード以上のときは4桁の確認
 //   Analysisの「本体へ入れる…」も、このアプリの /api/op/line_plan・line_set を使う（Analysisは本体とつながない）
-// 前のエディター（見本 docs/design/ecologger_app_mock.html を移したもの）は、git の履歴（c8c50d0 まで）にある。
+// 前のエディター（見本 docs/design/ecologger_app_mock.html を移したもの）は、git の履歴（f15387c まで）にある。
 // 線は本体の lap.json の line と同じ平らな形（コントロールラインは直下、start・goal、sectors）で受け渡しし、
 // 図の中では1本ずつの並び [{kind, lat, lon, bearing, width}] で持つ（kind：c・st・go・s）。
 
