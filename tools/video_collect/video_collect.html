@@ -171,6 +171,7 @@ input.num { font: inherit; width: 5em; padding: 6px 8px; border: 1px solid var(-
           <button id="op-dash">HDMIをDASHにする</button>
           <label class="sub"><input type="checkbox" id="op-dash-boot"> 電源を入れたときも、この画面にする</label>
         </div>
+        <div class="row" style="margin-top:12px"><button id="op-reboot">本体を再起動</button></div>
         <div class="sub" style="margin-top:12px">スマホのアプリと合言葉（合言葉はLTEの命令に付ける、PCと本体だけが知っている鍵）</div>
         <div class="row" style="margin-top:6px">
           <button id="op-app">スマホのアプリを入れる（QR）</button>
@@ -679,6 +680,9 @@ $('op-reset').onclick = () => { const lte = viaLte();
   opAsk('ラップを0周に戻します', 'ラップの記録（周回数・ラップタイム）を消して、0周に戻します。線はそのまま、記録は止まりません。' + (lte ? LTE_NOTE : `<br>${esc(last.now.via)}で、本体へ直接送ります。`), lte, () => opPost('/api/op/lap_reset')); };
 $('op-status').onclick = () => opPost('/api/op/lte', {op: 'status'});
 $('op-dash').onclick = () => opPost('/api/op/screen_dash', {boot: $('op-dash-boot').checked});
+// 本体の再起動（SP-7-4）：ドックが見つからないときの直し方。止まっているときだけ本体が受ける
+$('op-reboot').onclick = () => opAsk('本体を再起動します', '約1分、車載画面・録画・本体の記録・LTEが止まります（SDの記録は続きます）。ドックが無いときは、ドックとモニターをつないだまま送ります。'
+  + (viaLte() ? '<br>LTEで送ります。' : `<br>${esc(last.now.via)}で、本体へ直接送ります。`), true, () => opPost('/api/op/reboot'));
 
 // ---------------------------------------------------------------- ピットの画面（自宅のサーバー。アドレスはPCの設定から作り、画面には出さない）
 async function loadPit() {

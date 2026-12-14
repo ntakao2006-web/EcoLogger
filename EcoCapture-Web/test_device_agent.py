@@ -63,4 +63,12 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual(calls,[['systemctl','stop','systemd-timesyncd.service'],['systemctl','start','systemd-timesyncd.service']])
         if agent.ctypes.sizeof(agent.ctypes.c_long)==8:self.assertEqual(agent.ctypes.sizeof(agent.Timex),208)  # struct timex on 64-bit Linux (the UNO Q)
 
+class RebootTests(unittest.TestCase):
+    def test_reboot_without_waiting_and_nothing_else(self):
+        calls=[]
+        with patch.object(agent,'command',side_effect=lambda args,timeout=12:calls.append(args) or ''):
+            self.assertEqual(agent.reboot({}),{'rebooting':True})
+            with self.assertRaises(ValueError):agent.reboot({'now':True})
+        self.assertEqual(calls,[['systemctl','--no-block','reboot']])
+
 if __name__=='__main__':unittest.main(verbosity=2)

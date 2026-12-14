@@ -27,6 +27,11 @@ really driven, played on the dash): arg {"on": true} or {"on": false}. Switching
 car stands (a live speed under DEMO_MAX_KMH); it goes off by itself as soon as the car moves (watch_speed),
 and with a restart. It only puts `dash_demo` in the status that the dash reads: nothing is recorded or
 changed, and the dash shows the real screen again whenever the car moves or a warning comes on.
+
+`reboot` (2026-12-14, SP-7-4, SPEC.md M-3) restarts Linux, for when it booted without finding the dock (no DASH,
+camera or microphone until a reboot with the dock connected: dock.py). The status says `dock`. Refused unless the
+car is seen standing (as dash_demo), since the DASH and the eMMC recording and LTE stop for about a minute (the
+STM32's SD goes on). The answer goes out first; the reboot follows REBOOT_DELAY_S later (server.py).
 """
 import hashlib
 import hmac
@@ -35,7 +40,8 @@ import os
 import re
 from pathlib import Path
 
-OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start', 'course_select', 'line_set', 'course_list', 'dash_demo')
+OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start', 'course_select', 'line_set', 'course_list', 'dash_demo',
+       'reboot')
 LINE_OPS = ('course_select', 'line_set')
 COMMAND_WINDOW_MS = 10 * 60 * 1000
 SEEN_KEEP = 500
@@ -43,6 +49,7 @@ ID_RE = re.compile(r'^[0-9a-f]{8,64}$')
 NAME_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,31}$')  # a course name: nothing that could leave the folder
 PREVIOUS_LAP = 'lap.json.bak-remote'
 DEMO_MAX_KMH = 5.0  # as dash_demo.py: the car stands under this
+REBOOT_DELAY_S = 3  # the answer to `reboot` goes out over LTE before Linux goes down
 
 
 class Refused(ValueError):
@@ -65,6 +72,15 @@ def log_error_code(text):
         if mark in text:
             return code
     return text[:40]
+
+
+def standing_refusal(speed, what):
+    """Why `what` cannot be done now (the car not seen standing), or None. speed: km/h or None."""
+    if speed is None:
+        return f'the speed is not known: {what} needs the car to be seen standing'
+    if speed >= DEMO_MAX_KMH:
+        return f'the car is moving ({speed:.0f} km/h): {what} is only for a standing car'
+    return None
 
 
 def sign(secret, command_id, t, op, arg=None):
@@ -147,6 +163,7 @@ class RemoteCommands:
             'log_error': None if logging.get('active') else log_error_code(logging.get('error')),
             'hz': state.get('receive_hz'), 'gnss': self.gnss_ms() is not None,
             'sd': bool((state.get('hardware') or {}).get('sd_logging')), 'demo': self.dash_demo,
+            'dock': state.get('dock'),  # 'ok', 'checking' or 'missing' (dock.py); None from a runtime without it
             'video': bool((state.get('video') or {}).get('recording')),
             # minutes that can still be recorded before anything not collected yet goes (video_store.record_minutes)
             'rec_min': (state.get('video') or {}).get('record_min'),
@@ -224,13 +241,20 @@ class RemoteCommands:
             if type(on) is not bool:
                 raise Refused('bad dash_demo: {"on": true} or {"on": false}')
             if on:
-                speed = self.speed()
-                if speed is None:
-                    raise Refused('the speed is not known: the demo needs the car to be seen standing')
-                if speed >= DEMO_MAX_KMH:
-                    raise Refused(f'the car is moving ({speed:.0f} km/h): the demo is only for a standing car')
+                reason = standing_refusal(self.speed(), 'the demo')
+                if reason:
+                    raise Refused(reason)
             self.dash_demo = on
             return 'demo on' if on else 'demo off'
+        if op == 'reboot':
+            reason = standing_refusal(self.speed(), 'a reboot')
+            if reason:
+                raise Refused(reason)
+            action = self.actions.get('reboot')
+            if action is None:
+                raise RuntimeError('reboot not available')
+            await action()
+            return f'rebooting in {REBOOT_DELAY_S} s'
         raise ValueError(f'unknown op {op}')
 
     def watch_speed(self):

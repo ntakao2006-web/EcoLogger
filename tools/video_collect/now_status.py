@@ -107,8 +107,20 @@ def item(name, state, text, fix=''):
     return {'name': name, 'state': state, 'text': text, 'fix': '' if state == 'ok' else fix}
 
 
-def checks(status, lap=None):
-    """本体の状態から、(合否の一覧, そのほかの行 [(項目, 値)]) を作る"""
+DOCK_FIX = 'ドックとモニターをつないだまま、「詳しい操作」の「本体を再起動」を押す'
+
+
+def dock_item(state):
+    """本体がドックを見つけずに起動したときだけの項目（SP-7-4、本体の dock.py）。それ以外は None"""
+    if state != 'missing':
+        return None
+    import remote_command_pc
+    return item('ドック', 'bad', remote_command_pc.DOCK_MISSING, DOCK_FIX)
+
+
+def checks(status, lap=None, usb=False):
+    """本体の状態から、(合否の一覧, そのほかの行 [(項目, 値)]) を作る。
+    usb：PCとUSBでつないでいる（そのときはドックが無いのが当たり前なので、ドックの項目を出さない）"""
     if not status:
         why = '本体のEcoCaptureが答えません'
         fix = '本体が起動しきっていないかもしれません。1分待っても変わらなければ、本体の電源を入れ直す'
@@ -146,6 +158,9 @@ def checks(status, lap=None):
     else:
         out.append(item('LTE', 'bad', str(podium.get('message') or podium.get('state') or '?') + signal,
                         'アンテナとSIMを確かめる。電波の弱い所では、しばらく待つとつながり直します'))
+    dock = None if usb else dock_item(status.get('dock'))
+    if dock:
+        out.append(dock)
     extra = [('本体の空き', gib(status.get('storage_free_bytes')))]
     if lap:
         line, values = lap.get('line') or {}, lap.get('values') or {}
@@ -182,6 +197,9 @@ def checks_lte(s):
         video_item(s.get('video'), s.get('rec_min'), held_min=s.get('held_min')),
         item('LTE', 'ok', '本体が答えました'),
     ]
+    dock = dock_item(s.get('dock'))
+    if dock:
+        out.append(dock)
     extra = [('ラップ', f"完了 {lap.get('count')}周・いま{lap.get('current')}周目" if lap.get('enabled') else '★線がありません')]
     return out, extra
 
@@ -192,7 +210,7 @@ def read(link):
     import course_lines
     parts = sections(link.run(STATUS_SCRIPT, timeout=30))
     lap = load_json(parts.get('L'))
-    found, extra = checks(load_json(parts.get('S')), lap)
+    found, extra = checks(load_json(parts.get('S')), lap, usb=not isinstance(link, unoq_link.SshLink))
     if parts.get('D') is not None:
         extra.append(('HDMIの画面', screen_text(parts.get('D'))))
     temp = temp_text(parts.get('H'))

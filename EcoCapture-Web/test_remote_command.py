@@ -400,6 +400,58 @@ class DashDemoTests(unittest.TestCase):
         self.assertFalse(self.remote.dash_demo)  # stopping again does not bring it back
 
 
+class RebootTests(unittest.TestCase):
+    """SP-7-4 (2026-12-14): restart Linux when it booted without the dock; only while the car stands."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        write_private(self.root / 'private' / 'remote_command.json', {'secret': SECRET})
+        self.speed = 0.0
+        self.runtime = FakeRuntime(self.root)
+        self.remote = RemoteCommands(self.root, self.runtime, lambda: NOW_MS, lambda: self.speed)
+        self.asked = 0
+
+        async def reboot():
+            self.asked += 1
+        self.remote.actions['reboot'] = reboot
+        self.n = 0
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def send(self, arg=None):
+        self.n += 1
+        return asyncio.run(self.remote.run(command('reboot', arg, command_id=f'{self.n:016x}')))
+
+    def test_reboots_while_standing_and_answers_first(self):
+        result = self.send()
+        self.assertTrue(result['ok'], result)
+        self.assertIn('rebooting', result['message'])
+        self.assertEqual(self.asked, 1)
+        self.assertIn('status', result)
+
+    def test_refused_while_moving_or_speed_unknown(self):
+        self.speed = 30.0
+        result = self.send()
+        self.assertFalse(result['ok'])
+        self.assertIn('moving', result['message'])
+        self.speed = None
+        self.assertIn('not known', self.send()['message'])
+        self.assertEqual(self.asked, 0)
+
+    def test_signed_like_the_others(self):
+        bad = command('reboot', command_id='00000000000000aa', secret='ff' * 32)
+        self.assertEqual(asyncio.run(self.remote.run(bad))['message'], 'bad signature')
+        self.assertEqual(self.asked, 0)
+
+    def test_status_says_whether_the_dock_is_there(self):
+        self.runtime.dock = 'missing'
+        self.runtime.status = lambda: {'logging': {'active': True, 'elapsed_s': 5}, 'receive_hz': 99, 'hardware': {}, 'video': {}, 'dock': self.runtime.dock}
+        self.assertEqual(self.remote.status()['dock'], 'missing')
+        self.assertIsNone(RemoteCommands(self.root, FakeRuntime(self.root), lambda: NOW_MS).status()['dock'])
+
+
 class PodiumRelayTests(unittest.TestCase):
     def test_command_goes_through_the_relay_and_the_answer_comes_back(self):
         from podium import PodiumSender

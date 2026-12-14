@@ -32,7 +32,7 @@ class ProtocolTests(unittest.TestCase):
         encoder=Encoder(sensors(PodiumConfig(),Configuration()))
         meta=encoder.meta_list()
         names={'Lat':'Latitude','Lon':'Longitude'}
-        self.assertEqual([c['nm'] for c in meta],['Interval','Utc']+[names.get(n,n) for n in PodiumConfig().channels]+['Speed','GPSAcc','VideoRec','VideoMin','VideoHeld']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
+        self.assertEqual([c['nm'] for c in meta],['Interval','Utc']+[names.get(n,n) for n in PodiumConfig().channels]+['Speed','GPSAcc','VideoRec','VideoMin','VideoHeld','Dock']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
         self.assertEqual(meta[2]['ut'],'deg');self.assertEqual(meta[2]['prec'],6)
         data={'source':'logger-v2-hardware','demo':False,'values':{'Lat':35},'password':'secret','imu_raw':'private','can_frames':['private']}
         self.assertNotIn('private',json.dumps(encoder.row(data)))
@@ -41,7 +41,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(encoder.row({'source':'logger-v2-hardware','demo':False,'values':{}}),[0,0,0])
     def test_required_context_and_gnss_utc_milliseconds(self):
         encoder=Encoder(sensors(PodiumConfig(channels=['RPM']),Configuration()))
-        self.assertEqual([c['nm'] for c in encoder.meta_list()],['Interval','Utc','RPM','Latitude','Longitude','Speed','GPSAcc','VideoRec','VideoMin','VideoHeld']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
+        self.assertEqual([c['nm'] for c in encoder.meta_list()],['Interval','Utc','RPM','Latitude','Longitude','Speed','GPSAcc','VideoRec','VideoMin','VideoHeld','Dock']+['LapCount','CurrentLap','LapTime','BestLap','ElapsedTime','RaceTime','LapsLeft','TimeLimit','Margin','Sector','LastSector','SectorTime'])
         sample={'source':'logger-v2-hardware','demo':False,'values':{'Lat':35.123456789,'Lon':139.123456789,'GPSSpeed':12.5},'gnss_utc':'1970-01-01T00:00:01Z','gnss_itow_ms':1234}
         self.assertEqual(encoder.row(sample),[1234,35.123457,139.123457,12.5,58])
         sample['gnss_utc']='bad';sample['values']={}
@@ -65,6 +65,17 @@ class ProtocolTests(unittest.TestCase):
         row=encoder.row(sample,{'VideoRec':1,'VideoMin':187,'VideoHeld':130})
         self.assertTrue(bits(row)>>held&1);self.assertIn(130,row[:-1])
         self.assertFalse(bits(encoder.row(sample,{'VideoRec':1,'VideoMin':187,'VideoHeld':130}))>>held&1)
+    def test_the_dock_goes_along_when_it_changes(self):
+        # SP-7-4: 1 the dock is there, 0 Linux booted without it; sparse, and nothing while it is being checked
+        encoder=Encoder(sensors(PodiumConfig(channels=['RPM']),Configuration()))
+        dock=[c.name for c in encoder.channels].index('Dock')
+        sample={'source':'logger-v2-hardware','demo':False,'values':{'RPM':3000}}
+        bits=lambda row:row[-1]
+        first=encoder.row(sample,{'Dock':0})
+        self.assertTrue(bits(first)>>dock&1);self.assertEqual(first[:-1],[3000,0])
+        self.assertFalse(bits(encoder.row(sample,{'Dock':0}))>>dock&1)
+        self.assertTrue(bits(encoder.row(sample,{'Dock':1}))>>dock&1)
+        self.assertFalse(bits(encoder.row(sample,{'Dock':None}))>>dock&1)
     def test_a_failing_video_status_does_not_stop_the_telemetry(self):
         class Runtime:
             def podium_extra(self):raise OSError('disk')

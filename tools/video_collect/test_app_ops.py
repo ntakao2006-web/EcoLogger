@@ -69,6 +69,43 @@ class OpsTest(unittest.TestCase):
         self.assertIn('dash --boot', sent[0])
         self.assertEqual(op['lines'][-1], '本体から読み直した画面：EcoCapture DASH')
 
+    def test_reboot_goes_direct_and_says_when_the_car_moves(self):
+        """本体を再起動（SP-7-4）：つながっていれば直接。走っているときは本体が断り、その理由を出す"""
+        link = unoq_link.SshLink('unoq')
+        answers = [{'rebooting_in_s': 3}]
+
+        def api(link_, path, body=None, wait=15):
+            self.assertEqual((path, body), ('/api/device/reboot', {}))
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        self.patch(app_ops, 'device_api', side_effect=api)
+        send = self.patch(rc, 'send')
+        app = FakeApp(link)
+        app_ops.Ops(app).action('/api/op/reboot', {})
+        op = wait(app)
+        self.assertTrue(op['ok'], op)
+        self.assertIn('3秒後', op['lines'][0])
+        answers.append(OSError('/api/device/reboot: HTTP 409 {"detail":"the car is moving (30 km/h): a reboot is only for a standing car"}'))
+        app_ops.Ops(app).action('/api/op/reboot', {})
+        op = wait(app)
+        self.assertFalse(op['ok'])
+        self.assertIn('車が動いている', op['lines'][0])
+        send.assert_not_called()
+
+    def test_reboot_goes_by_lte_when_not_connected(self):
+        self.patch(rc, 'load_local', return_value=SECRET)
+        send = self.patch(rc, 'send', return_value={'ok': True, 'op': 'reboot', 'message': 'rebooting in 3 s',
+                                                    'status': {**STATUS, 'dock': 'missing'}})
+        app = FakeApp()
+        app_ops.Ops(app).action('/api/op/reboot', {})
+        op = wait(app)
+        self.assertEqual(send.call_args.args[:2], ('reboot', None))
+        self.assertTrue(op['ok'])
+        self.assertIn('約1分で戻ります', op['lines'][0])
+        self.assertIn('ドック', [c['name'] for c in app.now['lte']['checks']])
+
     def test_lap_reset_goes_by_lte_when_not_connected(self):
         self.patch(rc, 'load_local', return_value=SECRET)
         send = self.patch(rc, 'send', return_value={'ok': True, 'op': 'lap_reset', 'message': 'done', 'status': STATUS})
@@ -96,7 +133,7 @@ class OpsTest(unittest.TestCase):
                                  ('/api/op/phone_key', {}, '合言葉の準備'),
                                  ('/api/op/setup', {}, '本体をつないでから'),
                                  ('/api/op/lte', {'op': 'lap_count', 'arg': 1000}, '0〜999'),
-                                 ('/api/op/lte', {'op': 'reboot'}, '知らない命令')):
+                                 ('/api/op/lte', {'op': 'format'}, '知らない命令')):
             with self.subTest(path=path, body=body):
                 with self.assertRaises(app_ops.Refused) as caught:
                     ops.action(path, body)

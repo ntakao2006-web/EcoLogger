@@ -367,7 +367,7 @@ class Pace:
         speed = fields.get('Speed', fields.get('GPSSpeed'))
         race_min, lap_min = fields.get('RaceTime'), fields.get('ElapsedTime')
         for name in ('TimeLimit', 'Margin', 'CurrentLap', 'LapsLeft', 'LapCount', 'LapTime', 'BestLap',
-                     'OilTemp', 'WaterTemp', 'GPSSats', 'VideoRec', 'VideoMin', 'VideoHeld'):
+                     'OilTemp', 'WaterTemp', 'GPSSats', 'VideoRec', 'VideoMin', 'VideoHeld', 'Dock'):
             if name in fields:
                 self.latest[name] = fields[name]
                 self.seen[name] = ts_ms
@@ -920,6 +920,10 @@ class Bridge:
             c['rec_min'] = None if rec_min is None else round(rec_min)
             held = pace.latest.get('VideoHeld')  # minutes of video on the device now (SP-34)
             c['held_min'] = None if held is None else round(held)
+            # SP-7-4 (2026-12-14): False when Linux booted without the USB-C dock (no DASH until a reboot). None from
+            # a logger that does not send it.
+            dock = pace.latest.get('Dock')
+            c['dock'] = None if dock is None else dock >= 0.5
         try:
             page = page_version('home.html')
         except OSError:

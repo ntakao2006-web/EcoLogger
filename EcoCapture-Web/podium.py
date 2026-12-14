@@ -32,7 +32,7 @@ RANGES = {'Lat':(-90,90),'Lon':(-180,180),'Altitude':(-500,9000),
           'LapTime':(0,60),'BestLap':(0,60),'ElapsedTime':(0,60),
           'RaceTime':(0,600),'LapsLeft':(0,1000),'GPSAcc':(0,1000),'OilTempState':(0,4),
           'TimeLimit':(0,86400),'Margin':(0,3600),'Sector':(0,10),'LastSector':(0,10),'SectorTime':(0,60),
-          'VideoRec':(0,1),'VideoMin':(0,6000),'VideoHeld':(0,6000)}
+          'VideoRec':(0,1),'VideoMin':(0,6000),'VideoHeld':(0,6000),'Dock':(0,1)}
 
 # wss://host[:port]/ws/audio/<room>. The character set also keeps the host safe
 # inside AT command quotes.
@@ -167,7 +167,8 @@ def sensors(config,vehicle):
     # The onboard video (SP-29, 2026-12-10): recording or not, and the minutes that can still be recorded before
     # anything not collected goes, for the phone's cover page without asking. Sparse: a few bytes every 10 s.
     # VideoHeld (SP-34): the minutes of video on the device now (dashcam style: is the moment wanted still there).
-    for name,unit in (('VideoRec',''),('VideoMin','min'),('VideoHeld','min')):
+    # Dock (SP-7-4, 2026-12-14): 1 the USB-C dock is there, 0 Linux booted without it (no DASH until a reboot, dock.py).
+    for name,unit in (('VideoRec',''),('VideoMin','min'),('VideoHeld','min'),('Dock','')):
         if name not in config.channels:result.append(Sensor(name,unit,*RANGES[name]))
     for sig in vehicle.signals:
         if getattr(sig,'conversion',None)=='sensorhub_oiltemp':
@@ -196,11 +197,11 @@ def utc_milliseconds(sample):
 PRECISION = {'Lat':6,'Lon':6,'Interval':0,'Utc':0,'RPM':0,'GPSFix':0,'GPSSats':0,
              'LapCount':0,'CurrentLap':0,'LapTime':4,'BestLap':4,'ElapsedTime':4,
              'RaceTime':4,'LapsLeft':0,'GPSAcc':1,'OilTempState':0,'TimeLimit':2,'Margin':1,
-             'Sector':0,'LastSector':0,'SectorTime':4,'VideoRec':0,'VideoMin':0,'VideoHeld':0}
+             'Sector':0,'LastSector':0,'SectorTime':4,'VideoRec':0,'VideoMin':0,'VideoHeld':0,'Dock':0}
 # Settings that do not change during a race (2026-10-24) go out once every SPARSE_EVERY
 # samples (10 s at 10 Hz) or when they change, masked out in between: the LTE link
 # carries telemetry first. The pit's Grafana holds the last value.
-SPARSE={'TimeLimit','Margin','VideoRec','VideoMin','VideoHeld'}
+SPARSE={'TimeLimit','Margin','VideoRec','VideoMin','VideoHeld','Dock'}
 SPARSE_EVERY=100
 
 class Encoder:

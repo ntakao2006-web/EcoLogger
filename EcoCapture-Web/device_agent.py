@@ -220,6 +220,14 @@ def clock_ntp(data):
     return {'enabled':data['enabled']}
 
 
+def reboot(data):
+    """Restarts Linux (SP-7-4, 2026-12-14): the fix when it booted without finding the dock. EcoCapture asks only
+    while the car stands (remote_command.py). --no-block: the answer goes back before the services stop."""
+    if data:raise ValueError('Invalid reboot request')
+    command(['systemctl','--no-block','reboot'],10)
+    return {'rebooting':True}
+
+
 metrics=Metrics();sharing=None
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -246,6 +254,7 @@ class Handler(BaseHTTPRequestHandler):
                 result=wifi_status()
             elif self.path=='/clock':result=clock_adjust(data)
             elif self.path=='/clock/ntp':result=clock_ntp(data)
+            elif self.path=='/reboot':result=reboot(data)
             elif self.path=='/sharing':
                 if type(data.get('enabled')) is not bool:raise ValueError('Invalid sharing setting')
                 result=sharing.set(data['enabled'])

@@ -282,6 +282,13 @@ class HomeTest(unittest.TestCase):
         ts, f = row(7, 88.4, 7, 7, 2, 5, lap_time=110.0)
         pace.add(ts, {**f, 'VideoHeld': 130.4})              # SP-34: the minutes of video on the device
         self.assertEqual(json.loads(b.home_msg('r'))['home']['held_min'], 130)
+        self.assertIsNone(json.loads(b.home_msg('r'))['home']['dock'])   # a logger before SP-7-4
+        ts, f = row(8, 88.4, 8, 8, 2, 5, lap_time=110.0)
+        pace.add(ts, {**f, 'Dock': 0})                       # SP-7-4: Linux booted without the dock
+        self.assertIs(json.loads(b.home_msg('r'))['home']['dock'], False)
+        ts, f = row(9, 88.4, 9, 9, 2, 5, lap_time=110.0)
+        pace.add(ts, {**f, 'Dock': 1})
+        self.assertIs(json.loads(b.home_msg('r'))['home']['dock'], True)
 
     def test_room_without_data(self):
         self.assertIsNone(json.loads(self.bridge().home_msg('nobody'))['home'])
@@ -331,8 +338,8 @@ class HomeTest(unittest.TestCase):
         self.assertIn("Object.keys(v).filter(k => v[k] !== undefined).sort()", page)
         self.assertEqual(remote_command.payload('ab12', 5, 'status', None), b'ab12|5|status|null')
         self.assertEqual(remote_command.payload('ab12', 5, 'lap_count', 12), b'ab12|5|lap_count|12')
-        for op in remote_command.OPS:
-            self.assertIn(f"{op}:", page)   # every operation the logger takes has a label on the page
+        for op in remote_command.OPS:   # every operation the logger takes has a label on the page
+            self.assertTrue(f"{op}:" in page or f"{op}_on:" in page, op)   # dash_demo: dash_demo_on / _off
 
 
 class LapResetTest(unittest.TestCase):

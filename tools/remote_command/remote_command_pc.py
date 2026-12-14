@@ -59,10 +59,14 @@ DEVICE_PRIVATE = '/home/arduino/ecocapture-v2-data/private'
 # 本体の記録が止まっている理由（本体のremote_command.log_error_code）
 LOG_ERRORS = {'storage': '本体の空き容量が足りない', 'mcu': 'STM32から値が届いていない', 'sd': 'SDの操作の途中'}
 OPS = {'status': 'status', 'lap-reset': 'lap_reset', 'lap-count': 'lap_count', 'lap-start': 'lap_start', 'log-start': 'log_start',
-       'course-select': 'course_select', 'line-set': 'line_set', 'demo-on': 'dash_demo', 'demo-off': 'dash_demo'}
+       'course-select': 'course_select', 'line-set': 'line_set', 'demo-on': 'dash_demo', 'demo-off': 'dash_demo',
+       'reboot': 'reboot'}
 OP_LABEL = {'status': '状態を聞く', 'lap_reset': 'ラップを0周に戻す', 'lap_count': '周回数を直す',
             'lap_start': 'いまから計測を始める', 'log_start': '記録を始める',
-            'course_select': 'コースを選ぶ', 'line_set': '線を入れる', 'dash_demo': '車載画面のデモ'}
+            'course_select': 'コースを選ぶ', 'line_set': '線を入れる', 'dash_demo': '車載画面のデモ',
+            'reboot': '本体を再起動'}
+# 本体がドックを見つけずに起動したとき（本体の dock.py。SP-7-4）
+DOCK_MISSING = 'ドックが見つかりません（車載画面・カメラ・マイクが止まっています。記録は続いています）'
 REFUSED = {'bad signature': '署名が合いません（PCと本体の合言葉が違う。setupをやり直す）',
            'no secret on the logger': '本体に合言葉がありません（setupをする）',
            'already used': 'この命令はもう使われています',
@@ -272,6 +276,12 @@ def describe_message(result):
     if message in REFUSED:
         return REFUSED[message]
     words = message.split()
+    if message.startswith('rebooting'):
+        return '本体を再起動します。約1分で戻ります（その間、本体の記録・LTEが止まり、SDの記録は続きます）'
+    if message.startswith('the car is moving'):
+        return '車が動いているので断りました。止まっているときだけ使えます'
+    if message.startswith('the speed is not known'):
+        return '本体が速さをつかめていない（測位も車の速さも無い）ので断りました。止まっていることが分かるときだけ使えます'
     if message.startswith('no course '):
         have = result.get('courses') or []
         return f"本体に「{words[2]}」というコースの設定がありません（入っているのは {'・'.join(have) if have else 'なし'}）"
@@ -322,6 +332,8 @@ def describe(result):
                      f"・測位 {'あり' if s.get('gnss') else '★なし'}・録画 {'中' if s.get('video') else 'していない'}")
         if not s.get('logging') and s.get('log_error'):
             lines.append(f"  記録が止まっている理由：{LOG_ERRORS.get(s['log_error'], s['log_error'])}")
+        if s.get('dock') == 'missing':
+            lines.append(f'  ★{DOCK_MISSING}。ドックとモニターをつないだまま reboot を送る')
         if lap.get('enabled'):
             race = '' if lap.get('race_min') is None else f"・レース経過 {lap['race_min']}分"
             lines.append(f"  ラップ 完了{lap.get('count')}周・いま{lap.get('current')}周目"

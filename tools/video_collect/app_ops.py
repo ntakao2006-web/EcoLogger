@@ -10,6 +10,8 @@
                           断らない。LTEのときと、車がそのコースのレーシングスピード以上のときは、画面で4桁の確認を
                           済ませてから（confirmed）でないと送らない。形のおかしい線は、どこがおかしいかを返して送らない
   線をPCの設定に残す（2026-12-03）  引いた線を tools/setups/courses/<名前>.json に書く（course_lines.save。本体は変えない）
+  本体を再起動（2026-12-14、SP-7-4）  本体がドックを見つけずに起動したときの直し方。つながっていれば直接
+                          （/api/device/reboot）、いなければLTEで。止まっているときだけ（本体が断る）。画面で4桁を入れてから
   HDMIをDASHにする（2026-12-03、SP-14-2。操作メニューから移した）
                           つながっているときだけ。dash_switch.sh dash（--boot で電源を入れたときも）。記録には触らない
   焼き込みの設定（「設定」の段。2026-11-13、SP-3-8）
@@ -39,7 +41,7 @@ KEY_SHOW_S = 120          # QRを画面に出しておく長さ（出しっぱ�
 OPERATE_GRADLE = REPO / 'android-logger' / 'operate' / 'build.gradle.kts'
 OPERATE_APK_URL = 'https://github.com/ntakao2006-web/EcoLogger/releases/download/operate-v{v}/EcoLogger-Operate-{v}.apk'
 LINE_WAIT_S = 40          # 直接、線を入れるときの最大（控える・送る・読み直す）
-LTE_OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start')
+LTE_OPS = ('status', 'lap_reset', 'lap_count', 'lap_start', 'log_start', 'reboot')
 NEED_SETUP = 'PCに合言葉がありません。本体をUSBかテザリングでつないで、下の「合言葉の準備」を1回してください'
 
 
@@ -128,6 +130,29 @@ class Ops:
         def work():
             device_api(link, '/api/lap/reset', {})
             return True, ['ラップの記録を消して、0周に戻しました（線はそのまま）。', lap_line(device_api(link, '/api/lap'))]
+        self.background(work)
+
+    def reboot(self):
+        """本体を再起動する。つながっていれば直接、いなければLTE（どちらも、車が止まっていないと本体が断る）"""
+        link = self.connected_link()
+        if link is None:
+            return self.lte('reboot')
+        self.begin('本体を再起動', link.kind, 20)
+
+        def work():
+            try:
+                answer = device_api(link, '/api/device/reboot', {})
+            except OSError as exc:   # 走っている・速さが分からない：本体が409で理由を返す
+                said = str(exc)
+                if 'HTTP 409' not in said:
+                    raise
+                try:
+                    said = json.loads(said[said.index('{'):]).get('detail', said)
+                except ValueError:
+                    pass
+                return False, [rc().describe_message({'message': said})]
+            return True, [f"本体を再起動します（{answer.get('rebooting_in_s', '?')}秒後）。約1分で戻ります。"
+                          'その間、本体の記録・LTEが止まり、SDの記録は続きます。戻ると、ここが自分でつなぎ直します']
         self.background(work)
 
     def lte(self, op, arg=None):
@@ -427,6 +452,8 @@ class Ops:
             return self.course_save(body)
         if path == '/api/op/lap_reset':
             self.lap_reset()
+        elif path == '/api/op/reboot':
+            self.reboot()
         elif path == '/api/op/lte':
             self.lte(str(body.get('op')), body.get('arg'))
         elif path == '/api/op/setup':

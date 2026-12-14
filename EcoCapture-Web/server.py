@@ -24,7 +24,8 @@ from sd_storage import SDStorage
 from sd_timestamp import stamp_logs
 from models import CHANNELS, LAP_CHANNELS, Configuration, log_value, signal_columns, validate_sample
 from podium import PodiumSender, utc_milliseconds
-from remote_command import RemoteCommands
+from dock import DockWatch
+from remote_command import REBOOT_DELAY_S, RemoteCommands, standing_refusal
 import field
 import gnss_clock
 from lap import LapLine, LapTimer, line_qr
@@ -333,6 +334,8 @@ class Runtime:
         # Signed commands from the pit over LTE (remote_command.py); log_start is added below start_log.
         self.remote = RemoteCommands(ROOT, self, lambda: utc_milliseconds(self.sample) if self.sample and time.monotonic() - self.received_at < 2 else None,
                                      self.speed_now)
+        self.dock = DockWatch()  # SP-7-4: a boot without the dock (no DASH, camera or microphone until a reboot)
+        self.reboot_task = None
         self.mount = ImuMount(ROOT / "imu_mount.json")
         self.mount_saved_at = time.monotonic()
         self.podium_task = None
@@ -370,15 +373,17 @@ class Runtime:
                 "sensors": {**sensors, "camera": camera_label(video)}, "hardware": self.hardware,
                 "logging": {**self.recorder.status(),"sd_warning":self.sd_warning()}, "sd_copy": self.sd.status, "podium":self.podium.status(),
                 "imu_mount": self.mount.public(), "loop": self.loop_summary(), "clock": self.clock.status(),
-                "dash_demo": self.remote.dash_demo}  # the parked demo asked for from the phone (remote_command.py)
+                "dash_demo": self.remote.dash_demo,  # the parked demo asked for from the phone (remote_command.py)
+                "dock": self.dock.state()}  # 'ok', 'checking' or 'missing' (dock.py)
 
     def podium_extra(self):
         """Channels podium.py sends along with the rows (SP-29): whether the video is recording, the minutes that can
         still be recorded and the minutes of video on the device (SP-34), for the phone's cover page without asking
         (5B live_bridge.py). From the 5 s cache."""
         video = video_status(self.recorder.file is not None)
+        dock = self.dock.state()  # SP-7-4: 1 there, 0 missing; not sent while it is only being checked
         return {'VideoRec': 1 if video.get('recording') else 0, 'VideoMin': video.get('record_min'),
-                'VideoHeld': video.get('held_min')}
+                'VideoHeld': video.get('held_min'), 'Dock': None if dock == 'checking' else int(dock == 'ok')}
 
     def loop_summary(self):
         """Medians (ms) of the collect loop's last turns, and the samples a turn takes."""
@@ -396,6 +401,18 @@ class Runtime:
     async def clock_ntp(self, enabled):
         """Starts or stops systemd-timesyncd for this boot (device_agent.py POST /clock/ntp)."""
         return await self.agent_post('/clock/ntp',{'enabled':enabled},timeout=30)
+
+    async def reboot(self):
+        """Restarts Linux REBOOT_DELAY_S from now (device_agent.py POST /reboot), so that the answer goes out first.
+        The caller checks that the car stands (standing_refusal)."""
+        if self.reboot_task is None:
+            async def later():
+                await asyncio.sleep(REBOOT_DELAY_S)
+                error = await self.agent_post('/reboot', {})
+                if error:
+                    self.error = f'再起動できませんでした: {error}'
+                self.reboot_task = None
+            self.reboot_task = asyncio.create_task(later())
 
     async def agent_post(self, path, data, timeout=2):
         try:
@@ -971,6 +988,17 @@ async def start_log():
 
 
 runtime.remote.actions['log_start'] = start_log
+runtime.remote.actions['reboot'] = runtime.reboot
+
+
+@app.post("/api/device/reboot")
+async def device_reboot():
+    """The PC's EcoLogger over USB or tethering (SP-7-4): the same as the LTE command `reboot`."""
+    reason = standing_refusal(runtime.speed_now(), 'a reboot')
+    if reason:
+        raise HTTPException(409, reason)
+    await runtime.reboot()
+    return {'rebooting_in_s': REBOOT_DELAY_S}
 
 
 @app.post("/api/log/stop")

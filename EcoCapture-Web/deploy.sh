@@ -38,6 +38,8 @@ docker run --rm --network=none --entrypoint python3 \
   -v "$PWD/test_imu_mount.py:/app/test_imu_mount.py:ro" ecocapture-web:0.2.0 /app/test_imu_mount.py
 docker run --rm --network=none --entrypoint python3 \
   -v "$PWD/test_gnss_clock.py:/app/test_gnss_clock.py:ro" ecocapture-web:0.2.0 /app/test_gnss_clock.py
+docker run --rm --network=none --entrypoint python3 \
+  -v "$PWD/test_dock.py:/app/test_dock.py:ro" ecocapture-web:0.2.0 /app/test_dock.py
 if docker container inspect ecocapture-web >/dev/null 2>&1; then
   docker stop -t 15 ecocapture-web
   docker rm ecocapture-web

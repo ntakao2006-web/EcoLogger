@@ -61,6 +61,17 @@ class ChecksTest(unittest.TestCase):
                 self.assertIn(text, bad[0]['text'])
                 self.assertTrue(bad[0]['fix'])   # 直す所には必ず直し方が付く
 
+    def test_dock_only_when_it_is_missing_and_not_over_usb(self):
+        """SP-7-4：本体がドックを見つけずに起動したときだけ出す。USBでつないでいるときは無くて当たり前"""
+        for state in ('ok', 'checking', None):
+            self.assertNotIn('ドック', states(ns.checks(changed(dock=state), LAP)[0]))
+        found, _ = ns.checks(changed(dock='missing'), LAP)
+        self.assertEqual(states(found)['ドック'], 'bad')
+        self.assertIn('本体を再起動', found[-1]['fix'])
+        self.assertNotIn('ドック', states(ns.checks(changed(dock='missing'), LAP, usb=True)[0]))
+        self.assertEqual(states(ns.checks_lte({'logging': True, 'dock': 'missing', 'lap': {}})[0])['ドック'], 'bad')
+        self.assertNotIn('ドック', states(ns.checks_lte({'logging': True, 'dock': 'ok', 'lap': {}})[0]))
+
     def test_no_answer_is_unknown_not_good(self):
         found, extra = ns.checks(None)
         self.assertEqual(set(states(found).values()), {'unknown'})

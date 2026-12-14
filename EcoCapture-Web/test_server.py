@@ -418,6 +418,30 @@ class ServerTests(unittest.TestCase):
         runtime.received_at -= 3
         self.assertIsNone(runtime.speed_now())  # an old sample: the speed is not known
 
+    def test_reboot_from_the_pc_only_while_standing_and_after_the_answer(self):
+        # SP-7-4 (2026-12-14): the fix for a boot without the dock; the same check as the LTE command
+        runtime = self.s.runtime
+        self.assertEqual(self.client.post("/api/device/reboot", headers=self.headers).status_code, 409)  # speed not known
+        self.connected()
+        runtime.sample["values"]["GPSSpeed"] = 30.0
+        answer = self.client.post("/api/device/reboot", headers=self.headers)
+        self.assertEqual(answer.status_code, 409)
+        self.assertIn("moving", answer.json()["detail"])
+        runtime.sample["values"]["GPSSpeed"] = 0.0
+        asked = []
+
+        async def agent_post(path, data, timeout=2):
+            asked.append((path, data))
+        with patch.object(runtime, "agent_post", side_effect=agent_post), patch.object(self.s, "REBOOT_DELAY_S", 0):
+            async def go():
+                await runtime.reboot()
+                await runtime.reboot()  # pressed twice: one reboot
+                await runtime.reboot_task
+            asyncio.run(go())
+        self.assertEqual(asked, [("/reboot", {})])
+        self.assertIsNone(runtime.reboot_task)
+        self.assertIn(runtime.status()["dock"], ("ok", "checking", "missing"))
+
     def test_telemetry_next_answers_at_once_when_newer_and_waits_otherwise(self):
         self.connected()
         received=self.s.runtime.received
