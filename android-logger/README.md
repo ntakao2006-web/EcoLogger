@@ -118,7 +118,7 @@ SUGO 120分耐久（2026-11-08）で、車載モニターのEcoCapture DASH（`R
 
 ## ビルド
 
-Android Studio（同梱のJDK）とAndroid SDK（platform 36・build-tools 36）が必要。`local.properties`の`sdk.dir`はPCごとに書く（Git管理外）。入れるものの版と、別のPCでそろえる手順は`DEV_ENVIRONMENT.md`。
+Android Studio（同梱のJDK）とAndroid SDK（platform 36・build-tools 36）が必要。`local.properties`の`sdk.dir`はPCごとに書く（Git管理外）。
 
 ```bash
 cd android-logger && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ./gradlew testDebugUnitTest assembleDebug
