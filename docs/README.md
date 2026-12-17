@@ -56,6 +56,7 @@
 - `docs/design/analysis_map_features.md`：**解析アプリの地図の上での解析・比べの仕様**（SP-10-12〜10-17、2026-11-15）。線を値・タイムの差で塗る、コーナーごとの区間の表と理論ベスト、測位から計算する旋回半径と摩擦円、物差しと線の横のずれ、車を追う再生、別の日の線のずれ。SUGO 11/8 の3周での下見の数と、ほかの解析ソフト（AiM・MoTeC・Circuit Tools など、Garmin Catalyst は米国特許まで、RaceChrono・Harry's LapTimer は作者のフォーラムまで）の地図まわりの比べつき
 - `docs/design/brake_pressure_sensor_ncec.md`：NCECの**ブレーキ圧センサー**の候補（AiM M10、0-100/0-160 bar）とロガー側のつなぎ方。**電源が8〜16Vで、センサーハブの5Vでは動かない**点に注意。付ける場所・継手は車両リポジトリ（ncec-roadster）の`maintenance/reliability-plan.md` 2-2が正
 - `docs/design/brake_pressure_harness_ncec.md`：ブレーキ圧センサーの**ハーネス**（延長ケーブルのオスの端を切ってロガー側を作る）の部品・配線図・作る手順（2026-12-17）と付ける手順（12-18）。信号は PIC のセンサーハブの4つ目の入力へ PA 3ピン（2番＝信号・3番＝GND・1番は空き）でつなぐ
+- `docs/design/logger_buttons_study.md`：**ロガーを操作する物理ボタンの構成を決めるための材料**（ER-9-5、2026-12-17。まだ何も決めていない）。ボタンで呼べる本体の操作、本体とPICのハブの空きのつなぎ口、つなぎ方の選択肢（ハブの入力／小さなCANの節／STM32の空きピン／USB）と良し悪し、車に付けるときの注意、ユーザーとLintarohさんに聞くこと
 - `docs/design/ecorun_team_systems.md`：エコランチーム（GitHub組織`TMCIT-Ecorun`）の既存システム（フロントパネル・通話試作・ダッシュボード）とEcoLoggerの関係、通話・中継サーバーの構成方針。**チーム側リポジトリは読むだけで変更しない**（例外：`ecorun-logger-server`はMaruo.Sさんの依頼でブランチ＋PRで変更する。2026-10-14〜）
 - `docs/design/enclosure_ecorun_20261024.md`：エコラン大会用の3Dプリント筐体の設計材料（Ver.2・Ver.1の基板寸法と縁の部品位置、STEPの場所、要件、未確定事項）。耐衝撃の考え方は`docs/design/case_shock_design.md`
 - `docs/design/er12_mpp_soc_harness_bom.md`：EV二輪のMPP充電器からSOCを読む測定用ハーネスの部品表（秋月版・千石版）と結線表（ER-12）
