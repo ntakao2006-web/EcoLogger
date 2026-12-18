@@ -353,8 +353,8 @@
     "byte_offset": 0,
     "data_type": "uint16",
     "endian": "little",
-    "scale": 0.04209253534798535,
-    "offset": -19.223028936813186,
+    "scale": 0.03796224327920757,
+    "offset": -17.33678707196491,
     "bit_mask": null,
     "conversion": "brake_press",
     "pullup_ohm": null,
@@ -416,7 +416,7 @@
   ]
  },
  "notes": [
-  "logger：本体が読む信号と換算（EcoCaptureの設定 config.json と同じ形）。車載CAN（channel 1）の12個は EcoCapture-Web/ncec.py、Defiの電圧と温度（channel 2、0x580）の5個は tools/sugo_setup/defi_volt_setup.py・defi_temp_setup.py が元。Defiの油圧 OilPress（channel 2、0x580 の PRESS、2026-12-19）は換算 defi_press で kPa ＝ (ADC − 533.0) × 5/4095 × 225.47：センサーは自分の電源の 1 V あたり 250 kPa（docs/research/defi_sensor_curves_research.md 2章）、PIC は Defi の 5 V を 5.544 V と読む（同 3-3）ので 250 ÷ 1.1088。零点はキーON・エンジン停止の 0.651 V（12/18〜19 の記録 1,261 秒の中央）。0.45 V 未満（キーを切った・断線）は空欄。Defi の油圧計との見比べはまだ。ブレーキ圧 BrakePress（channel 2、0x581、2026-12-18）は PIC v9 の16番ピン（AiM 0-2000 psi をじかに入力）。換算 brake_press は 0.45 V 未満を空欄、4.6 V 超え（センサーの範囲の外）を上限の値に張り付ける（印 BrakePressState＝2、2026-12-18 夜から。約 5 V の張り付きは空欄）。倍率は PIC の電源を 5.000 V とした AiM の傾き（500 psi/V）。オフセットは 2026-12-18 にペダルを離して測った零点（ADC 465 ≒ 0.568 V、資料の 0.5 V より約 2.3 bar 高かった）を、同じ日の夜の約15分の走行で離しているときが中央 −0.35 bar だったので 0.35 bar 足して合わせ直したもの（零点 ADC 約 456.7 ≒ 0.558 V）で、bar ＝ (ADC − 456.685) × 5/4095 × 500 × 0.0689475729",
+  "logger：本体が読む信号と換算（EcoCaptureの設定 config.json と同じ形）。車載CAN（channel 1）の12個は EcoCapture-Web/ncec.py、Defiの電圧と温度（channel 2、0x580）の5個は tools/sugo_setup/defi_volt_setup.py・defi_temp_setup.py が元。Defiの油圧 OilPress（channel 2、0x580 の PRESS、2026-12-19）は換算 defi_press で kPa ＝ (ADC − 533.0) × 5/4095 × 225.47：センサーは自分の電源の 1 V あたり 250 kPa（docs/research/defi_sensor_curves_research.md 2章）、PIC は Defi の 5 V を 5.544 V と読む（同 3-3）ので 250 ÷ 1.1088。零点はキーON・エンジン停止の 0.651 V（12/18〜19 の記録 1,261 秒の中央）。0.45 V 未満（キーを切った・断線）は空欄。Defi の油圧計との見比べはまだ。ブレーキ圧 BrakePress（channel 2、0x581、2026-12-18）は PIC v9 の16番ピン（AiM 0-2000 psi をじかに入力）。換算 brake_press は 0.45 V 未満を空欄、センサーの上限（2000 psi＝センサーの 4.5 V、PIC の読みで ADC 4086）より上を上限の値に張り付ける（印 BrakePressState＝2。2026-12-18 夜から、12/19 に線を 4.6 V の読みから直し、PIC の電源の近くの張り付きも空欄にせず上限にした）。倍率は AiM の傾き（センサーの 1 V あたり 500 psi）を、PIC が電圧を 1.1088 倍高く読む分（Defi の 5 V を 5.544 V と読む、docs/research/defi_sensor_curves_research.md 3-3）で割ったもの（2026-12-19。それまでは PIC の電源を 5.000 V としていて約 1 割高く出ていた。資料の 0.5 V の零点が 0.558 V に出ていたのもこの倍率で合う）。オフセットは 2026-12-18 にペダルを離して測った零点（ADC 465）を、同じ日の夜の約15分の走行で離しているときが中央 −0.35 bar だったので合わせ直したもの（零点 ADC 約 456.685）で、bar ＝ (ADC − 456.685) × 5/4095 ÷ 1.1088 × 500 × 0.0689475729",
   "send：LTEでピットへ送る項目と、中継の部屋の名前。項目は本体で実際に送っている22個（podium.py の既定15個＋Speed・RPM・Throttle・WaterTemp・LongAccel・LatAccel・OilTemp。SUGO・作手もこれで走った）。2026-12-18 に、本体へ入れたことの無かった9項目の案（podium_channels_setup.py の PIT、--slim）から本体に合わせて直した。ピットの画面が使う9項目はこの中に入っている",
   "dash：車載画面の警告としきい値（RaceCapture-UNOQ/dash_model.py の DEFAULTS のうち、車で決まるもの）",
   "analysis：解析が使う車の値（前後のトレッド、m）"

@@ -58,12 +58,15 @@ class FilesTest(unittest.TestCase):
         sig = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}['BrakePress']
         self.assertEqual((sig['channel'], sig['can_id'], sig['byte_offset'], sig['conversion'], sig['unit']), (2, 0x581, 0, 'brake_press', 'bar'))
         bar = lambda adc: adc * sig['scale'] + sig['offset']
-        # AiM 0-2000 psi: 500 psi/V (PIC VDD 5.000 V, 12-bit ADC). Zero measured with the pedal released
-        # on 2026-12-18: ADC 465 (about 0.568 V, not the datasheet's 0.5 V), then moved by +0.35 bar the same night
-        # because a 15-minute drive read a median of -0.35 bar with the pedal released (zero now at ADC 456.685)
-        self.assertAlmostEqual(bar(465), 0.35, places=6)
+        # AiM 0-2000 psi: 500 psi per volt at the sensor, and the PIC reads a voltage 1.1088 times high (it measures
+        # against its own supply; the Defi unit's 5 V reads 5.544 V), so 500 / 1.1088 psi per volt read (2026-12-19;
+        # until then 500, about 11 % high). Zero: the pedal released on 2026-12-18 read ADC 465, moved the same night
+        # because a 15-minute drive read a median of -0.35 bar released (zero now at ADC 456.685 = 0.558 V read =
+        # 0.503 V at the sensor, the datasheet's 0.5 V)
         self.assertAlmostEqual(bar(456.685), 0, places=3)
-        self.assertAlmostEqual(bar(465 + 4095 / 5) - bar(465), 500 * 0.0689475729, places=6)
+        self.assertAlmostEqual(bar(465 + 4095 / 5) - bar(465), 500 * 0.0689475729 / (5.544 / 5), places=6)
+        self.assertAlmostEqual(456.685 * 5 / 4095 / (5.544 / 5), 0.5, delta=0.005)
+        self.assertAlmostEqual(bar(4086), 137.9, delta=0.2)   # 2000 psi, the top the decoder holds above it
 
     def test_ncec_oil_pressure_is_the_defi_sensor_on_press(self):
         sig = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}['OilPress']

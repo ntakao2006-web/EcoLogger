@@ -164,9 +164,9 @@ class HardwareTests(unittest.TestCase):
   self.assertEqual(signal_columns(self.press_config())[-2:],['OilPress','OilPressState'])
   self.assertEqual(Configuration.model_validate_json(self.press_config().model_dump_json()),self.press_config())
  def brake_config(self):
-  # tools/setups/vehicles/ncec.json BrakePress: bar = (ADC*5/4095 - 0.5) * 500 * 0.0689475729
-  bar_per_v=500*0.0689475729
-  return Configuration(signals=[Signal(name='BrakePress',unit='bar',channel=2,can_id=0x581,byte_offset=0,data_type='uint16',scale=5/4095*bar_per_v,offset=-0.5*bar_per_v,conversion='brake_press')])
+  # tools/setups/vehicles/ncec.json BrakePress: bar = (ADC*5/4095/1.1088 - 0.5) * 500 * 0.0689475729 (the PIC reads 1.1088 times high)
+  bar_per_v=500*0.0689475729/1.1088
+  return Configuration(signals=[Signal(name='BrakePress',unit='bar',channel=2,can_id=0x581,byte_offset=0,data_type='uint16',scale=5/4095*bar_per_v,offset=-0.5*1.1088*bar_per_v,conversion='brake_press')])
  def brake_frame(self,adc,flags=None,seq=7,busy=0,version=1,reserved=(0,0)):
   if flags is None:flags=(adc<=4)|(adc>=4091)<<1
   return struct.pack('<HBBBBBB',adc,flags,seq,busy,*reserved,version).hex()
@@ -175,16 +175,18 @@ class HardwareTests(unittest.TestCase):
   state=self.state();state['mcu_ms']=stamp
   return decoder.decode(state,batch,self.brake_config())[0][0]
  def test_brake_pressure_from_the_pic_v9_frame(self):
-  # 0.5 V is 0 bar, 4.5 V is 2000 psi = 137.9 bar; 1.5 V is 500 psi = 34.47 bar
+  # at the sensor 0.5 V is 0 bar, 4.5 V is 2000 psi = 137.9 bar, 1.5 V is 500 psi = 34.47 bar; the PIC reads them 1.1088 times high
   for volts,bar in ((0.5,0),(1.5,34.474),(4.5,137.895)):
-   adc=round(volts*4095/5)
+   adc=round(volts*1.1088*4095/5)
    s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
    self.assertEqual(s['can_states']['BrakePress'],{'code':0,'label':'正常'})
    self.assertAlmostEqual(s['can_signals']['BrakePress'],bar,delta=0.05)
    self.assertEqual(s['can_signals']['BrakePressState'],0)
  def test_brake_pressure_without_supply_or_shorted_high_is_empty(self):
-  top=3767*5/4095*500*0.0689475729-0.5*500*0.0689475729
-  for adc,code,bar in ((0,1,None),(368,1,None),(369,0,'v'),(3767,0,top),(3768,2,top),(3900,2,top),(4090,2,top),(4091,2,None),(4095,2,None)):
+  per_v=500*0.0689475729/1.1088;top=4086*5/4095*per_v-0.5*1.1088*per_v
+  self.assertAlmostEqual(top,137.9,delta=0.1)  # 2000 psi, the top of the sensor (and of the video gauge)
+  # until 2026-12-19 the top was ADC 3767 (126 bar) and the rail was empty; the sensor's top sits next to the rail
+  for adc,code,bar in ((0,1,None),(368,1,None),(369,0,'v'),(3767,0,'v'),(4086,0,top),(4087,2,top),(4090,2,top),(4091,2,top),(4095,2,top)):
    s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
    self.assertEqual(s['can_states']['BrakePress']['code'],code,adc)
    self.assertEqual(s['can_signals']['BrakePressState'],code,adc)

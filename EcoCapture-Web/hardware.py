@@ -14,9 +14,16 @@ DEFIVOLT_STATES = {0:'未校正', 1:'下限付近', 2:'上限付近', 3:'デー�
 # 2000 psi, wired straight to pin 16. Below 0.45 V the sensor has no supply or a broken wire;
 # above 4.6 V the signal is shorted high (2000 psi is far beyond any braking). Either way the
 # reading is not a pressure. ADC codes at the nominal 5.000 V VDD.
+# The PIC measures against its own supply, which is lower than 5 V: it reads a voltage 1.1088 times high (the Defi
+# unit's 5 V reads as 5.544 V, docs/research/defi_sensor_curves_research.md 3-3; the AiM zero 0.5 V read 0.558 V and
+# the Defi pressure zero 0.58 V read 0.651 V). The AiM sensor runs on 12 V and puts out absolute volts, so its top,
+# 4.5 V at 2000 psi, reads 4.99 V = ADC 4086, next to the rail (2026-12-19; was 3767 = 4.6 V read, about 126 bar).
+# Nothing above it is a pressure the sensor can tell, and at the rail a real over-range stamp cannot be told from a
+# short, so everything above it is held at the top with code 2.
 BRAKE_STATES = {0:'正常', 1:'電源なし・断線', 2:'上限超え', 3:'データ異常', 4:'通信途絶'}
-BRAKE_ADC_LOW = 369    # ADC < 369 is below 0.4505 V
-BRAKE_ADC_HIGH = 3767  # ADC > 3767 is above 4.5996 V
+PIC_READS_HIGH = 5.544 / 5
+BRAKE_ADC_LOW = 369    # ADC < 369 is below 0.4505 V read (0.406 V at the sensor, its 0 psi is 0.5 V)
+BRAKE_ADC_HIGH = 4086  # ADC > 4086 is above 4.5 V at the sensor (2000 psi)
 # Defi oil pressure (PDF00703S on PRESS of the PIC frame 0x580, wired 2026-12-18). The sensor is fed by the Defi
 # unit's 5 V, which comes with the ignition: with the key on and the engine stopped it reads 0.651 V (0 kPa, ADC 533),
 # with the key off about 0 V, and for about a second at key-off it falls through every voltage in between. Below
@@ -107,8 +114,9 @@ def brake_packet(raw):
     (any value). The whole frame is checked so one corrupt field cannot pass as a pressure.
     Above the sensor's range (code 2) the ADC is held at BRAKE_ADC_HIGH, so the log and the
     video gauge stay at the top instead of going blank during the hardest stops (2026-12-18:
-    a full stamp read 139 bar and then about 3.4 s above it). At the rail (ADC >= 4091, about
-    5 V: the signal shorted to the supply, not a pressure) it stays empty with the same code.
+    a full stamp went above the old line for about 3.4 s). The rail (ADC >= 4091) is held there
+    too: the sensor's top already sits next to it, so a hard stamp reaches it (until 2026-12-19
+    it was empty, taken for a short to the supply).
     """
     if len(raw) != 8 or raw[7] != 1 or raw[2] & 0xfc or raw[5] or raw[6]:
         return None, 3
@@ -116,7 +124,7 @@ def brake_packet(raw):
     if adc > 4095 or bool(raw[2] & 1) != (adc <= 4) or bool(raw[2] >> 1 & 1) != (adc >= 4091):
         return None, 3
     if adc < BRAKE_ADC_LOW:return adc, 1
-    if adc > BRAKE_ADC_HIGH:return (None if adc >= 4091 else BRAKE_ADC_HIGH), 2
+    if adc > BRAKE_ADC_HIGH:return BRAKE_ADC_HIGH, 2
     return adc, 0
 
 
