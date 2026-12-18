@@ -28,7 +28,9 @@ class Signal(BaseModel):
     # below a pull-up to the same reference (sensor hub analog frame bytes 2-3).
     # 'defi_volt': one ADC input of the PIC v8 frame (CAN2 0x580, version 1); the
     # whole frame is validated (hardware.defivolt_packet), scale 5/4095 gives volts.
-    conversion: Literal["linear", "ntc", "sensorhub_oiltemp", "defi_volt"] = "linear"
+    # 'brake_press': the PIC v9 brake pressure frame (CAN2 0x581, version 1), validated by
+    # hardware.brake_packet; scale/offset turn the ADC code into a pressure.
+    conversion: Literal["linear", "ntc", "sensorhub_oiltemp", "defi_volt", "brake_press"] = "linear"
     pullup_ohm: float | None = Field(default=None, gt=0, le=1e7)
     ntc_points: list[tuple[float, float]] = Field(default_factory=list, max_length=16)  # (°C, Ω)
 
@@ -51,6 +53,11 @@ class Signal(BaseModel):
                     or self.data_type != 'uint16' or self.endian != 'little'
                     or not self.scale > 0 or self.bit_mask is not None):
                 raise ValueError('Defi電圧入力はCAN2・標準ID・0/2/4バイト目のuint16 LE・正の倍率で設定してください')
+        if self.conversion == 'brake_press':
+            if (self.channel != 2 or self.extended or self.byte_offset != 0
+                    or self.data_type != 'uint16' or self.endian != 'little'
+                    or not self.scale > 0 or self.bit_mask is not None):
+                raise ValueError('ブレーキ圧はCAN2・標準ID・先頭のuint16 LE・正の倍率で設定してください')
         if self.conversion == "ntc":
             points = sorted(self.ntc_points)
             if self.pullup_ohm is None or len(points) < 2:
@@ -96,12 +103,12 @@ class Configuration(BaseModel):
         for sig in self.signals:
             if sig.conversion == 'sensorhub_oiltemp' and names & {sig.name+'State', sig.name+'Open'}:
                 raise ValueError('油温の自動状態チャンネル名と重複しています')
-            if sig.conversion == 'defi_volt' and sig.name+'State' in names:
+            if sig.conversion in ('defi_volt', 'brake_press') and sig.name+'State' in names:
                 raise ValueError('電圧入力の自動状態チャンネル名と重複しています')
         return self
 
 # Conversions whose decoder also reports <name>State (hardware.STATE_LABELS).
-STATE_CONVERSIONS = ('sensorhub_oiltemp', 'defi_volt')
+STATE_CONVERSIONS = ('sensorhub_oiltemp', 'defi_volt', 'brake_press')
 
 def signal_columns(config):
     """One log column per CAN signal; PIC packets add <name>State (oil temperature's Open is the same as State 1)."""

@@ -327,6 +327,22 @@
     "conversion": "linear",
     "pullup_ohm": null,
     "ntc_points": []
+   },
+   {
+    "channel": 2,
+    "name": "BrakePress",
+    "unit": "bar",
+    "can_id": 1409,
+    "extended": false,
+    "byte_offset": 0,
+    "data_type": "uint16",
+    "endian": "little",
+    "scale": 0.04209253534798535,
+    "offset": -17.236893225,
+    "bit_mask": null,
+    "conversion": "brake_press",
+    "pullup_ohm": null,
+    "ntc_points": []
    }
   ]
  },
@@ -370,7 +386,7 @@
   ]
  },
  "notes": [
-  "logger：本体が読む信号と換算（EcoCaptureの設定 config.json と同じ形）。車載CAN（channel 1）の12個は EcoCapture-Web/ncec.py、Defiの電圧と温度（channel 2、0x580）の5個は tools/sugo_setup/defi_volt_setup.py・defi_temp_setup.py が元",
+  "logger：本体が読む信号と換算（EcoCaptureの設定 config.json と同じ形）。車載CAN（channel 1）の12個は EcoCapture-Web/ncec.py、Defiの電圧と温度（channel 2、0x580）の5個は tools/sugo_setup/defi_volt_setup.py・defi_temp_setup.py が元。ブレーキ圧 BrakePress（channel 2、0x581、2026-12-18）は PIC v9 の16番ピン（AiM 0-2000 psi をじかに入力）。換算 brake_press は 0.45 V 未満と 4.6 V 超えを空欄にする。倍率・オフセットは PIC の電源を 5.000 V とした値で、bar ＝ (ADC×5/4095 − 0.5) × 500 × 0.0689475729",
   "send：LTEでピットへ送る項目と、中継の部屋の名前（tools/sugo_setup/podium_channels_setup.py の9項目）",
   "dash：車載画面の警告としきい値（RaceCapture-UNOQ/dash_model.py の DEFAULTS のうち、車で決まるもの）",
   "analysis：解析が使う車の値（前後のトレッド、m）"

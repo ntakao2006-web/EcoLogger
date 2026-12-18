@@ -52,7 +52,15 @@ class FilesTest(unittest.TestCase):
         signals = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}
         for want in [*defi_volt_setup.DEFI_SIGNALS, *defi_temp_setup.temp_signals()]:
             self.assertTrue(setups.same(signals[want['name']], want), want['name'])
-        self.assertEqual(len(signals), 14 + 5)
+        self.assertEqual(len(signals), 14 + 5 + 1)   # + BrakePress
+
+    def test_ncec_brake_pressure_is_the_aim_sensor_on_pic_v9(self):
+        sig = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}['BrakePress']
+        self.assertEqual((sig['channel'], sig['can_id'], sig['byte_offset'], sig['conversion'], sig['unit']), (2, 0x581, 0, 'brake_press', 'bar'))
+        bar = lambda adc: adc * sig['scale'] + sig['offset']
+        # AiM 0-2000 psi: 0.5 V = 0, 4.5 V = 2000 psi = 137.9 bar (PIC VDD 5.000 V, 12-bit ADC)
+        self.assertAlmostEqual(bar(0.5 * 4095 / 5), 0, places=6)
+        self.assertAlmostEqual(bar(4.5 * 4095 / 5), 2000 * 0.0689475729, places=6)
 
     def test_ncec_send_and_dash_match_the_tools_and_the_dash(self):
         import dash_model

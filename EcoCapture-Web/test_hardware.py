@@ -122,6 +122,58 @@ class HardwareTests(unittest.TestCase):
   with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='PressVoltState',can_id=0x123)])
   self.assertEqual(signal_columns(self.defi_config()),['PressVolt','PressVoltState','Temp1Volt','Temp1VoltState','Temp2Volt','Temp2VoltState'])
   self.assertEqual(Configuration.model_validate_json(self.defi_config().model_dump_json()),self.defi_config())
+ def brake_config(self):
+  # tools/setups/vehicles/ncec.json BrakePress: bar = (ADC*5/4095 - 0.5) * 500 * 0.0689475729
+  bar_per_v=500*0.0689475729
+  return Configuration(signals=[Signal(name='BrakePress',unit='bar',channel=2,can_id=0x581,byte_offset=0,data_type='uint16',scale=5/4095*bar_per_v,offset=-0.5*bar_per_v,conversion='brake_press')])
+ def brake_frame(self,adc,flags=None,seq=7,busy=0,version=1,reserved=(0,0)):
+  if flags is None:flags=(adc<=4)|(adc>=4091)<<1
+  return struct.pack('<HBBBBBB',adc,flags,seq,busy,*reserved,version).hex()
+ def brake_sample(self,decoder,frames,stamp=2000):
+  batch={'rows':[[1,stamp,'']],'can':[list(f) for f in frames]}
+  state=self.state();state['mcu_ms']=stamp
+  return decoder.decode(state,batch,self.brake_config())[0][0]
+ def test_brake_pressure_from_the_pic_v9_frame(self):
+  # 0.5 V is 0 bar, 4.5 V is 2000 psi = 137.9 bar; 1.5 V is 500 psi = 34.47 bar
+  for volts,bar in ((0.5,0),(1.5,34.474),(4.5,137.895)):
+   adc=round(volts*4095/5)
+   s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
+   self.assertEqual(s['can_states']['BrakePress'],{'code':0,'label':'正常'})
+   self.assertAlmostEqual(s['can_signals']['BrakePress'],bar,delta=0.05)
+   self.assertEqual(s['can_signals']['BrakePressState'],0)
+ def test_brake_pressure_without_supply_or_shorted_high_is_empty(self):
+  for adc,code in ((0,1),(368,1),(369,0),(3767,0),(3768,2),(4095,2)):
+   s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
+   self.assertEqual(s['can_states']['BrakePress']['code'],code,adc)
+   if code:self.assertIsNone(s['can_signals']['BrakePress'],adc)  # never -17 bar for an unpowered sensor
+   else:self.assertIsNotNone(s['can_signals']['BrakePress'],adc)
+ def test_brake_pressure_bad_frames_never_keep_the_previous_value(self):
+  good=self.brake_frame(1000)
+  bad=[good[:14],good+'00',self.brake_frame(1000,version=2),self.brake_frame(1000,version=0),self.brake_frame(1000,flags=1),
+   self.brake_frame(1000,flags=4),self.brake_frame(4,flags=0),self.brake_frame(4095,flags=0),self.brake_frame(1000,reserved=(1,0)),
+   self.brake_frame(1000,reserved=(0,1)),struct.pack('<HBBBBBB',4096,0,0,0,0,0,1).hex()]
+  for payload in bad:
+   decoder=HardwareDecoder();self.brake_sample(decoder,[(1980,2,0x581,0,0,good)],1985)
+   s=self.brake_sample(decoder,[(1990,2,0x581,0,0,payload)])
+   self.assertEqual(s['can_states']['BrakePress']['code'],3,payload);self.assertIsNone(s['can_signals']['BrakePress'],payload)
+  # the sequence and busy bytes are diagnostics: any value is a good frame
+  s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(1000,seq=255,busy=255))])
+  self.assertEqual(s['can_states']['BrakePress']['code'],0)
+ def test_brake_pressure_ignores_other_ids_and_times_out(self):
+  for frame in ((1990,2,0x580,0,0,self.brake_frame(1000)),(1990,2,0x581,1,0,self.brake_frame(1000)),(1990,1,0x581,0,0,self.brake_frame(1000)),(1990,2,0x581,0,1,'')):
+   s=self.brake_sample(HardwareDecoder(),[frame])
+   self.assertEqual(s['can_states']['BrakePress'],{'code':4,'label':'通信途絶'},frame);self.assertIsNone(s['can_signals']['BrakePress'])
+  decoder=HardwareDecoder()
+  s=self.brake_sample(decoder,[(1990,2,0x581,0,0,self.brake_frame(1000))],2990);self.assertEqual(s['can_states']['BrakePress']['code'],0)
+  s=self.brake_sample(decoder,[],2991);self.assertEqual(s['can_states']['BrakePress']['code'],4);self.assertIsNone(s['can_signals']['BrakePress'])
+ def test_brake_pressure_layout_and_columns(self):
+  from models import signal_columns
+  sig=self.brake_config().signals[0]
+  for bad in ({'channel':1},{'extended':True},{'byte_offset':2},{'data_type':'int16'},{'endian':'big'},{'scale':0},{'bit_mask':1}):
+   with self.assertRaises(ValueError):Signal(**{**sig.model_dump(),**bad})
+  with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='BrakePressState',can_id=0x123)])
+  self.assertEqual(signal_columns(self.brake_config()),['BrakePress','BrakePressState'])
+  self.assertEqual(Configuration.model_validate_json(self.brake_config().model_dump_json()),self.brake_config())
  def test_gnss_cadence_does_not_halve_when_status_skips_one_solution(self):
   decoder=HardwareDecoder();state=self.state();nav=bytearray(92);nav[20]=3;nav[21]=1
   for itow,expected in [(1000,None),(1100,10),(1300,10),(1500,10)]:

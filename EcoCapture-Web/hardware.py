@@ -10,7 +10,14 @@ OILTEMP_STATES = {0:'正常', 1:'オープン', 2:'短絡', 3:'データ異常',
 # PIC v8 voltage inputs: the pull-ups and the pressure curve are not known yet,
 # so a good frame is "uncalibrated", and the rail flags never mean open/short.
 DEFIVOLT_STATES = {0:'未校正', 1:'下限付近', 2:'上限付近', 3:'データ異常', 4:'通信途絶'}
-STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES}
+# PIC v9 brake pressure (CAN2 0x581, 2026-12-18): AiM 0-2000 psi, 0.5 V at 0 psi and 4.5 V at
+# 2000 psi, wired straight to pin 16. Below 0.45 V the sensor has no supply or a broken wire;
+# above 4.6 V the signal is shorted high (2000 psi is far beyond any braking). Either way the
+# reading is not a pressure. ADC codes at the nominal 5.000 V VDD.
+BRAKE_STATES = {0:'正常', 1:'電源なし・断線', 2:'上限超え', 3:'データ異常', 4:'通信途絶'}
+BRAKE_ADC_LOW = 369    # ADC < 369 is below 0.4505 V
+BRAKE_ADC_HIGH = 3767  # ADC > 3767 is above 4.5996 V
+STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES, 'brake_press':BRAKE_STATES}
 
 def pvt_utc_second(nav, itow):
     """gnss_utc of one NAV-PVT, to the second ('...:SSZ'). Readers add itow%1000 ms for the fraction (podium.py
@@ -83,6 +90,20 @@ def defivolt_packet(raw, byte_offset):
             return None, 3
     adc = adcs[byte_offset // 2]
     return adc, 1 if adc <= 4 else 2 if adc >= 4091 else 0
+
+
+def brake_packet(raw):
+    """PIC v9 0x581: BRAKE ADC uint16 LE at 0, rail flags, sequence, busy count, 0, 0, version 1.
+
+    Byte 2 bit 0 marks ADC <= 4 and bit 1 ADC >= 4091; bytes 3-4 are diagnostics
+    (any value). The whole frame is checked so one corrupt field cannot pass as a pressure.
+    """
+    if len(raw) != 8 or raw[7] != 1 or raw[2] & 0xfc or raw[5] or raw[6]:
+        return None, 3
+    adc = struct.unpack_from('<H', raw)[0]
+    if adc > 4095 or bool(raw[2] & 1) != (adc <= 4) or bool(raw[2] >> 1 & 1) != (adc >= 4091):
+        return None, 3
+    return adc, 1 if adc < BRAKE_ADC_LOW else 2 if adc > BRAKE_ADC_HIGH else 0
 
 
 # The battery as the ECU sees it (2026-12-03): the ECU's answer to OBD mode 01 PID 42 (control module voltage),
@@ -243,6 +264,9 @@ class HardwareDecoder:
                 if sig.channel!=channel or sig.can_id!=can_id or sig.extended!=bool(extended):continue
                 if sig.conversion in STATE_LABELS:
                     if sig.conversion == 'sensorhub_oiltemp':value, code = oiltemp_packet(raw)
+                    elif sig.conversion == 'brake_press':
+                        value, code = brake_packet(raw)
+                        if value is not None:value = value*sig.scale+sig.offset
                     else:
                         value, code = defivolt_packet(raw, sig.byte_offset)
                         if value is not None:value = value*sig.scale+sig.offset
