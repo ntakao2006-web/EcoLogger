@@ -113,9 +113,9 @@ class ParseTest(unittest.TestCase):
         self.assertNotIn('can_signals.Brake', a.refs)
         self.assertFalse([it for it in a.items if it.type == 'value' and it.ref == a.refs.index('can_signals.BrakePress')])
         units = {it.text: it for it in a.items if it.type == 'text' and it.y == pedal.rect[3] + 6}
-        self.assertEqual(sorted(units), ['%', 'bar'])
+        self.assertEqual(sorted(units), ['bar', 'pct'])  # 2026-12-18：「%」は字の表で線が細いので英字の pct
         self.assertEqual(len({(it.size, it.align, it.color) for it in units.values()}), 1)
-        self.assertEqual((units['bar'].x, units['%'].x), ((brake.rect[0] + brake.rect[2]) // 2, (pedal.rect[0] + pedal.rect[2]) // 2))
+        self.assertEqual((units['bar'].x, units['pct'].x), ((brake.rect[0] + brake.rect[2]) // 2, (pedal.rect[0] + pedal.rect[2]) // 2))
         self.assertEqual((pedal.rect[1], pedal.rect[3]), (brake.rect[1], brake.rect[3]))
         self.assertEqual(hud_layout.estimate(a, FONT)[2], 'ok')
 
