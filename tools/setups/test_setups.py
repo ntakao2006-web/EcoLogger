@@ -52,7 +52,7 @@ class FilesTest(unittest.TestCase):
         signals = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}
         for want in [*defi_volt_setup.DEFI_SIGNALS, *defi_temp_setup.temp_signals()]:
             self.assertTrue(setups.same(signals[want['name']], want), want['name'])
-        self.assertEqual(len(signals), 14 + 5 + 1)   # + BrakePress
+        self.assertEqual(len(signals), 14 + 5 + 1 + 1)   # + BrakePress + OilPress
 
     def test_ncec_brake_pressure_is_the_aim_sensor_on_pic_v9(self):
         sig = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}['BrakePress']
@@ -64,6 +64,17 @@ class FilesTest(unittest.TestCase):
         self.assertAlmostEqual(bar(465), 0.35, places=6)
         self.assertAlmostEqual(bar(456.685), 0, places=3)
         self.assertAlmostEqual(bar(465 + 4095 / 5) - bar(465), 500 * 0.0689475729, places=6)
+
+    def test_ncec_oil_pressure_is_the_defi_sensor_on_press(self):
+        sig = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}['OilPress']
+        self.assertEqual((sig['channel'], sig['can_id'], sig['byte_offset'], sig['conversion'], sig['unit']), (2, 0x580, 0, 'defi_press', 'kPa'))
+        kpa = lambda volts: volts * 4095 / 5 * sig['scale'] + sig['offset']
+        # The sensor gives 250 kPa per volt of its own supply (docs/research/defi_sensor_curves_research.md 2-3), and the
+        # PIC reads the Defi unit's 5 V as 5.544 V (3-3), so 225.47 kPa per PIC volt. Zero: key on, engine off, 0.651 V
+        self.assertAlmostEqual(kpa(0.6508), 0, places=3)
+        self.assertAlmostEqual(kpa(1.6508) - kpa(0.6508), 250 / (5.544 / 5), places=6)
+        # the dash judges it in kPa (oil_press_warn) against the engine speed
+        self.assertEqual(setups.load('vehicle', 'ncec')['dash']['oil_press_warn'], [[1500, 100], [3000, 200]])
 
     def test_ncec_send_and_dash_match_the_tools_and_the_dash(self):
         import dash_model

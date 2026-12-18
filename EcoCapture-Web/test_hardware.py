@@ -122,6 +122,47 @@ class HardwareTests(unittest.TestCase):
   with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='PressVoltState',can_id=0x123)])
   self.assertEqual(signal_columns(self.defi_config()),['PressVolt','PressVoltState','Temp1Volt','Temp1VoltState','Temp2Volt','Temp2VoltState'])
   self.assertEqual(Configuration.model_validate_json(self.defi_config().model_dump_json()),self.defi_config())
+ def press_config(self):
+  # tools/setups/vehicles/ncec.json OilPress: kPa = (ADC - 533.0) * 5/4095 * 250/1.1088, next to the three voltages
+  kpa_per_v=250/(5.544/5)
+  return Configuration(signals=[*self.defi_config().signals,Signal(name='OilPress',unit='kPa',channel=2,can_id=0x580,byte_offset=0,data_type='uint16',scale=5/4095*kpa_per_v,offset=-533.0*5/4095*kpa_per_v,conversion='defi_press')])
+ def press_sample(self,decoder,frames,stamp=2000):
+  batch={'rows':[[1,stamp,'']],'can':[list(f) for f in frames]}
+  state=self.state();state['mcu_ms']=stamp
+  return decoder.decode(state,batch,self.press_config())[0][0]
+ def test_defi_oil_pressure_from_press(self):
+  # key on, engine off 0.651 V = 0 kPa; a hot idle read 1.579 V and 3000 rpm 2.772 V (2026-12-18/19)
+  for volts,kpa in ((0.6508,0),(1.579,209.3),(2.772,478.3)):
+   s=self.press_sample(HardwareDecoder(),[(1990,2,0x580,0,0,self.defi_frame(round(volts*4095/5),2000,2000))])
+   self.assertEqual(s['can_states']['OilPress'],{'code':0,'label':'正常'})
+   self.assertAlmostEqual(s['can_signals']['OilPress'],kpa,delta=0.3)
+   self.assertEqual(s['can_signals']['OilPressState'],0)
+   self.assertAlmostEqual(s['can_signals']['PressVolt'],round(volts*4095/5)*5/4095)  # the voltage is still logged beside it
+ def test_defi_oil_pressure_without_supply_or_at_the_rail_is_empty(self):
+  # the Defi unit is off with the key: 0 V, and on the way down at key-off every voltage in between
+  for adc,code in ((0,1),(4,1),(5,1),(200,1),(368,1),(369,0),(4090,0),(4091,2),(4095,2)):
+   s=self.press_sample(HardwareDecoder(),[(1990,2,0x580,0,0,self.defi_frame(adc,2000,2000))])
+   self.assertEqual(s['can_states']['OilPress']['code'],code,adc);self.assertEqual(s['can_signals']['OilPressState'],code,adc)
+   if code:self.assertIsNone(s['can_signals']['OilPress'],adc)  # never -147 kPa for an unpowered sensor
+   else:self.assertIsNotNone(s['can_signals']['OilPress'],adc)
+   self.assertIsNotNone(s['can_signals']['PressVolt'],adc)  # a voltage near a rail is still a voltage
+ def test_defi_oil_pressure_bad_frames_and_timeout(self):
+  good=self.defi_frame(1500,2000,2000)
+  for payload in (good[:14],self.defi_frame(1500,2000,2000,version=2),self.defi_frame(1500,2000,2000,flags=1),self.defi_frame(1500,4,2000,flags=0)):
+   decoder=HardwareDecoder();self.press_sample(decoder,[(1980,2,0x580,0,0,good)],1985)
+   s=self.press_sample(decoder,[(1990,2,0x580,0,0,payload)])
+   self.assertEqual(s['can_states']['OilPress']['code'],3,payload);self.assertIsNone(s['can_signals']['OilPress'],payload)
+  decoder=HardwareDecoder()
+  s=self.press_sample(decoder,[(1990,2,0x580,0,0,good)],2990);self.assertEqual(s['can_states']['OilPress']['code'],0)
+  s=self.press_sample(decoder,[],2991);self.assertEqual(s['can_states']['OilPress'],{'code':4,'label':'通信途絶'});self.assertIsNone(s['can_signals']['OilPress'])
+ def test_defi_oil_pressure_layout_and_columns(self):
+  from models import signal_columns
+  sig=self.press_config().signals[-1]
+  for bad in ({'channel':1},{'extended':True},{'byte_offset':2},{'data_type':'int16'},{'endian':'big'},{'scale':0},{'bit_mask':1}):
+   with self.assertRaises(ValueError):Signal(**{**sig.model_dump(),**bad})
+  with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='OilPressState',can_id=0x123)])
+  self.assertEqual(signal_columns(self.press_config())[-2:],['OilPress','OilPressState'])
+  self.assertEqual(Configuration.model_validate_json(self.press_config().model_dump_json()),self.press_config())
  def brake_config(self):
   # tools/setups/vehicles/ncec.json BrakePress: bar = (ADC*5/4095 - 0.5) * 500 * 0.0689475729
   bar_per_v=500*0.0689475729

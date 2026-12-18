@@ -17,7 +17,15 @@ DEFIVOLT_STATES = {0:'未校正', 1:'下限付近', 2:'上限付近', 3:'デー�
 BRAKE_STATES = {0:'正常', 1:'電源なし・断線', 2:'上限超え', 3:'データ異常', 4:'通信途絶'}
 BRAKE_ADC_LOW = 369    # ADC < 369 is below 0.4505 V
 BRAKE_ADC_HIGH = 3767  # ADC > 3767 is above 4.5996 V
-STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES, 'brake_press':BRAKE_STATES}
+# Defi oil pressure (PDF00703S on PRESS of the PIC frame 0x580, wired 2026-12-18). The sensor is fed by the Defi
+# unit's 5 V, which comes with the ignition: with the key on and the engine stopped it reads 0.651 V (0 kPa, ADC 533),
+# with the key off about 0 V, and for about a second at key-off it falls through every voltage in between. Below
+# 0.45 V is no pressure (no supply or a broken wire), so it stays empty instead of logging -45 to -147 kPa.
+# At the rail (ADC >= 4091) it is not a pressure either (the sensor's range ends near 4.5 V of its own supply).
+DEFIPRESS_STATES = {0:'正常', 1:'電源なし・断線', 2:'上限超え', 3:'データ異常', 4:'通信途絶'}
+DEFI_PRESS_ADC_LOW = 369  # ADC < 369 is below 0.4505 V
+STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES, 'brake_press':BRAKE_STATES,
+                'defi_press':DEFIPRESS_STATES}
 
 def pvt_utc_second(nav, itow):
     """gnss_utc of one NAV-PVT, to the second ('...:SSZ'). Readers add itow%1000 ms for the fraction (podium.py
@@ -273,6 +281,10 @@ class HardwareDecoder:
                     elif sig.conversion == 'brake_press':
                         value, code = brake_packet(raw)
                         if value is not None:value = value*sig.scale+sig.offset
+                    elif sig.conversion == 'defi_press':
+                        value, code = defivolt_packet(raw, 0)
+                        if code == 0 and value < DEFI_PRESS_ADC_LOW:code = 1
+                        value = value*sig.scale+sig.offset if code == 0 else None
                     else:
                         value, code = defivolt_packet(raw, sig.byte_offset)
                         if value is not None:value = value*sig.scale+sig.offset
