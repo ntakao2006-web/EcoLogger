@@ -1,6 +1,6 @@
 # PIC18F26Q84 voltage-input firmware (v9, 2026-12-18; v8 2026-11-01 below)
 
-## v9: brake pressure on pin 16 (2026-12-18, not yet programmed)
+## v9: brake pressure on pin 16 (2026-12-18, programmed the same day)
 
 Adds a fourth input for the NCEC brake pressure sensor (AiM `X05PSA02000P18K`,
 0-2000 psi, 0.5-4.5 V out, powered from 12 V outside the hub; see
@@ -54,6 +54,14 @@ simulator does not model the CAN mode change): 30 consecutive ticks were
 320,000 instruction cycles each (= 20.0 ms at 16 MIPS, within 1 us), including
 the tick that writes the UART report. **Not yet checked on hardware**: pin 16
 readings, 0x581 reception and rate on the logger, CAN2 overflow.
+
+**2026-12-18 programming**: read back the device first (it matched the v8 HEX
+byte for byte; `outputs/sensorhub_20261218_v9_brake/readback_before_v9.hex`), then
+programmed and verified v9 with MPLAB IPE 6.35 and returned the Snap to CMSIS-DAP
+(COM5 on this PC). UART: `BRAKE adc=457..479` with the pedal released, CAN txerr 0,
+`brake_busy=0`. The logger's CAN2 count rose by 60.2 frames/s (10 + 50) and
+`can_overflow` stayed at 1 for 30 s. With the pedal pressed the logger's `BrakePress`
+rose to 6-20 bar and fell back to about 2.3 bar on release.
 
 Rollback: the v8 source and HEX (SHA-256 `F4238F83...6E6E`) are saved in
 `outputs/sensorhub_20261218_v9_brake/v8/`. Read back and save the device

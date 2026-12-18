@@ -1,0 +1,122 @@
+PRESS adc=325 mv_nominal=397 status=UNQUALIFIED
+TEMP1 adc=194 mv_nominal=237 status=UNQUALIFIED
+TEMP2 adc=101 mv_nominal=123 status=UNQUALIFIED
+BRAKE adc=466 mv_nominal=569 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=330 mv_nominal=403 status=UNQUALIFIED
+TEMP1 adc=190 mv_nominal=232 status=UNQUALIFIED
+TEMP2 adc=98 mv_nominal=120 status=UNQUALIFIED
+BRAKE adc=467 mv_nominal=570 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=326 mv_nominal=398 status=UNQUALIFIED
+TEMP1 adc=187 mv_nominal=228 status=UNQUALIFIED
+TEMP2 adc=99 mv_nominal=121 status=UNQUALIFIED
+BRAKE adc=465 mv_nominal=568 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=318 mv_nominal=388 status=UNQUALIFIED
+TEMP1 adc=192 mv_nominal=234 status=UNQUALIFIED
+TEMP2 adc=101 mv_nominal=123 status=UNQUALIFIED
+BRAKE adc=466 mv_nominal=569 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=315 mv_nominal=385 status=UNQUALIFIED
+TEMP1 adc=167 mv_nominal=204 status=UNQUALIFIED
+TEMP2 adc=83 mv_nominal=101 status=UNQUALIFIED
+BRAKE adc=463 mv_nominal=565 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=323 mv_nominal=394 status=UNQUALIFIED
+TEMP1 adc=187 mv_nominal=228 status=UNQUALIFIED
+TEMP2 adc=87 mv_nominal=106 status=UNQUALIFIED
+BRAKE adc=466 mv_nominal=569 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=324 mv_nominal=396 status=UNQUALIFIED
+TEMP1 adc=193 mv_nominal=236 status=UNQUALIFIED
+TEMP2 adc=112 mv_nominal=137 status=UNQUALIFIED
+BRAKE adc=471 mv_nominal=575 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=338 mv_nominal=413 status=UNQUALIFIED
+TEMP1 adc=195 mv_nominal=238 status=UNQUALIFIED
+TEMP2 adc=104 mv_nominal=127 status=UNQUALIFIED
+BRAKE adc=462 mv_nominal=564 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=325 mv_nominal=397 status=UNQUALIFIED
+TEMP1 adc=183 mv_nominal=223 status=UNQUALIFIED
+TEMP2 adc=101 mv_nominal=123 status=UNQUALIFIED
+BRAKE adc=457 mv_nominal=558 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=315 mv_nominal=385 status=UNQUALIFIED
+TEMP1 adc=184 mv_nominal=225 status=UNQUALIFIED
+TEMP2 adc=90 mv_nominal=110 status=UNQUALIFIED
+BRAKE adc=467 mv_nominal=570 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=317 mv_nominal=387 status=UNQUALIFIED
+TEMP1 adc=188 mv_nominal=230 status=UNQUALIFIED
+TEMP2 adc=92 mv_nominal=112 status=UNQUALIFIED
+BRAKE adc=463 mv_nominal=565 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=326 mv_nominal=398 status=UNQUALIFIED
+TEMP1 adc=180 mv_nominal=220 status=UNQUALIFIED
+TEMP2 adc=88 mv_nominal=107 status=UNQUALIFIED
+BRAKE adc=475 mv_nominal=580 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=323 mv_nominal=394 status=UNQUALIFIED
+TEMP1 adc=181 mv_nominal=221 status=UNQUALIFIED
+TEMP2 adc=86 mv_nominal=105 status=UNQUALIFIED
+BRAKE adc=474 mv_nominal=579 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=324 mv_nominal=396 status=UNQUALIFIED
+TEMP1 adc=191 mv_nominal=233 status=UNQUALIFIED
+TEMP2 adc=82 mv_nominal=100 status=UNQUALIFIED
+BRAKE adc=469 mv_nominal=573 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=330 mv_nominal=403 status=UNQUALIFIED
+TEMP1 adc=186 mv_nominal=227 status=UNQUALIFIED
+TEMP2 adc=102 mv_nominal=125 status=UNQUALIFIED
+BRAKE adc=471 mv_nominal=575 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=324 mv_nominal=396 status=UNQUALIFIED
+TEMP1 adc=180 mv_nominal=220 status=UNQUALIFIED
+TEMP2 adc=101 mv_nominal=123 status=UNQUALIFIED
+BRAKE adc=473 mv_nominal=578 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=322 mv_nominal=393 status=UNQUALIFIED
+TEMP1 adc=196 mv_nominal=239 status=UNQUALIFIED
+TEMP2 adc=97 mv_nominal=118 status=UNQUALIFIED
+BRAKE adc=468 mv_nominal=571 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=325 mv_nominal=397 status=UNQUALIFIED
+TEMP1 adc=194 mv_nominal=237 status=UNQUALIFIED
+TEMP2 adc=111 mv_nominal=136 status=UNQUALIFIED
+BRAKE adc=465 mv_nominal=568 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=334 mv_nominal=408 status=UNQUALIFIED
+TEMP1 adc=186 mv_nominal=227 status=UNQUALIFIED
+TEMP2 adc=99 mv_nominal=121 status=UNQUALIFIED
+BRAKE adc=464 mv_nominal=567 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=334 mv_nominal=408 status=UNQUALIFIED
+TEMP1 adc=190 mv_nominal=232 status=UNQUALIFIED
+TEMP2 adc=91 mv_nominal=111 status=UNQUALIFIED
+BRAKE adc=460 mv_nominal=562 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=30 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=326 mv_nominal=398 status=UNQUALIFIED
+TEMP1 adc=197 m
