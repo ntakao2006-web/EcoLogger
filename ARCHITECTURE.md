@@ -219,6 +219,7 @@
 
 ### 日付順の追記（新しいものが上）
 
+- 2026-12-18（夜・続き11）：**キーを切った瞬間にDefiの温度が173〜177 ℃と記録される件を直した（ユーザー「直して」「5分以内に直せるものは今直して」）。本体へはまだ入れていない（次に本体をつないだときに入れる）。** EcoCaptureの`models.NTC_VALID_C`の上を200→160 ℃にした（Defiのセンサーは150 ℃まで）。本体へ入れるには組み直しと試験で6〜8分かかり、途中でロガーの電源が切れるとEcoCaptureが止まったまま起きないおそれがあるので、ロガーがすぐ外れる今は入れなかった。その間もピットで見間違えないよう、5Bのピットの画面（`sugo-live`・`tsukude-live`）の油温のグラフは問い合わせを`ecorun_OilTemp < 160`にして入れた（本体の記録・LTEで送る値には、本体へ入れるまで跳ね上がりが残る）
 - 2026-12-18（夜・続き10）：**ピットの画面（Grafana、SUGO用`sugo-live`と作手用`tsukude-live`）にブレーキ圧のグラフを足した（ユーザー「ピットのGrafanaにもブレーキ圧を出して」）。** `tools/home_telemetry/grafana/build_sugo_dashboard.py`で、真ん中の段の下に「ブレーキ圧・速度（2分）」（ブレーキ圧は赤・左の目盛り、速度は右の目盛り、凡例に今の値と最大）を全幅で足し、たたんだ詳細の段を下へずらした。LTEで届くのは約1秒に10回なので、短く強く踏んだときの最大は低めに出る。5Bの`/var/lib/grafana/dashboards/ecorun/`へ入れ（前の2つは`../backup-20261218-brake/`）、実際の画面で走行中の値が描けることを確かめた（`outputs/pit_brake_20261218/`）
 - 2026-12-18（夜・続き9）：**焼き込みのアクセルの単位を「%」から`pct`にした（ユーザー「pctにして」）。** 字の表の「%」は線が細く、`bar`と並べると小さく崩れて見えたため。`hud.ini`だけを本体へ入れ、本体の録画のコマで`bar`と`pct`が同じ大きさで並ぶことを確かめた（`outputs/hud_brake_pressure_20261218/device_frame_bar_pct.png`）
 - 2026-12-18（夜・続き8）：**ブレーキ圧をLTEで送るようにした（ユーザー「ブレーキ圧をDASHとLTEにも出して」→ DASHは「出さなくていいや」）。** `tools/setups/vehicles/ncec.json`の送る項目の最後に`BrakePress`を足して23個にし、`setups_apply.py --apply`で本体へ入れた。自宅のサーバー（5B）のVictoriaMetricsに`ecorun_BrakePress{room="ncec"}`が届いていることを確かめた（ピットの画面のGrafanaにはまだ出していない）。焼き込みのアクセルの単位「%」は、焼き込みの字の表で「%」だけ線が細く描かれていて、並べると小さく崩れて見えることを確かめた（`outputs/hud_brake_pressure_20261218/atlas_glyphs.png`、英字に替える案の見え方は`compare_units.png`）

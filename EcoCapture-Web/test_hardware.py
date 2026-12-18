@@ -297,6 +297,9 @@ class HardwareTests(unittest.TestCase):
   self.assertAlmostEqual(oil.ntc_celsius(1100/11100),85,places=6)    # R = 1.1 kΩ
   self.assertTrue(25<oil.ntc_celsius(.3)<85);self.assertLess(oil.ntc_celsius(.7),25)  # between / colder (extrapolated)
   self.assertIsNone(oil.ntc_celsius(0));self.assertIsNone(oil.ntc_celsius(1))      # shorted / open
+  # 2026-12-18: the key-off ramp of the Defi supply read 173-177 °C; above 160 °C is not a temperature
+  self.assertAlmostEqual(oil.ntc_celsius(.02),150,delta=1)   # still a temperature
+  self.assertIsNone(oil.ntc_celsius(.01))                      # about 185 °C by the curve: dropped
   frame=bytes([0,0])+int(.5*65535).to_bytes(2,'little')+bytes([7,1])
   batch=self.batch();batch['can']=[[1990,2,0x500,0,0,frame.hex()],[1991,1,0x500,0,0,'00000000']]
   s,_=HardwareDecoder().decode(self.state(),batch,Configuration(signals=[oil]))

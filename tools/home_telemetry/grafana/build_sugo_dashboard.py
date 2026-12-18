@@ -69,7 +69,9 @@ def temperatures(at):
         'interval': '15s',   # one point per 15 s: ~120 per line, small on the pit's phone
         'description': f'点線は油温の注意{OIL[0]}℃・クーリング開始{OIL[1]}℃・ピットイン{OIL[2]}℃'
                        f'（水温はそれぞれ10℃下：{WATER[0]}・{WATER[1]}・{WATER[2]}℃）。問い合わせ方式なので回線が遅いと遅れる',
-        'targets': [target(f'ecorun_OilTemp{{{ROOM}}}', 'A', '油温', instant=False),
+        # "< 160": the Defi oil temperature reads 173-177 °C for a second at every key-off (2026-12-18); the
+        # logger drops it from the EcoCapture after 2026-12-18 (models.NTC_VALID_C), and this keeps older rows off too
+        'targets': [target(f'ecorun_OilTemp{{{ROOM}}} < 160', 'A', '油温', instant=False),
                     target(f'ecorun_WaterTemp{{{ROOM}}}', 'B', '水温', instant=False)],
         # soft limits: 60-140 at least, wider when the oil is still cold before the start (a hard
         # 60 hid the 5B demo's 54 °C oil, 2026-11-04)
