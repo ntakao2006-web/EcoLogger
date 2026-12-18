@@ -1,0 +1,60 @@
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=0 mv_nominal=0 status=LOW_RAIL
+BRAKE adc=453 mv_nominal=553 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9744 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=0 mv_nominal=0 status=LOW_RAIL
+BRAKE adc=456 mv_nominal=557 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=0 mv_nominal=0 status=LOW_RAIL
+BRAKE adc=456 mv_nominal=557 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9744 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=0 mv_nominal=0 status=LOW_RAIL
+BRAKE adc=461 mv_nominal=563 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=0 mv_nominal=0 status=LOW_RAIL
+BRAKE adc=461 mv_nominal=563 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9744 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=1 mv_nominal=1 status=LOW_RAIL
+BRAKE adc=464 mv_nominal=567 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=1 mv_nominal=1 status=LOW_RAIL
+BRAKE adc=462 mv_nominal=564 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9744 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=2 mv_nominal=2 status=LOW_RAIL
+BRAKE adc=454 mv_nominal=554 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=0 mv_nominal=0 status=LOW_RAIL
+BRAKE adc=451 mv_nominal=551 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9744 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243
+PRESS adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP1 adc=0 mv_nominal=0 status=LOW_RAIL
+TEMP2 adc=1 mv_nominal=1 status=LOW_RAIL
+BRAKE adc=456 mv_nominal=557 status=UNQUALIFIED
+VOLTAGE can_0x580=queued can_0x581=queued brake_busy=0 uart_dropped=0
+CAN op=6 txerr=0 rxerr=0 trecu=0 txq=5 req=0 ua=9728 conl=96 conh=135 conu=208 cont=6 rb3=1 nmsg=55 qsize=3 qcfg=96 qenable=128 diag1u=0 diag1t=0 txpps=70 rxpps=11 tris=251 ansel=243

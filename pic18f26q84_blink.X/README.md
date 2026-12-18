@@ -1,6 +1,6 @@
 # PIC18F26Q84 voltage-input firmware (v10, 2026-12-18; v9 and v8 below)
 
-## v10: brake pressure at 100 Hz (2026-12-18, not yet programmed)
+## v10: brake pressure at 100 Hz (2026-12-18, programmed the same day)
 
 The user asked for the brake pressure at the same rate as the car's accelerator
 pedal and brake switch frame 0x200 (100 Hz; throttle 0x240 is only 10 Hz, measured
@@ -21,6 +21,14 @@ Build: XC8 v3.10, program 3,598 B (5.5 %), data 1,104 B (13.5 %). HEX SHA-256
 Simulator (copy without `can_init()`): 60 consecutive ticks were 160,000
 instruction cycles each (10.0 ms at 16 MIPS, within 1 us), including the report tick.
 The v9 source and HEX are in `outputs/sensorhub_20261218_v9_brake/` (`main_v9.c`, `v9.hex`).
+
+**2026-12-18 programming**: the read-back matched the v9 HEX byte for byte
+(`readback_before_v10.hex`); v10 programmed and verified, Snap back to CMSIS-DAP.
+UART: `brake_busy=0`, CAN txerr 0. The logger received CAN2 at 110.0 frames/s.
+With the ignition on (CAN1 about 700 frames/s) the logger's `can_overflow` rose by
+about 0.2 % of CAN2 frames and a similar count on CAN1 over 60 s: the logger cannot
+always keep up, not a PIC problem. v9's `brake_busy=255` before programming came from
+the CAN cable being off during the wiring work.
 
 
 ## v9: brake pressure on pin 16 (2026-12-18, programmed the same day; superseded by v10)
