@@ -69,6 +69,9 @@ AiM のセンサーは**電源が 8〜16 V** で、5 V では動かない。こ�
   - 換算（`tools/setups/vehicles/ncec.json`）：bar ＝ (ADC − 456.685) × 5/4095 ÷ 1.1088 × 500 × 0.0689475729。零点はそのまま、傾きだけ 1.1088 で割った（12/18〜19 の値は約 1 割高い。全力で踏んだ 121〜127 bar は実際は約 109〜115 bar）
   - センサーの上限（4.5 V＝2000 psi）は PIC の読みで約 4.99 V（ADC 4086）になり、PIC の電源（張り付き、ADC 4091 以上）のすぐ下。だから上限を超えたかショートかは見分けられず、ADC 4086 より上は全部、上限（約 137.8 bar）に張り付けて印 2 を付ける（`EcoCapture-Web/hardware.py`の`brake_packet`。それまでは 4.6 V の読み＝約 126 bar から上を張り付け、張り付きの電圧は空欄にしていた）
   - PIC の電源の電圧そのものは測っていない。ハブの 5 V（PIC の電源）をテスターで測れば倍率を確かめられる（5 ÷ 測った値）
+  - **2026-12-19 08:20ごろ 本体へ入れた（ユーザー「今入れて」。富士へ向かう途中の停車中、エンジンはかかったまま）**：控えはPC`Documents\UNOQ_fw_backup\2026-12-19-brakescale\`・本体`~/EcoCapture-Web/.bak-brakescale-20261219/`・像`ecocapture-web:pre-brakescale-20261219`。`hardware.py`・`test_hardware.py`（2a100b5）を差し替えて`deploy.sh`（終わり0、試験は全部通った。ログ`~/deploy_brakescale_20261219.log`）、`setups_apply.py`で`BrakePress`の倍率・オフセットを入れた（控え`config.json.bak-20261219_082702-before-setup-ncec`、本体から読み直して同じ）
+  - 入れたあと：ペダルを離して`BrakePress`は中央 −0.03 bar（−0.48〜0.47）・印は正常。踏んだときの値はまだ見ていない（次に踏んだ記録で、前より約1割低いことを見る）。油圧は油温77 ℃のアイドリングで中央219 kPa。録画・LTE（つなぎ直し0）・SD・測位は続いている
+  - 戻すとき：`.bak-brakescale-20261219/`の2つを戻して`deploy.sh`、設定は`config.json.bak-20261219_082702-before-setup-ncec`へ戻す（PCの控え`%USERPROFILE%\.ecologger\config-backups\20261219_082702\`）
 
 ---
 
