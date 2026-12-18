@@ -106,9 +106,13 @@ class ParseTest(unittest.TestCase):
         self.assertEqual({it.type for it in a.items} >= {'dial', 'map', 'gball', 'bar', 'value'}, True)
         self.assertIn('calc.Delta', a.refs)
         # 足の動き（2026-11-20）：ブレーキとアクセルペダルは同じ形の棒。ペダルは100で満杯
+        # ブレーキは2026-12-18からブレーキ圧（bar）。棒の上限はセンサーの上限138 bar、棒の下に今の圧の数字
         bars = {it.ref: it for it in a.items if it.type == 'bar'}
-        pedal, brake = bars[a.refs.index('can_signals.Pedal')], bars[a.refs.index('can_signals.Brake')]
-        self.assertEqual((pedal.max, pedal.dir, brake.max, brake.dir), (100, 'up', 1, 'up'))
+        pedal, brake = bars[a.refs.index('can_signals.Pedal')], bars[a.refs.index('can_signals.BrakePress')]
+        self.assertEqual((pedal.max, pedal.dir, brake.max, brake.dir), (100, 'up', 138, 'up'))
+        self.assertNotIn('can_signals.Brake', a.refs)
+        shown = [it for it in a.items if it.type == 'value' and it.ref == a.refs.index('can_signals.BrakePress')]
+        self.assertEqual([(it.decimals, it.x) for it in shown], [(0, (brake.rect[0] + brake.rect[2]) // 2)])
         self.assertEqual((pedal.rect[1], pedal.rect[3]), (brake.rect[1], brake.rect[3]))
         self.assertEqual(hud_layout.estimate(a, FONT)[2], 'ok')
 
