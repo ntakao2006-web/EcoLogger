@@ -142,11 +142,14 @@ class HardwareTests(unittest.TestCase):
    self.assertAlmostEqual(s['can_signals']['BrakePress'],bar,delta=0.05)
    self.assertEqual(s['can_signals']['BrakePressState'],0)
  def test_brake_pressure_without_supply_or_shorted_high_is_empty(self):
-  for adc,code in ((0,1),(368,1),(369,0),(3767,0),(3768,2),(4095,2)):
+  top=3767*5/4095*500*0.0689475729-0.5*500*0.0689475729
+  for adc,code,bar in ((0,1,None),(368,1,None),(369,0,'v'),(3767,0,top),(3768,2,top),(3900,2,top),(4090,2,top),(4091,2,None),(4095,2,None)):
    s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
    self.assertEqual(s['can_states']['BrakePress']['code'],code,adc)
-   if code:self.assertIsNone(s['can_signals']['BrakePress'],adc)  # never -17 bar for an unpowered sensor
-   else:self.assertIsNotNone(s['can_signals']['BrakePress'],adc)
+   self.assertEqual(s['can_signals']['BrakePressState'],code,adc)
+   if bar is None:self.assertIsNone(s['can_signals']['BrakePress'],adc)  # never -17 bar for an unpowered sensor
+   elif bar=='v':self.assertIsNotNone(s['can_signals']['BrakePress'],adc)
+   else:self.assertAlmostEqual(s['can_signals']['BrakePress'],bar,places=9,msg=adc)  # above the range: held at the top
  def test_brake_pressure_bad_frames_never_keep_the_previous_value(self):
   good=self.brake_frame(1000)
   bad=[good[:14],good+'00',self.brake_frame(1000,version=2),self.brake_frame(1000,version=0),self.brake_frame(1000,flags=1),

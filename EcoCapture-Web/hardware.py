@@ -97,13 +97,19 @@ def brake_packet(raw):
 
     Byte 2 bit 0 marks ADC <= 4 and bit 1 ADC >= 4091; bytes 3-4 are diagnostics
     (any value). The whole frame is checked so one corrupt field cannot pass as a pressure.
+    Above the sensor's range (code 2) the ADC is held at BRAKE_ADC_HIGH, so the log and the
+    video gauge stay at the top instead of going blank during the hardest stops (2026-12-18:
+    a full stamp read 139 bar and then about 3.4 s above it). At the rail (ADC >= 4091, about
+    5 V: the signal shorted to the supply, not a pressure) it stays empty with the same code.
     """
     if len(raw) != 8 or raw[7] != 1 or raw[2] & 0xfc or raw[5] or raw[6]:
         return None, 3
     adc = struct.unpack_from('<H', raw)[0]
     if adc > 4095 or bool(raw[2] & 1) != (adc <= 4) or bool(raw[2] >> 1 & 1) != (adc >= 4091):
         return None, 3
-    return adc, 1 if adc < BRAKE_ADC_LOW else 2 if adc > BRAKE_ADC_HIGH else 0
+    if adc < BRAKE_ADC_LOW:return adc, 1
+    if adc > BRAKE_ADC_HIGH:return (None if adc >= 4091 else BRAKE_ADC_HIGH), 2
+    return adc, 0
 
 
 # The battery as the ECU sees it (2026-12-03): the ECU's answer to OBD mode 01 PID 42 (control module voltage),
@@ -296,8 +302,10 @@ class HardwareDecoder:
             code=next((value for at,value in reversed(self.can_states.get(sig.name,())) if (stamp-at)%2**32<=1000),4)
             can_states[sig.name]={'code':code,'label':STATE_LABELS[sig.conversion][code]}
             decoded.setdefault(sig.name,None)
-            # A voltage near a rail is still a measured voltage; an oil temperature is not.
-            if code >= (3 if sig.conversion == 'defi_volt' else 1):decoded[sig.name]=None
+            # A voltage near a rail is still a measured voltage; an oil temperature is not. A brake
+            # pressure above the sensor's range is held at the top (brake_packet) and keeps its value.
+            if code >= (3 if sig.conversion == 'defi_volt' else 1) and not (sig.conversion == 'brake_press' and code == 2):
+                decoded[sig.name]=None
             decoded[sig.name+'State']=code
             if sig.conversion == 'sensorhub_oiltemp':
                 decoded[sig.name+'Open']=int(code==1) if code in (0,1,2) else None

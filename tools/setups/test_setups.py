@@ -59,9 +59,11 @@ class FilesTest(unittest.TestCase):
         self.assertEqual((sig['channel'], sig['can_id'], sig['byte_offset'], sig['conversion'], sig['unit']), (2, 0x581, 0, 'brake_press', 'bar'))
         bar = lambda adc: adc * sig['scale'] + sig['offset']
         # AiM 0-2000 psi: 500 psi/V (PIC VDD 5.000 V, 12-bit ADC). Zero measured with the pedal released
-        # on 2026-12-18: ADC 465 (about 0.568 V, not the datasheet's 0.5 V)
-        self.assertAlmostEqual(bar(465), 0, places=6)
-        self.assertAlmostEqual(bar(465 + 4095 / 5), 500 * 0.0689475729, places=6)
+        # on 2026-12-18: ADC 465 (about 0.568 V, not the datasheet's 0.5 V), then moved by +0.35 bar the same night
+        # because a 15-minute drive read a median of -0.35 bar with the pedal released (zero now at ADC 456.685)
+        self.assertAlmostEqual(bar(465), 0.35, places=6)
+        self.assertAlmostEqual(bar(456.685), 0, places=3)
+        self.assertAlmostEqual(bar(465 + 4095 / 5) - bar(465), 500 * 0.0689475729, places=6)
 
     def test_ncec_send_and_dash_match_the_tools_and_the_dash(self):
         import dash_model
