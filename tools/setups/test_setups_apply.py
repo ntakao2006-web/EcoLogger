@@ -27,12 +27,15 @@ class FakeUnoQ:
         self.recording, self.files, self.posts, self.backups = True, {}, [], []
         self.lap_state = {'count': 12}
 
-    def __call__(self, command):
+    def __call__(self, command, stdin=None):
         if command.startswith('cat '):
             return self.files.get(command.split()[1], '')
         if command.startswith('mkdir -p '):
-            m = re.search(r'echo (\S+) \| base64 -d > (\S+)\.tmp', command)
-            self.files[m.group(2)] = base64.b64decode(m.group(1)).decode()
+            # The file comes on stdin (2026-12-19: in the command, the Nürburgring files were cut by
+            # Windows' command line limit) and without a newline (Windows sends it as CR LF)
+            m = re.search(r'&& base64 -d > (\S+)\.tmp', command)
+            assert stdin and '\n' not in stdin and len(command) < 500, (len(command), stdin[-3:] if stdin else stdin)
+            self.files[m.group(1)] = base64.b64decode(stdin).decode()
             return ''
         if command.startswith('cd '):   # cd DATA || exit 1; [ -e NAME ] || cp -p <file> NAME; ls -l NAME
             self.backups.append(shlex.split(command)[-1])

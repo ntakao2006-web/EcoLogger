@@ -60,8 +60,9 @@ def connect():
     link = unoq_link.connect()
     print(f'本体: {link.label()}')
 
-    def run(command):
-        done = subprocess.run(link.argv(command), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=450)
+    def run(command, stdin=None):
+        done = subprocess.run(link.argv(command), input=stdin, capture_output=True, text=True, encoding='utf-8',
+                              errors='replace', timeout=450)
         if done.returncode:
             raise RuntimeError(f'本体でのコマンドが失敗しました: {done.stderr.strip() or done.stdout.strip()}')
         return done.stdout
@@ -81,9 +82,11 @@ def course_files(run, apply):
             state = 'new'
         out.append((name, state))
         if apply and state != 'same':
+            # On stdin, not in the command: the Nürburgring files with their sectors made the command longer
+            # than Windows lets a command line be, and it was cut in the middle (2026-12-19, at Fuji)
             encoded = base64.b64encode(text.encode()).decode()
-            run(f'mkdir -p {COURSE_DIR} && echo {encoded} | base64 -d > {COURSE_DIR}/{name}.json.tmp'
-                f' && mv {COURSE_DIR}/{name}.json.tmp {COURSE_DIR}/{name}.json')
+            run(f'mkdir -p {COURSE_DIR} && base64 -d > {COURSE_DIR}/{name}.json.tmp'
+                f' && mv {COURSE_DIR}/{name}.json.tmp {COURSE_DIR}/{name}.json', stdin=encoded)  # no newline: Windows would send it as CR LF
     return out
 
 
