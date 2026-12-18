@@ -370,7 +370,8 @@
    "WaterTemp",
    "LongAccel",
    "LatAccel",
-   "OilTemp"
+   "OilTemp",
+   "BrakePress"
   ]
  },
  "dash": {
