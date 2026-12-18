@@ -190,7 +190,7 @@
 | 範囲 | 用途 | 備考 |
 |---|---|---|
 | 0x500〜0x57F | **汎用センサーハブ（本書）** ハブ番号0〜7 | 1台あたり16 ID |
-| 0x580〜0x58F | **Defi傍受基板**（`docs/design/sensorhub_defi_tap_design.md`） | 現状はID未定義なのでここに割り当てる |
+| 0x580〜0x58F | **Defi傍受基板**（`docs/design/sensorhub_defi_tap_design.md`） | 現状はID未定義なのでここに割り当てる。**使っているID（2026-12-18）：0x580＝電圧3ch（PICのv8〜、10 Hz）、0x581＝ブレーキ圧（PICのv9〜、16番ピン、50 Hz）**。バイトの並びは`pic18f26q84_blink.X/README.md` |
 | 0x590〜0x5EF | 予備（将来のアクセサリー） | |
 | 0x5F0〜0x5FF | **新規ハブの名乗り・番号割り当て用**（6-2） | |
 | 0x600〜0x6EF | **ロガーからの放送**（ベース0x600＋チャンネル番号） | `firmware/logger_v1/README.md`の`hubBroadcast` |

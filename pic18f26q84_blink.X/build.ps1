@@ -3,17 +3,19 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $xc8Candidates = @(
     'C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\bin\xc8-cc.exe',
-    'C:\Program Files\Microchip\xc8\v4.00\bin\xc8-cc.exe'
+    'C:\Program Files\Microchip\xc8\v4.00\bin\xc8-cc.exe',
+    'C:\Program Files\Microchip\xc8\v3.10\bin\xc8-cc.exe'
 )
 $dfpCandidates = @(
-    'C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8'
+    'C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8',
+    'C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8'
 )
 
 $xc8Cc = $xc8Candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 $dfpXc8 = $dfpCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 
 if (-not $xc8Cc) {
-    throw 'MPLAB XC8 v4.00 was not found.'
+    throw 'MPLAB XC8 (v4.00 or v3.10) was not found.'
 }
 if (-not $dfpXc8) {
     throw 'Microchip PIC18F-Q_DFP v1.30.487 was not found.'

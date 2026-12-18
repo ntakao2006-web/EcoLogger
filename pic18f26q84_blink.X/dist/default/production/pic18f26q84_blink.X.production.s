@@ -1,8 +1,11 @@
-subtitle "Microchip MPLAB XC8 C Compiler v4.00 build 20260614213421 Og1 "
+subtitle "Microchip MPLAB XC8 C Compiler v3.10 (Free license) build 20250813170317 Og1 "
 
 pagewidth 120
+
+	opt flic
+
 	processor	18F26Q84
-include "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc\18f26q84.cgen.inc"
+include "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc\18f26q84.cgen.inc"
 getbyte	macro	val,pos
 	(((val) >> (8 * pos)) and 0xff)
 endm
@@ -113,2367 +116,2371 @@ skiprom24 macro arg1
 endm
 	global	__ramtop
 	global	__accesstop
-# 290 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 290 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 BOOTREG equ 038h ;# 
-# 322 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 322 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLKRCON equ 039h ;# 
-# 426 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 426 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLKRCLK equ 03Ah ;# 
-# 510 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 510 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMCON0 equ 040h ;# 
-# 546 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 546 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMCON1 equ 041h ;# 
-# 581 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 581 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMLOCK equ 042h ;# 
-# 603 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 603 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMADR equ 043h ;# 
-# 610 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 610 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMADRL equ 043h ;# 
-# 680 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 680 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMADRH equ 044h ;# 
-# 750 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 750 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMADRU equ 045h ;# 
-# 808 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 808 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMDAT equ 046h ;# 
-# 815 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 815 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMDATL equ 046h ;# 
-# 885 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 885 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NVMDATH equ 047h ;# 
-# 955 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 955 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 VREGCON equ 048h ;# 
-# 1009 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1009 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 BORCON equ 049h ;# 
-# 1036 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1036 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 HLVDCON0 equ 04Ah ;# 
-# 1116 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1116 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 HLVDCON1 equ 04Bh ;# 
-# 1188 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1188 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ZCDCON equ 04Ch ;# 
-# 1268 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1268 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD0 equ 060h ;# 
-# 1334 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1334 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD1 equ 061h ;# 
-# 1396 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1396 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD2 equ 062h ;# 
-# 1443 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1443 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD3 equ 063h ;# 
-# 1494 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1494 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD4 equ 064h ;# 
-# 1550 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1550 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD5 equ 065h ;# 
-# 1607 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1607 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD6 equ 066h ;# 
-# 1669 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1669 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD7 equ 067h ;# 
-# 1731 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1731 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PMD8 equ 068h ;# 
-# 1793 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1793 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1CON0 equ 06Ah ;# 
-# 1861 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1861 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1CON1 equ 06Bh ;# 
-# 1927 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 1927 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1SRC equ 06Ch ;# 
-# 2031 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2031 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1CARL equ 06Dh ;# 
-# 2123 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2123 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1CARH equ 06Eh ;# 
-# 2215 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2215 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CMOUT equ 06Fh ;# 
-# 2241 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2241 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM1CON0 equ 070h ;# 
-# 2321 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2321 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM1CON1 equ 071h ;# 
-# 2361 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2361 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM1NCH equ 072h ;# 
-# 2421 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2421 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM1PCH equ 073h ;# 
-# 2481 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2481 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM2CON0 equ 074h ;# 
-# 2561 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2561 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM2CON1 equ 075h ;# 
-# 2601 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2601 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM2NCH equ 076h ;# 
-# 2661 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2661 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CM2PCH equ 077h ;# 
-# 2721 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2721 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WDTCON0 equ 078h ;# 
-# 2796 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2796 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WDTCON1 equ 079h ;# 
-# 2890 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 2890 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WDTPSL equ 07Ah ;# 
-# 3018 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3018 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WDTPSH equ 07Bh ;# 
-# 3146 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3146 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WDTTMR equ 07Ch ;# 
-# 3234 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3234 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DAC1DAT equ 07Dh ;# 
-# 3241 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3241 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DAC1DATL equ 07Dh ;# 
-# 3319 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3319 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DAC1CON equ 07Fh ;# 
-# 3422 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3422 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1RXB equ 080h ;# 
-# 3492 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3492 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1TXB equ 081h ;# 
-# 3562 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3562 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1TCNT equ 082h ;# 
-# 3569 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3569 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1TCNTL equ 082h ;# 
-# 3589 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3589 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1TCNTH equ 083h ;# 
-# 3609 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3609 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1CON0 equ 084h ;# 
-# 3675 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3675 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1CON1 equ 085h ;# 
-# 3777 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3777 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1CON2 equ 086h ;# 
-# 3855 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3855 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1STATUS equ 087h ;# 
-# 3937 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3937 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1TWIDTH equ 088h ;# 
-# 3977 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 3977 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1BAUD equ 089h ;# 
-# 4047 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4047 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1INTF equ 08Ah ;# 
-# 4139 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4139 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1INTE equ 08Bh ;# 
-# 4231 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4231 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1CLK equ 08Ch ;# 
-# 4323 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4323 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2RXB equ 08Dh ;# 
-# 4393 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4393 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2TXB equ 08Eh ;# 
-# 4463 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4463 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2TCNT equ 08Fh ;# 
-# 4470 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4470 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2TCNTL equ 08Fh ;# 
-# 4490 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4490 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2TCNTH equ 090h ;# 
-# 4510 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4510 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2CON0 equ 091h ;# 
-# 4576 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4576 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2CON1 equ 092h ;# 
-# 4678 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4678 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2CON2 equ 093h ;# 
-# 4756 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4756 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2STATUS equ 094h ;# 
-# 4838 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4838 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2TWIDTH equ 095h ;# 
-# 4878 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4878 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2BAUD equ 096h ;# 
-# 4948 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 4948 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2INTF equ 097h ;# 
-# 5040 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5040 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2INTE equ 098h ;# 
-# 5132 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5132 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2CLK equ 099h ;# 
-# 5224 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5224 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ACTCON equ 0ACh ;# 
-# 5265 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5265 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCCON1 equ 0ADh ;# 
-# 5335 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5335 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCCON2 equ 0AEh ;# 
-# 5405 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5405 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCCON3 equ 0AFh ;# 
-# 5445 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5445 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCTUNE equ 0B0h ;# 
-# 5503 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5503 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCFRQ equ 0B1h ;# 
-# 5508 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5508 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCFREQ equ 0B1h ;# 
-# 5593 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5593 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCSTAT equ 0B2h ;# 
-# 5598 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5598 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCSTAT1 equ 0B2h ;# 
-# 5705 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5705 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 OSCEN equ 0B3h ;# 
-# 5762 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5762 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PRLOCK equ 0B4h ;# 
-# 5782 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5782 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANPR equ 0B5h ;# 
-# 5850 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5850 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA1PR equ 0B6h ;# 
-# 5918 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5918 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA2PR equ 0B7h ;# 
-# 5986 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 5986 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA3PR equ 0B8h ;# 
-# 6054 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6054 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA4PR equ 0B9h ;# 
-# 6122 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6122 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA5PR equ 0BAh ;# 
-# 6190 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6190 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA6PR equ 0BBh ;# 
-# 6258 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6258 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA7PR equ 0BCh ;# 
-# 6326 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6326 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMA8PR equ 0BDh ;# 
-# 6394 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6394 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MAINPR equ 0BEh ;# 
-# 6462 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6462 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ISRPR equ 0BFh ;# 
-# 6530 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6530 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCDATA equ 0D4h ;# 
-# 6650 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6650 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCSELECT equ 0D5h ;# 
-# 6690 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6690 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnCON equ 0D6h ;# 
-# 6760 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6760 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnPOL equ 0D7h ;# 
-# 6805 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6805 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnSEL0 equ 0D8h ;# 
-# 6875 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6875 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnSEL1 equ 0D9h ;# 
-# 6945 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 6945 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnSEL2 equ 0DAh ;# 
-# 7015 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7015 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnSEL3 equ 0DBh ;# 
-# 7085 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7085 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnGLS0 equ 0DCh ;# 
-# 7147 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7147 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnGLS1 equ 0DDh ;# 
-# 7209 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7209 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnGLS2 equ 0DEh ;# 
-# 7271 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7271 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCnGLS3 equ 0DFh ;# 
-# 7333 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7333 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMASELECT equ 0E8h ;# 
-# 7373 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7373 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnBUF equ 0E9h ;# 
-# 7443 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7443 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDCNT equ 0EAh ;# 
-# 7450 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7450 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDCNTL equ 0EAh ;# 
-# 7520 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7520 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDCNTH equ 0EBh ;# 
-# 7566 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7566 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDPTR equ 0ECh ;# 
-# 7573 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7573 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDPTRL equ 0ECh ;# 
-# 7643 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7643 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDPTRH equ 0EDh ;# 
-# 7713 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7713 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDSZ equ 0EEh ;# 
-# 7720 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7720 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDSZL equ 0EEh ;# 
-# 7790 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7790 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDSZH equ 0EFh ;# 
-# 7836 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7836 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDSA equ 0F0h ;# 
-# 7843 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7843 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDSAL equ 0F0h ;# 
-# 7913 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7913 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnDSAH equ 0F1h ;# 
-# 7983 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7983 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSCNT equ 0F2h ;# 
-# 7990 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 7990 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSCNTL equ 0F2h ;# 
-# 8060 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8060 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSCNTH equ 0F3h ;# 
-# 8108 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8108 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSPTR equ 0F4h ;# 
-# 8115 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8115 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSPTRL equ 0F4h ;# 
-# 8185 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8185 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSPTRH equ 0F5h ;# 
-# 8255 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8255 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSPTRU equ 0F6h ;# 
-# 8313 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8313 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSZ equ 0F7h ;# 
-# 8320 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8320 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSZL equ 0F7h ;# 
-# 8390 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8390 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSZH equ 0F8h ;# 
-# 8438 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8438 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSA equ 0F9h ;# 
-# 8445 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8445 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSAL equ 0F9h ;# 
-# 8515 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8515 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSAH equ 0FAh ;# 
-# 8585 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8585 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSSAU equ 0FBh ;# 
-# 8643 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8643 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnCON0 equ 0FCh ;# 
-# 8689 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8689 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnCON1 equ 0FDh ;# 
-# 8733 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8733 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnAIRQ equ 0FEh ;# 
-# 8803 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8803 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 DMAnSIRQ equ 0FFh ;# 
-# 8873 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8873 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1CONL equ 0100h ;# 
-# 8943 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 8943 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1CONH equ 0101h ;# 
-# 9014 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9014 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1CONU equ 0102h ;# 
-# 9085 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9085 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1CONT equ 0103h ;# 
-# 9162 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9162 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1NBTCFGL equ 0104h ;# 
-# 9226 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9226 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1NBTCFGH equ 0105h ;# 
-# 9290 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9290 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1NBTCFGU equ 0106h ;# 
-# 9360 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9360 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1NBTCFGT equ 0107h ;# 
-# 9430 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9430 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1DBTCFGL equ 0108h ;# 
-# 9476 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9476 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1DBTCFGH equ 0109h ;# 
-# 9522 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9522 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1DBTCFGU equ 010Ah ;# 
-# 9574 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9574 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1DBTCFGT equ 010Bh ;# 
-# 9644 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9644 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TDCL equ 010Ch ;# 
-# 9702 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9702 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TDCH equ 010Dh ;# 
-# 9766 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9766 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TDCU equ 010Eh ;# 
-# 9800 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9800 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TDCT equ 010Fh ;# 
-# 9826 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9826 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TBC equ 0110h ;# 
-# 9833 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9833 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TBCL equ 0110h ;# 
-# 9903 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9903 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TBCH equ 0111h ;# 
-# 9973 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 9973 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TBCU equ 0112h ;# 
-# 10043 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10043 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TBCT equ 0113h ;# 
-# 10113 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10113 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TSCONL equ 0114h ;# 
-# 10183 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10183 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TSCONH equ 0115h ;# 
-# 10217 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10217 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TSCONU equ 0116h ;# 
-# 10249 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10249 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TSCONT equ 0117h ;# 
-# 10256 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10256 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1VECL equ 0118h ;# 
-# 10276 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10276 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1VECH equ 0119h ;# 
-# 10296 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10296 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1VECU equ 011Ah ;# 
-# 10316 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10316 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1VECT equ 011Bh ;# 
-# 10336 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10336 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1INTL equ 011Ch ;# 
-# 10380 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10380 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1INTH equ 011Dh ;# 
-# 10431 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10431 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1INTU equ 011Eh ;# 
-# 10475 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10475 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1INTT equ 011Fh ;# 
-# 10526 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10526 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXIF equ 0120h ;# 
-# 10533 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10533 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXIFL equ 0120h ;# 
-# 10599 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10599 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXIFH equ 0121h ;# 
-# 10669 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10669 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXIFU equ 0122h ;# 
-# 10739 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10739 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXIFT equ 0123h ;# 
-# 10809 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10809 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXIF equ 0124h ;# 
-# 10816 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10816 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXIFL equ 0124h ;# 
-# 10886 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10886 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXIFH equ 0125h ;# 
-# 10956 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 10956 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXIFU equ 0126h ;# 
-# 11026 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11026 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXIFT equ 0127h ;# 
-# 11096 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11096 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXOVIF equ 0128h ;# 
-# 11103 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11103 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXOVIFL equ 0128h ;# 
-# 11169 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11169 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXOVIFH equ 0129h ;# 
-# 11239 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11239 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXOVIFU equ 012Ah ;# 
-# 11309 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11309 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1RXOVIFT equ 012Bh ;# 
-# 11379 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11379 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXATIF equ 012Ch ;# 
-# 11386 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11386 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXATIFL equ 012Ch ;# 
-# 11456 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11456 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXATIFH equ 012Dh ;# 
-# 11526 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11526 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXATIFU equ 012Eh ;# 
-# 11596 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11596 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXATIFT equ 012Fh ;# 
-# 11666 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11666 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXREQ equ 0130h ;# 
-# 11673 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11673 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXREQL equ 0130h ;# 
-# 11743 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11743 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXREQH equ 0131h ;# 
-# 11813 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11813 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXREQU equ 0132h ;# 
-# 11883 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11883 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXREQT equ 0133h ;# 
-# 11953 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 11953 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TRECL equ 0134h ;# 
-# 12023 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12023 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TRECH equ 0135h ;# 
-# 12093 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12093 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TRECU equ 0136h ;# 
-# 12143 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12143 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TRECT equ 0137h ;# 
-# 12150 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12150 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG0L equ 0138h ;# 
-# 12220 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12220 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG0H equ 0139h ;# 
-# 12290 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12290 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG0U equ 013Ah ;# 
-# 12360 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12360 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG0T equ 013Bh ;# 
-# 12430 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12430 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG1L equ 013Ch ;# 
-# 12500 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12500 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG1H equ 013Dh ;# 
-# 12570 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12570 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG1U equ 013Eh ;# 
-# 12627 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12627 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1BDIAG1T equ 013Fh ;# 
-# 12684 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12684 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFCONL equ 0140h ;# 
-# 12729 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12729 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFCONH equ 0141h ;# 
-# 12756 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12756 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFCONU equ 0142h ;# 
-# 12763 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12763 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFCONT equ 0143h ;# 
-# 12815 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12815 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFSTAL equ 0144h ;# 
-# 12853 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12853 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFSTAH equ 0145h ;# 
-# 12860 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12860 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFSTAU equ 0146h ;# 
-# 12867 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12867 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFSTAT equ 0147h ;# 
-# 12874 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12874 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFUA equ 0148h ;# 
-# 12881 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12881 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFUAL equ 0148h ;# 
-# 12951 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 12951 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFUAH equ 0149h ;# 
-# 13021 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13021 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFUAU equ 014Ah ;# 
-# 13091 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13091 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TEFUAT equ 014Bh ;# 
-# 13161 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13161 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOBA equ 014Ch ;# 
-# 13168 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13168 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOBAL equ 014Ch ;# 
-# 13238 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13238 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOBAH equ 014Dh ;# 
-# 13308 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13308 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOBAU equ 014Eh ;# 
-# 13378 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13378 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOBAT equ 014Fh ;# 
-# 13448 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13448 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQCONL equ 0150h ;# 
-# 13489 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13489 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQCONH equ 0151h ;# 
-# 13521 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13521 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQCONU equ 0152h ;# 
-# 13591 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13591 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQCONT equ 0153h ;# 
-# 13667 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13667 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQSTAL equ 0154h ;# 
-# 13719 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13719 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQSTAH equ 0155h ;# 
-# 13771 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13771 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQSTAU equ 0156h ;# 
-# 13778 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13778 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQSTAT equ 0157h ;# 
-# 13785 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13785 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQUA equ 0158h ;# 
-# 13792 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13792 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQUAL equ 0158h ;# 
-# 13862 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13862 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQUAH equ 0159h ;# 
-# 13932 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 13932 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQUAU equ 015Ah ;# 
-# 14002 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14002 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1TXQUAT equ 015Bh ;# 
-# 14072 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14072 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON1 equ 015Ch ;# 
-# 14079 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14079 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON1L equ 015Ch ;# 
-# 14141 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14141 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON1H equ 015Dh ;# 
-# 14173 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14173 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON1U equ 015Eh ;# 
-# 14243 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14243 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON1T equ 015Fh ;# 
-# 14319 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14319 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA1 equ 0160h ;# 
-# 14326 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14326 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA1L equ 0160h ;# 
-# 14388 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14388 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA1H equ 0161h ;# 
-# 14440 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14440 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA1U equ 0162h ;# 
-# 14447 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14447 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA1T equ 0163h ;# 
-# 14454 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14454 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA1 equ 0164h ;# 
-# 14461 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14461 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA1L equ 0164h ;# 
-# 14531 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14531 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA1H equ 0165h ;# 
-# 14601 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14601 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA1U equ 0166h ;# 
-# 14671 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14671 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA1T equ 0167h ;# 
-# 14741 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14741 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON2 equ 0168h ;# 
-# 14748 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14748 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON2L equ 0168h ;# 
-# 14810 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14810 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON2H equ 0169h ;# 
-# 14842 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14842 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON2U equ 016Ah ;# 
-# 14912 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14912 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON2T equ 016Bh ;# 
-# 14988 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14988 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA2 equ 016Ch ;# 
-# 14995 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 14995 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA2L equ 016Ch ;# 
-# 15057 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15057 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA2H equ 016Dh ;# 
-# 15109 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15109 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA2U equ 016Eh ;# 
-# 15116 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15116 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA2T equ 016Fh ;# 
-# 15123 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15123 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA2 equ 0170h ;# 
-# 15130 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15130 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA2L equ 0170h ;# 
-# 15200 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15200 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA2H equ 0171h ;# 
-# 15270 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15270 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA2U equ 0172h ;# 
-# 15340 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15340 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA2T equ 0173h ;# 
-# 15410 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15410 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON3 equ 0174h ;# 
-# 15417 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15417 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON3L equ 0174h ;# 
-# 15479 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15479 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON3H equ 0175h ;# 
-# 15511 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15511 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON3U equ 0176h ;# 
-# 15581 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15581 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOCON3T equ 0177h ;# 
-# 15657 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15657 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA3 equ 0178h ;# 
-# 15664 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15664 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA3L equ 0178h ;# 
-# 15726 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15726 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA3H equ 0179h ;# 
-# 15778 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15778 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA3U equ 017Ah ;# 
-# 15785 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15785 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOSTA3T equ 017Bh ;# 
-# 15792 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15792 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA3 equ 017Ch ;# 
-# 15799 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15799 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA3L equ 017Ch ;# 
-# 15869 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15869 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA3H equ 017Dh ;# 
-# 15939 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 15939 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA3U equ 017Eh ;# 
-# 16009 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16009 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FIFOUA3T equ 017Fh ;# 
-# 16079 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16079 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON0L equ 0180h ;# 
-# 16138 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16138 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON0H equ 0181h ;# 
-# 16197 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16197 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON0U equ 0182h ;# 
-# 16256 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16256 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON0T equ 0183h ;# 
-# 16315 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16315 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON1L equ 0184h ;# 
-# 16374 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16374 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON1H equ 0185h ;# 
-# 16433 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16433 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON1U equ 0186h ;# 
-# 16492 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16492 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON1T equ 0187h ;# 
-# 16551 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16551 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON2L equ 0188h ;# 
-# 16610 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16610 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON2H equ 0189h ;# 
-# 16669 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16669 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON2U equ 018Ah ;# 
-# 16728 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16728 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTCON2T equ 018Bh ;# 
-# 16787 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16787 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ0 equ 018Ch ;# 
-# 16794 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16794 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ0L equ 018Ch ;# 
-# 16864 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16864 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ0H equ 018Dh ;# 
-# 16940 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 16940 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ0U equ 018Eh ;# 
-# 17010 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17010 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ0T equ 018Fh ;# 
-# 17074 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17074 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK0 equ 0190h ;# 
-# 17081 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17081 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK0L equ 0190h ;# 
-# 17151 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17151 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK0H equ 0191h ;# 
-# 17227 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17227 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK0U equ 0192h ;# 
-# 17297 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17297 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK0T equ 0193h ;# 
-# 17361 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17361 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ1 equ 0194h ;# 
-# 17368 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17368 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ1L equ 0194h ;# 
-# 17438 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17438 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ1H equ 0195h ;# 
-# 17514 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17514 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ1U equ 0196h ;# 
-# 17584 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17584 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ1T equ 0197h ;# 
-# 17648 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17648 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK1 equ 0198h ;# 
-# 17655 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17655 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK1L equ 0198h ;# 
-# 17725 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17725 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK1H equ 0199h ;# 
-# 17801 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17801 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK1U equ 019Ah ;# 
-# 17871 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17871 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK1T equ 019Bh ;# 
-# 17935 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17935 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ2 equ 019Ch ;# 
-# 17942 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 17942 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ2L equ 019Ch ;# 
-# 18012 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18012 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ2H equ 019Dh ;# 
-# 18088 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18088 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ2U equ 019Eh ;# 
-# 18158 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18158 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ2T equ 019Fh ;# 
-# 18222 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18222 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK2 equ 01A0h ;# 
-# 18229 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18229 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK2L equ 01A0h ;# 
-# 18299 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18299 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK2H equ 01A1h ;# 
-# 18375 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18375 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK2U equ 01A2h ;# 
-# 18445 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18445 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK2T equ 01A3h ;# 
-# 18509 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18509 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ3 equ 01A4h ;# 
-# 18516 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18516 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ3L equ 01A4h ;# 
-# 18586 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18586 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ3H equ 01A5h ;# 
-# 18662 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18662 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ3U equ 01A6h ;# 
-# 18732 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18732 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ3T equ 01A7h ;# 
-# 18796 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18796 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK3 equ 01A8h ;# 
-# 18803 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18803 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK3L equ 01A8h ;# 
-# 18873 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18873 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK3H equ 01A9h ;# 
-# 18949 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 18949 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK3U equ 01AAh ;# 
-# 19019 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19019 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK3T equ 01ABh ;# 
-# 19083 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19083 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ4 equ 01ACh ;# 
-# 19090 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19090 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ4L equ 01ACh ;# 
-# 19160 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19160 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ4H equ 01ADh ;# 
-# 19236 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19236 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ4U equ 01AEh ;# 
-# 19306 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19306 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ4T equ 01AFh ;# 
-# 19370 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19370 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK4 equ 01B0h ;# 
-# 19377 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19377 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK4L equ 01B0h ;# 
-# 19447 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19447 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK4H equ 01B1h ;# 
-# 19523 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19523 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK4U equ 01B2h ;# 
-# 19593 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19593 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK4T equ 01B3h ;# 
-# 19657 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19657 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ5 equ 01B4h ;# 
-# 19664 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19664 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ5L equ 01B4h ;# 
-# 19734 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19734 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ5H equ 01B5h ;# 
-# 19810 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19810 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ5U equ 01B6h ;# 
-# 19880 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19880 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ5T equ 01B7h ;# 
-# 19944 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19944 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK5 equ 01B8h ;# 
-# 19951 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 19951 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK5L equ 01B8h ;# 
-# 20021 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20021 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK5H equ 01B9h ;# 
-# 20097 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20097 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK5U equ 01BAh ;# 
-# 20167 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20167 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK5T equ 01BBh ;# 
-# 20231 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20231 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ6 equ 01BCh ;# 
-# 20238 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20238 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ6L equ 01BCh ;# 
-# 20308 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20308 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ6H equ 01BDh ;# 
-# 20384 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20384 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ6U equ 01BEh ;# 
-# 20454 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20454 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ6T equ 01BFh ;# 
-# 20518 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20518 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK6 equ 01C0h ;# 
-# 20525 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20525 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK6L equ 01C0h ;# 
-# 20595 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20595 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK6H equ 01C1h ;# 
-# 20671 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20671 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK6U equ 01C2h ;# 
-# 20741 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20741 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK6T equ 01C3h ;# 
-# 20805 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20805 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ7 equ 01C4h ;# 
-# 20812 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20812 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ7L equ 01C4h ;# 
-# 20882 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20882 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ7H equ 01C5h ;# 
-# 20958 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 20958 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ7U equ 01C6h ;# 
-# 21028 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21028 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ7T equ 01C7h ;# 
-# 21092 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21092 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK7 equ 01C8h ;# 
-# 21099 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21099 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK7L equ 01C8h ;# 
-# 21169 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21169 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK7H equ 01C9h ;# 
-# 21245 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21245 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK7U equ 01CAh ;# 
-# 21315 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21315 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK7T equ 01CBh ;# 
-# 21379 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21379 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ8 equ 01CCh ;# 
-# 21386 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21386 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ8L equ 01CCh ;# 
-# 21456 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21456 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ8H equ 01CDh ;# 
-# 21532 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21532 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ8U equ 01CEh ;# 
-# 21602 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21602 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ8T equ 01CFh ;# 
-# 21666 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21666 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK8 equ 01D0h ;# 
-# 21673 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21673 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK8L equ 01D0h ;# 
-# 21743 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21743 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK8H equ 01D1h ;# 
-# 21819 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21819 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK8U equ 01D2h ;# 
-# 21889 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21889 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK8T equ 01D3h ;# 
-# 21953 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21953 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ9 equ 01D4h ;# 
-# 21960 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 21960 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ9L equ 01D4h ;# 
-# 22030 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22030 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ9H equ 01D5h ;# 
-# 22106 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22106 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ9U equ 01D6h ;# 
-# 22176 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22176 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ9T equ 01D7h ;# 
-# 22240 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22240 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK9 equ 01D8h ;# 
-# 22247 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22247 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK9L equ 01D8h ;# 
-# 22317 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22317 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK9H equ 01D9h ;# 
-# 22393 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22393 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK9U equ 01DAh ;# 
-# 22463 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22463 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK9T equ 01DBh ;# 
-# 22527 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22527 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ10 equ 01DCh ;# 
-# 22534 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22534 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ10L equ 01DCh ;# 
-# 22604 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22604 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ10H equ 01DDh ;# 
-# 22680 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22680 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ10U equ 01DEh ;# 
-# 22750 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22750 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ10T equ 01DFh ;# 
-# 22814 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22814 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK10 equ 01E0h ;# 
-# 22821 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22821 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK10L equ 01E0h ;# 
-# 22891 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22891 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK10H equ 01E1h ;# 
-# 22967 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 22967 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK10U equ 01E2h ;# 
-# 23037 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23037 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK10T equ 01E3h ;# 
-# 23101 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23101 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ11 equ 01E4h ;# 
-# 23108 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23108 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ11L equ 01E4h ;# 
-# 23178 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23178 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ11H equ 01E5h ;# 
-# 23254 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23254 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ11U equ 01E6h ;# 
-# 23324 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23324 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1FLTOBJ11T equ 01E7h ;# 
-# 23388 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23388 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK11 equ 01E8h ;# 
-# 23395 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23395 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK11L equ 01E8h ;# 
-# 23465 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23465 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK11H equ 01E9h ;# 
-# 23541 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23541 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK11U equ 01EAh ;# 
-# 23611 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23611 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 C1MASK11T equ 01EBh ;# 
-# 23675 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23675 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PPSLOCK equ 0200h ;# 
-# 23695 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23695 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA0PPS equ 0201h ;# 
-# 23745 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23745 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA1PPS equ 0202h ;# 
-# 23795 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23795 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA2PPS equ 0203h ;# 
-# 23845 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23845 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA3PPS equ 0204h ;# 
-# 23895 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23895 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA4PPS equ 0205h ;# 
-# 23945 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23945 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA5PPS equ 0206h ;# 
-# 23995 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 23995 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA6PPS equ 0207h ;# 
-# 24045 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24045 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RA7PPS equ 0208h ;# 
-# 24095 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24095 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB0PPS equ 0209h ;# 
-# 24145 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24145 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB1PPS equ 020Ah ;# 
-# 24195 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24195 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB2PPS equ 020Bh ;# 
-# 24245 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24245 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB3PPS equ 020Ch ;# 
-# 24295 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24295 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB4PPS equ 020Dh ;# 
-# 24345 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24345 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB5PPS equ 020Eh ;# 
-# 24395 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24395 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB6PPS equ 020Fh ;# 
-# 24445 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24445 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB7PPS equ 0210h ;# 
-# 24495 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24495 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC0PPS equ 0211h ;# 
-# 24545 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24545 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC1PPS equ 0212h ;# 
-# 24595 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24595 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC2PPS equ 0213h ;# 
-# 24645 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24645 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC3PPS equ 0214h ;# 
-# 24695 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24695 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC4PPS equ 0215h ;# 
-# 24745 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24745 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC5PPS equ 0216h ;# 
-# 24795 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24795 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC6PPS equ 0217h ;# 
-# 24845 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24845 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC7PPS equ 0218h ;# 
-# 24895 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24895 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CANRXPPS equ 023Dh ;# 
-# 24961 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 24961 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INT0PPS equ 023Eh ;# 
-# 25021 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25021 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INT1PPS equ 023Fh ;# 
-# 25087 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25087 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INT2PPS equ 0240h ;# 
-# 25159 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25159 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T0CKIPPS equ 0241h ;# 
-# 25231 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25231 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T1CKIPPS equ 0242h ;# 
-# 25303 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25303 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T1GPPS equ 0243h ;# 
-# 25369 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25369 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T3CKIPPS equ 0244h ;# 
-# 25441 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25441 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T3GPPS equ 0245h ;# 
-# 25507 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25507 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T5CKIPPS equ 0246h ;# 
-# 25579 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25579 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T5GPPS equ 0247h ;# 
-# 25645 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25645 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2INPPS equ 0248h ;# 
-# 25711 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25711 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4INPPS equ 0249h ;# 
-# 25777 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25777 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6INPPS equ 024Ah ;# 
-# 25843 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25843 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TUIN0PPS equ 024Bh ;# 
-# 25915 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25915 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TUIN1PPS equ 024Ch ;# 
-# 25987 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 25987 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP1PPS equ 024Fh ;# 
-# 26059 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26059 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP2PPS equ 0250h ;# 
-# 26131 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26131 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP3PPS equ 0251h ;# 
-# 26197 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26197 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1ERSPPS equ 0253h ;# 
-# 26263 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26263 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2ERSPPS equ 0254h ;# 
-# 26335 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26335 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3ERSPPS equ 0255h ;# 
-# 26401 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26401 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4ERSPPS equ 0256h ;# 
-# 26408 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26408 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWMIN0PPS equ 0257h ;# 
-# 26480 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26480 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWMIN1PPS equ 0258h ;# 
-# 26552 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26552 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1WINPPS equ 0259h ;# 
-# 26624 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26624 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1SIGPPS equ 025Ah ;# 
-# 26696 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26696 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1PPS equ 025Bh ;# 
-# 26701 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26701 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1INPPS equ 025Bh ;# 
-# 26906 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26906 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2PPS equ 025Ch ;# 
-# 26911 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 26911 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2INPPS equ 025Ch ;# 
-# 27116 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27116 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3PPS equ 025Dh ;# 
-# 27121 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27121 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3INPPS equ 025Dh ;# 
-# 27326 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27326 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1CARLPPS equ 025Eh ;# 
-# 27331 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27331 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MDCARLPPS equ 025Eh ;# 
-# 27456 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27456 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1CARHPPS equ 025Fh ;# 
-# 27461 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27461 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MDCARHPPS equ 025Fh ;# 
-# 27586 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27586 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MD1SRCPPS equ 0260h ;# 
-# 27591 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27591 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 MDSRCPPS equ 0260h ;# 
-# 27716 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27716 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN0PPS equ 0261h ;# 
-# 27782 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27782 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN1PPS equ 0262h ;# 
-# 27848 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27848 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN2PPS equ 0263h ;# 
-# 27914 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27914 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN3PPS equ 0264h ;# 
-# 27980 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 27980 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN4PPS equ 0265h ;# 
-# 28046 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28046 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN5PPS equ 0266h ;# 
-# 28112 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28112 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN6PPS equ 0267h ;# 
-# 28178 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28178 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CLCIN7PPS equ 0268h ;# 
-# 28244 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28244 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACTPPS equ 0269h ;# 
-# 28310 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28310 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1SCKPPS equ 026Ah ;# 
-# 28376 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28376 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1SDIPPS equ 026Bh ;# 
-# 28442 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28442 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI1SSPPS equ 026Ch ;# 
-# 28508 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28508 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2SCKPPS equ 026Dh ;# 
-# 28574 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28574 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2SDIPPS equ 026Eh ;# 
-# 28640 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28640 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SPI2SSPPS equ 026Fh ;# 
-# 28706 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28706 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1SDAPPS equ 0270h ;# 
-# 28772 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28772 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1SCLPPS equ 0271h ;# 
-# 28838 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28838 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1RXPPS equ 0272h ;# 
-# 28910 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28910 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1CTSPPS equ 0273h ;# 
-# 28982 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 28982 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2RXPPS equ 0274h ;# 
-# 29048 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29048 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2CTSPPS equ 0275h ;# 
-# 29114 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29114 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3RXPPS equ 0276h ;# 
-# 29186 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29186 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3CTSPPS equ 0277h ;# 
-# 29258 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29258 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4RXPPS equ 0278h ;# 
-# 29324 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29324 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4CTSPPS equ 0279h ;# 
-# 29390 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29390 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5RXPPS equ 027Ah ;# 
-# 29462 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29462 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5CTSPPS equ 027Bh ;# 
-# 29534 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29534 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC4I2C equ 0286h ;# 
-# 29666 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29666 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RC3I2C equ 0287h ;# 
-# 29798 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29798 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB2I2C equ 0288h ;# 
-# 29930 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 29930 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 RB1I2C equ 0289h ;# 
-# 30062 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30062 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1RXB equ 028Ah ;# 
-# 30082 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30082 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1TXB equ 028Bh ;# 
-# 30102 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30102 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1CNTL equ 028Ch ;# 
-# 30172 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30172 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1CNTH equ 028Dh ;# 
-# 30242 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30242 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ADB0 equ 028Eh ;# 
-# 30262 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30262 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ADB1 equ 028Fh ;# 
-# 30282 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30282 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ADR0 equ 0290h ;# 
-# 30302 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30302 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ADR1 equ 0291h ;# 
-# 30323 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30323 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ADR2 equ 0292h ;# 
-# 30343 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30343 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ADR3 equ 0293h ;# 
-# 30364 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30364 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1CON0 equ 0294h ;# 
-# 30441 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30441 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1CON1 equ 0295h ;# 
-# 30503 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30503 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1CON2 equ 0296h ;# 
-# 30579 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30579 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1ERR equ 0297h ;# 
-# 30669 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30669 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1STAT0 equ 0298h ;# 
-# 30759 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30759 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1STAT1 equ 0299h ;# 
-# 30806 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30806 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1PIR equ 029Ah ;# 
-# 30908 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 30908 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1PIE equ 029Bh ;# 
-# 31010 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31010 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1BTO equ 029Ch ;# 
-# 31080 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31080 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1BAUD equ 029Dh ;# 
-# 31100 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31100 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1CLK equ 029Eh ;# 
-# 31192 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31192 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 I2C1BTOC equ 029Fh ;# 
-# 31272 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31272 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1RXB equ 02A1h ;# 
-# 31277 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31277 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1RXBL equ 02A1h ;# 
-# 31310 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31310 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1RXCHK equ 02A2h ;# 
-# 31330 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31330 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1TXB equ 02A3h ;# 
-# 31335 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31335 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1TXBL equ 02A3h ;# 
-# 31368 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31368 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1TXCHK equ 02A4h ;# 
-# 31388 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31388 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P1 equ 02A5h ;# 
-# 31395 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31395 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P1L equ 02A5h ;# 
-# 31415 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31415 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P1H equ 02A6h ;# 
-# 31435 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31435 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P2 equ 02A7h ;# 
-# 31442 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31442 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P2L equ 02A7h ;# 
-# 31462 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31462 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P2H equ 02A8h ;# 
-# 31482 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31482 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P3 equ 02A9h ;# 
-# 31489 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31489 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P3L equ 02A9h ;# 
-# 31509 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31509 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1P3H equ 02AAh ;# 
-# 31529 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31529 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1CON0 equ 02ABh ;# 
-# 31657 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31657 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1CON1 equ 02ACh ;# 
-# 31737 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31737 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1CON2 equ 02ADh ;# 
-# 31879 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31879 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1BRG equ 02AEh ;# 
-# 31886 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31886 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1BRGL equ 02AEh ;# 
-# 31906 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31906 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1BRGH equ 02AFh ;# 
-# 31926 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 31926 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1FIFO equ 02B0h ;# 
-# 32056 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32056 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1UIR equ 02B1h ;# 
-# 32112 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32112 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1ERRIR equ 02B2h ;# 
-# 32224 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32224 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U1ERRIE equ 02B3h ;# 
-# 32336 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32336 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2RXB equ 02B4h ;# 
-# 32341 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32341 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2RXBL equ 02B4h ;# 
-# 32374 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32374 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2RXCHK equ 02B5h ;# 
-# 32394 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32394 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2TXB equ 02B6h ;# 
-# 32399 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32399 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2TXBL equ 02B6h ;# 
-# 32432 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32432 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2TXCHK equ 02B7h ;# 
-# 32452 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32452 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P1 equ 02B8h ;# 
-# 32459 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32459 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P1L equ 02B8h ;# 
-# 32479 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32479 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P1H equ 02B9h ;# 
-# 32499 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32499 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P2 equ 02BAh ;# 
-# 32506 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32506 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P2L equ 02BAh ;# 
-# 32526 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32526 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P2H equ 02BBh ;# 
-# 32546 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32546 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P3 equ 02BCh ;# 
-# 32553 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32553 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P3L equ 02BCh ;# 
-# 32573 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32573 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2P3H equ 02BDh ;# 
-# 32593 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32593 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2CON0 equ 02BEh ;# 
-# 32721 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32721 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2CON1 equ 02BFh ;# 
-# 32801 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32801 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2CON2 equ 02C0h ;# 
-# 32943 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32943 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2BRG equ 02C1h ;# 
-# 32950 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32950 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2BRGL equ 02C1h ;# 
-# 32970 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32970 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2BRGH equ 02C2h ;# 
-# 32990 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 32990 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2FIFO equ 02C3h ;# 
-# 33120 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33120 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2UIR equ 02C4h ;# 
-# 33176 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33176 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2ERRIR equ 02C5h ;# 
-# 33288 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33288 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U2ERRIE equ 02C6h ;# 
-# 33400 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33400 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3RXB equ 02C7h ;# 
-# 33405 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33405 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3RXBL equ 02C7h ;# 
-# 33438 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33438 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3TXB equ 02C9h ;# 
-# 33443 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33443 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3TXBL equ 02C9h ;# 
-# 33476 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33476 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3P1 equ 02CBh ;# 
-# 33483 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33483 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3P1L equ 02CBh ;# 
-# 33503 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33503 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3P2 equ 02CDh ;# 
-# 33510 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33510 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3P2L equ 02CDh ;# 
-# 33530 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33530 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3P3 equ 02CFh ;# 
-# 33537 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33537 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3P3L equ 02CFh ;# 
-# 33557 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33557 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3CON0 equ 02D1h ;# 
-# 33673 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33673 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3CON1 equ 02D2h ;# 
-# 33753 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33753 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3CON2 equ 02D3h ;# 
-# 33885 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33885 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3BRG equ 02D4h ;# 
-# 33892 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33892 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3BRGL equ 02D4h ;# 
-# 33912 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33912 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3BRGH equ 02D5h ;# 
-# 33932 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 33932 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3FIFO equ 02D6h ;# 
-# 34062 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34062 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3UIR equ 02D7h ;# 
-# 34118 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34118 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3ERRIR equ 02D8h ;# 
-# 34230 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34230 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U3ERRIE equ 02D9h ;# 
-# 34342 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34342 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4RXB equ 02DAh ;# 
-# 34347 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34347 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4RXBL equ 02DAh ;# 
-# 34380 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34380 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4TXB equ 02DCh ;# 
-# 34385 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34385 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4TXBL equ 02DCh ;# 
-# 34418 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34418 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4P1 equ 02DEh ;# 
-# 34425 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34425 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4P1L equ 02DEh ;# 
-# 34445 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34445 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4P2 equ 02E0h ;# 
-# 34452 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34452 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4P2L equ 02E0h ;# 
-# 34472 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34472 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4P3 equ 02E2h ;# 
-# 34479 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34479 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4P3L equ 02E2h ;# 
-# 34499 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34499 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4CON0 equ 02E4h ;# 
-# 34615 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34615 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4CON1 equ 02E5h ;# 
-# 34695 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34695 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4CON2 equ 02E6h ;# 
-# 34827 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34827 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4BRG equ 02E7h ;# 
-# 34834 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34834 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4BRGL equ 02E7h ;# 
-# 34854 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34854 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4BRGH equ 02E8h ;# 
-# 34874 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 34874 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4FIFO equ 02E9h ;# 
-# 35004 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35004 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4UIR equ 02EAh ;# 
-# 35060 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35060 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4ERRIR equ 02EBh ;# 
-# 35172 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35172 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U4ERRIE equ 02ECh ;# 
-# 35284 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35284 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5RXB equ 02EDh ;# 
-# 35289 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35289 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5RXBL equ 02EDh ;# 
-# 35322 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35322 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5TXB equ 02EFh ;# 
-# 35327 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35327 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5TXBL equ 02EFh ;# 
-# 35360 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35360 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5P1 equ 02F1h ;# 
-# 35367 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35367 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5P1L equ 02F1h ;# 
-# 35387 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35387 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5P2 equ 02F3h ;# 
-# 35394 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35394 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5P2L equ 02F3h ;# 
-# 35414 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35414 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5P3 equ 02F5h ;# 
-# 35421 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35421 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5P3L equ 02F5h ;# 
-# 35441 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35441 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5CON0 equ 02F7h ;# 
-# 35557 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35557 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5CON1 equ 02F8h ;# 
-# 35637 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35637 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5CON2 equ 02F9h ;# 
-# 35769 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35769 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5BRG equ 02FAh ;# 
-# 35776 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35776 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5BRGL equ 02FAh ;# 
-# 35796 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35796 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5BRGH equ 02FBh ;# 
-# 35816 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35816 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5FIFO equ 02FCh ;# 
-# 35946 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 35946 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5UIR equ 02FDh ;# 
-# 36002 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36002 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5ERRIR equ 02FEh ;# 
-# 36114 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36114 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 U5ERRIE equ 02FFh ;# 
-# 36228 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36228 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1TMR equ 0300h ;# 
-# 36235 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36235 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1TMRL equ 0300h ;# 
-# 36363 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36363 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1TMRH equ 0301h ;# 
-# 36491 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36491 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1TMRU equ 0302h ;# 
-# 36621 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36621 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPR equ 0303h ;# 
-# 36628 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36628 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPRL equ 0303h ;# 
-# 36756 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36756 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPRH equ 0304h ;# 
-# 36884 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 36884 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPRU equ 0305h ;# 
-# 37014 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37014 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPW equ 0306h ;# 
-# 37021 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37021 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPWL equ 0306h ;# 
-# 37149 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37149 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPWH equ 0307h ;# 
-# 37277 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37277 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CPWU equ 0308h ;# 
-# 37407 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37407 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1PR equ 0309h ;# 
-# 37414 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37414 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1PRL equ 0309h ;# 
-# 37542 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37542 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1PRH equ 030Ah ;# 
-# 37670 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37670 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1PRU equ 030Bh ;# 
-# 37798 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37798 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CON0 equ 030Ch ;# 
-# 37916 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37916 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CON1 equ 030Dh ;# 
-# 37996 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 37996 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1STAT equ 030Eh ;# 
-# 38095 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38095 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1CLK equ 030Fh ;# 
-# 38163 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38163 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1SIG equ 0310h ;# 
-# 38255 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38255 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SMT1WIN equ 0311h ;# 
-# 38347 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38347 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR0L equ 0318h ;# 
-# 38352 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38352 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR0 equ 0318h ;# 
-# 38485 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38485 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR0H equ 0319h ;# 
-# 38490 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38490 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR0 equ 0319h ;# 
-# 38739 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38739 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T0CON0 equ 031Ah ;# 
-# 38863 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 38863 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T0CON1 equ 031Bh ;# 
-# 39005 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39005 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1 equ 031Ch ;# 
-# 39012 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39012 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1L equ 031Ch ;# 
-# 39132 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39132 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1H equ 031Dh ;# 
-# 39252 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39252 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T1CON equ 031Eh ;# 
-# 39257 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39257 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1CON equ 031Eh ;# 
-# 39474 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39474 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T1GCON equ 031Fh ;# 
-# 39479 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39479 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1GCON equ 031Fh ;# 
-# 39760 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39760 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T1GATE equ 0320h ;# 
-# 39765 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39765 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1GATE equ 0320h ;# 
-# 39926 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39926 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T1CLK equ 0321h ;# 
-# 39931 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39931 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR1CLK equ 0321h ;# 
-# 39935 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 39935 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR1 equ 0321h ;# 
-# 40172 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40172 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2TMR equ 0322h ;# 
-# 40177 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40177 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR2 equ 0322h ;# 
-# 40210 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40210 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2PR equ 0323h ;# 
-# 40215 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40215 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR2 equ 0323h ;# 
-# 40248 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40248 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2CON equ 0324h ;# 
-# 40394 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40394 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2HLT equ 0325h ;# 
-# 40522 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40522 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2CLKCON equ 0326h ;# 
-# 40527 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40527 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2CLK equ 0326h ;# 
-# 40680 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40680 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T2RST equ 0327h ;# 
-# 40772 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40772 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3 equ 0328h ;# 
-# 40779 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40779 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3L equ 0328h ;# 
-# 40899 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 40899 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3H equ 0329h ;# 
-# 41019 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41019 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T3CON equ 032Ah ;# 
-# 41024 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41024 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3CON equ 032Ah ;# 
-# 41241 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41241 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T3GCON equ 032Bh ;# 
-# 41246 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41246 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3GCON equ 032Bh ;# 
-# 41527 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41527 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T3GATE equ 032Ch ;# 
-# 41532 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41532 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3GATE equ 032Ch ;# 
-# 41693 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41693 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T3CLK equ 032Dh ;# 
-# 41698 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41698 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR3CLK equ 032Dh ;# 
-# 41702 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41702 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR3 equ 032Dh ;# 
-# 41939 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41939 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4TMR equ 032Eh ;# 
-# 41944 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41944 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR4 equ 032Eh ;# 
-# 41977 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41977 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4PR equ 032Fh ;# 
-# 41982 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 41982 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR4 equ 032Fh ;# 
-# 42015 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42015 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4CON equ 0330h ;# 
-# 42161 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42161 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4HLT equ 0331h ;# 
-# 42289 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42289 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4CLKCON equ 0332h ;# 
-# 42294 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42294 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4CLK equ 0332h ;# 
-# 42447 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42447 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T4RST equ 0333h ;# 
-# 42539 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42539 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5 equ 0334h ;# 
-# 42546 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42546 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5L equ 0334h ;# 
-# 42666 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42666 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5H equ 0335h ;# 
-# 42786 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42786 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T5CON equ 0336h ;# 
-# 42791 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 42791 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5CON equ 0336h ;# 
-# 43008 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43008 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T5GCON equ 0337h ;# 
-# 43013 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43013 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5GCON equ 0337h ;# 
-# 43294 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43294 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T5GATE equ 0338h ;# 
-# 43299 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43299 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5GATE equ 0338h ;# 
-# 43460 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43460 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T5CLK equ 0339h ;# 
-# 43465 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43465 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR5CLK equ 0339h ;# 
-# 43469 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43469 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR5 equ 0339h ;# 
-# 43706 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43706 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6TMR equ 033Ah ;# 
-# 43711 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43711 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TMR6 equ 033Ah ;# 
-# 43744 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43744 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6PR equ 033Bh ;# 
-# 43749 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43749 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PR6 equ 033Bh ;# 
-# 43782 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43782 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6CON equ 033Ch ;# 
-# 43928 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 43928 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6HLT equ 033Dh ;# 
-# 44056 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44056 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6CLKCON equ 033Eh ;# 
-# 44061 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44061 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6CLK equ 033Eh ;# 
-# 44214 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44214 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 T6RST equ 033Fh ;# 
-# 44306 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44306 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR1 equ 0340h ;# 
-# 44313 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44313 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR1L equ 0340h ;# 
-# 44333 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44333 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR1H equ 0341h ;# 
-# 44353 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44353 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP1CON equ 0342h ;# 
-# 44471 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44471 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP1CAP equ 0343h ;# 
-# 44551 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44551 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR2 equ 0344h ;# 
-# 44558 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44558 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR2L equ 0344h ;# 
-# 44578 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44578 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR2H equ 0345h ;# 
-# 44598 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44598 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP2CON equ 0346h ;# 
-# 44716 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44716 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP2CAP equ 0347h ;# 
-# 44796 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44796 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR3 equ 0348h ;# 
-# 44803 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44803 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR3L equ 0348h ;# 
-# 44823 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44823 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPR3H equ 0349h ;# 
-# 44843 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44843 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP3CON equ 034Ah ;# 
-# 44961 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 44961 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCP3CAP equ 034Bh ;# 
-# 45041 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45041 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CCPTMRS0 equ 034Ch ;# 
-# 45111 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45111 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCDATA equ 034Fh ;# 
-# 45118 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45118 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCDATAL equ 034Fh ;# 
-# 45188 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45188 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCDATAH equ 0350h ;# 
-# 45258 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45258 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCDATAU equ 0351h ;# 
-# 45328 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45328 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCDATAT equ 0352h ;# 
-# 45398 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45398 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCOUT equ 0353h ;# 
-# 45403 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45403 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHFT equ 0353h ;# 
-# 45407 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45407 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCXOR equ 0353h ;# 
-# 45414 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45414 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCOUTL equ 0353h ;# 
-# 45484 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45484 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHFTL equ 0353h ;# 
-# 45489 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45489 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHIFTL equ 0353h ;# 
-# 45622 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45622 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCXORL equ 0353h ;# 
-# 45692 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45692 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCOUTH equ 0354h ;# 
-# 45762 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45762 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHFTH equ 0354h ;# 
-# 45767 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45767 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHIFTH equ 0354h ;# 
-# 45900 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45900 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCXORH equ 0354h ;# 
-# 45970 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 45970 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCOUTU equ 0355h ;# 
-# 46040 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46040 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHFTU equ 0355h ;# 
-# 46045 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46045 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHIFTU equ 0355h ;# 
-# 46178 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46178 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCXORU equ 0355h ;# 
-# 46248 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46248 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCOUTT equ 0356h ;# 
-# 46318 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46318 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHFTT equ 0356h ;# 
-# 46323 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46323 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCSHIFTT equ 0356h ;# 
-# 46456 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46456 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCXORT equ 0356h ;# 
-# 46526 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46526 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCCON0 equ 0357h ;# 
-# 46627 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46627 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCCON1 equ 0358h ;# 
-# 46679 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46679 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CRCCON2 equ 0359h ;# 
-# 46733 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46733 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANLADR equ 035Ah ;# 
-# 46740 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46740 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANLADRL equ 035Ah ;# 
-# 46868 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46868 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANLADRH equ 035Bh ;# 
-# 46996 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 46996 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANLADRU equ 035Ch ;# 
-# 47102 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47102 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANHADR equ 035Dh ;# 
-# 47109 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47109 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANHADRL equ 035Dh ;# 
-# 47237 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47237 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANHADRH equ 035Eh ;# 
-# 47365 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47365 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANHADRU equ 035Fh ;# 
-# 47469 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47469 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANCON0 equ 0360h ;# 
-# 47529 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47529 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SCANTRIG equ 0361h ;# 
-# 47589 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47589 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR0 equ 0362h ;# 
-# 47651 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47651 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR1 equ 0363h ;# 
-# 47713 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47713 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR2 equ 0364h ;# 
-# 47783 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47783 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR3 equ 0365h ;# 
-# 47845 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47845 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR4 equ 0366h ;# 
-# 47907 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47907 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR5 equ 0367h ;# 
-# 47969 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 47969 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR6 equ 0368h ;# 
-# 48031 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48031 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR7 equ 0369h ;# 
-# 48088 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48088 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR8 equ 036Ah ;# 
-# 48150 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48150 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR9 equ 036Bh ;# 
-# 48207 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48207 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR10 equ 036Ch ;# 
-# 48269 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48269 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR11 equ 036Dh ;# 
-# 48331 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48331 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR12 equ 036Eh ;# 
-# 48393 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48393 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR13 equ 036Fh ;# 
-# 48455 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48455 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR14 equ 0370h ;# 
-# 48512 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48512 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IPR15 equ 0371h ;# 
-# 48574 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48574 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 STATUS_CSHAD equ 0373h ;# 
-# 48663 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48663 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WREG_CSHAD equ 0374h ;# 
-# 48683 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48683 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 BSR_CSHAD equ 0375h ;# 
-# 48690 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48690 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SHADCON equ 0376h ;# 
-# 48710 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48710 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 STATUS_SHAD equ 0377h ;# 
-# 48799 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48799 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WREG_SHAD equ 0378h ;# 
-# 48819 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48819 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 BSR_SHAD equ 0379h ;# 
-# 48826 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48826 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCLATH_SHAD equ 037Ah ;# 
-# 48846 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48846 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCLATU_SHAD equ 037Bh ;# 
-# 48866 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48866 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR0SH equ 037Ch ;# 
-# 48873 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48873 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR0L_SHAD equ 037Ch ;# 
-# 48893 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48893 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR0H_SHAD equ 037Dh ;# 
-# 48913 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48913 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR1SH equ 037Eh ;# 
-# 48920 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48920 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR1L_SHAD equ 037Eh ;# 
-# 48940 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48940 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR1H_SHAD equ 037Fh ;# 
-# 48960 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48960 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR2SH equ 0380h ;# 
-# 48967 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48967 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR2L_SHAD equ 0380h ;# 
-# 48987 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 48987 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR2H_SHAD equ 0381h ;# 
-# 49007 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49007 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PRODSH equ 0382h ;# 
-# 49014 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49014 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PRODL_SHAD equ 0382h ;# 
-# 49034 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49034 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PRODH_SHAD equ 0383h ;# 
-# 49054 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49054 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ACON0 equ 0387h ;# 
-# 49166 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49166 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ACON1 equ 0388h ;# 
-# 49278 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49278 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16AHLT equ 0389h ;# 
-# 49430 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49430 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16APS equ 038Ah ;# 
-# 49558 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49558 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ATMR equ 038Bh ;# 
-# 49563 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49563 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ACR equ 038Bh ;# 
-# 49570 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49570 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ATMRL equ 038Bh ;# 
-# 49740 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49740 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ACRL equ 038Bh ;# 
-# 49910 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 49910 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ATMRH equ 038Ch ;# 
-# 50080 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50080 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ACRH equ 038Ch ;# 
-# 50250 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50250 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16APR equ 038Dh ;# 
-# 50257 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50257 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16APRL equ 038Dh ;# 
-# 50427 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50427 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16APRH equ 038Eh ;# 
-# 50597 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50597 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16ACLK equ 038Fh ;# 
-# 50681 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50681 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16AERS equ 0390h ;# 
-# 50777 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50777 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BCON0 equ 0393h ;# 
-# 50889 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 50889 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BCON1 equ 0394h ;# 
-# 51001 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51001 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BHLT equ 0395h ;# 
-# 51153 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51153 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BPS equ 0396h ;# 
-# 51281 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51281 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BTMR equ 0397h ;# 
-# 51286 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51286 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BCR equ 0397h ;# 
-# 51293 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51293 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BTMRL equ 0397h ;# 
-# 51463 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51463 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BCRL equ 0397h ;# 
-# 51633 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51633 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BTMRH equ 0398h ;# 
-# 51803 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51803 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BCRH equ 0398h ;# 
-# 51973 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51973 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BPR equ 0399h ;# 
-# 51980 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 51980 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BPRL equ 0399h ;# 
-# 52150 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52150 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BPRH equ 039Ah ;# 
-# 52320 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52320 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BCLK equ 039Bh ;# 
-# 52404 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52404 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TU16BERS equ 039Ch ;# 
-# 52500 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52500 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TUCHAIN equ 03BBh ;# 
-# 52520 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52520 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1CLK equ 03BCh ;# 
-# 52525 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52525 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1CLKCON equ 03BCh ;# 
-# 52574 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52574 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1ISM equ 03BDh ;# 
-# 52626 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52626 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1DBR equ 03BEh ;# 
-# 52730 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52730 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1DBF equ 03BFh ;# 
-# 52834 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52834 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1CON0 equ 03C0h ;# 
-# 52935 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 52935 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1CON1 equ 03C1h ;# 
-# 53013 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53013 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1AS0 equ 03C2h ;# 
-# 53133 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53133 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1AS1 equ 03C3h ;# 
-# 53195 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53195 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG1STR equ 03C4h ;# 
-# 53307 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53307 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2CLK equ 03C5h ;# 
-# 53312 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53312 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2CLKCON equ 03C5h ;# 
-# 53361 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53361 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2ISM equ 03C6h ;# 
-# 53413 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53413 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2DBR equ 03C7h ;# 
-# 53517 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53517 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2DBF equ 03C8h ;# 
-# 53621 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53621 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2CON0 equ 03C9h ;# 
-# 53722 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53722 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2CON1 equ 03CAh ;# 
-# 53800 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53800 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2AS0 equ 03CBh ;# 
-# 53920 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53920 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2AS1 equ 03CCh ;# 
-# 53982 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 53982 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG2STR equ 03CDh ;# 
-# 54094 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54094 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3CLK equ 03CEh ;# 
-# 54099 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54099 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3CLKCON equ 03CEh ;# 
-# 54148 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54148 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3ISM equ 03CFh ;# 
-# 54200 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54200 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3DBR equ 03D0h ;# 
-# 54304 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54304 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3DBF equ 03D1h ;# 
-# 54408 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54408 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3CON0 equ 03D2h ;# 
-# 54509 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54509 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3CON1 equ 03D3h ;# 
-# 54587 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54587 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3AS0 equ 03D4h ;# 
-# 54707 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54707 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3AS1 equ 03D5h ;# 
-# 54769 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54769 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CWG3STR equ 03D6h ;# 
-# 54881 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54881 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FVRCON equ 03D7h ;# 
-# 54970 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54970 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCPCON equ 03D8h ;# 
-# 54975 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 54975 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCP equ 03D8h ;# 
-# 55070 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55070 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADLTH equ 03D9h ;# 
-# 55077 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55077 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADLTHL equ 03D9h ;# 
-# 55205 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55205 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADLTHH equ 03DAh ;# 
-# 55333 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55333 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADUTH equ 03DBh ;# 
-# 55340 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55340 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADUTHL equ 03DBh ;# 
-# 55468 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55468 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADUTHH equ 03DCh ;# 
-# 55596 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55596 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADERR equ 03DDh ;# 
-# 55603 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55603 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADERRL equ 03DDh ;# 
-# 55731 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55731 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADERRH equ 03DEh ;# 
-# 55859 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55859 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADSTPT equ 03DFh ;# 
-# 55866 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55866 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADSTPTL equ 03DFh ;# 
-# 55994 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 55994 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADSTPTH equ 03E0h ;# 
-# 56122 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56122 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADFLTR equ 03E1h ;# 
-# 56129 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56129 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADFLTRL equ 03E1h ;# 
-# 56257 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56257 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADFLTRH equ 03E2h ;# 
-# 56387 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56387 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACC equ 03E3h ;# 
-# 56394 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56394 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACCL equ 03E3h ;# 
-# 56522 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56522 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACCH equ 03E4h ;# 
-# 56650 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56650 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACCU equ 03E5h ;# 
-# 56706 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56706 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCNT equ 03E6h ;# 
-# 56834 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56834 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADRPT equ 03E7h ;# 
-# 56962 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56962 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPREV equ 03E8h ;# 
-# 56969 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 56969 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPREVL equ 03E8h ;# 
-# 57097 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57097 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPREVH equ 03E9h ;# 
-# 57225 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57225 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADRES equ 03EAh ;# 
-# 57232 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57232 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADRESL equ 03EAh ;# 
-# 57360 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57360 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADRESH equ 03EBh ;# 
-# 57480 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57480 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPCH equ 03ECh ;# 
-# 57538 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57538 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACQ equ 03EEh ;# 
-# 57545 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57545 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACQL equ 03EEh ;# 
-# 57673 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57673 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACQH equ 03EFh ;# 
-# 57765 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57765 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCAP equ 03F0h ;# 
-# 57817 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57817 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPRE equ 03F1h ;# 
-# 57824 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57824 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPREL equ 03F1h ;# 
-# 57952 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 57952 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADPREH equ 03F2h ;# 
-# 58044 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58044 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCON0 equ 03F3h ;# 
-# 58172 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58172 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCON1 equ 03F4h ;# 
-# 58238 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58238 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCON2 equ 03F5h ;# 
-# 58416 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58416 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCON3 equ 03F6h ;# 
-# 58546 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58546 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADSTAT equ 03F7h ;# 
-# 58671 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58671 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADREF equ 03F8h ;# 
-# 58753 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58753 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADACT equ 03F9h ;# 
-# 58857 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58857 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCLK equ 03FAh ;# 
-# 58961 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 58961 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCTX equ 03FBh ;# 
-# 59031 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59031 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCSEL1 equ 03FCh ;# 
-# 59058 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59058 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCSEL2 equ 03FDh ;# 
-# 59085 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59085 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCSEL3 equ 03FEh ;# 
-# 59112 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59112 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ADCSEL4 equ 03FFh ;# 
-# 59139 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59139 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ANSELA equ 0400h ;# 
-# 59201 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59201 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WPUA equ 0401h ;# 
-# 59263 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59263 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ODCONA equ 0402h ;# 
-# 59325 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59325 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SLRCONA equ 0403h ;# 
-# 59387 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59387 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INLVLA equ 0404h ;# 
-# 59449 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59449 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCAP equ 0405h ;# 
-# 59511 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59511 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCAN equ 0406h ;# 
-# 59573 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59573 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCAF equ 0407h ;# 
-# 59635 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59635 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ANSELB equ 0408h ;# 
-# 59697 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59697 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WPUB equ 0409h ;# 
-# 59759 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59759 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ODCONB equ 040Ah ;# 
-# 59821 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59821 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SLRCONB equ 040Bh ;# 
-# 59883 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59883 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INLVLB equ 040Ch ;# 
-# 59945 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 59945 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCBP equ 040Dh ;# 
-# 60007 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60007 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCBN equ 040Eh ;# 
-# 60069 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60069 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCBF equ 040Fh ;# 
-# 60131 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60131 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ANSELC equ 0410h ;# 
-# 60193 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60193 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WPUC equ 0411h ;# 
-# 60255 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60255 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 ODCONC equ 0412h ;# 
-# 60317 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60317 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 SLRCONC equ 0413h ;# 
-# 60379 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60379 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INLVLC equ 0414h ;# 
-# 60441 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60441 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCCP equ 0415h ;# 
-# 60503 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60503 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCCN equ 0416h ;# 
-# 60565 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60565 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCCF equ 0417h ;# 
-# 60627 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60627 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WPUE equ 0421h ;# 
-# 60648 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60648 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INLVLE equ 0424h ;# 
-# 60669 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60669 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCEP equ 0425h ;# 
-# 60690 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60690 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCEN equ 0426h ;# 
-# 60711 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60711 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IOCEF equ 0427h ;# 
-# 60734 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60734 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1ACC equ 0440h ;# 
-# 60741 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60741 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1ACCL equ 0440h ;# 
-# 60869 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60869 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1ACCH equ 0441h ;# 
-# 60997 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 60997 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1ACCU equ 0442h ;# 
-# 61079 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61079 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1INC equ 0443h ;# 
-# 61086 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61086 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1INCL equ 0443h ;# 
-# 61214 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61214 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1INCH equ 0444h ;# 
-# 61342 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61342 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1INCU equ 0445h ;# 
-# 61422 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61422 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1CON equ 0446h ;# 
-# 61490 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61490 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO1CLK equ 0447h ;# 
-# 61624 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61624 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2ACC equ 0448h ;# 
-# 61631 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61631 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2ACCL equ 0448h ;# 
-# 61759 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61759 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2ACCH equ 0449h ;# 
-# 61887 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61887 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2ACCU equ 044Ah ;# 
-# 61969 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61969 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2INC equ 044Bh ;# 
-# 61976 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 61976 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2INCL equ 044Bh ;# 
-# 62104 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62104 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2INCH equ 044Ch ;# 
-# 62232 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62232 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2INCU equ 044Dh ;# 
-# 62312 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62312 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2CON equ 044Eh ;# 
-# 62380 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62380 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO2CLK equ 044Fh ;# 
-# 62514 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62514 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3ACC equ 0450h ;# 
-# 62521 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62521 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3ACCL equ 0450h ;# 
-# 62649 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62649 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3ACCH equ 0451h ;# 
-# 62777 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62777 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3ACCU equ 0452h ;# 
-# 62859 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62859 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3INC equ 0453h ;# 
-# 62866 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62866 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3INCL equ 0453h ;# 
-# 62994 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 62994 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3INCH equ 0454h ;# 
-# 63122 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63122 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3INCU equ 0455h ;# 
-# 63202 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63202 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3CON equ 0456h ;# 
-# 63270 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63270 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 NCO3CLK equ 0457h ;# 
-# 63402 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63402 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSCMCON equ 0458h ;# 
-# 63452 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63452 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTLOCK equ 0459h ;# 
-# 63474 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63474 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTAD equ 045Ah ;# 
-# 63481 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63481 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTADL equ 045Ah ;# 
-# 63543 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63543 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTADH equ 045Bh ;# 
-# 63605 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63605 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTADU equ 045Ch ;# 
-# 63651 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63651 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTBASE equ 045Dh ;# 
-# 63658 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63658 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTBASEL equ 045Dh ;# 
-# 63720 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63720 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTBASEH equ 045Eh ;# 
-# 63782 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63782 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 IVTBASEU equ 045Fh ;# 
-# 63826 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63826 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1ERS equ 0460h ;# 
-# 63896 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63896 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1CLK equ 0461h ;# 
-# 63966 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 63966 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1LDS equ 0462h ;# 
-# 64036 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64036 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1PR equ 0463h ;# 
-# 64043 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64043 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1PRL equ 0463h ;# 
-# 64063 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64063 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1PRH equ 0464h ;# 
-# 64083 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64083 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1CPRE equ 0465h ;# 
-# 64103 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64103 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1PIPOS equ 0466h ;# 
-# 64123 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64123 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1GIR equ 0467h ;# 
-# 64149 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64149 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1GIE equ 0468h ;# 
-# 64175 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64175 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1CON equ 0469h ;# 
-# 64214 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64214 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1CFG equ 046Ah ;# 
-# 64273 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64273 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1P1 equ 046Bh ;# 
-# 64280 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64280 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1P1L equ 046Bh ;# 
-# 64300 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64300 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1P1H equ 046Ch ;# 
-# 64320 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64320 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1P2 equ 046Dh ;# 
-# 64327 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64327 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1P2L equ 046Dh ;# 
-# 64347 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64347 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM1S1P2H equ 046Eh ;# 
-# 64367 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64367 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2ERS equ 046Fh ;# 
-# 64437 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64437 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2CLK equ 0470h ;# 
-# 64507 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64507 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2LDS equ 0471h ;# 
-# 64577 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64577 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2PR equ 0472h ;# 
-# 64584 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64584 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2PRL equ 0472h ;# 
-# 64604 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64604 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2PRH equ 0473h ;# 
-# 64624 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64624 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2CPRE equ 0474h ;# 
-# 64644 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64644 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2PIPOS equ 0475h ;# 
-# 64664 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64664 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2GIR equ 0476h ;# 
-# 64690 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64690 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2GIE equ 0477h ;# 
-# 64716 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64716 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2CON equ 0478h ;# 
-# 64755 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64755 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1CFG equ 0479h ;# 
-# 64814 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64814 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1P1 equ 047Ah ;# 
-# 64821 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64821 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1P1L equ 047Ah ;# 
-# 64841 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64841 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1P1H equ 047Bh ;# 
-# 64861 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64861 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1P2 equ 047Ch ;# 
-# 64868 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64868 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1P2L equ 047Ch ;# 
-# 64888 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64888 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM2S1P2H equ 047Dh ;# 
-# 64908 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64908 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3ERS equ 047Eh ;# 
-# 64978 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 64978 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3CLK equ 047Fh ;# 
-# 65048 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65048 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3LDS equ 0480h ;# 
-# 65118 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65118 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3PR equ 0481h ;# 
-# 65125 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65125 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3PRL equ 0481h ;# 
-# 65145 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65145 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3PRH equ 0482h ;# 
-# 65165 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65165 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3CPRE equ 0483h ;# 
-# 65185 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65185 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3PIPOS equ 0484h ;# 
-# 65205 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65205 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3GIR equ 0485h ;# 
-# 65231 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65231 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3GIE equ 0486h ;# 
-# 65257 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65257 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3CON equ 0487h ;# 
-# 65296 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65296 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1CFG equ 0488h ;# 
-# 65355 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65355 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1P1 equ 0489h ;# 
-# 65362 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65362 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1P1L equ 0489h ;# 
-# 65382 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65382 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1P1H equ 048Ah ;# 
-# 65402 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65402 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1P2 equ 048Bh ;# 
-# 65409 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65409 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1P2L equ 048Bh ;# 
-# 65429 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65429 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM3S1P2H equ 048Ch ;# 
-# 65449 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65449 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4ERS equ 048Dh ;# 
-# 65519 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65519 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4CLK equ 048Eh ;# 
-# 65589 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65589 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4LDS equ 048Fh ;# 
-# 65659 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65659 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4PR equ 0490h ;# 
-# 65666 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65666 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4PRL equ 0490h ;# 
-# 65686 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65686 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4PRH equ 0491h ;# 
-# 65706 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65706 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4CPRE equ 0492h ;# 
-# 65726 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65726 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4PIPOS equ 0493h ;# 
-# 65746 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65746 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4GIR equ 0494h ;# 
-# 65772 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65772 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4GIE equ 0495h ;# 
-# 65798 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65798 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4CON equ 0496h ;# 
-# 65837 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65837 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1CFG equ 0497h ;# 
-# 65896 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65896 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1P1 equ 0498h ;# 
-# 65903 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65903 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1P1L equ 0498h ;# 
-# 65923 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65923 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1P1H equ 0499h ;# 
-# 65943 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65943 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1P2 equ 049Ah ;# 
-# 65950 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65950 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1P2L equ 049Ah ;# 
-# 65970 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65970 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWM4S1P2H equ 049Bh ;# 
-# 65990 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 65990 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWMLOAD equ 049Ch ;# 
-# 66028 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66028 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PWMEN equ 049Dh ;# 
-# 66066 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66066 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE0 equ 049Eh ;# 
-# 66128 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66128 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE1 equ 049Fh ;# 
-# 66190 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66190 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE2 equ 04A0h ;# 
-# 66260 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66260 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE3 equ 04A1h ;# 
-# 66322 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66322 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE4 equ 04A2h ;# 
-# 66384 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66384 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE5 equ 04A3h ;# 
-# 66446 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66446 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE6 equ 04A4h ;# 
-# 66508 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66508 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE7 equ 04A5h ;# 
-# 66565 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66565 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE8 equ 04A6h ;# 
-# 66627 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66627 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE9 equ 04A7h ;# 
-# 66684 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66684 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE10 equ 04A8h ;# 
-# 66746 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66746 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE11 equ 04A9h ;# 
-# 66808 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66808 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE12 equ 04AAh ;# 
-# 66870 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66870 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE13 equ 04ABh ;# 
-# 66932 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66932 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE14 equ 04ACh ;# 
-# 66989 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 66989 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIE15 equ 04ADh ;# 
-# 67051 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67051 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR0 equ 04AEh ;# 
-# 67113 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67113 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR1 equ 04AFh ;# 
-# 67175 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67175 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR2 equ 04B0h ;# 
-# 67245 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67245 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR3 equ 04B1h ;# 
-# 67307 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67307 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR4 equ 04B2h ;# 
-# 67369 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67369 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR5 equ 04B3h ;# 
-# 67431 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67431 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR6 equ 04B4h ;# 
-# 67493 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67493 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR7 equ 04B5h ;# 
-# 67550 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67550 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR8 equ 04B6h ;# 
-# 67612 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67612 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR9 equ 04B7h ;# 
-# 67669 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67669 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR10 equ 04B8h ;# 
-# 67731 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67731 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR11 equ 04B9h ;# 
-# 67793 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67793 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR12 equ 04BAh ;# 
-# 67855 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67855 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR13 equ 04BBh ;# 
-# 67917 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67917 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR14 equ 04BCh ;# 
-# 67974 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 67974 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PIR15 equ 04BDh ;# 
-# 68036 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68036 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 LATA equ 04BEh ;# 
-# 68098 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68098 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 LATB equ 04BFh ;# 
-# 68160 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68160 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 LATC equ 04C0h ;# 
-# 68222 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68222 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TRISA equ 04C6h ;# 
-# 68284 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68284 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TRISB equ 04C7h ;# 
-# 68346 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68346 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TRISC equ 04C8h ;# 
-# 68408 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68408 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TRISE equ 04CAh ;# 
-# 68429 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68429 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PORTA equ 04CEh ;# 
-# 68491 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68491 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PORTB equ 04CFh ;# 
-# 68553 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68553 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PORTC equ 04D0h ;# 
-# 68615 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68615 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PORTE equ 04D2h ;# 
-# 68636 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68636 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INTCON0 equ 04D6h ;# 
-# 68696 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68696 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INTCON1 equ 04D7h ;# 
-# 68732 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68732 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 STATUS equ 04D8h ;# 
-# 68821 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68821 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR2 equ 04D9h ;# 
-# 68828 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68828 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR2L equ 04D9h ;# 
-# 68848 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68848 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR2H equ 04DAh ;# 
-# 68855 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68855 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PLUSW2 equ 04DBh ;# 
-# 68875 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68875 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PREINC2 equ 04DCh ;# 
-# 68895 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68895 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 POSTDEC2 equ 04DDh ;# 
-# 68915 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68915 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 POSTINC2 equ 04DEh ;# 
-# 68935 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68935 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INDF2 equ 04DFh ;# 
-# 68955 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68955 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 BSR equ 04E0h ;# 
-# 68962 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68962 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR1 equ 04E1h ;# 
-# 68969 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68969 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR1L equ 04E1h ;# 
-# 68989 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68989 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR1H equ 04E2h ;# 
-# 68996 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 68996 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PLUSW1 equ 04E3h ;# 
-# 69016 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69016 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PREINC1 equ 04E4h ;# 
-# 69036 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69036 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 POSTDEC1 equ 04E5h ;# 
-# 69056 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69056 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 POSTINC1 equ 04E6h ;# 
-# 69076 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69076 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INDF1 equ 04E7h ;# 
-# 69096 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69096 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 WREG equ 04E8h ;# 
-# 69134 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69134 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR0 equ 04E9h ;# 
-# 69141 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69141 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR0L equ 04E9h ;# 
-# 69161 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69161 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 FSR0H equ 04EAh ;# 
-# 69168 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69168 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PLUSW0 equ 04EBh ;# 
-# 69188 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69188 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PREINC0 equ 04ECh ;# 
-# 69208 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69208 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 POSTDEC0 equ 04EDh ;# 
-# 69228 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69228 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 POSTINC0 equ 04EEh ;# 
-# 69248 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69248 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 INDF0 equ 04EFh ;# 
-# 69268 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69268 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCON0 equ 04F0h ;# 
-# 69421 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69421 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCON1 equ 04F1h ;# 
-# 69460 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69460 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 CPUDOZE equ 04F2h ;# 
-# 69525 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69525 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PROD equ 04F3h ;# 
-# 69532 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69532 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PRODL equ 04F3h ;# 
-# 69552 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69552 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PRODH equ 04F4h ;# 
-# 69572 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69572 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TABLAT equ 04F5h ;# 
-# 69594 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69594 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TBLPTR equ 04F6h ;# 
-# 69601 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69601 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TBLPTRL equ 04F6h ;# 
-# 69621 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69621 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TBLPTRH equ 04F7h ;# 
-# 69641 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69641 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TBLPTRU equ 04F8h ;# 
-# 69672 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69672 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCLAT equ 04F9h ;# 
-# 69679 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69679 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCL equ 04F9h ;# 
-# 69699 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69699 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCLATH equ 04FAh ;# 
-# 69719 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69719 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 PCLATU equ 04FBh ;# 
-# 69739 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69739 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 STKPTR equ 04FCh ;# 
-# 69849 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69849 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TOS equ 04FDh ;# 
-# 69856 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69856 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TOSL equ 04FDh ;# 
-# 69876 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69876 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TOSH equ 04FEh ;# 
-# 69896 "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
+# 69896 "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc/pic18f26q84.h"
 TOSU equ 04FFh ;# 
 	debug_source C
 	FNCALL	_main,_adc_init
 	FNCALL	_main,_adc_read_average
 	FNCALL	_main,_can_init
+	FNCALL	_main,_can_send_brake
 	FNCALL	_main,_can_send_voltages
 	FNCALL	_main,_report_can_diagnostics
 	FNCALL	_main,_report_voltage
+	FNCALL	_main,_tick_init
 	FNCALL	_main,_uart_init
+	FNCALL	_main,_uart_put_uint32
 	FNCALL	_main,_uart_puts
+	FNCALL	_main,_uart_service
 	FNCALL	_report_voltage,_nominal_millivolts
 	FNCALL	_report_voltage,_uart_put_uint32
 	FNCALL	_report_voltage,_uart_puts
@@ -2481,10 +2488,20 @@ TOSU equ 04FFh ;#
 	FNCALL	_nominal_millivolts,___lmul
 	FNCALL	_report_can_diagnostics,_uart_put_uint32
 	FNCALL	_report_can_diagnostics,_uart_puts
+	FNCALL	_uart_puts,_uart_putc
 	FNCALL	_uart_put_uint32,___lldiv
 	FNCALL	_uart_put_uint32,___llmod
+	FNCALL	_uart_put_uint32,_uart_putc
+	FNCALL	_can_send_voltages,_can_send_frame
 	FNCALL	_can_send_voltages,_rail_flags
+	FNCALL	_can_send_brake,_can_send_frame
 	FNROOT	_main
+	global	_uart_dropped
+	global	_uart_tail
+	global	_uart_head
+	global	_uart_buf
+	global	_PMD1bits
+_PMD1bits	set	0x61
 	global	_PMD3bits
 _PMD3bits	set	0x63
 	global	_PMD2bits
@@ -2549,10 +2566,10 @@ _C1CONT	set	0x103
 _C1CONHbits	set	0x101
 	global	_U1BRG
 _U1BRG	set	0x2AE
-	global	_U1TXB
-_U1TXB	set	0x2A3
 	global	_U1FIFObits
 _U1FIFObits	set	0x2B0
+	global	_U1TXB
+_U1TXB	set	0x2A3
 	global	_U1CON1bits
 _U1CON1bits	set	0x2AC
 	global	_U1CON2
@@ -2565,6 +2582,8 @@ _U1CON1	set	0x2AC
 _CANRXPPS	set	0x23D
 	global	_RB2PPS
 _RB2PPS	set	0x20B
+	global	_RC5PPS
+_RC5PPS	set	0x216
 	global	_RC4PPS
 _RC4PPS	set	0x215
 	global	_RB1PPS
@@ -2583,6 +2602,14 @@ _PPSLOCK	set	0x200
 _ADRES	set	0x3EA
 	global	_ADACQ
 _ADACQ	set	0x3EE
+	global	_TMR0L
+_TMR0L	set	0x318
+	global	_TMR0H
+_TMR0H	set	0x319
+	global	_T0CON1
+_T0CON1	set	0x31B
+	global	_T0CON0
+_T0CON0	set	0x31A
 	global	_ADCON0bits
 _ADCON0bits	set	0x3F3
 	global	_ADCON0
@@ -2599,6 +2626,8 @@ _ADCLK	set	0x3FA
 _ADREF	set	0x3F8
 	global	_ADPCH
 _ADPCH	set	0x3EC
+	global	_PIR3bits
+_PIR3bits	set	0x4B1
 	global	_WPUB
 _WPUB	set	0x409
 	global	_WPUCbits
@@ -2661,10 +2690,10 @@ STR_31:; BSR set to: 3
 	db	65	;'A'
 	db	71	;'G'
 	db	69	;'E'
-	db	51	;'3'
+	db	52	;'4'
 	db	32
 	db	118	;'v'
-	db	56	;'8'
+	db	57	;'9'
 	db	32
 	db	80	;'P'
 	db	82	;'R'
@@ -2696,6 +2725,16 @@ STR_31:; BSR set to: 3
 	db	66	;'B'
 	db	49	;'1'
 	db	32
+	db	66	;'B'
+	db	82	;'R'
+	db	65	;'A'
+	db	75	;'K'
+	db	69	;'E'
+	db	95	;'_'
+	db	82	;'R'
+	db	67	;'C'
+	db	53	;'5'
+	db	32
 	db	78	;'N'
 	db	79	;'O'
 	db	95	;'_'
@@ -2758,11 +2797,27 @@ STR_31:; BSR set to: 3
 	db	53	;'5'
 	db	56	;'8'
 	db	48	;'0'
+	db	95	;'_'
+	db	49	;'1'
+	db	48	;'0'
+	db	72	;'H'
+	db	90	;'Z'
+	db	32
+	db	73	;'I'
+	db	68	;'D'
+	db	53	;'5'
+	db	56	;'8'
+	db	49	;'1'
+	db	95	;'_'
+	db	53	;'5'
+	db	48	;'0'
+	db	72	;'H'
+	db	90	;'Z'
 	db	13
 	db	10
 	db	0
 	
-STR_35:; BSR set to: 3
+STR_36:; BSR set to: 3
 
 	db	86	;'V'
 	db	79	;'O'
@@ -2784,6 +2839,24 @@ STR_35:; BSR set to: 3
 	db	61	;'='
 	db	0
 	
+STR_43:; BSR set to: 3
+
+	db	32
+	db	117	;'u'
+	db	97	;'a'
+	db	114	;'r'
+	db	116	;'t'
+	db	95	;'_'
+	db	100	;'d'
+	db	114	;'r'
+	db	111	;'o'
+	db	112	;'p'
+	db	112	;'p'
+	db	101	;'e'
+	db	100	;'d'
+	db	61	;'='
+	db	0
+	
 STR_25:; BSR set to: 3
 
 	db	32
@@ -2797,6 +2870,37 @@ STR_25:; BSR set to: 3
 	db	110	;'n'
 	db	97	;'a'
 	db	108	;'l'
+	db	61	;'='
+	db	0
+	
+STR_42:; BSR set to: 3
+
+	db	32
+	db	98	;'b'
+	db	114	;'r'
+	db	97	;'a'
+	db	107	;'k'
+	db	101	;'e'
+	db	95	;'_'
+	db	98	;'b'
+	db	117	;'u'
+	db	115	;'s'
+	db	121	;'y'
+	db	61	;'='
+	db	0
+	
+STR_39:; BSR set to: 3
+
+	db	32
+	db	99	;'c'
+	db	97	;'a'
+	db	110	;'n'
+	db	95	;'_'
+	db	48	;'0'
+	db	120	;'x'
+	db	53	;'5'
+	db	56	;'8'
+	db	49	;'1'
 	db	61	;'='
 	db	0
 	
@@ -2839,18 +2943,6 @@ STR_28:; BSR set to: 3
 	db	65	;'A'
 	db	73	;'I'
 	db	76	;'L'
-	db	0
-	
-STR_36:; BSR set to: 3
-
-	db	113	;'q'
-	db	117	;'u'
-	db	101	;'e'
-	db	117	;'u'
-	db	101	;'e'
-	db	100	;'d'
-	db	13
-	db	10
 	db	0
 	
 STR_26:; BSR set to: 3
@@ -2989,16 +3081,6 @@ STR_4:; BSR set to: 3
 	db	61	;'='
 	db	0
 	
-STR_37:; BSR set to: 3
-
-	db	98	;'b'
-	db	117	;'u'
-	db	115	;'s'
-	db	121	;'y'
-	db	13
-	db	10
-	db	0
-	
 STR_15:; BSR set to: 3
 
 	db	32
@@ -3069,6 +3151,16 @@ STR_10:; BSR set to: 3
 	db	61	;'='
 	db	0
 	
+STR_37:; BSR set to: 3
+
+	db	113	;'q'
+	db	117	;'u'
+	db	101	;'e'
+	db	117	;'u'
+	db	101	;'e'
+	db	100	;'d'
+	db	0
+	
 STR_33:; BSR set to: 3
 
 	db	84	;'T'
@@ -3123,6 +3215,15 @@ STR_5:; BSR set to: 3
 	db	61	;'='
 	db	0
 	
+STR_35:; BSR set to: 3
+
+	db	66	;'B'
+	db	82	;'R'
+	db	65	;'A'
+	db	75	;'K'
+	db	69	;'E'
+	db	0
+	
 STR_32:; BSR set to: 3
 
 	db	80	;'P'
@@ -3139,8 +3240,19 @@ STR_7:; BSR set to: 3
 	db	97	;'a'
 	db	61	;'='
 	db	0
-STR_23	equ	STR_31+122
-STR_30	equ	STR_31+122
+	
+STR_38:; BSR set to: 3
+
+	db	98	;'b'
+	db	117	;'u'
+	db	115	;'s'
+	db	121	;'y'
+	db	0
+STR_41	equ	STR_38+0
+STR_40	equ	STR_37+0
+STR_23	equ	STR_31+148
+STR_30	equ	STR_31+148
+STR_44	equ	STR_31+148
 ; #config settings
 	config pad_punits      = on
 	config apply_mask      = off
@@ -3193,7 +3305,7 @@ STR_30	equ	STR_31+122
 	config CFGSCEN = "OFF"
 	config COE = "CONTINUE"
 	config BOOTPOR = "OFF"
-	file	"pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.s"
+	file	"dist\default\production\pic18f26q84_blink.X.production.s"
 	line	#
 psect	cinit,class=CODE,delta=1,reloc=2
 global __pcinit
@@ -3203,6 +3315,42 @@ start_initialization:
 
 global __initialization
 __initialization:
+psect	bssCOMRAM,class=COMRAM,space=1,noexec,lowdata
+global __pbssCOMRAM
+__pbssCOMRAM:
+_uart_dropped:
+       ds      2
+_uart_tail:
+       ds      2
+_uart_head:
+       ds      2
+psect	bssBIGRAM,class=BIGRAM,space=1,noexec
+global __pbssBIGRAM
+__pbssBIGRAM:
+_uart_buf:
+       ds      1024
+	file	"dist\default\production\pic18f26q84_blink.X.production.s"
+	line	#
+psect	cinit
+; Clear objects allocated to BIGRAM (1024 bytes)
+	global __pbssBIGRAM
+lfsr	0,__pbssBIGRAM
+lfsr	1,1024
+clear_0:
+clrf	postinc0,c
+movf	postdec1,w
+movf	fsr1l,w
+bnz	clear_0
+movf	fsr1h,w
+bnz	clear_0
+; Clear objects allocated to COMRAM (6 bytes)
+	global __pbssCOMRAM
+clrf	(__pbssCOMRAM+5)&0xffh,c
+clrf	(__pbssCOMRAM+4)&0xffh,c
+clrf	(__pbssCOMRAM+3)&0xffh,c
+clrf	(__pbssCOMRAM+2)&0xffh,c
+clrf	(__pbssCOMRAM+1)&0xffh,c
+clrf	(__pbssCOMRAM+0)&0xffh,c
 psect cinit,class=CODE,delta=1
 global end_of_initialization,__end_of__initialization
 
@@ -3221,9 +3369,12 @@ __pcstackCOMRAM:
 ?_uart_init:	; 1 bytes @ 0x0
 ?_can_init:	; 1 bytes @ 0x0
 ?_rail_flags:	; 1 bytes @ 0x0
-?_uart_puts:	; 1 bytes @ 0x0
+?_can_send_frame:	; 1 bytes @ 0x0
+?_uart_putc:	; 1 bytes @ 0x0
+?_uart_service:	; 1 bytes @ 0x0
 ?_report_can_diagnostics:	; 1 bytes @ 0x0
 ?_adc_init:	; 1 bytes @ 0x0
+?_tick_init:	; 1 bytes @ 0x0
 ?_main:	; 1 bytes @ 0x0
 	global	?_adc_read_average
 ?_adc_read_average:	; 2 bytes @ 0x0
@@ -3233,67 +3384,101 @@ __pcstackCOMRAM:
 ?___lmul:	; 4 bytes @ 0x0
 	global	rail_flags@adc
 rail_flags@adc:	; 2 bytes @ 0x0
-	global	uart_puts@text
-uart_puts@text:	; 2 bytes @ 0x0
+	global	can_send_frame@id
+can_send_frame@id:	; 2 bytes @ 0x0
 	global	___lmul@multiplier
 ___lmul@multiplier:	; 4 bytes @ 0x0
 	global	___llmod@dividend
 ___llmod@dividend:	; 4 bytes @ 0x0
 ??_uart_init:	; 1 bytes @ 0x0
 ??_can_init:	; 1 bytes @ 0x0
+??_uart_putc:	; 1 bytes @ 0x0
+??_uart_service:	; 1 bytes @ 0x0
 ??_adc_init:	; 1 bytes @ 0x0
+??_tick_init:	; 1 bytes @ 0x0
 	ds   2
+	global	uart_putc@c
+uart_putc@c:	; 1 bytes @ 0x2
+	global	can_send_frame@data
+can_send_frame@data:	; 2 bytes @ 0x2
 ??_rail_flags:	; 1 bytes @ 0x2
-??_uart_puts:	; 1 bytes @ 0x2
 ??_adc_read_average:	; 1 bytes @ 0x2
-	ds   2
-	global	rail_flags@flags
-rail_flags@flags:	; 1 bytes @ 0x4
+	ds   1
+	global	uart_putc@next
+uart_putc@next:	; 2 bytes @ 0x3
+	ds   1
 	global	___lmul@multiplicand
 ___lmul@multiplicand:	; 4 bytes @ 0x4
 	global	___llmod@divisor
 ___llmod@divisor:	; 4 bytes @ 0x4
+??_can_send_frame:	; 1 bytes @ 0x4
 	ds   1
-	global	rail_flags@i
-rail_flags@i:	; 1 bytes @ 0x5
+?_uart_puts:	; 1 bytes @ 0x5
+	global	uart_puts@text
+uart_puts@text:	; 2 bytes @ 0x5
 	ds   1
-?_can_send_voltages:	; 1 bytes @ 0x6
+	global	rail_flags@flags
+rail_flags@flags:	; 1 bytes @ 0x6
+	global	can_send_frame@i
+can_send_frame@i:	; 1 bytes @ 0x6
 	global	adc_read_average@channel
 adc_read_average@channel:	; 1 bytes @ 0x6
-	global	can_send_voltages@adc
-can_send_voltages@adc:	; 2 bytes @ 0x6
 	ds   1
+	global	rail_flags@i
+rail_flags@i:	; 1 bytes @ 0x7
+	global	can_send_frame@object
+can_send_frame@object:	; 2 bytes @ 0x7
 	global	adc_read_average@sum
 adc_read_average@sum:	; 4 bytes @ 0x7
+??_uart_puts:	; 1 bytes @ 0x7
 	ds   1
 	global	___llmod@counter
 ___llmod@counter:	; 1 bytes @ 0x8
 	global	___lmul@product
 ___lmul@product:	; 4 bytes @ 0x8
 ??___llmod:	; 1 bytes @ 0x8
-??_can_send_voltages:	; 1 bytes @ 0x8
 ??___lmul:	; 1 bytes @ 0x8
-	ds   3
+	ds   1
+?_can_send_voltages:	; 1 bytes @ 0x9
+?_can_send_brake:	; 1 bytes @ 0x9
+	global	can_send_voltages@adc
+can_send_voltages@adc:	; 2 bytes @ 0x9
+	global	can_send_brake@adc
+can_send_brake@adc:	; 2 bytes @ 0x9
+	ds   2
+	global	can_send_brake@sequence
+can_send_brake@sequence:	; 1 bytes @ 0xB
 	global	adc_read_average@index
 adc_read_average@index:	; 1 bytes @ 0xB
+??_can_send_voltages:	; 1 bytes @ 0xB
 	ds   1
 	global	?___lldiv
 ?___lldiv:	; 4 bytes @ 0xC
-	global	can_send_voltages@i
-can_send_voltages@i:	; 1 bytes @ 0xC
+	global	can_send_brake@busy_count
+can_send_brake@busy_count:	; 1 bytes @ 0xC
 	global	___lldiv@dividend
 ___lldiv@dividend:	; 4 bytes @ 0xC
 	ds   1
-	global	can_send_voltages@object
-can_send_voltages@object:	; 2 bytes @ 0xD
-	ds   3
+	global	can_send_brake@data
+can_send_brake@data:	; 8 bytes @ 0xD
+??_can_send_brake:	; 1 bytes @ 0xD
+	ds   2
+	global	can_send_voltages@data
+can_send_voltages@data:	; 8 bytes @ 0xF
+	ds   1
 	global	___lldiv@divisor
 ___lldiv@divisor:	; 4 bytes @ 0x10
 	ds   4
 	global	___lldiv@quotient
 ___lldiv@quotient:	; 4 bytes @ 0x14
 ??___lldiv:	; 1 bytes @ 0x14
-	ds   4
+	ds   1
+	global	_can_send_brake$714
+_can_send_brake$714:	; 2 bytes @ 0x15
+	ds   2
+	global	can_send_voltages@i
+can_send_voltages@i:	; 1 bytes @ 0x17
+	ds   1
 	global	___lldiv@counter
 ___lldiv@counter:	; 1 bytes @ 0x18
 	ds   1
@@ -3322,39 +3507,56 @@ report_voltage@name:	; 2 bytes @ 0x2A
 	global	report_voltage@adc
 report_voltage@adc:	; 2 bytes @ 0x2C
 	ds   2
-	global	_report_voltage$753
-_report_voltage$753:	; 2 bytes @ 0x2E
+	global	_report_voltage$821
+_report_voltage$821:	; 2 bytes @ 0x2E
 ??_report_voltage:	; 1 bytes @ 0x2E
 	ds   2
-	global	_report_voltage$754
-_report_voltage$754:	; 2 bytes @ 0x30
+	global	_report_voltage$822
+_report_voltage$822:	; 2 bytes @ 0x30
 	ds   2
+	global	_main$872
+_main$872:	; 2 bytes @ 0x32
 ??_main:	; 1 bytes @ 0x32
 	ds   2
-	global	_main$778
-_main$778:	; 2 bytes @ 0x34
+	global	_main$877
+_main$877:	; 2 bytes @ 0x34
 	ds   2
 	global	main@sent
 main@sent:	; 1 bytes @ 0x36
 	ds   1
-	global	main@cycle
-main@cycle:	; 1 bytes @ 0x37
+	global	main@defi_tick
+main@defi_tick:	; 1 bytes @ 0x37
 	ds   1
+	global	main@report_cycle
+main@report_cycle:	; 1 bytes @ 0x38
+	ds   1
+	global	main@brake_seq
+main@brake_seq:	; 1 bytes @ 0x39
+	ds   1
+	global	main@brake
+main@brake:	; 2 bytes @ 0x3A
+	ds   2
 	global	main@adc
-main@adc:	; 6 bytes @ 0x38
+main@adc:	; 6 bytes @ 0x3C
 	ds   6
+	global	main@brake_sent
+main@brake_sent:	; 1 bytes @ 0x42
+	ds   1
+	global	main@brake_busy
+main@brake_busy:	; 1 bytes @ 0x43
+	ds   1
 ;!
 ;!Data Sizes:
-;!    Strings     401
+;!    Strings     469
 ;!    Constant    0
 ;!    Data        0
-;!    BSS         0
+;!    BSS         1030
 ;!    Persistent  0
 ;!    Stack       0
 ;!
 ;!Auto Spaces:
 ;!    Space          Size  Autos    Used
-;!    COMRAM           95     62      62
+;!    COMRAM           95     68      74
 ;!    BANK5           160      0       0
 ;!    BANK6           256      0       0
 ;!    BANK7           256      0       0
@@ -3391,38 +3593,45 @@ main@adc:	; 6 bytes @ 0x38
 ;!
 ;!Pointer List with Targets:
 ;!
+;!    can_send_frame@data	PTR const unsigned char  size(2) Largest target is 8
+;!		 -> can_send_brake@data(COMRAM[8]), can_send_voltages@data(COMRAM[8]), 
+;!
+;!    can_send_frame@object	PTR volatile unsigned char  size(2) Largest target is 11775
+;!		 -> RAM(DATA[11775]), 
+;!
 ;!    can_send_voltages@adc	PTR const unsigned short  size(2) Largest target is 6
 ;!		 -> main@adc(COMRAM[6]), 
 ;!
-;!    can_send_voltages@object	PTR volatile unsigned char  size(2) Largest target is 11775
-;!		 -> RAM(DATA[11775]), 
+;!    main$872	PTR const unsigned char  size(2) Largest target is 7
+;!		 -> STR_37(CODE[7]), STR_38(CODE[5]), 
 ;!
-;!    main$778	PTR const unsigned char  size(2) Largest target is 9
-;!		 -> STR_36(CODE[9]), STR_37(CODE[7]), 
+;!    main$877	PTR const unsigned char  size(2) Largest target is 7
+;!		 -> STR_40(CODE[7]), STR_41(CODE[5]), 
 ;!
 ;!    rail_flags@adc	PTR const unsigned short  size(2) Largest target is 6
 ;!		 -> main@adc(COMRAM[6]), 
 ;!
-;!    report_voltage$753	PTR const unsigned char  size(2) Largest target is 12
+;!    report_voltage$821	PTR const unsigned char  size(2) Largest target is 12
 ;!		 -> STR_27(CODE[9]), STR_28(CODE[10]), STR_29(CODE[12]), 
 ;!
-;!    report_voltage$754	PTR const unsigned char  size(2) Largest target is 12
+;!    report_voltage$822	PTR const unsigned char  size(2) Largest target is 12
 ;!		 -> STR_28(CODE[10]), STR_29(CODE[12]), 
 ;!
 ;!    report_voltage@name	PTR const unsigned char  size(2) Largest target is 6
-;!		 -> STR_32(CODE[6]), STR_33(CODE[6]), STR_34(CODE[6]), 
+;!		 -> STR_32(CODE[6]), STR_33(CODE[6]), STR_34(CODE[6]), STR_35(CODE[6]), 
 ;!
-;!    uart_puts@text	PTR const unsigned char  size(2) Largest target is 125
+;!    uart_puts@text	PTR const unsigned char  size(2) Largest target is 151
 ;!		 -> STR_1(CODE[8]), STR_10(CODE[7]), STR_11(CODE[7]), STR_12(CODE[6]), 
 ;!		 -> STR_13(CODE[7]), STR_14(CODE[8]), STR_15(CODE[7]), STR_16(CODE[10]), 
 ;!		 -> STR_17(CODE[9]), STR_18(CODE[9]), STR_19(CODE[8]), STR_2(CODE[8]), 
 ;!		 -> STR_20(CODE[8]), STR_21(CODE[7]), STR_22(CODE[8]), STR_23(CODE[3]), 
 ;!		 -> STR_24(CODE[6]), STR_25(CODE[13]), STR_26(CODE[9]), STR_27(CODE[9]), 
 ;!		 -> STR_28(CODE[10]), STR_29(CODE[12]), STR_3(CODE[8]), STR_30(CODE[3]), 
-;!		 -> STR_31(CODE[125]), STR_32(CODE[6]), STR_33(CODE[6]), STR_34(CODE[6]), 
-;!		 -> STR_35(CODE[19]), STR_36(CODE[9]), STR_37(CODE[7]), STR_4(CODE[8]), 
-;!		 -> STR_5(CODE[6]), STR_6(CODE[6]), STR_7(CODE[5]), STR_8(CODE[7]), 
-;!		 -> STR_9(CODE[7]), 
+;!		 -> STR_31(CODE[151]), STR_32(CODE[6]), STR_33(CODE[6]), STR_34(CODE[6]), 
+;!		 -> STR_35(CODE[6]), STR_36(CODE[19]), STR_37(CODE[7]), STR_38(CODE[5]), 
+;!		 -> STR_39(CODE[12]), STR_4(CODE[8]), STR_40(CODE[7]), STR_41(CODE[5]), 
+;!		 -> STR_42(CODE[13]), STR_43(CODE[15]), STR_44(CODE[3]), STR_5(CODE[6]), 
+;!		 -> STR_6(CODE[6]), STR_7(CODE[5]), STR_8(CODE[7]), STR_9(CODE[7]), 
 ;!
 
 
@@ -3433,9 +3642,11 @@ main@adc:	; 6 bytes @ 0x38
 ;!    _report_voltage->_uart_put_uint32
 ;!    _nominal_millivolts->___lldiv
 ;!    _report_can_diagnostics->_uart_put_uint32
+;!    _uart_puts->_uart_putc
 ;!    _uart_put_uint32->_nominal_millivolts
 ;!    ___lldiv->___lmul
-;!    _can_send_voltages->_rail_flags
+;!    _can_send_voltages->_can_send_frame
+;!    _can_send_brake->_can_send_frame
 ;!
 ;!Critical Paths under _main in BANK5
 ;!
@@ -3566,7 +3777,7 @@ main@adc:	; 6 bytes @ 0x38
 ;!    None.
 
 ;;
-;;Main: autosize = 0, tempsize = 2, incstack = 0, save=0
+;;Main: autosize = 0, tempsize = 0, incstack = 0, save=0
 ;;
 
 ;!
@@ -3575,20 +3786,29 @@ main@adc:	; 6 bytes @ 0x38
 ;! ---------------------------------------------------------------------------------
 ;! (Depth) Function   	        Calls       Base Space   Used Autos Params    Refs
 ;! ---------------------------------------------------------------------------------
-;! (0) _main                                                12    12      0    2749
-;!                                             50 COMRAM    12    12      0
+;! (0) _main                                                18    18      0    4926
+;!                                             50 COMRAM    18    18      0
 ;!                           _adc_init
 ;!                   _adc_read_average
 ;!                           _can_init
+;!                     _can_send_brake
 ;!                  _can_send_voltages
 ;!             _report_can_diagnostics
 ;!                     _report_voltage
+;!                          _tick_init
 ;!                          _uart_init
+;!                    _uart_put_uint32
 ;!                          _uart_puts
+;!                       _uart_service
+;! ---------------------------------------------------------------------------------
+;! (1) _uart_service                                         2     2      0       0
+;!                                              0 COMRAM     2     2      0
 ;! ---------------------------------------------------------------------------------
 ;! (1) _uart_init                                            0     0      0       0
 ;! ---------------------------------------------------------------------------------
-;! (1) _report_voltage                                       8     4      4    1057
+;! (1) _tick_init                                            0     0      0       0
+;! ---------------------------------------------------------------------------------
+;! (1) _report_voltage                                       8     4      4    1214
 ;!                                             42 COMRAM     8     4      4
 ;!                 _nominal_millivolts
 ;!                    _uart_put_uint32
@@ -3602,19 +3822,24 @@ main@adc:	; 6 bytes @ 0x38
 ;! (3) ___lmul                                              12     4      8      94
 ;!                                              0 COMRAM    12     4      8
 ;! ---------------------------------------------------------------------------------
-;! (1) _report_can_diagnostics                               2     2      0     610
+;! (1) _report_can_diagnostics                               2     2      0     765
 ;!                                             42 COMRAM     2     2      0
 ;!                    _uart_put_uint32
 ;!                          _uart_puts
 ;! ---------------------------------------------------------------------------------
-;! (2) _uart_puts                                            2     0      2      77
-;!                                              0 COMRAM     2     0      2
+;! (2) _uart_puts                                            2     0      2     156
+;!                                              5 COMRAM     2     0      2
+;!                          _uart_putc
 ;! ---------------------------------------------------------------------------------
-;! (2) _uart_put_uint32                                     15    11      4     533
+;! (2) _uart_put_uint32                                     15    11      4     609
 ;!                                             27 COMRAM    15    11      4
 ;!                            ___lldiv
 ;!                            ___llmod
 ;!                 _nominal_millivolts (ARG)
+;!                          _uart_putc
+;! ---------------------------------------------------------------------------------
+;! (3) _uart_putc                                            5     5      0      74
+;!                                              0 COMRAM     5     5      0
 ;! ---------------------------------------------------------------------------------
 ;! (3) ___llmod                                              9     1      8     161
 ;!                                              0 COMRAM     9     1      8
@@ -3623,12 +3848,20 @@ main@adc:	; 6 bytes @ 0x38
 ;!                                             12 COMRAM    13     5      8
 ;!                             ___lmul (ARG)
 ;! ---------------------------------------------------------------------------------
-;! (1) _can_send_voltages                                    9     7      2     692
-;!                                              6 COMRAM     9     7      2
+;! (1) _can_send_voltages                                   15    13      2     905
+;!                                              9 COMRAM    15    13      2
+;!                     _can_send_frame
 ;!                         _rail_flags
 ;! ---------------------------------------------------------------------------------
-;! (2) _rail_flags                                           6     4      2     204
-;!                                              0 COMRAM     6     4      2
+;! (2) _rail_flags                                           8     6      2     204
+;!                                              0 COMRAM     8     6      2
+;! ---------------------------------------------------------------------------------
+;! (1) _can_send_brake                                      14    10      4     732
+;!                                              9 COMRAM    14    10      4
+;!                     _can_send_frame
+;! ---------------------------------------------------------------------------------
+;! (2) _can_send_frame                                       9     5      4     381
+;!                                              0 COMRAM     9     5      4
 ;! ---------------------------------------------------------------------------------
 ;! (1) _can_init                                             0     0      0       0
 ;! ---------------------------------------------------------------------------------
@@ -3646,7 +3879,10 @@ main@adc:	; 6 bytes @ 0x38
 ;!   _adc_init
 ;!   _adc_read_average
 ;!   _can_init
+;!   _can_send_brake
+;!     _can_send_frame
 ;!   _can_send_voltages
+;!     _can_send_frame
 ;!     _rail_flags
 ;!   _report_can_diagnostics
 ;!     _uart_put_uint32
@@ -3656,104 +3892,114 @@ main@adc:	; 6 bytes @ 0x38
 ;!       _nominal_millivolts (ARG)
 ;!         ___lldiv
 ;!         ___lmul
+;!       _uart_putc (ARG)
 ;!     _uart_puts
+;!       _uart_putc
 ;!   _report_voltage
 ;!     _nominal_millivolts
 ;!     _uart_put_uint32
 ;!     _uart_puts
+;!   _tick_init
 ;!   _uart_init
+;!   _uart_put_uint32
 ;!   _uart_puts
+;!   _uart_service
 ;!
 
 ;!Address spaces:
 
 ;!Name               Size   Autos  Total    Usage
-;!BITCOMRAM           95      0       0      0.0%
-;!BITBANK5           160      0       0      0.0%
-;!BITBANK6           256      0       0      0.0%
-;!BITBANK7           256      0       0      0.0%
-;!BITBANK8           256      0       0      0.0%
-;!BITBANK9           256      0       0      0.0%
-;!BITBANK10          256      0       0      0.0%
-;!BITBANK11          256      0       0      0.0%
-;!BITBANK12          256      0       0      0.0%
-;!BITBANK13          256      0       0      0.0%
-;!BITBANK14          256      0       0      0.0%
-;!BITBANK15          256      0       0      0.0%
-;!BITBANK16          256      0       0      0.0%
-;!BITBANK17          256      0       0      0.0%
-;!BITBANK18          256      0       0      0.0%
-;!BITBANK19          256      0       0      0.0%
-;!BITBANK20          256      0       0      0.0%
-;!BITBANK21          256      0       0      0.0%
-;!BITBANK22          256      0       0      0.0%
-;!BITBANK23          256      0       0      0.0%
-;!BITBANK24          256      0       0      0.0%
-;!BITBANK25          256      0       0      0.0%
-;!BITBANK26          256      0       0      0.0%
-;!BITBANK27          256      0       0      0.0%
-;!BITBANK28          256      0       0      0.0%
-;!BITBANK29          256      0       0      0.0%
-;!BITBANK30          256      0       0      0.0%
-;!BITBANK31          256      0       0      0.0%
-;!BITBANK32          256      0       0      0.0%
-;!BITBANK33          256      0       0      0.0%
-;!BITBANK34          256      0       0      0.0%
-;!BITBANK35          256      0       0      0.0%
-;!BITBANK36          256      0       0      0.0%
+;!BIGRAM            8191      0    1024     12.5%
 ;!BITBIGSFR_1       2304      0       0      0.0%
 ;!BITBIGSFRh         939      0       0      0.0%
-;!BITBIGSFRllh       157      0       0      0.0%
-;!BITBIGSFRlll        98      0       0      0.0%
-;!BITBIGSFRlh         82      0       0      0.0%
-;!COMRAM              95     62      62     65.3%
-;!BANK5              160      0       0      0.0%
-;!BANK6              256      0       0      0.0%
-;!BANK7              256      0       0      0.0%
-;!BANK8              256      0       0      0.0%
-;!BANK9              256      0       0      0.0%
-;!BANK10             256      0       0      0.0%
-;!BANK11             256      0       0      0.0%
-;!BANK12             256      0       0      0.0%
-;!BANK13             256      0       0      0.0%
-;!BANK14             256      0       0      0.0%
-;!BANK15             256      0       0      0.0%
-;!BANK16             256      0       0      0.0%
-;!BANK17             256      0       0      0.0%
-;!BANK18             256      0       0      0.0%
-;!BANK19             256      0       0      0.0%
-;!BANK20             256      0       0      0.0%
-;!BANK21             256      0       0      0.0%
-;!BANK22             256      0       0      0.0%
-;!BANK23             256      0       0      0.0%
-;!BANK24             256      0       0      0.0%
-;!BANK25             256      0       0      0.0%
-;!BANK26             256      0       0      0.0%
-;!BANK27             256      0       0      0.0%
-;!BANK28             256      0       0      0.0%
-;!BANK29             256      0       0      0.0%
-;!BANK30             256      0       0      0.0%
-;!BANK31             256      0       0      0.0%
-;!BANK32             256      0       0      0.0%
-;!BANK33             256      0       0      0.0%
-;!BANK34             256      0       0      0.0%
-;!BANK35             256      0       0      0.0%
+;!BITBANK36          256      0       0      0.0%
 ;!BANK36             256      0       0      0.0%
-;!BIGRAM            8191      0       0      0.0%
+;!BITBANK35          256      0       0      0.0%
+;!BANK35             256      0       0      0.0%
+;!BITBANK34          256      0       0      0.0%
+;!BANK34             256      0       0      0.0%
+;!BITBANK33          256      0       0      0.0%
+;!BANK33             256      0       0      0.0%
+;!BITBANK32          256      0       0      0.0%
+;!BANK32             256      0       0      0.0%
+;!BITBANK31          256      0       0      0.0%
+;!BANK31             256      0       0      0.0%
+;!BITBANK30          256      0       0      0.0%
+;!BANK30             256      0       0      0.0%
+;!BITBANK29          256      0       0      0.0%
+;!BANK29             256      0       0      0.0%
+;!BITBANK28          256      0       0      0.0%
+;!BANK28             256      0       0      0.0%
+;!BITBANK27          256      0       0      0.0%
+;!BANK27             256      0       0      0.0%
+;!BITBANK26          256      0       0      0.0%
+;!BANK26             256      0       0      0.0%
+;!BITBANK25          256      0       0      0.0%
+;!BANK25             256      0       0      0.0%
+;!BITBANK24          256      0       0      0.0%
+;!BANK24             256      0       0      0.0%
+;!BITBANK23          256      0       0      0.0%
+;!BANK23             256      0       0      0.0%
+;!BITBANK22          256      0       0      0.0%
+;!BANK22             256      0       0      0.0%
+;!BITBANK21          256      0       0      0.0%
+;!BANK21             256      0       0      0.0%
+;!BITBANK20          256      0       0      0.0%
+;!BANK20             256      0       0      0.0%
+;!BITBANK19          256      0       0      0.0%
+;!BANK19             256      0       0      0.0%
+;!BITBANK18          256      0       0      0.0%
+;!BANK18             256      0       0      0.0%
+;!BITBANK17          256      0       0      0.0%
+;!BANK17             256      0       0      0.0%
+;!BITBANK16          256      0       0      0.0%
+;!BANK16             256      0       0      0.0%
+;!BITBANK15          256      0       0      0.0%
+;!BANK15             256      0       0      0.0%
+;!BITBANK14          256      0       0      0.0%
+;!BANK14             256      0       0      0.0%
+;!BITBANK13          256      0       0      0.0%
+;!BANK13             256      0       0      0.0%
+;!BITBANK12          256      0       0      0.0%
+;!BANK12             256      0       0      0.0%
+;!BITBANK11          256      0       0      0.0%
+;!BANK11             256      0       0      0.0%
+;!BITBANK10          256      0       0      0.0%
+;!BANK10             256      0       0      0.0%
+;!BITBANK9           256      0       0      0.0%
+;!BANK9              256      0       0      0.0%
+;!BITBANK8           256      0       0      0.0%
+;!BANK8              256      0       0      0.0%
+;!BITBANK7           256      0       0      0.0%
+;!BANK7              256      0       0      0.0%
+;!BITBANK6           256      0       0      0.0%
+;!BANK6              256      0       0      0.0%
+;!BITBANK5           160      0       0      0.0%
+;!BANK5              160      0       0      0.0%
+;!BITBIGSFRllh       159      0       0      0.0%
+;!BITBIGSFRlll        97      0       0      0.0%
+;!BITCOMRAM           95      0       0      0.0%
+;!COMRAM              95     68      74     77.9%
+;!BITBIGSFRlh         82      0       0      0.0%
 ;!STACK                0      0       0      0.0%
-;!DATA                 0      0      62      0.0%
+;!DATA                 0      0    1098      0.0%
 
 	global	_main
 
 ;; *************** function _main *****************
 ;; Defined at:
-;;		line 287 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 362 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
-;;  adc             6   56[COMRAM] unsigned short [3]
+;;  adc             6   60[COMRAM] unsigned short [3]
 ;;  sent            1   54[COMRAM] unsigned char 
-;;  cycle           1   55[COMRAM] unsigned char 
+;;  brake           2   58[COMRAM] unsigned short 
+;;  brake_busy      1   67[COMRAM] unsigned char 
+;;  brake_sent      1   66[COMRAM] unsigned char 
+;;  brake_seq       1   57[COMRAM] unsigned char 
+;;  report_cycle    1   56[COMRAM] unsigned char 
+;;  defi_tick       1   55[COMRAM] unsigned char 
 ;; Return value:  Size  Location     Type
 ;;                  1    wreg      void 
 ;; Registers used:
@@ -3764,84 +4010,182 @@ main@adc:	; 6 bytes @ 0x38
 ;;		Unchanged: 0/0
 ;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
 ;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Locals:        10       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Totals:        12       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;Total ram usage:       12 bytes
+;;      Locals:        18       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:        18       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:       18 bytes
 ;; Hardware stack levels required when called: 3
 ;; This function calls:
 ;;		_adc_init
 ;;		_adc_read_average
 ;;		_can_init
+;;		_can_send_brake
 ;;		_can_send_voltages
 ;;		_report_can_diagnostics
 ;;		_report_voltage
+;;		_tick_init
 ;;		_uart_init
+;;		_uart_put_uint32
 ;;		_uart_puts
+;;		_uart_service
 ;; This function is called by:
 ;;		Startup code after reset
 ;; This function uses a non-reentrant model
 ;;
 psect	text0,class=CODE,space=0,reloc=2,group=0
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	287
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	362
 global __ptext0
 __ptext0:
 psect	text0
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	287
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	362
 	
 _main:
 ;incstack = 0
 	callstack 124
-	line	289
+	line	364
 	
-l1755:
-	clrf	((c:main@cycle))^0500h,c
-	line	290
+l1992:
+	clrf	((c:main@defi_tick))^0500h,c
+	line	365
+	clrf	((c:main@report_cycle))^0500h,c
+	line	366
+	clrf	((c:main@brake_seq))^0500h,c
+	line	367
+	clrf	((c:main@brake_busy))^0500h,c
+	line	368
 	
-l1757:
+l1994:
+	line	369
+	
+l1996:
+	line	370
+	
+l1998:
 	call	_uart_init	;wreg free
-	line	291
-	call	_adc_init	;wreg free
-	line	292
-	call	_can_init	;wreg free
-	line	293
+	line	371
 	
-l1759:
+l2000:
+	call	_adc_init	;wreg free
+	line	372
+	
+l2002:
+	call	_can_init	;wreg free
+	line	373
+	
+l2004:
+	call	_tick_init	;wreg free
+	line	374
+	
+l2006:
 		movlw	low(STR_31)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_31)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	298
+	goto	l2010
+	line	377
 	
-l1761:
+l2008:
+	call	_uart_service	;wreg free
+	
+l2010:
+	btfss	((c:1201))^0400h,c,7	;volatile
+	goto	u821
+	goto	u820
+u821:
+	goto	l2008
+u820:
+	
+l278:
+	line	378
+	bcf	((c:1201))^0400h,c,7	;volatile
+	line	380
+	
+l2012:
+	movlw	(015h)&0ffh
+	
+	call	_adc_read_average
+	movff	0+?_adc_read_average,(c:main@brake)
+	movff	1+?_adc_read_average,(c:main@brake+1)
+	line	381
+	
+l2014:
+	movff	(c:main@brake),(c:can_send_brake@adc)
+	movff	(c:main@brake+1),(c:can_send_brake@adc+1)
+	movff	(c:main@brake_seq),(c:can_send_brake@sequence)
+	movff	(c:main@brake_busy),(c:can_send_brake@busy_count)
+	call	_can_send_brake	;wreg free
+	movwf	((c:main@brake_sent))^0500h,c
+	line	382
+	
+l2016:
+	movf	((c:main@brake_sent))^0500h,c,w
+	btfss	status,2
+	goto	u831
+	goto	u830
+u831:
+	goto	l279
+u830:
+	
+l2018:
+		incf	((c:main@brake_busy))^0500h,c,w
+	btfsc	status,2
+	goto	u841
+	goto	u840
+
+u841:
+	goto	l279
+u840:
+	
+l2020:
+	incf	((c:main@brake_busy))^0500h,c
+	
+l279:
+	line	383
+	incf	((c:main@brake_seq))^0500h,c
+	line	385
+	
+l2022:
+	incf	((c:main@defi_tick))^0500h,c
+		movlw	5
+	xorwf	((c:main@defi_tick))^0500h,c,w
+	btfss	status,2
+	goto	u851
+	goto	u850
+
+u851:
+	goto	l2010
+u850:
+	line	388
+	
+l2024:
+	clrf	((c:main@defi_tick))^0500h,c
+	line	389
+	
+l2026:
 	movlw	(014h)&0ffh
 	
 	call	_adc_read_average
 	movff	0+?_adc_read_average,(c:main@adc)
 	movff	1+?_adc_read_average,(c:main@adc+1)
-	line	299
-	
-l1763:
+	line	390
 	movlw	(08h)&0ffh
 	
 	call	_adc_read_average
 	movff	0+?_adc_read_average,0+((c:main@adc)+02h)
 	movff	1+?_adc_read_average,1+((c:main@adc)+02h)
-	line	300
-	
-l1765:
+	line	391
 	movlw	(09h)&0ffh
 	
 	call	_adc_read_average
 	movff	0+?_adc_read_average,0+((c:main@adc)+04h)
 	movff	1+?_adc_read_average,1+((c:main@adc)+04h)
-	line	301
+	line	392
 	
-l1767:
+l2028:
 		movlw	low(main@adc)
 	movwf	((c:can_send_voltages@adc))^0500h,c
 	movlw	high(main@adc)
@@ -3849,26 +4193,26 @@ l1767:
 
 	call	_can_send_voltages	;wreg free
 	movwf	((c:main@sent))^0500h,c
-	line	302
+	line	393
 	
-l1769:
-	incf	((c:main@cycle))^0500h,c
+l2030:
+	incf	((c:main@report_cycle))^0500h,c
 		movlw	5
-	xorwf	((c:main@cycle))^0500h,c,w
+	xorwf	((c:main@report_cycle))^0500h,c,w
 	btfss	status,2
-	goto	u651
-	goto	u650
+	goto	u861
+	goto	u860
 
-u651:
-	goto	l1787
-u650:
-	line	303
+u861:
+	goto	l2010
+u860:
+	line	394
 	
-l1771:
-	clrf	((c:main@cycle))^0500h,c
-	line	304
+l2032:
+	clrf	((c:main@report_cycle))^0500h,c
+	line	395
 	
-l1773:
+l2034:
 		movlw	low(STR_32)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_32)
@@ -3877,7 +4221,7 @@ l1773:
 	movff	(c:main@adc),(c:report_voltage@adc)
 	movff	(c:main@adc+1),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	305
+	line	396
 		movlw	low(STR_33)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_33)
@@ -3886,7 +4230,7 @@ l1773:
 	movff	0+((c:main@adc)+02h),(c:report_voltage@adc)
 	movff	1+((c:main@adc)+02h),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	306
+	line	397
 		movlw	low(STR_34)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_34)
@@ -3895,83 +4239,260 @@ l1773:
 	movff	0+((c:main@adc)+04h),(c:report_voltage@adc)
 	movff	1+((c:main@adc)+04h),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	307
-	
-l1775:
+	line	398
 		movlw	low(STR_35)
-	movwf	((c:uart_puts@text))^0500h,c
+	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_35)
+	movwf	((c:report_voltage@name+1))^0500h,c
+
+	movff	(c:main@brake),(c:report_voltage@adc)
+	movff	(c:main@brake+1),(c:report_voltage@adc+1)
+	call	_report_voltage	;wreg free
+	line	399
+		movlw	low(STR_36)
+	movwf	((c:uart_puts@text))^0500h,c
+	movlw	high(STR_36)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	308
+	line	400
 	
-l1777:
+l2036:
 	movf	((c:main@sent))^0500h,c,w
 	btfss	status,2
-	goto	u661
-	goto	u660
-u661:
-	goto	l1781
-u660:
+	goto	u871
+	goto	u870
+u871:
+	goto	l2040
+u870:
 	
-l1779:
+l2038:
+		movlw	low(STR_38)
+	movwf	((c:_main$872))^0500h,c
+	movlw	high(STR_38)
+	movwf	((c:_main$872+1))^0500h,c
+
+	goto	l2042
+	
+l2040:
 		movlw	low(STR_37)
-	movwf	((c:_main$778))^0500h,c
+	movwf	((c:_main$872))^0500h,c
 	movlw	high(STR_37)
-	movwf	((c:_main$778+1))^0500h,c
-
-	goto	l1783
-	
-l1781:
-		movlw	low(STR_36)
-	movwf	((c:_main$778))^0500h,c
-	movlw	high(STR_36)
-	movwf	((c:_main$778+1))^0500h,c
+	movwf	((c:_main$872+1))^0500h,c
 
 	
-l1783:
-		movff	(c:_main$778),(c:uart_puts@text)
-	movff	(c:_main$778+1),(c:uart_puts@text+1)
+l2042:
+		movff	(c:_main$872),(c:uart_puts@text)
+	movff	(c:_main$872+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	309
+	line	401
 	
-l1785:
-	call	_report_can_diagnostics	;wreg free
-	line	311
-	
-l1787:
-	asmopt push
-asmopt off
-movlw  9
-movwf	(??_main+0+1)^0500h,c
-movlw	30
-movwf	(??_main+0)^0500h,c
-	movlw	228
-u677:
-decfsz	wreg,f
-	bra	u677
-	decfsz	(??_main+0)^0500h,c,f
-	bra	u677
-	decfsz	(??_main+0+1)^0500h,c,f
-	bra	u677
-	nop2
-asmopt pop
+l2044:
+		movlw	low(STR_39)
+	movwf	((c:uart_puts@text))^0500h,c
+	movlw	high(STR_39)
+	movwf	((c:uart_puts@text+1))^0500h,c
 
-	goto	l1761
+	call	_uart_puts	;wreg free
+	line	402
+	
+l2046:
+	movf	((c:main@brake_sent))^0500h,c,w
+	btfss	status,2
+	goto	u881
+	goto	u880
+u881:
+	goto	l2050
+u880:
+	
+l2048:
+		movlw	low(STR_41)
+	movwf	((c:_main$877))^0500h,c
+	movlw	high(STR_41)
+	movwf	((c:_main$877+1))^0500h,c
+
+	goto	l2052
+	
+l2050:
+		movlw	low(STR_40)
+	movwf	((c:_main$877))^0500h,c
+	movlw	high(STR_40)
+	movwf	((c:_main$877+1))^0500h,c
+
+	
+l2052:
+		movff	(c:_main$877),(c:uart_puts@text)
+	movff	(c:_main$877+1),(c:uart_puts@text+1)
+
+	call	_uart_puts	;wreg free
+	line	403
+	
+l2054:
+		movlw	low(STR_42)
+	movwf	((c:uart_puts@text))^0500h,c
+	movlw	high(STR_42)
+	movwf	((c:uart_puts@text+1))^0500h,c
+
+	call	_uart_puts	;wreg free
+	line	404
+	
+l2056:
+	movf	((c:main@brake_busy))^0500h,c,w
+	movwf	((c:uart_put_uint32@value))^0500h,c
+	clrf	((c:uart_put_uint32@value+1))^0500h,c
+	clrf	((c:uart_put_uint32@value+2))^0500h,c
+	clrf	((c:uart_put_uint32@value+3))^0500h,c
+
+	call	_uart_put_uint32	;wreg free
+	line	405
+	
+l2058:
+		movlw	low(STR_43)
+	movwf	((c:uart_puts@text))^0500h,c
+	movlw	high(STR_43)
+	movwf	((c:uart_puts@text+1))^0500h,c
+
+	call	_uart_puts	;wreg free
+	line	406
+	
+l2060:
+	movff	(c:_uart_dropped),(c:uart_put_uint32@value)
+	movff	(c:_uart_dropped+1),(c:uart_put_uint32@value+1)
+	clrf	((c:uart_put_uint32@value+2))^0500h,c
+	clrf	((c:uart_put_uint32@value+3))^0500h,c
+	call	_uart_put_uint32	;wreg free
+	line	407
+	
+l2062:
+		movlw	low(STR_44)
+	movwf	((c:uart_puts@text))^0500h,c
+	movlw	high(STR_44)
+	movwf	((c:uart_puts@text+1))^0500h,c
+
+	call	_uart_puts	;wreg free
+	line	408
+	
+l2064:
+	call	_report_can_diagnostics	;wreg free
+	goto	l2010
 	global	start
 	goto	start
 	callstack 0
-	line	313
+	line	412
 GLOBAL	__end_of_main
 	__end_of_main:
 	signat	_main,89
+	global	_uart_service
+
+;; *************** function _uart_service *****************
+;; Defined at:
+;;		line 239 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text1,class=CODE,space=0,reloc=2,group=0
+	line	239
+global __ptext1
+__ptext1:
+psect	text1
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	239
+	
+_uart_service:
+;incstack = 0
+	callstack 126
+	line	241
+	
+l1848:
+	goto	l1854
+	line	242
+	
+l1850:; BSR set to: 2
+
+	movlw	low(_uart_buf)
+	addwf	((c:_uart_tail))^0500h,c,w
+	movwf	c:fsr2l
+	movlw	high(_uart_buf)
+	addwfc	((c:_uart_tail+1))^0500h,c,w
+	movwf	1+c:fsr2l
+	movf	indf2,w
+	movwf	((675))&0ffh	;volatile
+	line	243
+	
+l1852:; BSR set to: 2
+
+	movlw	01h
+	addwf	((c:_uart_tail))^0500h,c,w
+	movwf	(??_uart_service+0)^0500h,c
+	movlw	0
+	addwfc	((c:_uart_tail+1))^0500h,c,w
+	movwf	(??_uart_service+0+1)^0500h,c
+	movlw	0FFh
+	andwf	(??_uart_service+0)^0500h,c,w
+	movwf	((c:_uart_tail))^0500h,c
+	movlw	03h
+	andwf	(??_uart_service+0+1)^0500h,c,w
+	movwf	1+((c:_uart_tail))^0500h,c
+	line	241
+	
+l1854:
+	movf	((c:_uart_head))^0500h,c,w
+xorwf	((c:_uart_tail))^0500h,c,w
+	bnz	u730
+movf	((c:_uart_head+1))^0500h,c,w
+xorwf	((c:_uart_tail+1))^0500h,c,w
+	btfsc	status,2
+	goto	u731
+	goto	u730
+
+u731:
+	goto	l222
+u730:
+	
+l1856:
+	movlb	2	; () banked
+	btfss	((688))&0ffh,4	;volatile
+	goto	u741
+	goto	u740
+u741:
+	goto	l1850
+u740:
+	line	245
+	
+l222:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_uart_service
+	__end_of_uart_service:
+	signat	_uart_service,89
 	global	_uart_init
 
 ;; *************** function _uart_init *****************
 ;; Defined at:
-;;		line 76 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 83 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -3997,179 +4518,265 @@ GLOBAL	__end_of_main
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text1,class=CODE,space=0,reloc=2,group=0
-	line	76
-global __ptext1
-__ptext1:
-psect	text1
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	76
+psect	text2,class=CODE,space=0,reloc=2,group=0
+	line	83
+global __ptext2
+__ptext2:
+psect	text2
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	83
 	
 _uart_init:
 ;incstack = 0
 	callstack 126
-	line	78
+	line	85
 	
-l1503:
+l1724:
 	movlb	4	; () banked
 	bcf	(0+(0/8)+(1024))&0ffh,(0)&7	;volatile
-	line	79
+	line	86
 	bcf	(0+(0/8)+(c:1214))^0400h,c,(0)&7	;volatile
-	line	80
+	line	87
 	bcf	(0+(0/8)+(c:1222))^0400h,c,(0)&7	;volatile
-	line	82
+	line	89
 	
-l1505:; BSR set to: 4
+l1726:; BSR set to: 4
 
 	movlb	0	; () banked
 	bcf	((102))&0ffh,3	;volatile
-	line	83
+	line	90
 	
-l1507:; BSR set to: 0
+l1728:; BSR set to: 0
 
 	movlw	(03Fh)&0ffh
 	movlb	4	; () banked
 	andwf	((1040))&0ffh	;volatile
-	line	84
+	line	91
 	
-l1509:; BSR set to: 4
+l1730:; BSR set to: 4
 
 	bsf	((c:1216))^0400h,c,6	;volatile
-	line	85
+	line	92
 	
-l1511:; BSR set to: 4
+l1732:; BSR set to: 4
 
 	bcf	((1042))&0ffh,6	;volatile
-	line	86
+	line	93
 	
-l1513:; BSR set to: 4
+l1734:; BSR set to: 4
 
 	bcf	((c:1224))^0400h,c,6	;volatile
-	line	87
+	line	94
 	
-l1515:; BSR set to: 4
+l1736:; BSR set to: 4
 
 	bsf	((c:1224))^0400h,c,7	;volatile
-	line	90
+	line	97
 	
-l1517:; BSR set to: 4
+l1738:; BSR set to: 4
 
 	movlw	low(055h)
 	movlb	2	; () banked
 	movwf	((512))&0ffh	;volsfr
-	line	91
+	line	98
 	
-l1519:; BSR set to: 2
+l1740:; BSR set to: 2
 
 	movlw	low(0AAh)
 	movwf	((512))&0ffh	;volsfr
-	line	92
+	line	99
 	
-l1521:; BSR set to: 2
+l1742:; BSR set to: 2
 
 	bcf	((512))&0ffh,0	;volsfr
-	line	93
+	line	100
 	
-l1523:; BSR set to: 2
+l1744:; BSR set to: 2
 
 	movlw	low(020h)
 	movwf	((535))&0ffh	;volatile
-	line	94
+	line	101
 	
-l1525:; BSR set to: 2
+l1746:; BSR set to: 2
 
 	movlw	low(017h)
 	movwf	((626))&0ffh	;volatile
-	line	95
+	line	102
 	
-l1527:; BSR set to: 2
+l1748:; BSR set to: 2
 
 	clrf	((521))&0ffh	;volatile
-	line	96
+	line	103
 	
-l1529:; BSR set to: 2
+l1750:; BSR set to: 2
 
 	clrf	((522))&0ffh	;volatile
-	line	97
+	line	104
 	
-l1531:; BSR set to: 2
+l1752:; BSR set to: 2
 
 	clrf	((533))&0ffh	;volatile
-	line	98
+	line	105
 	
-l1533:; BSR set to: 2
+l1754:; BSR set to: 2
+
+	clrf	((534))&0ffh	;volatile
+	line	106
+	
+l1756:; BSR set to: 2
 
 	movlw	low(046h)
 	movwf	((523))&0ffh	;volatile
-	line	99
+	line	107
 	
-l1535:; BSR set to: 2
+l1758:; BSR set to: 2
 
 	movlw	low(0Bh)
 	movwf	((573))&0ffh	;volatile
-	line	100
+	line	108
 	
-l1537:; BSR set to: 2
+l1760:; BSR set to: 2
 
 	movlw	low(055h)
 	movwf	((512))&0ffh	;volsfr
-	line	101
+	line	109
 	
-l1539:; BSR set to: 2
+l1762:; BSR set to: 2
 
 	movlw	low(0AAh)
 	movwf	((512))&0ffh	;volsfr
-	line	102
+	line	110
 	
-l1541:; BSR set to: 2
+l1764:; BSR set to: 2
 
 	bsf	((512))&0ffh,0	;volsfr
-	line	104
+	line	112
 	
-l1543:; BSR set to: 2
+l1766:; BSR set to: 2
 
 	clrf	((684))&0ffh	;volatile
-	line	105
+	line	113
 	
-l1545:; BSR set to: 2
+l1768:; BSR set to: 2
 
 	movlw	low(0B0h)
 	movwf	((683))&0ffh	;volatile
-	line	106
+	line	114
 	
-l1547:; BSR set to: 2
+l1770:; BSR set to: 2
 
 	movlw	low(080h)
 	movwf	((685))&0ffh	;volatile
-	line	107
+	line	115
 	
-l1549:; BSR set to: 2
+l1772:; BSR set to: 2
 
 	clrf	((686+1))&0ffh	;volatile
 	movlw	low(08Ah)
 	movwf	((686))&0ffh	;volatile
-	line	108
+	line	116
 	
-l1551:; BSR set to: 2
+l1774:; BSR set to: 2
 
 	bsf	((684))&0ffh,7	;volatile
-	line	109
+	line	117
 	
-l149:; BSR set to: 2
+l163:; BSR set to: 2
 
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_uart_init
 	__end_of_uart_init:
 	signat	_uart_init,89
+	global	_tick_init
+
+;; *************** function _tick_init *****************
+;; Defined at:
+;;		line 351 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        0 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text3,class=CODE,space=0,reloc=2,group=0
+	line	351
+global __ptext3
+__ptext3:
+psect	text3
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	351
+	
+_tick_init:; BSR set to: 2
+
+;incstack = 0
+	callstack 126
+	line	353
+	
+l1984:
+	movlb	0	; () banked
+	bcf	((97))&0ffh,0	;volatile
+	line	354
+	movlb	3	; () banked
+	clrf	((794))&0ffh	;volatile
+	line	355
+	
+l1986:; BSR set to: 3
+
+	movlw	low(048h)
+	movwf	((795))&0ffh	;volatile
+	line	356
+	movlw	low(0F9h)
+	movwf	((793))&0ffh	;volatile
+	line	357
+	
+l1988:; BSR set to: 3
+
+	clrf	((792))&0ffh	;volatile
+	line	358
+	
+l1990:; BSR set to: 3
+
+	bcf	((c:1201))^0400h,c,7	;volatile
+	line	359
+	movlw	low(084h)
+	movwf	((794))&0ffh	;volatile
+	line	360
+	
+l270:; BSR set to: 3
+
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_tick_init
+	__end_of_tick_init:
+	signat	_tick_init,89
 	global	_report_voltage
 
 ;; *************** function _report_voltage *****************
 ;; Defined at:
-;;		line 274 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 335 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  name            2   42[COMRAM] PTR const unsigned char 
-;;		 -> STR_34(6), STR_33(6), STR_32(6), 
+;;		 -> STR_35(6), STR_34(6), STR_33(6), STR_32(6), 
 ;;  adc             2   44[COMRAM] unsigned short 
 ;; Auto vars:     Size  Location     Type
 ;;		None
@@ -4197,50 +4804,50 @@ GLOBAL	__end_of_uart_init
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text2,class=CODE,space=0,reloc=2,group=0
-	line	274
-global __ptext2
-__ptext2:
-psect	text2
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	274
+psect	text4,class=CODE,space=0,reloc=2,group=0
+	line	335
+global __ptext4
+__ptext4:
+psect	text4
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	335
 	
-_report_voltage:; BSR set to: 2
+_report_voltage:; BSR set to: 3
 
 ;incstack = 0
 	callstack 124
-	line	276
+	line	337
 	
-l1733:
+l1962:
 		movff	(c:report_voltage@name),(c:uart_puts@text)
 	movff	(c:report_voltage@name+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	277
+	line	338
 		movlw	low(STR_24)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_24)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	278
+	line	339
 	
-l1735:
+l1964:
 	movff	(c:report_voltage@adc),(c:uart_put_uint32@value)
 	movff	(c:report_voltage@adc+1),(c:uart_put_uint32@value+1)
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	279
+	line	340
 	
-l1737:
+l1966:
 		movlw	low(STR_25)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_25)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	280
+	line	341
 	movff	(c:report_voltage@adc),(c:nominal_millivolts@adc)
 	movff	(c:report_voltage@adc+1),(c:nominal_millivolts@adc+1)
 	call	_nominal_millivolts	;wreg free
@@ -4249,88 +4856,88 @@ l1737:
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	281
+	line	342
 	
-l1739:
+l1968:
 		movlw	low(STR_26)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_26)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	282
+	line	343
 	
-l1741:
+l1970:
 		movf	((c:report_voltage@adc+1))^0500h,c,w
-	bnz	u630
+	bnz	u800
 	movlw	5
 	subwf	 ((c:report_voltage@adc))^0500h,c,w
 	btfss	status,0
-	goto	u631
-	goto	u630
+	goto	u801
+	goto	u800
 
-u631:
-	goto	l1749
-u630:
+u801:
+	goto	l1978
+u800:
 	
-l1743:
+l1972:
 		movlw	251
 	subwf	 ((c:report_voltage@adc))^0500h,c,w
 	movlw	15
 	subwfb	((c:report_voltage@adc+1))^0500h,c,w
 	btfsc	status,0
-	goto	u641
-	goto	u640
+	goto	u811
+	goto	u810
 
-u641:
-	goto	l1747
-u640:
+u811:
+	goto	l1976
+u810:
 	
-l1745:
+l1974:
 		movlw	low(STR_29)
-	movwf	((c:_report_voltage$754))^0500h,c
+	movwf	((c:_report_voltage$822))^0500h,c
 	movlw	high(STR_29)
-	movwf	((c:_report_voltage$754+1))^0500h,c
+	movwf	((c:_report_voltage$822+1))^0500h,c
 
-	goto	l225
+	goto	l266
 	
-l1747:
+l1976:
 		movlw	low(STR_28)
-	movwf	((c:_report_voltage$754))^0500h,c
+	movwf	((c:_report_voltage$822))^0500h,c
 	movlw	high(STR_28)
-	movwf	((c:_report_voltage$754+1))^0500h,c
+	movwf	((c:_report_voltage$822+1))^0500h,c
 
 	
-l225:
-		movff	(c:_report_voltage$754),(c:_report_voltage$753)
-	movff	(c:_report_voltage$754+1),(c:_report_voltage$753+1)
+l266:
+		movff	(c:_report_voltage$822),(c:_report_voltage$821)
+	movff	(c:_report_voltage$822+1),(c:_report_voltage$821+1)
 
-	goto	l1751
+	goto	l1980
 	
-l1749:
+l1978:
 		movlw	low(STR_27)
-	movwf	((c:_report_voltage$753))^0500h,c
+	movwf	((c:_report_voltage$821))^0500h,c
 	movlw	high(STR_27)
-	movwf	((c:_report_voltage$753+1))^0500h,c
+	movwf	((c:_report_voltage$821+1))^0500h,c
 
 	
-l1751:
-		movff	(c:_report_voltage$753),(c:uart_puts@text)
-	movff	(c:_report_voltage$753+1),(c:uart_puts@text+1)
+l1980:
+		movff	(c:_report_voltage$821),(c:uart_puts@text)
+	movff	(c:_report_voltage$821+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	284
+	line	345
 	
-l1753:
+l1982:
 		movlw	low(STR_30)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_30)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	285
+	line	346
 	
-l226:
+l267:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_report_voltage
@@ -4340,7 +4947,7 @@ GLOBAL	__end_of_report_voltage
 
 ;; *************** function _nominal_millivolts *****************
 ;; Defined at:
-;;		line 269 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 330 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  adc             2   25[COMRAM] unsigned short 
 ;; Auto vars:     Size  Location     Type
@@ -4368,20 +4975,20 @@ GLOBAL	__end_of_report_voltage
 ;;		_report_voltage
 ;; This function uses a non-reentrant model
 ;;
-psect	text3,class=CODE,space=0,reloc=2,group=0
-	line	269
-global __ptext3
-__ptext3:
-psect	text3
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	269
+psect	text5,class=CODE,space=0,reloc=2,group=0
+	line	330
+global __ptext5
+__ptext5:
+psect	text5
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	330
 	
 _nominal_millivolts:
 ;incstack = 0
 	callstack 124
-	line	271
+	line	332
 	
-l1499:
+l1720:
 	movff	(c:nominal_millivolts@adc),(c:___lmul@multiplier)
 	movff	(c:nominal_millivolts@adc+1),(c:___lmul@multiplier+1)
 	clrf	((c:___lmul@multiplier+2))^0500h,c
@@ -4420,9 +5027,9 @@ l1499:
 	call	___lldiv	;wreg free
 	movff	0+?___lldiv,(c:?_nominal_millivolts)
 	movff	1+?___lldiv,(c:?_nominal_millivolts+1)
-	line	272
+	line	333
 	
-l215:
+l256:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_nominal_millivolts
@@ -4432,7 +5039,7 @@ GLOBAL	__end_of_nominal_millivolts
 
 ;; *************** function ___lmul *****************
 ;; Defined at:
-;;		line 15 in file "C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\Umul32.c"
+;;		line 15 in file "C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul32.c"
 ;; Parameters:    Size  Location     Type
 ;;  multiplier      4    0[COMRAM] unsigned long 
 ;;  multiplicand    4    4[COMRAM] unsigned long 
@@ -4459,13 +5066,13 @@ GLOBAL	__end_of_nominal_millivolts
 ;;		_nominal_millivolts
 ;; This function uses a non-reentrant model
 ;;
-psect	text4,class=CODE,space=0,reloc=2,group=1
-	file	"C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\Umul32.c"
+psect	text6,class=CODE,space=0,reloc=2,group=1
+	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul32.c"
 	line	15
-global __ptext4
-__ptext4:
-psect	text4
-	file	"C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\Umul32.c"
+global __ptext6
+__ptext6:
+psect	text6
+	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul32.c"
 	line	15
 	
 ___lmul:
@@ -4473,7 +5080,7 @@ ___lmul:
 	callstack 124
 	line	119
 	
-l1407:
+l1584:
 	movlw	low(0)
 	movwf	((c:___lmul@product))^0500h,c
 	movlw	high(0)
@@ -4484,17 +5091,17 @@ l1407:
 	movwf	((c:___lmul@product+3))^0500h,c
 	line	121
 	
-l1409:
+l1586:
 	
 	btfss	((c:___lmul@multiplier))^0500h,c,(0)&7
-	goto	u341
-	goto	u340
-u341:
-	goto	l1413
-u340:
+	goto	u471
+	goto	u470
+u471:
+	goto	l1590
+u470:
 	line	122
 	
-l1411:
+l1588:
 	movf	((c:___lmul@multiplicand))^0500h,c,w
 	addwf	((c:___lmul@product))^0500h,c
 	movf	((c:___lmul@multiplicand+1))^0500h,c,w
@@ -4505,7 +5112,7 @@ l1411:
 	addwfc	((c:___lmul@product+3))^0500h,c
 	line	123
 	
-l1413:
+l1590:
 	bcf	status,0
 	rlcf	((c:___lmul@multiplicand))^0500h,c
 	rlcf	((c:___lmul@multiplicand+1))^0500h,c
@@ -4513,7 +5120,7 @@ l1413:
 	rlcf	((c:___lmul@multiplicand+3))^0500h,c
 	line	124
 	
-l1415:
+l1592:
 	bcf	status,0
 	rrcf	((c:___lmul@multiplier+3))^0500h,c
 	rrcf	((c:___lmul@multiplier+2))^0500h,c
@@ -4525,14 +5132,14 @@ iorwf	((c:___lmul@multiplier+1))^0500h,c,w
 iorwf	((c:___lmul@multiplier+2))^0500h,c,w
 iorwf	((c:___lmul@multiplier+3))^0500h,c,w
 	btfss	status,2
-	goto	u351
-	goto	u350
+	goto	u481
+	goto	u480
 
-u351:
-	goto	l1409
-u350:
+u481:
+	goto	l1586
+u480:
 	
-l253:
+l306:
 	line	128
 	movff	(c:___lmul@product),(c:?___lmul)
 	movff	(c:___lmul@product+1),(c:?___lmul+1)
@@ -4540,7 +5147,7 @@ l253:
 	movff	(c:___lmul@product+3),(c:?___lmul+3)
 	line	129
 	
-l254:
+l307:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of___lmul
@@ -4550,7 +5157,7 @@ GLOBAL	__end_of___lmul
 
 ;; *************** function _report_can_diagnostics *****************
 ;; Defined at:
-;;		line 206 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 264 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -4578,21 +5185,21 @@ GLOBAL	__end_of___lmul
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text5,class=CODE,space=0,reloc=2,group=0
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	206
-global __ptext5
-__ptext5:
-psect	text5
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	206
+psect	text7,class=CODE,space=0,reloc=2,group=0
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	264
+global __ptext7
+__ptext7:
+psect	text7
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	264
 	
 _report_can_diagnostics:
 ;incstack = 0
 	callstack 124
-	line	208
+	line	266
 	
-l1629:
+l1858:
 		movlw	low(STR_1)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_1)
@@ -4600,7 +5207,7 @@ l1629:
 
 	call	_uart_puts	;wreg free
 	
-l1631:
+l1860:
 	movlb	1	; () banked
 	swapf	((258))&0ffh,w	;volatile
 	rrcf	wreg,f
@@ -4613,9 +5220,9 @@ l1631:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	209
+	line	267
 	
-l1633:
+l1862:
 		movlw	low(STR_2)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_2)
@@ -4630,9 +5237,9 @@ l1633:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	210
+	line	268
 	
-l1635:
+l1864:
 		movlw	low(STR_3)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_3)
@@ -4640,7 +5247,7 @@ l1635:
 
 	call	_uart_puts	;wreg free
 	
-l1637:
+l1866:
 	movlb	1	; () banked
 	movf	((308))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4649,7 +5256,7 @@ l1637:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	211
+	line	269
 		movlw	low(STR_4)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_4)
@@ -4657,7 +5264,7 @@ l1637:
 
 	call	_uart_puts	;wreg free
 	
-l1639:
+l1868:
 	movlb	1	; () banked
 	movf	((310))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4666,9 +5273,9 @@ l1639:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	212
+	line	270
 	
-l1641:
+l1870:
 		movlw	low(STR_5)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_5)
@@ -4683,9 +5290,9 @@ l1641:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	213
+	line	271
 	
-l1643:
+l1872:
 		movlw	low(STR_6)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_6)
@@ -4693,7 +5300,7 @@ l1643:
 
 	call	_uart_puts	;wreg free
 	
-l1645:
+l1874:
 	movlb	1	; () banked
 	movf	((337))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4702,7 +5309,7 @@ l1645:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	214
+	line	272
 		movlw	low(STR_7)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_7)
@@ -4710,15 +5317,15 @@ l1645:
 
 	call	_uart_puts	;wreg free
 	
-l1647:
+l1876:
 	movff	(344),(c:uart_put_uint32@value)	;volatile
 	movff	(344+1),(c:uart_put_uint32@value+1)	;volatile
 	movff	(344+2),(c:uart_put_uint32@value+2)	;volatile
 	movff	(344+3),(c:uart_put_uint32@value+3)	;volatile
 	call	_uart_put_uint32	;wreg free
-	line	215
+	line	273
 	
-l1649:
+l1878:
 		movlw	low(STR_8)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_8)
@@ -4733,9 +5340,9 @@ l1649:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	216
+	line	274
 	
-l1651:
+l1880:
 		movlw	low(STR_9)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_9)
@@ -4743,7 +5350,7 @@ l1651:
 
 	call	_uart_puts	;wreg free
 	
-l1653:
+l1882:
 	movlb	1	; () banked
 	movf	((257))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4752,7 +5359,7 @@ l1653:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	217
+	line	275
 		movlw	low(STR_10)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_10)
@@ -4760,7 +5367,7 @@ l1653:
 
 	call	_uart_puts	;wreg free
 	
-l1655:
+l1884:
 	movlb	1	; () banked
 	movf	((258))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4769,9 +5376,9 @@ l1655:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	218
+	line	276
 	
-l1657:
+l1886:
 		movlw	low(STR_11)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_11)
@@ -4786,9 +5393,9 @@ l1657:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	219
+	line	277
 	
-l1659:
+l1888:
 		movlw	low(STR_12)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_12)
@@ -4796,17 +5403,17 @@ l1659:
 
 	call	_uart_puts	;wreg free
 	
-l1661:
+l1890:
 	btfsc	((c:1231))^0400h,c,3	;volatile
-	goto	u581
-	goto	u580
-u581:
+	goto	u751
+	goto	u750
+u751:
 	clrf	(??_report_can_diagnostics+0)^0500h,c
 	incf	(??_report_can_diagnostics+0)^0500h,c
-	goto	u588
-u580:
+	goto	u758
+u750:
 	clrf	(??_report_can_diagnostics+0)^0500h,c
-u588:
+u758:
 	movf	(??_report_can_diagnostics+0)^0500h,c,w
 	movwf	((c:uart_put_uint32@value))^0500h,c
 	clrf	((c:uart_put_uint32@value+1))^0500h,c
@@ -4814,7 +5421,7 @@ u588:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	220
+	line	278
 		movlw	low(STR_13)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_13)
@@ -4822,7 +5429,7 @@ u588:
 
 	call	_uart_puts	;wreg free
 	
-l1663:
+l1892:
 	movlb	1	; () banked
 	movf	((317))&0ffh,w	;volatile
 	movwf	(??_report_can_diagnostics+0+1)^0500h,c
@@ -4833,9 +5440,9 @@ l1663:
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	221
+	line	279
 	
-l1665:
+l1894:
 		movlw	low(STR_14)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_14)
@@ -4850,9 +5457,9 @@ l1665:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	222
+	line	280
 	
-l1667:
+l1896:
 		movlw	low(STR_15)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_15)
@@ -4860,7 +5467,7 @@ l1667:
 
 	call	_uart_puts	;wreg free
 	
-l1669:
+l1898:
 	movlb	1	; () banked
 	movf	((338))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4869,7 +5476,7 @@ l1669:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	223
+	line	281
 		movlw	low(STR_16)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_16)
@@ -4877,7 +5484,7 @@ l1669:
 
 	call	_uart_puts	;wreg free
 	
-l1671:
+l1900:
 	movlb	1	; () banked
 	movf	((336))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4886,9 +5493,9 @@ l1671:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	224
+	line	282
 	
-l1673:
+l1902:
 		movlw	low(STR_17)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_17)
@@ -4903,9 +5510,9 @@ l1673:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	225
+	line	283
 	
-l1675:
+l1904:
 		movlw	low(STR_18)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_18)
@@ -4913,7 +5520,7 @@ l1675:
 
 	call	_uart_puts	;wreg free
 	
-l1677:
+l1906:
 	movlb	1	; () banked
 	movf	((319))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4922,7 +5529,7 @@ l1677:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	226
+	line	284
 		movlw	low(STR_19)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_19)
@@ -4930,7 +5537,7 @@ l1677:
 
 	call	_uart_puts	;wreg free
 	
-l1679:
+l1908:
 	movlb	2	; () banked
 	movf	((523))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4939,9 +5546,9 @@ l1679:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	227
+	line	285
 	
-l1681:
+l1910:
 		movlw	low(STR_20)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_20)
@@ -4956,9 +5563,9 @@ l1681:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	228
+	line	286
 	
-l1683:
+l1912:
 		movlw	low(STR_21)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_21)
@@ -4966,7 +5573,7 @@ l1683:
 
 	call	_uart_puts	;wreg free
 	
-l1685:
+l1914:
 	movf	((c:1223))^0400h,c,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
 	clrf	((c:uart_put_uint32@value+1))^0500h,c
@@ -4974,7 +5581,7 @@ l1685:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	229
+	line	287
 		movlw	low(STR_22)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_22)
@@ -4982,7 +5589,7 @@ l1685:
 
 	call	_uart_puts	;wreg free
 	
-l1687:
+l1916:
 	movlb	4	; () banked
 	movf	((1032))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -4991,18 +5598,18 @@ l1687:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	230
+	line	288
 	
-l1689:
+l1918:
 		movlw	low(STR_23)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_23)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	231
+	line	289
 	
-l198:
+l239:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_report_can_diagnostics
@@ -5012,25 +5619,26 @@ GLOBAL	__end_of_report_can_diagnostics
 
 ;; *************** function _uart_puts *****************
 ;; Defined at:
-;;		line 183 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 247 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
-;;  text            2    0[COMRAM] PTR const unsigned char 
-;;		 -> STR_37(7), STR_36(9), STR_35(19), STR_34(6), 
-;;		 -> STR_33(6), STR_32(6), STR_31(125), STR_30(3), 
-;;		 -> STR_29(12), STR_28(10), STR_27(9), STR_26(9), 
-;;		 -> STR_25(13), STR_24(6), STR_23(3), STR_22(8), 
-;;		 -> STR_21(7), STR_20(8), STR_19(8), STR_18(9), 
-;;		 -> STR_17(9), STR_16(10), STR_15(7), STR_14(8), 
-;;		 -> STR_13(7), STR_12(6), STR_11(7), STR_10(7), 
-;;		 -> STR_9(7), STR_8(7), STR_7(5), STR_6(6), 
-;;		 -> STR_5(6), STR_4(8), STR_3(8), STR_2(8), 
-;;		 -> STR_1(8), 
+;;  text            2    5[COMRAM] PTR const unsigned char 
+;;		 -> STR_44(3), STR_43(15), STR_42(13), STR_41(5), 
+;;		 -> STR_40(7), STR_39(12), STR_38(5), STR_37(7), 
+;;		 -> STR_36(19), STR_35(6), STR_34(6), STR_33(6), 
+;;		 -> STR_32(6), STR_31(151), STR_30(3), STR_29(12), 
+;;		 -> STR_28(10), STR_27(9), STR_26(9), STR_25(13), 
+;;		 -> STR_24(6), STR_23(3), STR_22(8), STR_21(7), 
+;;		 -> STR_20(8), STR_19(8), STR_18(9), STR_17(9), 
+;;		 -> STR_16(10), STR_15(7), STR_14(8), STR_13(7), 
+;;		 -> STR_12(6), STR_11(7), STR_10(7), STR_9(7), 
+;;		 -> STR_8(7), STR_7(5), STR_6(6), STR_5(6), 
+;;		 -> STR_4(8), STR_3(8), STR_2(8), STR_1(8), 
 ;; Auto vars:     Size  Location     Type
 ;;		None
 ;; Return value:  Size  Location     Type
 ;;                  1    wreg      void 
 ;; Registers used:
-;;		wreg, status,2, status,0, tblptrl, tblptrh, tblptru
+;;		wreg, fsr2l, fsr2h, status,2, status,0, tblptrl, tblptrh, tblptru, cstack
 ;; Tracked objects:
 ;;		On entry : 0/0
 ;;		On exit  : 0/0
@@ -5043,42 +5651,30 @@ GLOBAL	__end_of_report_can_diagnostics
 ;;Total ram usage:        2 bytes
 ;; Hardware stack levels used: 1
 ;; This function calls:
-;;		Nothing
+;;		_uart_putc
 ;; This function is called by:
 ;;		_report_can_diagnostics
 ;;		_report_voltage
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text6,class=CODE,space=0,reloc=2,group=0
-	line	183
-global __ptext6
-__ptext6:
-psect	text6
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	183
+psect	text8,class=CODE,space=0,reloc=2,group=0
+	line	247
+global __ptext8
+__ptext8:
+psect	text8
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	247
 	
 _uart_puts:
 ;incstack = 0
 	callstack 125
-	line	185
+	line	249
 	
-l1477:
-	goto	l1483
-	line	186
+l1698:
+	goto	l1704
 	
-l180:
-	movlb	2	; () banked
-	btfsc	((688))&0ffh,4	;volatile
-	goto	u471
-	goto	u470
-u471:
-	goto	l180
-u470:
-	line	187
-	
-l1479:; BSR set to: 2
-
+l1700:
 	movff	(c:uart_puts@text),tblptrl
 	movff	(c:uart_puts@text+1),tblptrh
 	if	0	;tblptru may be non-zero
@@ -5091,15 +5687,15 @@ movlw	low highword(__mediumconst)
 	endif
 	tblrd	*
 	
-	movff	tablat,(675)	;volatile
+	movf	tablat,w
 	
-l1481:; BSR set to: 2
-
+	call	_uart_putc
+	
+l1702:
 	infsnz	((c:uart_puts@text))^0500h,c
 	incf	((c:uart_puts@text+1))^0500h,c
-	line	185
 	
-l1483:
+l1704:
 	movff	(c:uart_puts@text),tblptrl
 	movff	(c:uart_puts@text+1),tblptrh
 	if	0	;tblptru may be non-zero
@@ -5115,14 +5711,14 @@ movlw	low highword(__mediumconst)
 	movf	tablat,w
 	iorlw	0
 	btfss	status,2
-	goto	u481
-	goto	u480
-u481:
-	goto	l180
-u480:
-	line	189
+	goto	u631
+	goto	u630
+u631:
+	goto	l1700
+u630:
+	line	250
 	
-l184:
+l228:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_uart_puts
@@ -5132,7 +5728,7 @@ GLOBAL	__end_of_uart_puts
 
 ;; *************** function _uart_put_uint32 *****************
 ;; Defined at:
-;;		line 191 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 252 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  value           4   27[COMRAM] unsigned long 
 ;; Auto vars:     Size  Location     Type
@@ -5156,29 +5752,31 @@ GLOBAL	__end_of_uart_puts
 ;; This function calls:
 ;;		___lldiv
 ;;		___llmod
+;;		_uart_putc
 ;; This function is called by:
 ;;		_report_can_diagnostics
 ;;		_report_voltage
+;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text7,class=CODE,space=0,reloc=2,group=0
-	line	191
-global __ptext7
-__ptext7:
-psect	text7
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	191
+psect	text9,class=CODE,space=0,reloc=2,group=0
+	line	252
+global __ptext9
+__ptext9:
+psect	text9
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	252
 	
 _uart_put_uint32:
 ;incstack = 0
 	callstack 125
-	line	194
+	line	255
 	
-l1485:
+l1706:
 	clrf	((c:uart_put_uint32@count))^0500h,c
-	line	197
+	line	258
 	
-l1487:
+l1708:
 	movlw	low(uart_put_uint32@digits)
 	addwf	((c:uart_put_uint32@count))^0500h,c,w
 	movwf	c:fsr2l
@@ -5203,11 +5801,11 @@ l1487:
 	movwf	indf2,c
 
 	
-l1489:
+l1710:
 	incf	((c:uart_put_uint32@count))^0500h,c
-	line	198
+	line	259
 	
-l1491:
+l1712:
 	movff	(c:uart_put_uint32@value),(c:___lldiv@dividend)
 	movff	(c:uart_put_uint32@value+1),(c:___lldiv@dividend+1)
 	movff	(c:uart_put_uint32@value+2),(c:___lldiv@dividend+2)
@@ -5226,35 +5824,24 @@ l1491:
 	movff	2+?___lldiv,(c:uart_put_uint32@value+2)
 	movff	3+?___lldiv,(c:uart_put_uint32@value+3)
 	
-	line	199
+	line	260
 	
-l1493:
+l1714:
 	movf	((c:uart_put_uint32@value))^0500h,c,w
 iorwf	((c:uart_put_uint32@value+1))^0500h,c,w
 iorwf	((c:uart_put_uint32@value+2))^0500h,c,w
 iorwf	((c:uart_put_uint32@value+3))^0500h,c,w
 	btfss	status,2
-	goto	u491
-	goto	u490
+	goto	u641
+	goto	u640
 
-u491:
-	goto	l1487
-u490:
-	goto	l1497
-	line	201
+u641:
+	goto	l1708
+u640:
+	goto	l1718
+	line	261
 	
-l191:
-	movlb	2	; () banked
-	btfsc	((688))&0ffh,4	;volatile
-	goto	u501
-	goto	u500
-u501:
-	goto	l191
-u500:
-	line	202
-	
-l1495:; BSR set to: 2
-
+l1716:
 	decf	((c:uart_put_uint32@count))^0500h,c
 	movlw	low(uart_put_uint32@digits)
 	addwf	((c:uart_put_uint32@count))^0500h,c,w
@@ -5263,30 +5850,144 @@ l1495:; BSR set to: 2
 	movlw	high(uart_put_uint32@digits)
 	addwfc	1+c:fsr2l
 	movf	indf2,w
-	movwf	((675))&0ffh	;volatile
-	line	200
 	
-l1497:
+	call	_uart_putc
+	
+l1718:
 	movf	((c:uart_put_uint32@count))^0500h,c,w
 	btfss	status,2
-	goto	u511
-	goto	u510
-u511:
-	goto	l191
-u510:
-	line	204
+	goto	u651
+	goto	u650
+u651:
+	goto	l1716
+u650:
+	line	262
 	
-l195:
+l236:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_uart_put_uint32
 	__end_of_uart_put_uint32:
 	signat	_uart_put_uint32,4217
+	global	_uart_putc
+
+;; *************** function _uart_putc *****************
+;; Defined at:
+;;		line 228 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;  c               1    wreg     unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  c               1    2[COMRAM] unsigned char 
+;;  next            2    3[COMRAM] unsigned short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         3       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_uart_puts
+;;		_uart_put_uint32
+;; This function uses a non-reentrant model
+;;
+psect	text10,class=CODE,space=0,reloc=2,group=0
+	line	228
+global __ptext10
+__ptext10:
+psect	text10
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	228
+	
+_uart_putc:
+;incstack = 0
+	callstack 124
+	movwf	((c:uart_putc@c))^0500h,c
+	line	230
+	
+l1572:
+	movlw	01h
+	addwf	((c:_uart_head))^0500h,c,w
+	movwf	(??_uart_putc+0)^0500h,c
+	movlw	0
+	addwfc	((c:_uart_head+1))^0500h,c,w
+	movwf	(??_uart_putc+0+1)^0500h,c
+	movlw	0FFh
+	andwf	(??_uart_putc+0)^0500h,c,w
+	movwf	((c:uart_putc@next))^0500h,c
+	movlw	03h
+	andwf	(??_uart_putc+0+1)^0500h,c,w
+	movwf	1+((c:uart_putc@next))^0500h,c
+	line	231
+	movf	((c:_uart_tail))^0500h,c,w
+xorwf	((c:uart_putc@next))^0500h,c,w
+	bnz	u451
+movf	((c:_uart_tail+1))^0500h,c,w
+xorwf	((c:uart_putc@next+1))^0500h,c,w
+	btfss	status,2
+	goto	u451
+	goto	u450
+
+u451:
+	goto	l1580
+u450:
+	line	232
+	
+l1574:
+		incf	((c:_uart_dropped))^0500h,c,w
+	bnz	u460
+	incf	((c:_uart_dropped+1))^0500h,c,w
+	btfsc	status,2
+	goto	u461
+	goto	u460
+
+u461:
+	goto	l214
+u460:
+	
+l1576:
+	infsnz	((c:_uart_dropped))^0500h,c
+	incf	((c:_uart_dropped+1))^0500h,c
+	goto	l214
+	line	235
+	
+l1580:
+	movlw	low(_uart_buf)
+	addwf	((c:_uart_head))^0500h,c,w
+	movwf	c:fsr2l
+	movlw	high(_uart_buf)
+	addwfc	((c:_uart_head+1))^0500h,c,w
+	movwf	1+c:fsr2l
+	movff	(c:uart_putc@c),indf2
+
+	line	236
+	
+l1582:
+	movff	(c:uart_putc@next),(c:_uart_head)
+	movff	(c:uart_putc@next+1),(c:_uart_head+1)
+	line	237
+	
+l214:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_uart_putc
+	__end_of_uart_putc:
+	signat	_uart_putc,4217
 	global	___llmod
 
 ;; *************** function ___llmod *****************
 ;; Defined at:
-;;		line 7 in file "C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\llmod.c"
+;;		line 7 in file "C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\llmod.c"
 ;; Parameters:    Size  Location     Type
 ;;  dividend        4    0[COMRAM] unsigned long 
 ;;  divisor         4    4[COMRAM] unsigned long 
@@ -5313,13 +6014,13 @@ GLOBAL	__end_of_uart_put_uint32
 ;;		_uart_put_uint32
 ;; This function uses a non-reentrant model
 ;;
-psect	text8,class=CODE,space=0,reloc=2,group=1
-	file	"C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\llmod.c"
+psect	text11,class=CODE,space=0,reloc=2,group=1
+	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\llmod.c"
 	line	7
-global __ptext8
-__ptext8:
-psect	text8
-	file	"C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\llmod.c"
+global __ptext11
+__ptext11:
+psect	text11
+	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\llmod.c"
 	line	7
 	
 ___llmod:
@@ -5327,28 +6028,28 @@ ___llmod:
 	callstack 124
 	line	12
 	
-l1439:
+l1616:
 	movf	((c:___llmod@divisor))^0500h,c,w
 iorwf	((c:___llmod@divisor+1))^0500h,c,w
 iorwf	((c:___llmod@divisor+2))^0500h,c,w
 iorwf	((c:___llmod@divisor+3))^0500h,c,w
 	btfsc	status,2
-	goto	u391
-	goto	u390
+	goto	u521
+	goto	u520
 
-u391:
-	goto	l772
-u390:
+u521:
+	goto	l825
+u520:
 	line	13
 	
-l1441:
+l1618:
 	movlw	low(01h)
 	movwf	((c:___llmod@counter))^0500h,c
 	line	14
-	goto	l1445
+	goto	l1622
 	line	15
 	
-l1443:
+l1620:
 	bcf	status,0
 	rlcf	((c:___llmod@divisor))^0500h,c
 	rlcf	((c:___llmod@divisor+1))^0500h,c
@@ -5358,17 +6059,17 @@ l1443:
 	incf	((c:___llmod@counter))^0500h,c
 	line	14
 	
-l1445:
+l1622:
 	
 	btfss	((c:___llmod@divisor+3))^0500h,c,(31)&7
-	goto	u401
-	goto	u400
-u401:
-	goto	l1443
-u400:
+	goto	u531
+	goto	u530
+u531:
+	goto	l1620
+u530:
 	line	19
 	
-l1447:
+l1624:
 		movf	((c:___llmod@divisor))^0500h,c,w
 	subwf	((c:___llmod@dividend))^0500h,c,w
 	movf	((c:___llmod@divisor+1))^0500h,c,w
@@ -5378,15 +6079,15 @@ l1447:
 	movf	((c:___llmod@divisor+3))^0500h,c,w
 	subwfb	((c:___llmod@dividend+3))^0500h,c,w
 	btfss	status,0
-	goto	u411
-	goto	u410
+	goto	u541
+	goto	u540
 
-u411:
-	goto	l1451
-u410:
+u541:
+	goto	l1628
+u540:
 	line	20
 	
-l1449:
+l1626:
 	movf	((c:___llmod@divisor))^0500h,c,w
 	subwf	((c:___llmod@dividend))^0500h,c
 	movf	((c:___llmod@divisor+1))^0500h,c,w
@@ -5397,7 +6098,7 @@ l1449:
 	subwfb	((c:___llmod@dividend+3))^0500h,c
 	line	21
 	
-l1451:
+l1628:
 	bcf	status,0
 	rrcf	((c:___llmod@divisor+3))^0500h,c
 	rrcf	((c:___llmod@divisor+2))^0500h,c
@@ -5405,13 +6106,13 @@ l1451:
 	rrcf	((c:___llmod@divisor))^0500h,c
 	line	22
 	
-l1453:
+l1630:
 	decfsz	((c:___llmod@counter))^0500h,c
 	
-	goto	l1447
+	goto	l1624
 	line	23
 	
-l772:
+l825:
 	line	24
 	movff	(c:___llmod@dividend),(c:?___llmod)
 	movff	(c:___llmod@dividend+1),(c:?___llmod+1)
@@ -5419,7 +6120,7 @@ l772:
 	movff	(c:___llmod@dividend+3),(c:?___llmod+3)
 	line	25
 	
-l779:
+l832:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of___llmod
@@ -5429,7 +6130,7 @@ GLOBAL	__end_of___llmod
 
 ;; *************** function ___lldiv *****************
 ;; Defined at:
-;;		line 7 in file "C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\__lldiv.c"
+;;		line 7 in file "C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c"
 ;; Parameters:    Size  Location     Type
 ;;  dividend        4   12[COMRAM] unsigned long 
 ;;  divisor         4   16[COMRAM] unsigned long 
@@ -5458,13 +6159,13 @@ GLOBAL	__end_of___llmod
 ;;		_nominal_millivolts
 ;; This function uses a non-reentrant model
 ;;
-psect	text9,class=CODE,space=0,reloc=2,group=1
-	file	"C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\__lldiv.c"
+psect	text12,class=CODE,space=0,reloc=2,group=1
+	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c"
 	line	7
-global __ptext9
-__ptext9:
-psect	text9
-	file	"C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\__lldiv.c"
+global __ptext12
+__ptext12:
+psect	text12
+	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c"
 	line	7
 	
 ___lldiv:
@@ -5472,7 +6173,7 @@ ___lldiv:
 	callstack 124
 	line	13
 	
-l1417:
+l1594:
 	movlw	low(0)
 	movwf	((c:___lldiv@quotient))^0500h,c
 	movlw	high(0)
@@ -5483,28 +6184,28 @@ l1417:
 	movwf	((c:___lldiv@quotient+3))^0500h,c
 	line	14
 	
-l1419:
+l1596:
 	movf	((c:___lldiv@divisor))^0500h,c,w
 iorwf	((c:___lldiv@divisor+1))^0500h,c,w
 iorwf	((c:___lldiv@divisor+2))^0500h,c,w
 iorwf	((c:___lldiv@divisor+3))^0500h,c,w
 	btfsc	status,2
-	goto	u361
-	goto	u360
+	goto	u491
+	goto	u490
 
-u361:
-	goto	l269
-u360:
+u491:
+	goto	l322
+u490:
 	line	15
 	
-l1421:
+l1598:
 	movlw	low(01h)
 	movwf	((c:___lldiv@counter))^0500h,c
 	line	16
-	goto	l1425
+	goto	l1602
 	line	17
 	
-l1423:
+l1600:
 	bcf	status,0
 	rlcf	((c:___lldiv@divisor))^0500h,c
 	rlcf	((c:___lldiv@divisor+1))^0500h,c
@@ -5514,17 +6215,17 @@ l1423:
 	incf	((c:___lldiv@counter))^0500h,c
 	line	16
 	
-l1425:
+l1602:
 	
 	btfss	((c:___lldiv@divisor+3))^0500h,c,(31)&7
-	goto	u371
-	goto	u370
-u371:
-	goto	l1423
-u370:
+	goto	u501
+	goto	u500
+u501:
+	goto	l1600
+u500:
 	line	21
 	
-l1427:
+l1604:
 	bcf	status,0
 	rlcf	((c:___lldiv@quotient))^0500h,c
 	rlcf	((c:___lldiv@quotient+1))^0500h,c
@@ -5532,7 +6233,7 @@ l1427:
 	rlcf	((c:___lldiv@quotient+3))^0500h,c
 	line	22
 	
-l1429:
+l1606:
 		movf	((c:___lldiv@divisor))^0500h,c,w
 	subwf	((c:___lldiv@dividend))^0500h,c,w
 	movf	((c:___lldiv@divisor+1))^0500h,c,w
@@ -5542,15 +6243,15 @@ l1429:
 	movf	((c:___lldiv@divisor+3))^0500h,c,w
 	subwfb	((c:___lldiv@dividend+3))^0500h,c,w
 	btfss	status,0
-	goto	u381
-	goto	u380
+	goto	u511
+	goto	u510
 
-u381:
-	goto	l1435
-u380:
+u511:
+	goto	l1612
+u510:
 	line	23
 	
-l1431:
+l1608:
 	movf	((c:___lldiv@divisor))^0500h,c,w
 	subwf	((c:___lldiv@dividend))^0500h,c
 	movf	((c:___lldiv@divisor+1))^0500h,c,w
@@ -5561,11 +6262,11 @@ l1431:
 	subwfb	((c:___lldiv@dividend+3))^0500h,c
 	line	24
 	
-l1433:
+l1610:
 	bsf	(0+(0/8)+(c:___lldiv@quotient))^0500h,c,(0)&7
 	line	26
 	
-l1435:
+l1612:
 	bcf	status,0
 	rrcf	((c:___lldiv@divisor+3))^0500h,c
 	rrcf	((c:___lldiv@divisor+2))^0500h,c
@@ -5573,13 +6274,13 @@ l1435:
 	rrcf	((c:___lldiv@divisor))^0500h,c
 	line	27
 	
-l1437:
+l1614:
 	decfsz	((c:___lldiv@counter))^0500h,c
 	
-	goto	l1427
+	goto	l1604
 	line	28
 	
-l269:
+l322:
 	line	29
 	movff	(c:___lldiv@quotient),(c:?___lldiv)
 	movff	(c:___lldiv@quotient+1),(c:?___lldiv+1)
@@ -5587,7 +6288,7 @@ l269:
 	movff	(c:___lldiv@quotient+3),(c:?___lldiv+3)
 	line	30
 	
-l276:
+l329:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of___lldiv
@@ -5597,14 +6298,13 @@ GLOBAL	__end_of___lldiv
 
 ;; *************** function _can_send_voltages *****************
 ;; Defined at:
-;;		line 158 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 189 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
-;;  adc             2    6[COMRAM] PTR const unsigned short
+;;  adc             2    9[COMRAM] PTR const unsigned short
 ;;		 -> main@adc(6), 
 ;; Auto vars:     Size  Location     Type
-;;  object          2   13[COMRAM] PTR volatile unsigned ch
-;;		 -> RAM(11775), 
-;;  i               1   12[COMRAM] unsigned char 
+;;  data            8   15[COMRAM] unsigned char [8]
+;;  i               1   23[COMRAM] unsigned char 
 ;; Return value:  Size  Location     Type
 ;;                  1    wreg      unsigned char 
 ;; Registers used:
@@ -5615,195 +6315,78 @@ GLOBAL	__end_of___lldiv
 ;;		Unchanged: 0/0
 ;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
 ;;      Params:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Locals:         3       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         9       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
 ;;      Temps:          4       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Totals:         9       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;Total ram usage:        9 bytes
+;;      Totals:        15       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:       15 bytes
 ;; Hardware stack levels used: 1
 ;; Hardware stack levels required when called: 1
 ;; This function calls:
+;;		_can_send_frame
 ;;		_rail_flags
 ;; This function is called by:
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text10,class=CODE,space=0,reloc=2,group=0
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	158
-global __ptext10
-__ptext10:
-psect	text10
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	158
+psect	text13,class=CODE,space=0,reloc=2,group=0
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	189
+global __ptext13
+__ptext13:
+psect	text13
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	189
 	
 _can_send_voltages:
 ;incstack = 0
 	callstack 125
-	line	162
+	line	193
 	
-l1579:
-	movlb	1	; () banked
-	btfsc	((340))&0ffh,0	;volatile
-	goto	u551
-	goto	u550
-u551:
-	goto	l1585
-u550:
-	
-l1581:; BSR set to: 1
-
-	movlw	(0)&0ffh
-	goto	l172
-	line	163
-	
-l1585:; BSR set to: 1
-
-		movff	(344),(c:can_send_voltages@object)	;volatile
-	movff	(344+1),(c:can_send_voltages@object+1)	;volatile
-
-	line	164
-	movf	((c:can_send_voltages@object))^0500h,c,w
-iorwf	((c:can_send_voltages@object+1))^0500h,c,w
-	btfss	status,2
-	goto	u561
-	goto	u560
-
-u561:
-	goto	l1591
-u560:
-	goto	l1581
-	line	165
-	
-l1591:; BSR set to: 1
-
-	movff	(c:can_send_voltages@object),fsr2l
-	movff	(c:can_send_voltages@object+1),fsr2h
-	movlw	low(080h)
-	movwf	indf2
-	line	166
-	
-l1593:; BSR set to: 1
-
-	lfsr	2,01h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	movlw	low(05h)
-	movwf	indf2
-	line	167
-	
-l1595:; BSR set to: 1
-
-	lfsr	2,02h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	clrf	indf2
-	line	168
-	
-l1597:; BSR set to: 1
-
-	lfsr	2,03h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	clrf	indf2
-	line	169
-	
-l1599:; BSR set to: 1
-
-	lfsr	2,04h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	movlw	low(08h)
-	movwf	indf2
-	line	170
-	
-l1601:; BSR set to: 1
-
-	lfsr	2,05h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	clrf	indf2
-	line	171
-	
-l1603:; BSR set to: 1
-
-	lfsr	2,06h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	clrf	indf2
-	line	172
-	
-l1605:; BSR set to: 1
-
-	lfsr	2,07h
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	clrf	indf2
-	line	173
-	
-l1607:; BSR set to: 1
-
+l1802:
 	clrf	((c:can_send_voltages@i))^0500h,c
-	line	174
+	line	194
 	
-l1613:
+l1808:
 	movf	((c:can_send_voltages@i))^0500h,c,w
 	mullw	02h
-	movf	(prodl)^0400h,c,w
+	movff	prodl,??_can_send_voltages+0
+	movff	prodh,??_can_send_voltages+0+1
+	movf	(??_can_send_voltages+0)^0500h,c,w
 	addwf	((c:can_send_voltages@adc))^0500h,c,w
 	movwf	c:fsr2l
-	movf	(prodh)^0400h,c,w
+	movf	(??_can_send_voltages+0+1)^0500h,c,w
 	addwfc	((c:can_send_voltages@adc+1))^0500h,c,w
 	movwf	1+c:fsr2l
 	movf	((c:can_send_voltages@i))^0500h,c,w
 	mullw	02h
-	movf	(prodl)^0400h,c,w
-	addwf	((c:can_send_voltages@object))^0500h,c,w
-	movwf	(??_can_send_voltages+0)^0500h,c
-	movf	(prodh)^0400h,c,w
-	addwfc	((c:can_send_voltages@object+1))^0500h,c,w
-	movwf	1+(??_can_send_voltages+0)^0500h,c
-	movlw	low(08h)
-	addwf	(??_can_send_voltages+0)^0500h,c,w
+	movlw	low(can_send_voltages@data)
+	addwf	(prodl)^0400h,c,w
 	movwf	c:fsr1l
-	movlw	high(08h)
-	addwfc	(??_can_send_voltages+0+1)^0500h,c,w
+	movlw	high(can_send_voltages@data)
+	addwfc	prod+1,w
 	movwf	1+c:fsr1l
 	movff	indf2,indf1
-	line	175
+	line	195
 	movf	((c:can_send_voltages@i))^0500h,c,w
 	mullw	02h
-	movf	(prodl)^0400h,c,w
-	addwf	((c:can_send_voltages@object))^0500h,c,w
-	movwf	(??_can_send_voltages+0)^0500h,c
-	movf	(prodh)^0400h,c,w
-	addwfc	((c:can_send_voltages@object+1))^0500h,c,w
-	movwf	1+(??_can_send_voltages+0)^0500h,c
-	movlw	low(09h)
-	addwf	(??_can_send_voltages+0)^0500h,c,w
+	movlw	01h
+	addwf	(prodl)^0400h,c
+	movlw	0
+	addwfc	(prodh)^0400h,c
+	movlw	low(can_send_voltages@data)
+	addwf	(prodl)^0400h,c,w
 	movwf	c:fsr2l
-	movlw	high(09h)
-	addwfc	(??_can_send_voltages+0+1)^0500h,c,w
+	movlw	high(can_send_voltages@data)
+	addwfc	prod+1,w
 	movwf	1+c:fsr2l
 	movf	((c:can_send_voltages@i))^0500h,c,w
 	mullw	02h
-	movf	(prodl)^0400h,c,w
+	movff	prodl,??_can_send_voltages+0
+	movff	prodh,??_can_send_voltages+0+1
+	movf	(??_can_send_voltages+0)^0500h,c,w
 	addwf	((c:can_send_voltages@adc))^0500h,c,w
 	movwf	c:fsr1l
-	movf	(prodh)^0400h,c,w
+	movf	(??_can_send_voltages+0+1)^0500h,c,w
 	addwfc	((c:can_send_voltages@adc+1))^0500h,c,w
 	movwf	1+c:fsr1l
 	movff	postinc1,??_can_send_voltages+2
@@ -5813,60 +6396,49 @@ l1613:
 	movf	(??_can_send_voltages+2)^0500h,c,w
 	movwf	indf2,c
 
-	line	173
+	line	196
 	
-l1615:
+l1810:
 	incf	((c:can_send_voltages@i))^0500h,c
 	
-l1617:
+l1812:
 		movlw	03h-1
 	cpfsgt	((c:can_send_voltages@i))^0500h,c
-	goto	u571
-	goto	u570
+	goto	u691
+	goto	u690
 
-u571:
-	goto	l1613
-u570:
-	line	177
+u691:
+	goto	l1808
+u690:
+	line	197
 	
-l1619:
+l1814:
 		movff	(c:can_send_voltages@adc),(c:rail_flags@adc)
 	movff	(c:can_send_voltages@adc+1),(c:rail_flags@adc+1)
 
 	call	_rail_flags	;wreg free
-	movwf	(??_can_send_voltages+0)^0500h,c
-	lfsr	2,0Eh
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
-	movff	(??_can_send_voltages+0),indf2
-
-	line	178
+	movwf	(0+((c:can_send_voltages@data)+06h))^0500h,c
+	line	198
 	
-l1621:
-	lfsr	2,0Fh
-	movf	((c:can_send_voltages@object))^0500h,c,w
-	addwf	fsr2l
-	movf	((c:can_send_voltages@object+1))^0500h,c,w
-	addwfc	fsr2h
+l1816:
 	movlw	low(01h)
-	movwf	indf2
-	line	179
+	movwf	(0+((c:can_send_voltages@data)+07h))^0500h,c
+	line	199
 	
-l1623:
-	movlw	low(03h)
-	movlb	1	; () banked
-	movwf	((337))&0ffh	;volatile
-	line	180
-	
-l1625:; BSR set to: 1
+l1818:
+	movlw	high(0580h)
+	movwf	((c:can_send_frame@id+1))^0500h,c
+	movlw	low(0580h)
+	movwf	((c:can_send_frame@id))^0500h,c
+		movlw	low(can_send_voltages@data)
+	movwf	((c:can_send_frame@data))^0500h,c
+	movlw	high(can_send_voltages@data)
+	movwf	((c:can_send_frame@data+1))^0500h,c
 
-	movlw	(01h)&0ffh
-	line	181
+	call	_can_send_frame	;wreg free
+	line	200
 	
-l172:; BSR set to: 1
-
+l194:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_can_send_voltages
@@ -5876,13 +6448,13 @@ GLOBAL	__end_of_can_send_voltages
 
 ;; *************** function _rail_flags *****************
 ;; Defined at:
-;;		line 147 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 157 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  adc             2    0[COMRAM] PTR const unsigned short
 ;;		 -> main@adc(6), 
 ;; Auto vars:     Size  Location     Type
-;;  i               1    5[COMRAM] unsigned char 
-;;  flags           1    4[COMRAM] unsigned char 
+;;  i               1    7[COMRAM] unsigned char 
+;;  flags           1    6[COMRAM] unsigned char 
 ;; Return value:  Size  Location     Type
 ;;                  1    wreg      unsigned char 
 ;; Registers used:
@@ -5894,9 +6466,9 @@ GLOBAL	__end_of_can_send_voltages
 ;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
 ;;      Params:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
 ;;      Locals:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Totals:         6       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;Total ram usage:        6 bytes
+;;      Temps:          4       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         8       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        8 bytes
 ;; Hardware stack levels used: 1
 ;; This function calls:
 ;;		Nothing
@@ -5904,71 +6476,74 @@ GLOBAL	__end_of_can_send_voltages
 ;;		_can_send_voltages
 ;; This function uses a non-reentrant model
 ;;
-psect	text11,class=CODE,space=0,reloc=2,group=0
-	line	147
-global __ptext11
-__ptext11:
-psect	text11
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	147
+psect	text14,class=CODE,space=0,reloc=2,group=0
+	line	157
+global __ptext14
+__ptext14:
+psect	text14
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	157
 	
-_rail_flags:; BSR set to: 1
-
+_rail_flags:
 ;incstack = 0
 	callstack 125
-	line	149
+	line	159
 	
-l1455:
+l1632:
 	clrf	((c:rail_flags@flags))^0500h,c
-	line	151
+	line	161
 	clrf	((c:rail_flags@i))^0500h,c
-	line	152
+	line	162
 	
-l1461:
+l1638:
 	movf	((c:rail_flags@i))^0500h,c,w
 	mullw	02h
-	movf	(prodl)^0400h,c,w
+	movff	prodl,??_rail_flags+0
+	movff	prodh,??_rail_flags+0+1
+	movf	(??_rail_flags+0)^0500h,c,w
 	addwf	((c:rail_flags@adc))^0500h,c,w
 	movwf	c:fsr2l
-	movf	(prodh)^0400h,c,w
+	movf	(??_rail_flags+0+1)^0500h,c,w
 	addwfc	((c:rail_flags@adc+1))^0500h,c,w
 	movwf	1+c:fsr2l
 		movlw	1
 	movf	plusw2,w
-	bnz	u421
+	bnz	u551
 	movlw	5
 	subwf	 postinc2,w
 	btfsc	status,0
-	goto	u421
-	goto	u420
+	goto	u551
+	goto	u550
 
-u421:
-	goto	l1465
-u420:
+u551:
+	goto	l1642
+u550:
 	
-l1463:
+l1640:
 	movff	(c:rail_flags@i),??_rail_flags+0
 	movlw	(01h)&0ffh
 	movwf	(??_rail_flags+1)^0500h,c
 	incf	(??_rail_flags+0)^0500h,c
-	goto	u434
-u435:
+	goto	u564
+u565:
 	bcf	status,0
 	rlcf	((??_rail_flags+1))^0500h,c
-u434:
+u564:
 	decfsz	(??_rail_flags+0)^0500h,c
-	goto	u435
+	goto	u565
 	movf	((??_rail_flags+1))^0500h,c,w
 	iorwf	((c:rail_flags@flags))^0500h,c
-	line	153
+	line	163
 	
-l1465:
+l1642:
 	movf	((c:rail_flags@i))^0500h,c,w
 	mullw	02h
-	movf	(prodl)^0400h,c,w
+	movff	prodl,??_rail_flags+0
+	movff	prodh,??_rail_flags+0+1
+	movf	(??_rail_flags+0)^0500h,c,w
 	addwf	((c:rail_flags@adc))^0500h,c,w
 	movwf	c:fsr2l
-	movf	(prodh)^0400h,c,w
+	movf	(??_rail_flags+0+1)^0500h,c,w
 	addwfc	((c:rail_flags@adc+1))^0500h,c,w
 	movwf	1+c:fsr2l
 		movlw	251
@@ -5976,60 +6551,418 @@ l1465:
 	movlw	15
 	subwfb	postinc2,w
 	btfss	status,0
-	goto	u441
-	goto	u440
+	goto	u571
+	goto	u570
 
-u441:
-	goto	l1469
-u440:
+u571:
+	goto	l1646
+u570:
 	
-l1467:
+l1644:
 	movff	(c:rail_flags@i),??_rail_flags+0
 	movlw	03h
 	addwf	(??_rail_flags+0)^0500h,c
 	movlw	(01h)&0ffh
 	movwf	(??_rail_flags+1)^0500h,c
 	incf	(??_rail_flags+0)^0500h,c
-	goto	u454
-u455:
+	goto	u584
+u585:
 	bcf	status,0
 	rlcf	((??_rail_flags+1))^0500h,c
-u454:
+u584:
 	decfsz	(??_rail_flags+0)^0500h,c
-	goto	u455
+	goto	u585
 	movf	((??_rail_flags+1))^0500h,c,w
 	iorwf	((c:rail_flags@flags))^0500h,c
-	line	151
+	line	164
 	
-l1469:
+l1646:
 	incf	((c:rail_flags@i))^0500h,c
 	
-l1471:
+l1648:
 		movlw	03h-1
 	cpfsgt	((c:rail_flags@i))^0500h,c
-	goto	u461
-	goto	u460
+	goto	u591
+	goto	u590
 
-u461:
-	goto	l1461
-u460:
-	line	155
+u591:
+	goto	l1638
+u590:
+	line	165
 	
-l1473:
+l1650:
 	movf	((c:rail_flags@flags))^0500h,c,w
-	line	156
+	line	166
 	
-l168:
+l182:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_rail_flags
 	__end_of_rail_flags:
 	signat	_rail_flags,4217
+	global	_can_send_brake
+
+;; *************** function _can_send_brake *****************
+;; Defined at:
+;;		line 205 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;  adc             2    9[COMRAM] unsigned short 
+;;  sequence        1   11[COMRAM] unsigned char 
+;;  busy_count      1   12[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  data            8   13[COMRAM] unsigned char [8]
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         4       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:        10       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:        14       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:       14 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_can_send_frame
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text15,class=CODE,space=0,reloc=2,group=0
+	line	205
+global __ptext15
+__ptext15:
+psect	text15
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	205
+	
+_can_send_brake:
+;incstack = 0
+	callstack 125
+	line	208
+	
+l1822:
+	movff	(c:can_send_brake@adc),(c:can_send_brake@data)
+	line	209
+	
+l1824:
+	movf	((c:can_send_brake@adc+1))^0500h,c,w
+	movwf	(0+((c:can_send_brake@data)+01h))^0500h,c
+	line	210
+	
+l1826:
+		movlw	251
+	subwf	 ((c:can_send_brake@adc))^0500h,c,w
+	movlw	15
+	subwfb	((c:can_send_brake@adc+1))^0500h,c,w
+	btfsc	status,0
+	goto	u701
+	goto	u700
+
+u701:
+	goto	l1830
+u700:
+	
+l1828:
+	clrf	((c:_can_send_brake$714+1))^0500h,c
+	movlw	low(0)
+	movwf	((c:_can_send_brake$714))^0500h,c
+	goto	l1832
+	
+l1830:
+	clrf	((c:_can_send_brake$714+1))^0500h,c
+	movlw	low(02h)
+	movwf	((c:_can_send_brake$714))^0500h,c
+	
+l1832:
+		movf	((c:can_send_brake@adc+1))^0500h,c,w
+	bnz	u710
+	movlw	5
+	subwf	 ((c:can_send_brake@adc))^0500h,c,w
+	btfss	status,0
+	goto	u711
+	goto	u710
+
+u711:
+	movlw	1
+	goto	u720
+u710:
+	movlw	0
+u720:
+	iorwf	((c:_can_send_brake$714))^0500h,c,w
+	movwf	(0+((c:can_send_brake@data)+02h))^0500h,c
+	line	212
+	
+l1834:
+	movff	(c:can_send_brake@sequence),0+((c:can_send_brake@data)+03h)
+	line	213
+	
+l1836:
+	movff	(c:can_send_brake@busy_count),0+((c:can_send_brake@data)+04h)
+	line	214
+	
+l1838:
+	clrf	(0+((c:can_send_brake@data)+05h))^0500h,c
+	line	215
+	
+l1840:
+	clrf	(0+((c:can_send_brake@data)+06h))^0500h,c
+	line	216
+	
+l1842:
+	movlw	low(01h)
+	movwf	(0+((c:can_send_brake@data)+07h))^0500h,c
+	line	217
+	
+l1844:
+	movlw	high(0581h)
+	movwf	((c:can_send_frame@id+1))^0500h,c
+	movlw	low(0581h)
+	movwf	((c:can_send_frame@id))^0500h,c
+		movlw	low(can_send_brake@data)
+	movwf	((c:can_send_frame@data))^0500h,c
+	movlw	high(can_send_brake@data)
+	movwf	((c:can_send_frame@data+1))^0500h,c
+
+	call	_can_send_frame	;wreg free
+	line	218
+	
+l201:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_can_send_brake
+	__end_of_can_send_brake:
+	signat	_can_send_brake,12409
+	global	_can_send_frame
+
+;; *************** function _can_send_frame *****************
+;; Defined at:
+;;		line 169 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;  id              2    0[COMRAM] unsigned short 
+;;  data            2    2[COMRAM] PTR const unsigned char 
+;;		 -> can_send_brake@data(8), can_send_voltages@data(8), 
+;; Auto vars:     Size  Location     Type
+;;  object          2    7[COMRAM] PTR volatile unsigned ch
+;;		 -> RAM(11775), 
+;;  i               1    6[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         4       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         3       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         9       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        9 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_can_send_voltages
+;;		_can_send_brake
+;; This function uses a non-reentrant model
+;;
+psect	text16,class=CODE,space=0,reloc=2,group=0
+	line	169
+global __ptext16
+__ptext16:
+psect	text16
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	169
+	
+_can_send_frame:
+;incstack = 0
+	callstack 125
+	line	173
+	
+l1654:
+	movlb	1	; () banked
+	btfsc	((340))&0ffh,0	;volatile
+	goto	u601
+	goto	u600
+u601:
+	goto	l1660
+u600:
+	
+l1656:; BSR set to: 1
+
+	movlw	(0)&0ffh
+	goto	l186
+	line	174
+	
+l1660:; BSR set to: 1
+
+		movff	(344),(c:can_send_frame@object)	;volatile
+	movff	(344+1),(c:can_send_frame@object+1)	;volatile
+
+	line	175
+	movf	((c:can_send_frame@object))^0500h,c,w
+iorwf	((c:can_send_frame@object+1))^0500h,c,w
+	btfss	status,2
+	goto	u611
+	goto	u610
+
+u611:
+	goto	l1666
+u610:
+	goto	l1656
+	line	176
+	
+l1666:; BSR set to: 1
+
+	movff	(c:can_send_frame@object),fsr2l
+	movff	(c:can_send_frame@object+1),fsr2h
+	movff	(c:can_send_frame@id),indf2
+
+	line	177
+	
+l1668:; BSR set to: 1
+
+	lfsr	2,01h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	movf	((c:can_send_frame@id+1))^0500h,c,w
+	andlw	low(07h)
+	movwf	indf2,c
+
+	line	178
+	
+l1670:; BSR set to: 1
+
+	lfsr	2,02h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	clrf	indf2
+	line	179
+	
+l1672:; BSR set to: 1
+
+	lfsr	2,03h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	clrf	indf2
+	line	180
+	
+l1674:; BSR set to: 1
+
+	lfsr	2,04h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	movlw	low(08h)
+	movwf	indf2
+	line	181
+	
+l1676:; BSR set to: 1
+
+	lfsr	2,05h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	clrf	indf2
+	line	182
+	
+l1678:; BSR set to: 1
+
+	lfsr	2,06h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	clrf	indf2
+	line	183
+	
+l1680:; BSR set to: 1
+
+	lfsr	2,07h
+	movf	((c:can_send_frame@object))^0500h,c,w
+	addwf	fsr2l
+	movf	((c:can_send_frame@object+1))^0500h,c,w
+	addwfc	fsr2h
+	clrf	indf2
+	line	184
+	
+l1682:; BSR set to: 1
+
+	clrf	((c:can_send_frame@i))^0500h,c
+	
+l1686:
+	movf	((c:can_send_frame@i))^0500h,c,w
+	addwf	((c:can_send_frame@data))^0500h,c,w
+	movwf	c:fsr2l
+	movlw	0
+	addwfc	((c:can_send_frame@data+1))^0500h,c,w
+	movwf	1+c:fsr2l
+	movf	((c:can_send_frame@i))^0500h,c,w
+	addwf	((c:can_send_frame@object))^0500h,c,w
+	movwf	(??_can_send_frame+0)^0500h,c
+	movlw	0
+	addwfc	((c:can_send_frame@object+1))^0500h,c,w
+	movwf	(??_can_send_frame+0+1)^0500h,c
+	movlw	low(08h)
+	addwf	(??_can_send_frame+0)^0500h,c,w
+	movwf	c:fsr1l
+	movlw	high(08h)
+	addwfc	(??_can_send_frame+0+1)^0500h,c,w
+	movwf	1+c:fsr1l
+	movff	indf2,indf1
+	
+l1688:
+	incf	((c:can_send_frame@i))^0500h,c
+	
+l1690:
+		movlw	08h-1
+	cpfsgt	((c:can_send_frame@i))^0500h,c
+	goto	u621
+	goto	u620
+
+u621:
+	goto	l1686
+u620:
+	line	185
+	
+l1692:
+	movlw	low(03h)
+	movlb	1	; () banked
+	movwf	((337))&0ffh	;volatile
+	line	186
+	
+l1694:; BSR set to: 1
+
+	movlw	(01h)&0ffh
+	line	187
+	
+l186:; BSR set to: 1
+
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_can_send_frame
+	__end_of_can_send_frame:
+	signat	_can_send_frame,8313
 	global	_can_init
 
 ;; *************** function _can_init *****************
 ;; Defined at:
-;;		line 111 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 119 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -6055,162 +6988,163 @@ GLOBAL	__end_of_rail_flags
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text12,class=CODE,space=0,reloc=2,group=0
-	line	111
-global __ptext12
-__ptext12:
-psect	text12
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	111
+psect	text17,class=CODE,space=0,reloc=2,group=0
+	line	119
+global __ptext17
+__ptext17:
+psect	text17
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	119
 	
-_can_init:
+_can_init:; BSR set to: 1
+
 ;incstack = 0
 	callstack 126
-	line	113
+	line	121
 	
-l1553:
+l1776:
 	movlb	0	; () banked
 	bcf	((98))&0ffh,7	;volatile
-	line	114
+	line	122
 	
-l1555:; BSR set to: 0
+l1778:; BSR set to: 0
 
 	movlw	(0F3h)&0ffh
 	movlb	4	; () banked
 	andwf	((1032))&0ffh	;volatile
-	line	115
+	line	123
 	
-l1557:; BSR set to: 4
+l1780:; BSR set to: 4
 
 	bsf	(0+(2/8)+(c:1215))^0400h,c,(2)&7	;volatile
-	line	116
+	line	124
 	
-l1559:; BSR set to: 4
+l1782:; BSR set to: 4
 
 	bcf	(0+(2/8)+(c:1223))^0400h,c,(2)&7	;volatile
-	line	117
+	line	125
 	
-l1561:; BSR set to: 4
+l1784:; BSR set to: 4
 
 	bsf	((c:1223))^0400h,c,3	;volatile
-	line	119
+	line	127
 	
-l1563:; BSR set to: 4
+l1786:; BSR set to: 4
 
 	movlb	1	; () banked
 	bsf	((257))&0ffh,7	;volatile
-	line	120
+	line	128
 	
-l1565:; BSR set to: 1
+l1788:; BSR set to: 1
 
 	movlw	low(04h)
 	movwf	((259))&0ffh	;volatile
-	line	121
+	line	129
 	
-l1567:; BSR set to: 1
+l1790:; BSR set to: 1
 
 	movlw	low(090h)
 	movwf	((258))&0ffh	;volatile
-	line	122
+	line	130
 	
-l1569:; BSR set to: 1
+l1792:; BSR set to: 1
 
 	movf	((259))&0ffh,w	;volatile
 	andlw	not (((1<<3)-1)<<0)
 	iorlw	(04h & ((1<<3)-1))<<0
 	movwf	((259))&0ffh	;volatile
-	line	123
+	line	131
 	
-l1571:; BSR set to: 1
+l1794:; BSR set to: 1
 
 	swapf	((258))&0ffh,w	;volatile
 	rrcf	wreg,f
 	andlw	(1<<3)-1
 	xorlw	04h
 	btfss	status,2
-	goto	u521
-	goto	u520
-u521:
-	goto	l1571
-u520:
+	goto	u661
+	goto	u660
+u661:
+	goto	l1794
+u660:
 	
-l154:; BSR set to: 1
+l168:; BSR set to: 1
 
-	line	125
+	line	133
 	clrf	((332))&0ffh	;volatile
-	line	126
+	line	134
 	
-l1573:; BSR set to: 1
+l1796:; BSR set to: 1
 
 	movlw	low(026h)
 	movwf	((333))&0ffh	;volatile
-	line	127
+	line	135
 	movlw	low(087h)
 	movwf	((257))&0ffh	;volatile
-	line	128
+	line	136
 	movlw	low(060h)
 	movwf	((256))&0ffh	;volatile
-	line	129
+	line	137
 	movlw	low(010h)
 	movwf	((258))&0ffh	;volatile
-	line	132
+	line	140
 	movlw	low(01Ah)
 	movwf	((260))&0ffh	;volatile
-	line	133
+	line	141
 	movlw	low(01Ah)
 	movwf	((261))&0ffh	;volatile
-	line	134
+	line	142
 	movlw	low(063h)
 	movwf	((262))&0ffh	;volatile
-	line	135
+	line	143
 	
-l1575:; BSR set to: 1
+l1798:; BSR set to: 1
 
 	clrf	((263))&0ffh	;volatile
-	line	137
+	line	145
 	movlw	low(080h)
 	movwf	((336))&0ffh	;volatile
-	line	138
+	line	146
 	movlw	low(04h)
 	movwf	((337))&0ffh	;volatile
-	line	139
+	line	147
 	movlw	low(060h)
 	movwf	((338))&0ffh	;volatile
-	line	140
-	movlw	low(01h)
+	line	148
+	movlw	low(03h)
 	movwf	((339))&0ffh	;volatile
-	line	142
+	line	152
 	movf	((259))&0ffh,w	;volatile
 	andlw	not (((1<<3)-1)<<0)
 	iorlw	(06h & ((1<<3)-1))<<0
 	movwf	((259))&0ffh	;volatile
-	line	143
+	line	153
 	
-l1577:; BSR set to: 1
+l1800:; BSR set to: 1
 
 	swapf	((258))&0ffh,w	;volatile
 	rrcf	wreg,f
 	andlw	(1<<3)-1
 	xorlw	06h
 	btfss	status,2
-	goto	u531
-	goto	u530
-u531:
-	goto	l1577
-u530:
-	line	144
+	goto	u671
+	goto	u670
+u671:
+	goto	l1800
+u670:
+	line	154
 	
-l158:; BSR set to: 1
+l172:; BSR set to: 1
 
 	btfsc	((337))&0ffh,2	;volatile
-	goto	u541
-	goto	u540
-u541:
-	goto	l158
-u540:
-	line	145
+	goto	u681
+	goto	u680
+u681:
+	goto	l172
+u680:
+	line	155
 	
-l161:; BSR set to: 1
+l175:; BSR set to: 1
 
 	return	;funcret
 	callstack 0
@@ -6221,7 +7155,7 @@ GLOBAL	__end_of_can_init
 
 ;; *************** function _adc_read_average *****************
 ;; Defined at:
-;;		line 252 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 313 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  channel         1    wreg     unsigned char 
 ;; Auto vars:     Size  Location     Type
@@ -6249,22 +7183,22 @@ GLOBAL	__end_of_can_init
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text13,class=CODE,space=0,reloc=2,group=0
-	line	252
-global __ptext13
-__ptext13:
-psect	text13
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	252
+psect	text18,class=CODE,space=0,reloc=2,group=0
+	line	313
+global __ptext18
+__ptext18:
+psect	text18
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	313
 	
 _adc_read_average:; BSR set to: 1
 
 ;incstack = 0
 	callstack 126
-	line	254
 	movwf	((c:adc_read_average@channel))^0500h,c
+	line	315
 	
-l1711:
+l1940:
 	movlw	low(0)
 	movwf	((c:adc_read_average@sum))^0500h,c
 	movlw	high(0)
@@ -6273,63 +7207,63 @@ l1711:
 	movwf	((c:adc_read_average@sum+2))^0500h,c
 	movlw	high highword(0)
 	movwf	((c:adc_read_average@sum+3))^0500h,c
-	line	257
+	line	318
 	
-l1713:
+l1942:
 	movff	(c:adc_read_average@channel),(1004)	;volatile
-	line	258
+	line	319
 	
-l1715:
+l1944:
 	asmopt push
 asmopt off
 	movlw	228
-u687:
+u897:
 	nop2
 	nop2
 decfsz	wreg,f
-	bra	u687
+	bra	u897
 	nop2
 	nop2
 asmopt pop
 
-	line	259
+	line	320
 	
-l1717:
+l1946:
 	movlb	3	; () banked
 	bsf	((1011))&0ffh,0	;volatile
-	line	260
+	line	321
 	
-l204:; BSR set to: 3
+l245:; BSR set to: 3
 
 	btfsc	((1011))&0ffh,0	;volatile
-	goto	u591
-	goto	u590
-u591:
-	goto	l204
-u590:
+	goto	u761
+	goto	u760
+u761:
+	goto	l245
+u760:
 	
-l206:; BSR set to: 3
+l247:; BSR set to: 3
 
-	line	261
+	line	322
 	clrf	((c:adc_read_average@index))^0500h,c
 	
-l207:; BSR set to: 3
+l248:; BSR set to: 3
 
-	line	262
+	line	323
 	bsf	((1011))&0ffh,0	;volatile
-	line	263
+	line	324
 	
-l209:; BSR set to: 3
+l250:; BSR set to: 3
 
 	btfsc	((1011))&0ffh,0	;volatile
-	goto	u601
-	goto	u600
-u601:
-	goto	l209
-u600:
-	line	264
+	goto	u771
+	goto	u770
+u771:
+	goto	l250
+u770:
+	line	325
 	
-l1723:; BSR set to: 3
+l1952:; BSR set to: 3
 
 	movlw	0FFh
 	andwf	((1002))&0ffh,w	;volatile
@@ -6346,25 +7280,25 @@ l1723:; BSR set to: 3
 	movlw	0
 	addwfc	((c:adc_read_average@sum+3))^0500h,c
 
-	line	261
+	line	326
 	
-l1725:; BSR set to: 3
+l1954:; BSR set to: 3
 
 	incf	((c:adc_read_average@index))^0500h,c
 	
-l1727:; BSR set to: 3
+l1956:; BSR set to: 3
 
 		movlw	020h-1
 	cpfsgt	((c:adc_read_average@index))^0500h,c
-	goto	u611
-	goto	u610
+	goto	u781
+	goto	u780
 
-u611:
-	goto	l207
-u610:
-	line	266
+u781:
+	goto	l248
+u780:
+	line	327
 	
-l1729:; BSR set to: 3
+l1958:; BSR set to: 3
 
 	movlw	010h
 	addwf	((c:adc_read_average@sum))^0500h,c,w
@@ -6381,21 +7315,21 @@ l1729:; BSR set to: 3
 	addwfc	((c:adc_read_average@sum+3))^0500h,c,w
 	movwf	3+(??_adc_read_average+0)^0500h,c
 	movlw	05h+1
-	goto	u620
-u625:
+	goto	u790
+u795:
 	bcf	status,0
 	rrcf	(??_adc_read_average+0+3)^0500h,c
 	rrcf	(??_adc_read_average+0+2)^0500h,c
 	rrcf	(??_adc_read_average+0+1)^0500h,c
 	rrcf	(??_adc_read_average+0)^0500h,c
-u620:
+u790:
 	decfsz	wreg
-	goto	u625
+	goto	u795
 	movff	??_adc_read_average+0,(c:?_adc_read_average)
 	movff	??_adc_read_average+0+1,(c:?_adc_read_average+1)
-	line	267
+	line	328
 	
-l212:; BSR set to: 3
+l253:; BSR set to: 3
 
 	return	;funcret
 	callstack 0
@@ -6406,7 +7340,7 @@ GLOBAL	__end_of_adc_read_average
 
 ;; *************** function _adc_init *****************
 ;; Defined at:
-;;		line 233 in file "C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
+;;		line 291 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -6432,91 +7366,97 @@ GLOBAL	__end_of_adc_read_average
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text14,class=CODE,space=0,reloc=2,group=0
-	line	233
-global __ptext14
-__ptext14:
-psect	text14
-	file	"C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c"
-	line	233
+psect	text19,class=CODE,space=0,reloc=2,group=0
+	line	291
+global __ptext19
+__ptext19:
+psect	text19
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	291
 	
 _adc_init:; BSR set to: 3
 
 ;incstack = 0
 	callstack 126
-	line	235
+	line	293
 	
-l1691:
+l1920:
 	movlb	0	; () banked
 	bcf	((99))&0ffh,5	;volatile
-	line	236
+	line	294
 	bsf	((c:1224))^0400h,c,4	;volatile
-	line	237
+	line	295
 	movlb	4	; () banked
 	bsf	((1040))&0ffh,4	;volatile
-	line	238
+	line	296
 	bcf	((1041))&0ffh,4	;volatile
-	line	239
+	line	297
+	bsf	((c:1224))^0400h,c,5	;volatile
+	line	298
+	bsf	((1040))&0ffh,5	;volatile
+	line	299
+	bcf	((1041))&0ffh,5	;volatile
+	line	300
 	
-l1693:; BSR set to: 4
+l1922:; BSR set to: 4
 
 	movlw	(03h)&0ffh
 	iorwf	((c:1223))^0400h,c	;volatile
-	line	240
+	line	301
 	movlw	(03h)&0ffh
 	iorwf	((1032))&0ffh	;volatile
-	line	241
+	line	302
 	movlw	(0FCh)&0ffh
 	andwf	((1033))&0ffh	;volatile
-	line	242
+	line	303
 	
-l1695:; BSR set to: 4
+l1924:; BSR set to: 4
 
 	movlw	low(014h)
 	movlb	3	; () banked
 	movwf	((1004))&0ffh	;volatile
-	line	243
+	line	304
 	
-l1697:; BSR set to: 3
+l1926:; BSR set to: 3
 
 	clrf	((1016))&0ffh	;volatile
-	line	244
+	line	305
 	
-l1699:; BSR set to: 3
+l1928:; BSR set to: 3
 
 	movlw	low(01Fh)
 	movwf	((1018))&0ffh	;volatile
-	line	245
+	line	306
 	
-l1701:; BSR set to: 3
+l1930:; BSR set to: 3
 
 	clrf	((1006+1))&0ffh	;volatile
 	movlw	low(040h)
 	movwf	((1006))&0ffh	;volatile
-	line	246
+	line	307
 	
-l1703:; BSR set to: 3
+l1932:; BSR set to: 3
 
 	clrf	((1012))&0ffh	;volatile
-	line	247
+	line	308
 	
-l1705:; BSR set to: 3
+l1934:; BSR set to: 3
 
 	clrf	((1013))&0ffh	;volatile
-	line	248
+	line	309
 	
-l1707:; BSR set to: 3
+l1936:; BSR set to: 3
 
 	clrf	((1014))&0ffh	;volatile
-	line	249
+	line	310
 	
-l1709:; BSR set to: 3
+l1938:; BSR set to: 3
 
 	movlw	low(084h)
 	movwf	((1011))&0ffh	;volatile
-	line	250
+	line	311
 	
-l201:; BSR set to: 3
+l242:; BSR set to: 3
 
 	return	;funcret
 	callstack 0

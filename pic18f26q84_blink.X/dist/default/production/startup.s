@@ -1,6 +1,6 @@
 
-	; Microchip MPLAB XC8 C Compiler V4.00
-	; Copyright (C) 2026 Microchip Technology Inc.
+	; Microchip MPLAB XC8 C Compiler V3.10
+	; Copyright (C) 2025 Microchip Technology Inc.
 
 	; Auto-generated runtime startup code for final link stage.
 
@@ -8,13 +8,13 @@
 	; Compiler options:
 	;
 	; -q --opt=none --chip=18f26q84 \
-	; --dfp=C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8 \
+	; --dfp=C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8 \
 	; --opt=+1 --std=c99 \
-	; -MC:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.map \
+	; -MC:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.map \
 	; -opic18f26q84_blink.X.production.elf \
-	; --objdir=C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production \
-	; --outdir=C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production \
-	; C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c \
+	; --objdir=C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production \
+	; --outdir=C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production \
+	; C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c \
 	; -L--fixupoverflow=error --rors --icl=auto --callgraph=none --warn=-3 \
 	; --errformat=%f:%l:%c: error: (%n) %s \
 	; --warnformat=%f:%l:%c: warning: (%n) %s \
@@ -23,7 +23,7 @@
 
 
 	processor	18F26Q84
-	include "C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc\18f26q84.cgen.inc"
+	include "C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\include\proc\18f26q84.cgen.inc"
 
 	GLOBAL	_main,start
 	FNROOT	_main

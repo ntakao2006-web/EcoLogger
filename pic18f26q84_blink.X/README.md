@@ -1,4 +1,66 @@
-# PIC18F26Q84 Defi voltage-input firmware (v8, 2026-11-01)
+# PIC18F26Q84 voltage-input firmware (v9, 2026-12-18; v8 2026-11-01 below)
+
+## v9: brake pressure on pin 16 (2026-12-18, not yet programmed)
+
+Adds a fourth input for the NCEC brake pressure sensor (AiM `X05PSA02000P18K`,
+0-2000 psi, 0.5-4.5 V out, powered from 12 V outside the hub; see
+`docs/design/brake_pressure_harness_ncec.md`). The user wired its signal to
+**pin 16**. Everything v8 sends is unchanged, byte for byte.
+
+| Signal | PIC physical pin | GPIO / ADC selector |
+| --- | --- | --- |
+| BRAKE | 16 | RC5 / ANC5 / 0x15 |
+
+Same ADC handling as the other inputs (no weak pull-up, VDD reference,
+discard one conversion, 32-sample average). No pressure conversion in the PIC.
+
+New CAN frame: standard ID **0x581**, DLC 8, **50 Hz** (brake traces need more
+than 10 Hz). 0x580 stays at 10 Hz.
+
+| Bytes | Meaning |
+| --- | --- |
+| 0..1 | BRAKE unsigned 12-bit ADC code, uint16 little-endian |
+| 2 | bit0: ADC <=4, bit1: ADC >=4091 (rail proximity only); other bits 0 |
+| 3 | sequence, +1 every 20 ms tick whether the frame was queued or not (gaps = drops) |
+| 4 | frames not queued because the TX queue was full, since reset (saturates at 255) |
+| 5..6 | 0 |
+| 7 | payload version 1 |
+
+With a direct connection (no divider) and VDD = 5.000 V:
+V = ADC x 5 / 4095, P[psi] = (V - 0.5) x 500, P[bar] = (V - 0.5) x 34.47,
+i.e. P[bar] = ADC x 0.04209 - 17.24. The sensor is not ratiometric to the PIC's
+VDD, so a VDD error shows up directly in the pressure (1 % of VDD is about
+1.5 bar at 4.5 V). Below about 0.45 V (ADC < ~370) means no supply or a broken wire.
+
+Other changes:
+
+- Timer0 (FOSC/4, 1:256, period 250, postscaler 1:5) paces a 20 ms tick by
+  polling TMR0IF; interrupts stay disabled. Each tick reads BRAKE and queues 0x581;
+  every 5th tick also reads PRESS/TEMP1/TEMP2 and queues 0x580.
+- UART output goes through a 1024-byte ring buffer drained while waiting for
+  the next tick, so the 0.5 s report no longer stalls sampling. The report adds a
+  `BRAKE adc=...` line and `can_0x581=`, `brake_busy=`, `uart_dropped=` fields.
+  Banner: `READY PIC18F26Q84 VOLTAGE4 v9 ... ID580_10HZ ID581_50HZ`.
+- TX queue grows from 2 to 4 objects (still at 0x2600, above the compiler's
+  data RAM 0x0500-0x24FF; `uart_buf` was placed at 0x2100-0x24FF).
+- `build.ps1` also finds XC8 v3.10 and the DFP inside MPLAB X 6.35 (this PC).
+
+Build: XC8 v3.10 / PIC18F-Q_DFP 1.30.487, program 3,560 B (5.4 %), data
+1,098 B (13.4 %). HEX SHA-256
+`4DBF4D887A910A17A001E442CD30139A152D39118606EA19A1F658417F9DD1DF`.
+
+Checked in the MPLAB X simulator (a copy with `can_init()` removed, because the
+simulator does not model the CAN mode change): 30 consecutive ticks were
+320,000 instruction cycles each (= 20.0 ms at 16 MIPS, within 1 us), including
+the tick that writes the UART report. **Not yet checked on hardware**: pin 16
+readings, 0x581 reception and rate on the logger, CAN2 overflow.
+
+Rollback: the v8 source and HEX (SHA-256 `F4238F83...6E6E`) are saved in
+`outputs/sensorhub_20261218_v9_brake/v8/`. Read back and save the device
+before programming, as for v8 below.
+
+## v8 (2026-11-01)
+
 
 ## v8 files published on 2026-11-03
 

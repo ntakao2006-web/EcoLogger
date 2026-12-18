@@ -1,7 +1,7 @@
 
 
-Microchip MPLAB XC8 Assembler V4.00 build 20260614213421 
-                                                                                                           Sun Nov  1 21:46:16 2026
+Microchip MPLAB XC8 Assembler V3.10 build 20250813170317 
+                                                                                                           Fri Dec 18 18:39:46 2026
 
 
      1                           	processor	18F26Q84
@@ -77,21 +77,23 @@ Microchip MPLAB XC8 Assembler V4.00 build 20260614213421
     71                           	psect	sfr,global,class=SFR,space=1,delta=1
     72                           	psect	bigsfr,global,class=BIGSFR,space=1,delta=1
     73                           
-    74                           ; Microchip MPLAB XC8 C Compiler V4.00
-    75                           ; Copyright (C) 2026 Microchip Technology Inc.
+    74                           ; Microchip MPLAB XC8 C Compiler V3.10
+    75                           ; Copyright (C) 2025 Microchip Technology Inc.
     76                           ; Auto-generated runtime startup code for final link stage.
     77                           ;
     78                           ; Compiler options:
     79                           ;
     80                           ; -q --opt=none --chip=18f26q84 \
-    81                           ; --dfp=C:\Users\lintaroh\.mchp_packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8 \
+    81                           ; --dfp=C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8 \
     82                           ; --opt=+1 --std=c99 \
-    83                           ; -MC:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production\pic18f26q84_
-      +                          blink.X.production.map \
+    83                           ; -MC:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production\pic18f
+      +                          26q84_blink.X.production.map \
     84                           ; -opic18f26q84_blink.X.production.elf \
-    85                           ; --objdir=C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production \
-    86                           ; --outdir=C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production \
-    87                           ; C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c \
+    85                           ; --objdir=C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production
+      +                           \
+    86                           ; --outdir=C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production
+      +                           \
+    87                           ; C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c \
     88                           ; -L--fixupoverflow=error --rors --icl=auto --callgraph=none --warn=-3 \
     89                           ; --errformat=%f:%l:%c: error: (%n) %s \
     90                           ; --warnformat=%f:%l:%c: warning: (%n) %s \
@@ -175,7 +177,7 @@ Microchip MPLAB XC8 Assembler V4.00 build 20260614213421
    168                           	psect	init
    169   00FFFC                     start:
    170                           	callstack 0
-   171   00FFFC  EF43  F07A         	goto	start_initialization	;jump to C runtime clear & initialization
+   171   00FFFC  EF30  F079         	goto	start_initialization	;jump to C runtime clear & initialization
    172                           
    173                           	psect	text
    174   000000                     intlevel0:
@@ -255,13 +257,13 @@ Microchip MPLAB XC8 Assembler V4.00 build 20260614213421
    248                           status	equ	0x4D8
 
 
-Microchip Technology PIC18 Macro Assembler V4.00 build 20260614213421 
-Symbol Table                                                                                               Sun Nov  1 21:46:16 2026
+Microchip Technology PIC18 Macro Assembler V3.10 build 20250813170317 
+Symbol Table                                                                                               Fri Dec 18 18:39:46 2026
 
-                __S1 053F                 ___sp 0000                 _main F9B2                 start FFFC  
+                __S1 2500                 ___sp 0000                 _main F9EA                 start FFFC  
               __HRAM 0000                __LRAM 0001               isa$std 0001     ___inthi_stack_hi 0000  
    ___inthi_stack_lo 0000               stackhi 0000               stacklo 0000           __accesstop 0560  
          ___inthi_sp 0000           ___intlo_sp 0000           ___stack_hi 0000           ___stack_lo 0000  
-   ___intlo_stack_hi 0000     ___intlo_stack_lo 0000              __ramtop 2E00  start_initialization F486  
+   ___intlo_stack_hi 0000     ___intlo_stack_lo 0000              __ramtop 2E00  start_initialization F260  
           ___heap_hi 0000            ___heap_lo 0000             isa$xinst 0000             intlevel0 0000  
            intlevel1 0000             intlevel2 0000             intlevel3 0000             reset_vec 0000  
