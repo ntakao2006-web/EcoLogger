@@ -449,12 +449,151 @@
       "id": 6
     },
     {
+      "type": "timeseries",
+      "title": "ブレーキ圧・速度（2分）",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ecorun-vm"
+      },
+      "timeFrom": "2m",
+      "hideTimeOverride": true,
+      "interval": "200ms",
+      "maxDataPoints": 600,
+      "description": "ブレーキ圧（bar、左の目盛り）と速度（km/h、右の目盛り）の直近2分。ロガーは1秒に100回記録しているが、LTEで届くのは約1秒に10回なので、短く強く踏んだときの最大は低めに出る。センサーの上限は約138 bar（超えた間は上限に張り付く）。問い合わせ方式なので回線が遅いと遅れる",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ecorun-vm"
+          },
+          "expr": "ecorun_BrakePress{room=\"$room\"}",
+          "instant": false,
+          "range": true,
+          "legendFormat": "ブレーキ圧"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ecorun-vm"
+          },
+          "expr": "ecorun_Speed{room=\"$room\"}",
+          "instant": false,
+          "range": true,
+          "legendFormat": "速度"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": 3000,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ブレーキ圧"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: bar"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.axisSoftMax",
+                "value": 40
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 25
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "速度"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocitykmh"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 7
+    },
+    {
       "type": "row",
       "title": "詳細（速度・回転数の推移・全チャンネル）　開くと通信量が増えます",
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 21,
         "w": 24,
         "h": 1
       },
@@ -464,7 +603,7 @@
           "title": "速度・回転数（30分）",
           "gridPos": {
             "x": 0,
-            "y": 17,
+            "y": 22,
             "w": 24,
             "h": 7
           },
@@ -545,15 +684,15 @@
               "mode": "multi"
             }
           },
-          "id": 8
+          "id": 9
         },
         {
-          "id": 9,
+          "id": 10,
           "type": "table",
           "title": "全チャンネル（最新）",
           "gridPos": {
             "x": 0,
-            "y": 24,
+            "y": 29,
             "w": 24,
             "h": 7
           },
@@ -583,7 +722,7 @@
           ]
         }
       ],
-      "id": 7
+      "id": 8
     }
   ]
 }
