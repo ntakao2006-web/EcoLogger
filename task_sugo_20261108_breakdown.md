@@ -713,6 +713,12 @@
     - 試験：`test_hardware`に4件（換算の3点と`PressVolt`が残ること、0.45 V未満・張り付き・電源なしは空欄で印が付くこと、崩れたフレーム・途絶、設定の形と列）、`tools/setups/test_setups.py`に1件（式と警告の線）。`test_setups_apply`の信号の数を21に、`tools/sugo_setup/test_defi_temp_setup.py`を12/18の160 ℃の上限に合わせて直した（12/18から落ちていた）。`run_tests.py`は前からのpyfatfsの1件のほか全部通った
     - 本体へ入れるとき：`hardware.py`・`models.py`・`web/app.js`（設定の画面の換算の選択肢）を差し替えて`deploy.sh`、そのあと`python tools/setups/setups_apply.py --vehicle ncec --apply`で信号を足す（記録が少し切れる）。入れるとDASHの油圧の警告と右下の油圧が働き始める。LTEで送る項目には足していない（送るならユーザーに聞く）
     - 残り：本体へ入れる（了承のあと）、SG-4-4のDefiの油圧計との見比べ（下）
+  - **2026-12-19 07:00ごろ 本体へ入れた（ユーザー「今入れて」。富士へ向かう途中、停車・キーOFF。テザリングのssh）**
+    - 入れる前：本体の`~/EcoCapture-Web`の`hardware.py`・`models.py`・`web/app.js`がリポジトリの直す前（`bc8ee5f^`）と同じことを確かめた。控え：PC`Documents\UNOQ_fw_backup\2026-12-19-oilpress\`（3つ・`SHA256SUMS.txt`・`README.txt`）、本体`~/EcoCapture-Web/.bak-oilpress-20261219/`、像`ecocapture-web:pre-oilpress-20261219`
+    - 3つを差し替え（中身が`bc8ee5f`と同じ・改行LFを確かめた）、`deploy.sh`をそのまま本体で回した（終わり0、試験は全部通った。ログ`~/deploy_oilpress_20261219.log`）。そのあと`setups_apply.py --vehicle ncec --apply`で`OilPress`を足した（違いはこの1つだけ。控え`config.json.bak-20261219_070604-before-setup-ncec`。記録を止めて入れ直し、本体から読み直して設定と同じ）
+    - 入れたあと：記録の列に`OilPress`・`OilPressState`が入った。キーOFFで、Defiの3本の電圧が0 Vのあいだ`OilPress`は空欄・`OilPressState`は1（電源なし・断線）で、狙いどおり。録画・LTEの送信（つなぎ直し0）・SDの記録・測位・DASHは続いている
+    - 戻すとき：本体の`.bak-oilpress-20261219/`の3つを戻して`deploy.sh`（急ぐなら`docker tag ecocapture-web:pre-oilpress-20261219 ecocapture-web:0.2.0`のあと起動し直す）。設定は`config.json.bak-20261219_070604-before-setup-ncec`
+    - 残り：エンジンをかけたときに`OilPress`に値が出ること（アイドリングで約200〜400 kPaの見込み）を見て[x]。SG-4-4の見比べ
   - 気づいたこと（12/19）：ブレーキ圧（`BrakePress`）はPICの電源を5.000 Vとした倍率のまま。PICがDefiの5 Vを5.544 Vと読むのと同じ理由で、ブレーキ圧の零点が資料の0.5 Vでなく0.568 Vに出た（約1.14倍）のなら、ブレーキ圧も約1割高く出ている見込み。AiMのセンサーの電源がPICと同じ5 Vかどうかで変わるので、確かめてから直す
 - [ ] SG-4-4 （作る場合）取付と校正（Defiメーターの表示と並べて読む）
   - 2026-12-19：見比べ方：温まってからアイドリングと3000 rpmくらいで、Defiの油圧計の針と車載画面（またはEcoCaptureの`OilPress`）を並べて読む。ずれが傾きなら倍率（225.47）を、零点ならオフセットを直す。Defiのメーター自身の換算は250 ×（V − 0.48）とされ（kaele.com）、PICの読みとは基準の電圧が違う
