@@ -173,6 +173,11 @@ class Pace:
     # count: with the car's CAN on, LTE carries ~1.25 rows/s (EcoCapture-Web/LTE_PODIUM.md),
     # so the top speed can read a few km/h low.
     PEAKS = {'vmax': 'Speed', 'oil': 'OilTemp', 'water': 'WaterTemp'}
+    # Above this the oil temperature is no reading (2026-12-18): the Defi sensor reads to 150 °C, and its
+    # thermistor voltage reads 173-177 °C for a second at every key-off, which became a lap's highest oil
+    # and the live value. The logger drops it from then on (EcoCapture-Web/models.py NTC_VALID_C); older
+    # rows and loggers that have not been updated still send it.
+    OIL_VALID_MAX = 160.0
     # The live temperatures on the timing sheet are dropped this long after their last value
     # (the channel is masked out while the sensor reads nothing).
     LIVE_STALE_MS = 10_000
@@ -364,6 +369,8 @@ class Pace:
         self.peaks, self.sectors, self.sector_key = {}, {}, None
 
     def add(self, ts_ms, fields):
+        if (fields.get('OilTemp') or 0) > self.OIL_VALID_MAX:
+            fields = {k: v for k, v in fields.items() if k != 'OilTemp'}
         speed = fields.get('Speed', fields.get('GPSSpeed'))
         race_min, lap_min = fields.get('RaceTime'), fields.get('ElapsedTime')
         for name in ('TimeLimit', 'Margin', 'CurrentLap', 'LapsLeft', 'LapCount', 'LapTime', 'BestLap',

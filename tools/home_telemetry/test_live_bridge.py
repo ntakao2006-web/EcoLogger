@@ -130,6 +130,15 @@ class TimingSheetTest(unittest.TestCase):
             t = t0 + n * every
         return t
 
+    def test_key_off_oil_spike_is_not_a_peak_nor_live(self):
+        # 2026-12-18: the Defi oil read 173-177 °C for a second at every key-off
+        p = live_bridge.Pace()
+        t = self.drive(p, 4, hot=77)   # 177 °C in the middle of lap index 1
+        passes = [q for q in p.clock()['passes'] if q['k'] == 'control']
+        self.assertEqual([q['oil'] for q in passes], [100.0, 100.0, 100.0])
+        p.add(*circuit_row(t, t, t - 400, 4, oil=176.0, lap_time=100, best=100))
+        self.assertEqual(p.clock()['oil'], 100.0)   # the last real value stays
+
     def test_peaks_go_with_their_lap(self):
         p = live_bridge.Pace()
         self.drive(p, 4, hot=12)
