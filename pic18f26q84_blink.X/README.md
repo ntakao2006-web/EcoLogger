@@ -1,6 +1,29 @@
-# PIC18F26Q84 voltage-input firmware (v9, 2026-12-18; v8 2026-11-01 below)
+# PIC18F26Q84 voltage-input firmware (v10, 2026-12-18; v9 and v8 below)
 
-## v9: brake pressure on pin 16 (2026-12-18, programmed the same day)
+## v10: brake pressure at 100 Hz (2026-12-18, not yet programmed)
+
+The user asked for the brake pressure at the same rate as the car's accelerator
+pedal and brake switch frame 0x200 (100 Hz; throttle 0x240 is only 10 Hz, measured
+on the 2026-12-13 SD). Only the timing changes; both frames keep the v9 layout,
+so the logger's `brake_press` decoder needs no change.
+
+- Timer0 period 125 counts (TMR0H = 124) with the same 1:256 prescaler and 1:5
+  postscaler: a 10 ms tick. 0x581 every tick = 100 Hz (byte 3 now counts 10 ms ticks).
+- PRESS, TEMP1 and TEMP2 are read on ticks 0, 1 and 2 of every ten (one each) and
+  0x580 is queued on tick 2, still 10 Hz. Reading all three in one tick with BRAKE
+  (about 2.6 ms each) would overrun 10 ms. The three Defi readings are now up to
+  20 ms apart instead of together.
+- UART report still every 0.5 s. Banner: `... VOLTAGE4 v10 ... ID580_10HZ ID581_100HZ`.
+- CAN2 load: 110 frames/s (was 60).
+
+Build: XC8 v3.10, program 3,598 B (5.5 %), data 1,104 B (13.5 %). HEX SHA-256
+`A234BCD85FF58A1AB0AB84A3A8059055451B88589B82ECDC5730914AC1C208AA`.
+Simulator (copy without `can_init()`): 60 consecutive ticks were 160,000
+instruction cycles each (10.0 ms at 16 MIPS, within 1 us), including the report tick.
+The v9 source and HEX are in `outputs/sensorhub_20261218_v9_brake/` (`main_v9.c`, `v9.hex`).
+
+
+## v9: brake pressure on pin 16 (2026-12-18, programmed the same day; superseded by v10)
 
 Adds a fourth input for the NCEC brake pressure sensor (AiM `X05PSA02000P18K`,
 0-2000 psi, 0.5-4.5 V out, powered from 12 V outside the hub; see

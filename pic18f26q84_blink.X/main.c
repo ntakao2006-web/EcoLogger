@@ -1,20 +1,23 @@
 #include <xc.h>
 #include <stdint.h>
 
-/* PIC18F26Q84, 28-pin package: external voltage inputs only (v9, 2026-12-18).
+/* PIC18F26Q84, 28-pin package: external voltage inputs only (v10, 2026-12-18).
  * PRESS=pin15 RC4/ANC4, TEMP1=pin21 RB0/ANB0, TEMP2=pin22 RB1/ANB1,
  * BRAKE=pin16 RC5/ANC5 (AiM 0-2000 psi brake pressure, 0.5-4.5 V output).
  * No internal pull-ups or assumed external divider/sensor calibration.
  * UART RC6/RC7 115200; CAN RB2/RB3 500 kbit/s.
  * CAN 0x580, 10 Hz: three uint16 LE ADC codes, rail flags, version=1 (unchanged from v8).
- * CAN 0x581, 50 Hz: BRAKE uint16 LE ADC code, rail flags, sequence, busy count, version=1.
- * Timer0 paces the 20 ms tick; UART output is buffered so it never delays sampling.
+ * CAN 0x581, 100 Hz: BRAKE uint16 LE ADC code, rail flags, sequence, busy count, version=1
+ * (v9 sent it at 50 Hz; v10 matches the car's 100 Hz accelerator pedal frame 0x200).
+ * Timer0 paces the 10 ms tick; UART output is buffered so it never delays sampling.
+ * Each tick reads BRAKE; ticks 0/1/2 of every 10 also read PRESS/TEMP1/TEMP2 (one each,
+ * so no tick reads more than two inputs) and tick 2 queues 0x580.
  * Legacy thermistor packet 0x600 is deliberately no longer transmitted.
  */
 #define _XTAL_FREQ 64000000UL
 #define INPUT_COUNT 3u
 #define BRAKE_ADC_CHANNEL 0x15u /* ANC5, pin 16. */
-#define DEFI_TICKS 5u           /* 0x580 every 5 ticks = 10 Hz. */
+#define DEFI_TICKS 10u          /* 0x580 every 10 ticks = 10 Hz. */
 #define REPORT_PERIODS 5u       /* UART report every 5 x 0x580 = 0.5 s. */
 #define UART_BUF_SIZE 1024u
 #define ADC_MAX 4095u
@@ -200,7 +203,7 @@ static unsigned char can_send_voltages(const uint16_t adc[INPUT_COUNT])
 }
 
 /* 0x581: byte0..1 BRAKE ADC uint16 LE, byte2 bit0 <=4 / bit1 >=4091,
- * byte3 sequence (+1 every 20 ms tick, sent or not), byte4 frames dropped
+ * byte3 sequence (+1 every 10 ms tick, sent or not), byte4 frames dropped
  * because the queue was full (saturates at 255), byte5..6 zero, byte7 version 1. */
 static unsigned char can_send_brake(uint16_t adc, uint8_t sequence, uint8_t busy_count)
 {
@@ -218,7 +221,7 @@ static unsigned char can_send_brake(uint16_t adc, uint8_t sequence, uint8_t busy
 }
 
 /* UART output goes through a ring buffer and is drained while waiting for the
- * next tick, so a long report never shifts the 50 Hz sampling. Overflow drops
+ * next tick, so a long report never shifts the 100 Hz sampling. Overflow drops
  * characters (counted) instead of blocking. */
 static char uart_buf[UART_BUF_SIZE];
 static uint16_t uart_head;
@@ -346,14 +349,14 @@ static void report_voltage(const char *name, uint16_t adc)
 }
 
 /* Timer0 8-bit mode: FOSC/4 = 16 MHz, prescaler 1:256 = 62.5 kHz,
- * period TMR0H+1 = 250 counts = 4 ms, postscaler 1:5 -> TMR0IF every 20 ms.
+ * period TMR0H+1 = 125 counts = 2 ms, postscaler 1:5 -> TMR0IF every 10 ms.
  * Interrupts stay disabled; the flag is polled. */
 static void tick_init(void)
 {
     PMD1bits.TMR0MD = 0;
     T0CON0 = 0x00;
     T0CON1 = 0x48; /* CS=FOSC/4, synchronous, CKPS=1:256. */
-    TMR0H = 249u;
+    TMR0H = 124u;
     TMR0L = 0;
     PIR3bits.TMR0IF = 0;
     T0CON0 = 0x84; /* EN=1, 8-bit, OUTPS=1:5. */
@@ -363,6 +366,7 @@ void main(void)
 {
     uint8_t defi_tick = 0;
     uint8_t report_cycle = 0;
+    uint16_t adc[INPUT_COUNT] = {0, 0, 0};
     uint8_t brake_seq = 0;
     uint8_t brake_busy = 0;
     uint16_t brake = 0;
@@ -371,8 +375,8 @@ void main(void)
     adc_init();
     can_init();
     tick_init();
-    uart_puts("READY PIC18F26Q84 VOLTAGE4 v9 PRESS_RC4 TEMP1_RB0 TEMP2_RB1 BRAKE_RC5 "
-              "NO_PULLUPS VDD_NOMINAL_5000mV CANTX_RB2 CANRX_RB3 CAN500 ID580_10HZ ID581_50HZ\r\n");
+    uart_puts("READY PIC18F26Q84 VOLTAGE4 v10 PRESS_RC4 TEMP1_RB0 TEMP2_RB1 BRAKE_RC5 "
+              "NO_PULLUPS VDD_NOMINAL_5000mV CANTX_RB2 CANRX_RB3 CAN500 ID580_10HZ ID581_100HZ\r\n");
     while (1) {
         while (!PIR3bits.TMR0IF) uart_service();
         PIR3bits.TMR0IF = 0;
@@ -382,13 +386,13 @@ void main(void)
         if (!brake_sent && brake_busy != 0xFFu) ++brake_busy;
         ++brake_seq;
 
-        if (++defi_tick == DEFI_TICKS) {
-            uint16_t adc[INPUT_COUNT];
+        /* One Defi input per tick so a tick never reads more than two inputs
+         * (each read is about 2.6 ms; four in one tick would overrun 10 ms). */
+        if (defi_tick == 0u) adc[0] = adc_read_average(0x14);      /* PRESS, pin 15. */
+        else if (defi_tick == 1u) adc[1] = adc_read_average(0x08); /* TEMP1, pin 21. */
+        else if (defi_tick == 2u) {
             unsigned char sent;
-            defi_tick = 0;
-            adc[0] = adc_read_average(0x14); /* PRESS, pin 15. */
-            adc[1] = adc_read_average(0x08); /* TEMP1, pin 21. */
-            adc[2] = adc_read_average(0x09); /* TEMP2, pin 22. */
+            adc[2] = adc_read_average(0x09);                       /* TEMP2, pin 22. */
             sent = can_send_voltages(adc);
             if (++report_cycle == REPORT_PERIODS) {
                 report_cycle = 0;
@@ -408,5 +412,6 @@ void main(void)
                 report_can_diagnostics();
             }
         }
+        if (++defi_tick == DEFI_TICKS) defi_tick = 0;
     }
 }

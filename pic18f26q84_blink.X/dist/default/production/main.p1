@@ -2676,188 +2676,188 @@ Version 4.0 HI-TECH Software Intermediate Code
 [; <" TOSH equ 04FEh ;# ">
 "69896
 [; <" TOSU equ 04FFh ;# ">
-"30 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+"33 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
 [p x FEXTOSC  =  OFF ]
-"31
-[p x RSTOSC  =  HFINTOSC_64MHZ ]
-"32
-[p x CLKOUTEN  =  OFF ]
-"33
-[p x PR1WAY  =  ON ]
 "34
-[p x CSWEN  =  ON ]
+[p x RSTOSC  =  HFINTOSC_64MHZ ]
 "35
-[p x JTAGEN  =  OFF ]
+[p x CLKOUTEN  =  OFF ]
 "36
-[p x FCMEN  =  OFF ]
+[p x PR1WAY  =  ON ]
 "37
-[p x FCMENP  =  OFF ]
+[p x CSWEN  =  ON ]
 "38
-[p x FCMENS  =  OFF ]
+[p x JTAGEN  =  OFF ]
+"39
+[p x FCMEN  =  OFF ]
+"40
+[p x FCMENP  =  OFF ]
 "41
-[p x MCLRE  =  EXTMCLR ]
-"42
-[p x PWRTS  =  PWRT_64 ]
-"43
-[p x MVECEN  =  OFF ]
+[p x FCMENS  =  OFF ]
 "44
-[p x IVT1WAY  =  ON ]
+[p x MCLRE  =  EXTMCLR ]
 "45
-[p x LPBOREN  =  OFF ]
+[p x PWRTS  =  PWRT_64 ]
 "46
-[p x BOREN  =  SBORDIS ]
+[p x MVECEN  =  OFF ]
 "47
-[p x BORV  =  VBOR_2P45 ]
+[p x IVT1WAY  =  ON ]
 "48
-[p x ZCD  =  OFF ]
+[p x LPBOREN  =  OFF ]
 "49
-[p x PPS1WAY  =  ON ]
+[p x BOREN  =  SBORDIS ]
 "50
-[p x STVREN  =  ON ]
+[p x BORV  =  VBOR_2P45 ]
 "51
-[p x LVP  =  ON ]
+[p x ZCD  =  OFF ]
 "52
-[p x XINST  =  OFF ]
+[p x PPS1WAY  =  ON ]
+"53
+[p x STVREN  =  ON ]
+"54
+[p x LVP  =  ON ]
 "55
-[p x WDTCPS  =  WDTCPS_31 ]
-"56
-[p x WDTE  =  OFF ]
-"57
-[p x WDTCWS  =  WDTCWS_7 ]
+[p x XINST  =  OFF ]
 "58
-[p x WDTCCS  =  SC ]
+[p x WDTCPS  =  WDTCPS_31 ]
+"59
+[p x WDTE  =  OFF ]
+"60
+[p x WDTCWS  =  WDTCWS_7 ]
 "61
-[p x BBSIZE  =  BBSIZE_512 ]
-"62
-[p x BBEN  =  OFF ]
-"63
-[p x SAFEN  =  OFF ]
+[p x WDTCCS  =  SC ]
 "64
-[p x DEBUG  =  OFF ]
+[p x BBSIZE  =  BBSIZE_512 ]
 "65
-[p x WRTB  =  OFF ]
+[p x BBEN  =  OFF ]
 "66
-[p x WRTC  =  OFF ]
+[p x SAFEN  =  OFF ]
 "67
-[p x WRTD  =  OFF ]
+[p x DEBUG  =  OFF ]
 "68
-[p x WRTSAF  =  OFF ]
+[p x WRTB  =  OFF ]
 "69
-[p x WRTAPP  =  OFF ]
+[p x WRTC  =  OFF ]
 "70
-[p x BOOTPINSEL  =  RA4 ]
+[p x WRTD  =  OFF ]
 "71
-[p x BPEN  =  OFF ]
+[p x WRTSAF  =  OFF ]
 "72
-[p x ODCON  =  OFF ]
+[p x WRTAPP  =  OFF ]
 "73
-[p x CP  =  OFF ]
+[p x BOOTPINSEL  =  RA4 ]
 "74
-[p x BOOTSCEN  =  OFF ]
+[p x BPEN  =  OFF ]
 "75
-[p x BOOTCOE  =  CONTINUE ]
+[p x ODCON  =  OFF ]
 "76
-[p x APPSCEN  =  OFF ]
+[p x CP  =  OFF ]
 "77
-[p x SAFSCEN  =  OFF ]
+[p x BOOTSCEN  =  OFF ]
 "78
-[p x DATASCEN  =  OFF ]
+[p x BOOTCOE  =  CONTINUE ]
 "79
-[p x CFGSCEN  =  OFF ]
+[p x APPSCEN  =  OFF ]
 "80
-[p x COE  =  CONTINUE ]
+[p x SAFSCEN  =  OFF ]
 "81
-[p x BOOTPOR  =  OFF ]
+[p x DATASCEN  =  OFF ]
+"82
+[p x CFGSCEN  =  OFF ]
 "83
-[v _uart_init `(v ~T0 @X0 1 sf ]
+[p x COE  =  CONTINUE ]
 "84
+[p x BOOTPOR  =  OFF ]
+"86
+[v _uart_init `(v ~T0 @X0 1 sf ]
+"87
 {
 [e :U _uart_init ]
 [f ]
-"85
+"88
 [e =& _ANSELA -> -> ~ -> 1 `ui `uc `Vuc ]
-"86
-[e =& _LATA -> -> ~ -> 1 `ui `uc `Vuc ]
-"87
-[e =& _TRISA -> -> ~ -> 1 `ui `uc `Vuc ]
 "89
-[e = . . _PMD6bits 0 3 -> -> 0 `i `uc ]
+[e =& _LATA -> -> ~ -> 1 `ui `uc `Vuc ]
 "90
-[e =& _ANSELC -> -> ~ -> 192 `ui `uc `Vuc ]
-"91
-[e = . . _LATCbits 0 6 -> -> 1 `i `uc ]
+[e =& _TRISA -> -> ~ -> 1 `ui `uc `Vuc ]
 "92
-[e = . . _ODCONCbits 0 6 -> -> 0 `i `uc ]
+[e = . . _PMD6bits 0 3 -> -> 0 `i `uc ]
 "93
-[e = . . _TRISCbits 0 6 -> -> 0 `i `uc ]
+[e =& _ANSELC -> -> ~ -> 192 `ui `uc `Vuc ]
 "94
-[e = . . _TRISCbits 0 7 -> -> 1 `i `uc ]
+[e = . . _LATCbits 0 6 -> -> 1 `i `uc ]
+"95
+[e = . . _ODCONCbits 0 6 -> -> 0 `i `uc ]
+"96
+[e = . . _TRISCbits 0 6 -> -> 0 `i `uc ]
 "97
-[e = _PPSLOCK -> -> 85 `i `uc ]
-"98
-[e = _PPSLOCK -> -> 170 `i `uc ]
-"99
-[e = . . _PPSLOCKbits 0 0 -> -> 0 `i `uc ]
+[e = . . _TRISCbits 0 7 -> -> 1 `i `uc ]
 "100
-[e = _RC6PPS -> -> 32 `i `uc ]
-"101
-[e = _U1RXPPS -> -> 23 `i `uc ]
-"102
-[e = _RB0PPS -> -> 0 `i `uc ]
-"103
-[e = _RB1PPS -> -> 0 `i `uc ]
-"104
-[e = _RC4PPS -> -> 0 `i `uc ]
-"105
-[e = _RC5PPS -> -> 0 `i `uc ]
-"106
-[e = _RB2PPS -> -> 70 `i `uc ]
-"107
-[e = _CANRXPPS -> -> 11 `i `uc ]
-"108
 [e = _PPSLOCK -> -> 85 `i `uc ]
-"109
+"101
 [e = _PPSLOCK -> -> 170 `i `uc ]
+"102
+[e = . . _PPSLOCKbits 0 0 -> -> 0 `i `uc ]
+"103
+[e = _RC6PPS -> -> 32 `i `uc ]
+"104
+[e = _U1RXPPS -> -> 23 `i `uc ]
+"105
+[e = _RB0PPS -> -> 0 `i `uc ]
+"106
+[e = _RB1PPS -> -> 0 `i `uc ]
+"107
+[e = _RC4PPS -> -> 0 `i `uc ]
+"108
+[e = _RC5PPS -> -> 0 `i `uc ]
+"109
+[e = _RB2PPS -> -> 70 `i `uc ]
 "110
-[e = . . _PPSLOCKbits 0 0 -> -> 1 `i `uc ]
+[e = _CANRXPPS -> -> 11 `i `uc ]
+"111
+[e = _PPSLOCK -> -> 85 `i `uc ]
 "112
-[e = _U1CON1 -> -> 0 `i `uc ]
+[e = _PPSLOCK -> -> 170 `i `uc ]
 "113
-[e = _U1CON0 -> -> 176 `i `uc ]
-"114
-[e = _U1CON2 -> -> 128 `i `uc ]
+[e = . . _PPSLOCKbits 0 0 -> -> 1 `i `uc ]
 "115
-[e = _U1BRG -> -> 138 `i `us ]
+[e = _U1CON1 -> -> 0 `i `uc ]
 "116
-[e = . . _U1CON1bits 0 6 -> -> 1 `i `uc ]
+[e = _U1CON0 -> -> 176 `i `uc ]
 "117
+[e = _U1CON2 -> -> 128 `i `uc ]
+"118
+[e = _U1BRG -> -> 138 `i `us ]
+"119
+[e = . . _U1CON1bits 0 6 -> -> 1 `i `uc ]
+"120
 [e :UE 3299 ]
 }
-"119
+"122
 [v _can_init `(v ~T0 @X0 1 sf ]
-"120
+"123
 {
 [e :U _can_init ]
 [f ]
-"121
-[e = . . _PMD2bits 0 3 -> -> 0 `i `uc ]
-"122
-[e =& _ANSELB -> -> ~ | << -> 1 `ui -> 2 `ui -> 8 `ui `uc `Vuc ]
-"123
-[e =| _LATB -> -> << -> 1 `ui -> 2 `ui `uc `Vuc ]
 "124
-[e =& _TRISB -> -> ~ << -> 1 `ui -> 2 `ui `uc `Vuc ]
+[e = . . _PMD2bits 0 3 -> -> 0 `i `uc ]
 "125
-[e = . . _TRISBbits 0 3 -> -> 1 `i `uc ]
+[e =& _ANSELB -> -> ~ | << -> 1 `ui -> 2 `ui -> 8 `ui `uc `Vuc ]
+"126
+[e =| _LATB -> -> << -> 1 `ui -> 2 `ui `uc `Vuc ]
 "127
-[e = . . _C1CONHbits 0 6 -> -> 1 `i `uc ]
+[e =& _TRISB -> -> ~ << -> 1 `ui -> 2 `ui `uc `Vuc ]
 "128
-[e = _C1CONT -> -> 4 `i `uc ]
-"129
-[e = _C1CONU -> -> 144 `i `uc ]
+[e = . . _TRISBbits 0 3 -> -> 1 `i `uc ]
 "130
-[e = . . _C1CONTbits 0 0 -> -> 4 `i `uc ]
+[e = . . _C1CONHbits 0 6 -> -> 1 `i `uc ]
 "131
+[e = _C1CONT -> -> 4 `i `uc ]
+"132
+[e = _C1CONU -> -> 144 `i `uc ]
+"133
+[e = . . _C1CONTbits 0 0 -> -> 4 `i `uc ]
+"134
 [e $U 3301  ]
 [e :U 3302 ]
 {
@@ -2865,35 +2865,35 @@ Version 4.0 HI-TECH Software Intermediate Code
 [e :U 3301 ]
 [e $ != -> . . _C1CONUbits 0 5 `i -> 4 `i 3302  ]
 [e :U 3303 ]
-"133
-[e = _C1FIFOBAL -> -> 9728 `ui `uc ]
-"134
-[e = _C1FIFOBAH -> >> -> 9728 `ui -> 8 `i `uc ]
-"135
-[e = _C1CONH -> -> 135 `i `uc ]
 "136
-[e = _C1CONL -> -> 96 `i `uc ]
+[e = _C1FIFOBAL -> -> 9728 `ui `uc ]
 "137
-[e = _C1CONU -> -> 16 `i `uc ]
+[e = _C1FIFOBAH -> >> -> 9728 `ui -> 8 `i `uc ]
+"138
+[e = _C1CONH -> -> 135 `i `uc ]
+"139
+[e = _C1CONL -> -> 96 `i `uc ]
 "140
-[e = _C1NBTCFGL -> -> 26 `i `uc ]
-"141
-[e = _C1NBTCFGH -> -> 26 `i `uc ]
-"142
-[e = _C1NBTCFGU -> -> 99 `i `uc ]
+[e = _C1CONU -> -> 16 `i `uc ]
 "143
-[e = _C1NBTCFGT -> -> 0 `i `uc ]
+[e = _C1NBTCFGL -> -> 26 `i `uc ]
+"144
+[e = _C1NBTCFGH -> -> 26 `i `uc ]
 "145
-[e = _C1TXQCONL -> -> 128 `i `uc ]
+[e = _C1NBTCFGU -> -> 99 `i `uc ]
 "146
-[e = _C1TXQCONH -> -> 4 `i `uc ]
-"147
-[e = _C1TXQCONU -> -> 96 `i `uc ]
+[e = _C1NBTCFGT -> -> 0 `i `uc ]
 "148
+[e = _C1TXQCONL -> -> 128 `i `uc ]
+"149
+[e = _C1TXQCONH -> -> 4 `i `uc ]
+"150
+[e = _C1TXQCONU -> -> 96 `i `uc ]
+"151
 [e = _C1TXQCONT -> -> 3 `i `uc ]
-"152
+"155
 [e = . . _C1CONTbits 0 0 -> -> 6 `i `uc ]
-"153
+"156
 [e $U 3304  ]
 [e :U 3305 ]
 {
@@ -2901,7 +2901,7 @@ Version 4.0 HI-TECH Software Intermediate Code
 [e :U 3304 ]
 [e $ != -> . . _C1CONUbits 0 5 `i -> 6 `i 3305  ]
 [e :U 3306 ]
-"154
+"157
 [e $U 3307  ]
 [e :U 3308 ]
 {
@@ -2909,93 +2909,93 @@ Version 4.0 HI-TECH Software Intermediate Code
 [e :U 3307 ]
 [e $ != -> . . _C1TXQCONHbits 0 2 `i -> 0 `i 3308  ]
 [e :U 3309 ]
-"155
+"158
 [e :UE 3300 ]
 }
-"157
+"160
 [v _rail_flags `(uc ~T0 @X0 1 sf1`*Cus ]
-"158
+"161
 {
 [e :U _rail_flags ]
-"157
+"160
 [v _adc `*Cus ~T0 @X0 1 r1 ]
-"158
+"161
 [f ]
-"159
+"162
 [v _flags `uc ~T0 @X0 1 a ]
 [e = _flags -> -> 0 `i `uc ]
-"160
+"163
 [v _i `uc ~T0 @X0 1 a ]
-"161
+"164
 {
 [e = _i -> -> 0 `i `uc ]
 [e $ < -> _i `ui -> 3 `ui 3311  ]
 [e $U 3312  ]
 [e :U 3311 ]
 {
-"162
+"165
 [e $ ! <= -> *U + _adc * -> _i `ux -> -> # *U _adc `ui `ux `ui -> 4 `ui 3314  ]
 [e =| _flags -> -> << -> 1 `ui -> _i `i `uc `uc ]
 [e :U 3314 ]
-"163
+"166
 [e $ ! >= -> *U + _adc * -> _i `ux -> -> # *U _adc `ui `ux `ui -> 4091 `ui 3315  ]
 [e =| _flags -> -> << -> 1 `ui + -> _i `ui -> 3 `ui `uc `uc ]
 [e :U 3315 ]
-"164
+"167
 }
 [e =+ _i -> -> 1 `i `uc ]
 [e $ < -> _i `ui -> 3 `ui 3311  ]
 [e :U 3312 ]
 }
-"165
+"168
 [e ) _flags ]
 [e $UE 3310  ]
-"166
+"169
 [e :UE 3310 ]
 }
-"169
+"172
 [v _can_send_frame `(uc ~T0 @X0 1 sf2`us`*Cuc ]
-"170
+"173
 {
 [e :U _can_send_frame ]
-"169
+"172
 [v _id `us ~T0 @X0 1 r1 ]
 [v _data `*Cuc ~T0 @X0 1 r2 ]
-"170
-[f ]
-"171
-[v _object `*Vuc ~T0 @X0 1 a ]
-"172
-[v _i `uc ~T0 @X0 1 a ]
 "173
+[f ]
+"174
+[v _object `*Vuc ~T0 @X0 1 a ]
+"175
+[v _i `uc ~T0 @X0 1 a ]
+"176
 [e $ ! ! != -> . . _C1TXQSTALbits 0 0 `i -> 0 `i 3317  ]
 [e ) -> -> 0 `i `uc ]
 [e $UE 3316  ]
 [e :U 3317 ]
-"174
+"177
 [e = _object -> -> _C1TXQUA `um `*Vuc ]
-"175
+"178
 [e $ ! == _object -> -> 0 `i `*Vuc 3318  ]
 [e ) -> -> 0 `i `uc ]
 [e $UE 3316  ]
 [e :U 3318 ]
-"176
-[e = *U + _object * -> -> 0 `i `x -> -> # *U _object `i `x -> _id `uc ]
-"177
-[e = *U + _object * -> -> 1 `i `x -> -> # *U _object `i `x -> & >> -> _id `ui -> 8 `i -> 7 `ui `uc ]
-"178
-[e = *U + _object * -> -> 2 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
 "179
-[e = *U + _object * -> -> 3 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+[e = *U + _object * -> -> 0 `i `x -> -> # *U _object `i `x -> _id `uc ]
 "180
-[e = *U + _object * -> -> 4 `i `x -> -> # *U _object `i `x -> -> 8 `i `uc ]
+[e = *U + _object * -> -> 1 `i `x -> -> # *U _object `i `x -> & >> -> _id `ui -> 8 `i -> 7 `ui `uc ]
 "181
-[e = *U + _object * -> -> 5 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+[e = *U + _object * -> -> 2 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
 "182
-[e = *U + _object * -> -> 6 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+[e = *U + _object * -> -> 3 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
 "183
-[e = *U + _object * -> -> 7 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+[e = *U + _object * -> -> 4 `i `x -> -> # *U _object `i `x -> -> 8 `i `uc ]
 "184
+[e = *U + _object * -> -> 5 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+"185
+[e = *U + _object * -> -> 6 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+"186
+[e = *U + _object * -> -> 7 `i `x -> -> # *U _object `i `x -> -> 0 `i `uc ]
+"187
 {
 [e = _i -> -> 0 `i `uc ]
 [e $ < -> _i `ui -> 8 `ui 3319  ]
@@ -3006,348 +3006,348 @@ Version 4.0 HI-TECH Software Intermediate Code
 [e $ < -> _i `ui -> 8 `ui 3319  ]
 [e :U 3320 ]
 }
-"185
+"188
 [e = _C1TXQCONH -> -> 3 `i `uc ]
-"186
+"189
 [e ) -> -> 1 `i `uc ]
 [e $UE 3316  ]
-"187
+"190
 [e :UE 3316 ]
 }
-"189
+"192
 [v _can_send_voltages `(uc ~T0 @X0 1 sf1`*Cus ]
-"190
+"193
 {
 [e :U _can_send_voltages ]
-"189
-[v _adc `*Cus ~T0 @X0 1 r1 ]
-"190
-[f ]
-"191
-[v _data `uc ~T0 @X0 -> 8 `i a ]
 "192
-[v _i `uc ~T0 @X0 1 a ]
+[v _adc `*Cus ~T0 @X0 1 r1 ]
 "193
+[f ]
+"194
+[v _data `uc ~T0 @X0 -> 8 `i a ]
+"195
+[v _i `uc ~T0 @X0 1 a ]
+"196
 {
 [e = _i -> -> 0 `i `uc ]
 [e $ < -> _i `ui -> 3 `ui 3323  ]
 [e $U 3324  ]
 [e :U 3323 ]
 {
-"194
+"197
 [e = *U + &U _data * -> * -> 2 `ui -> _i `ui `ux -> -> # *U &U _data `ui `ux -> *U + _adc * -> _i `ux -> -> # *U _adc `ui `ux `uc ]
-"195
+"198
 [e = *U + &U _data * -> + * -> 2 `ui -> _i `ui -> 1 `ui `ux -> -> # *U &U _data `ui `ux -> >> -> *U + _adc * -> _i `ux -> -> # *U _adc `ui `ux `ui -> 8 `i `uc ]
-"196
+"199
 }
 [e =+ _i -> -> 1 `i `uc ]
 [e $ < -> _i `ui -> 3 `ui 3323  ]
 [e :U 3324 ]
 }
-"197
+"200
 [e = *U + &U _data * -> -> -> 6 `i `ui `ux -> -> # *U &U _data `ui `ux ( _rail_flags (1 _adc ]
-"198
+"201
 [e = *U + &U _data * -> -> -> 7 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 1 `i `uc ]
-"199
+"202
 [e ) ( _can_send_frame (2 , -> -> 1408 `ui `us -> &U _data `*Cuc ]
 [e $UE 3322  ]
-"200
+"203
 [e :UE 3322 ]
 }
-"205
+"208
 [v _can_send_brake `(uc ~T0 @X0 1 sf3`us`uc`uc ]
-"206
+"209
 {
 [e :U _can_send_brake ]
-"205
+"208
 [v _adc `us ~T0 @X0 1 r1 ]
 [v _sequence `uc ~T0 @X0 1 r2 ]
 [v _busy_count `uc ~T0 @X0 1 r3 ]
-"206
-[f ]
-"207
-[v _data `uc ~T0 @X0 -> 8 `i a ]
-"208
-[e = *U + &U _data * -> -> -> 0 `i `ui `ux -> -> # *U &U _data `ui `ux -> _adc `uc ]
 "209
-[e = *U + &U _data * -> -> -> 1 `i `ui `ux -> -> # *U &U _data `ui `ux -> >> -> _adc `ui -> 8 `i `uc ]
+[f ]
 "210
-[e = *U + &U _data * -> -> -> 2 `i `ui `ux -> -> # *U &U _data `ui `ux -> | ? <= -> _adc `ui -> 4 `ui : -> 1 `ui -> 0 `ui ? >= -> _adc `ui -> 4091 `ui : -> 2 `ui -> 0 `ui `uc ]
+[v _data `uc ~T0 @X0 -> 8 `i a ]
+"211
+[e = *U + &U _data * -> -> -> 0 `i `ui `ux -> -> # *U &U _data `ui `ux -> _adc `uc ]
 "212
-[e = *U + &U _data * -> -> -> 3 `i `ui `ux -> -> # *U &U _data `ui `ux _sequence ]
+[e = *U + &U _data * -> -> -> 1 `i `ui `ux -> -> # *U &U _data `ui `ux -> >> -> _adc `ui -> 8 `i `uc ]
 "213
-[e = *U + &U _data * -> -> -> 4 `i `ui `ux -> -> # *U &U _data `ui `ux _busy_count ]
-"214
-[e = *U + &U _data * -> -> -> 5 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 0 `i `uc ]
+[e = *U + &U _data * -> -> -> 2 `i `ui `ux -> -> # *U &U _data `ui `ux -> | ? <= -> _adc `ui -> 4 `ui : -> 1 `ui -> 0 `ui ? >= -> _adc `ui -> 4091 `ui : -> 2 `ui -> 0 `ui `uc ]
 "215
-[e = *U + &U _data * -> -> -> 6 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 0 `i `uc ]
+[e = *U + &U _data * -> -> -> 3 `i `ui `ux -> -> # *U &U _data `ui `ux _sequence ]
 "216
-[e = *U + &U _data * -> -> -> 7 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 1 `i `uc ]
+[e = *U + &U _data * -> -> -> 4 `i `ui `ux -> -> # *U &U _data `ui `ux _busy_count ]
 "217
+[e = *U + &U _data * -> -> -> 5 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 0 `i `uc ]
+"218
+[e = *U + &U _data * -> -> -> 6 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 0 `i `uc ]
+"219
+[e = *U + &U _data * -> -> -> 7 `i `ui `ux -> -> # *U &U _data `ui `ux -> -> 1 `i `uc ]
+"220
 [e ) ( _can_send_frame (2 , -> -> 1409 `ui `us -> &U _data `*Cuc ]
 [e $UE 3326  ]
-"218
+"221
 [e :UE 3326 ]
 }
-"223
-[v _uart_buf `uc ~T0 @X0 -> 1024 `i s ]
-"224
-[v _uart_head `us ~T0 @X0 1 s ]
-"225
-[v _uart_tail `us ~T0 @X0 1 s ]
 "226
-[v _uart_dropped `us ~T0 @X0 1 s ]
+[v _uart_buf `uc ~T0 @X0 -> 1024 `i s ]
+"227
+[v _uart_head `us ~T0 @X0 1 s ]
 "228
-[v _uart_putc `(v ~T0 @X0 1 sf1`uc ]
+[v _uart_tail `us ~T0 @X0 1 s ]
 "229
+[v _uart_dropped `us ~T0 @X0 1 s ]
+"231
+[v _uart_putc `(v ~T0 @X0 1 sf1`uc ]
+"232
 {
 [e :U _uart_putc ]
-"228
+"231
 [v _c `uc ~T0 @X0 1 r1 ]
-"229
+"232
 [f ]
-"230
+"233
 [v _next `us ~T0 @X0 1 a ]
 [e = _next -> % + -> _uart_head `ui -> 1 `ui -> 1024 `ui `us ]
-"231
+"234
 [e $ ! == -> _next `ui -> _uart_tail `ui 3328  ]
 {
-"232
+"235
 [e $ ! != -> _uart_dropped `ui -> 65535 `ui 3329  ]
 [e =+ _uart_dropped -> -> 1 `i `us ]
 [e :U 3329 ]
-"233
+"236
 [e $UE 3327  ]
-"234
+"237
 }
 [e :U 3328 ]
-"235
+"238
 [e = *U + &U _uart_buf * -> _uart_head `ux -> -> # *U &U _uart_buf `ui `ux _c ]
-"236
+"239
 [e = _uart_head _next ]
-"237
+"240
 [e :UE 3327 ]
 }
-"239
+"242
 [v _uart_service `(v ~T0 @X0 1 sf ]
-"240
+"243
 {
 [e :U _uart_service ]
 [f ]
-"241
+"244
 [e $U 3331  ]
 [e :U 3332 ]
 {
-"242
+"245
 [e = _U1TXB -> *U + &U _uart_buf * -> _uart_tail `ux -> -> # *U &U _uart_buf `ui `ux `uc ]
-"243
+"246
 [e = _uart_tail -> % + -> _uart_tail `ui -> 1 `ui -> 1024 `ui `us ]
-"244
+"247
 }
 [e :U 3331 ]
-"241
+"244
 [e $ && != -> _uart_tail `ui -> _uart_head `ui ! != -> . . _U1FIFObits 0 4 `i -> 0 `i 3332  ]
 [e :U 3333 ]
-"245
+"248
 [e :UE 3330 ]
 }
-"247
+"250
 [v _uart_puts `(v ~T0 @X0 1 sf1`*Cuc ]
-"248
+"251
 {
 [e :U _uart_puts ]
-"247
+"250
 [v _text `*Cuc ~T0 @X0 1 r1 ]
-"248
+"251
 [f ]
-"249
+"252
 [e $U 3335  ]
 [e :U 3336 ]
 [e ( _uart_putc (1 *U ++ _text * -> -> 1 `i `x -> -> # *U _text `i `x ]
 [e :U 3335 ]
 [e $ != -> *U _text `i -> 0 `i 3336  ]
 [e :U 3337 ]
-"250
+"253
 [e :UE 3334 ]
 }
-"252
+"255
 [v _uart_put_uint32 `(v ~T0 @X0 1 sf1`ul ]
-"253
+"256
 {
 [e :U _uart_put_uint32 ]
-"252
-[v _value `ul ~T0 @X0 1 r1 ]
-"253
-[f ]
-"254
-[v _digits `uc ~T0 @X0 -> 10 `i a ]
 "255
+[v _value `ul ~T0 @X0 1 r1 ]
+"256
+[f ]
+"257
+[v _digits `uc ~T0 @X0 -> 10 `i a ]
+"258
 [v _count `uc ~T0 @X0 1 a ]
 [e = _count -> -> 0 `i `uc ]
-"257
+"260
 [e :U 3341 ]
 {
-"258
+"261
 [e = *U + &U _digits * -> ++ _count -> -> 1 `i `uc `ux -> -> # *U &U _digits `ui `ux -> + -> -> 48 `ui `ul % _value -> -> 10 `ui `ul `uc ]
-"259
+"262
 [e =/ _value -> -> 10 `ui `ul ]
-"260
+"263
 }
 [e $ != _value -> -> 0 `ui `ul 3341  ]
 [e :U 3340 ]
-"261
+"264
 [e $U 3342  ]
 [e :U 3343 ]
 [e ( _uart_putc (1 *U + &U _digits * -> =- _count -> -> 1 `i `uc `ux -> -> # *U &U _digits `ui `ux ]
 [e :U 3342 ]
 [e $ != -> _count `ui -> 0 `ui 3343  ]
 [e :U 3344 ]
-"262
+"265
 [e :UE 3338 ]
 }
-"264
+"267
 [v _report_can_diagnostics `(v ~T0 @X0 1 sf ]
-"265
+"268
 {
 [e :U _report_can_diagnostics ]
 [f ]
-"266
+"269
 [e ( _uart_puts (1 :s 1C ]
 [e ( _uart_put_uint32 (1 -> . . _C1CONUbits 0 5 `ul ]
-"267
+"270
 [e ( _uart_puts (1 :s 2C ]
 [e ( _uart_put_uint32 (1 -> _C1TRECH `ul ]
-"268
+"271
 [e ( _uart_puts (1 :s 3C ]
 [e ( _uart_put_uint32 (1 -> _C1TRECL `ul ]
-"269
+"272
 [e ( _uart_puts (1 :s 4C ]
 [e ( _uart_put_uint32 (1 -> _C1TRECU `ul ]
-"270
+"273
 [e ( _uart_puts (1 :s 5C ]
 [e ( _uart_put_uint32 (1 -> _C1TXQSTAL `ul ]
-"271
+"274
 [e ( _uart_puts (1 :s 6C ]
 [e ( _uart_put_uint32 (1 -> _C1TXQCONH `ul ]
-"272
+"275
 [e ( _uart_puts (1 :s 7C ]
 [e ( _uart_put_uint32 (1 _C1TXQUA ]
-"273
+"276
 [e ( _uart_puts (1 :s 8C ]
 [e ( _uart_put_uint32 (1 -> _C1CONL `ul ]
-"274
+"277
 [e ( _uart_puts (1 :s 9C ]
 [e ( _uart_put_uint32 (1 -> _C1CONH `ul ]
-"275
+"278
 [e ( _uart_puts (1 :s 10C ]
 [e ( _uart_put_uint32 (1 -> _C1CONU `ul ]
-"276
+"279
 [e ( _uart_puts (1 :s 11C ]
 [e ( _uart_put_uint32 (1 -> _C1CONT `ul ]
-"277
+"280
 [e ( _uart_puts (1 :s 12C ]
 [e ( _uart_put_uint32 (1 -> . . _PORTBbits 0 3 `ul ]
-"278
+"281
 [e ( _uart_puts (1 :s 13C ]
 [e ( _uart_put_uint32 (1 -> | -> -> _C1BDIAG1L `us `ui << -> -> _C1BDIAG1H `us `ui -> 8 `i `ul ]
-"279
+"282
 [e ( _uart_puts (1 :s 14C ]
 [e ( _uart_put_uint32 (1 -> _C1TXQCONT `ul ]
-"280
+"283
 [e ( _uart_puts (1 :s 15C ]
 [e ( _uart_put_uint32 (1 -> _C1TXQCONU `ul ]
-"281
+"284
 [e ( _uart_puts (1 :s 16C ]
 [e ( _uart_put_uint32 (1 -> _C1TXQCONL `ul ]
-"282
+"285
 [e ( _uart_puts (1 :s 17C ]
 [e ( _uart_put_uint32 (1 -> _C1BDIAG1U `ul ]
-"283
+"286
 [e ( _uart_puts (1 :s 18C ]
 [e ( _uart_put_uint32 (1 -> _C1BDIAG1T `ul ]
-"284
+"287
 [e ( _uart_puts (1 :s 19C ]
 [e ( _uart_put_uint32 (1 -> _RB2PPS `ul ]
-"285
+"288
 [e ( _uart_puts (1 :s 20C ]
 [e ( _uart_put_uint32 (1 -> _CANRXPPS `ul ]
-"286
+"289
 [e ( _uart_puts (1 :s 21C ]
 [e ( _uart_put_uint32 (1 -> _TRISB `ul ]
-"287
+"290
 [e ( _uart_puts (1 :s 22C ]
 [e ( _uart_put_uint32 (1 -> _ANSELB `ul ]
-"288
+"291
 [e ( _uart_puts (1 :s 23C ]
-"289
+"292
 [e :UE 3345 ]
 }
-"291
+"294
 [v _adc_init `(v ~T0 @X0 1 sf ]
-"292
+"295
 {
 [e :U _adc_init ]
 [f ]
-"293
-[e = . . _PMD3bits 0 4 -> -> 0 `i `uc ]
-"294
-[e = . . _TRISCbits 0 4 -> -> 1 `i `uc ]
-"295
-[e = . . _ANSELCbits 0 4 -> -> 1 `i `uc ]
 "296
-[e = . . _WPUCbits 0 4 -> -> 0 `i `uc ]
+[e = . . _PMD3bits 0 4 -> -> 0 `i `uc ]
 "297
-[e = . . _TRISCbits 0 5 -> -> 1 `i `uc ]
+[e = . . _TRISCbits 0 4 -> -> 1 `i `uc ]
 "298
-[e = . . _ANSELCbits 0 5 -> -> 1 `i `uc ]
+[e = . . _ANSELCbits 0 4 -> -> 1 `i `uc ]
 "299
-[e = . . _WPUCbits 0 5 -> -> 0 `i `uc ]
+[e = . . _WPUCbits 0 4 -> -> 0 `i `uc ]
 "300
-[e =| _TRISB -> -> 3 `ui `Vuc ]
+[e = . . _TRISCbits 0 5 -> -> 1 `i `uc ]
 "301
-[e =| _ANSELB -> -> 3 `ui `Vuc ]
+[e = . . _ANSELCbits 0 5 -> -> 1 `i `uc ]
 "302
-[e =& _WPUB -> -> ~ -> 3 `ui `uc `Vuc ]
+[e = . . _WPUCbits 0 5 -> -> 0 `i `uc ]
 "303
-[e = _ADPCH -> -> 20 `i `uc ]
+[e =| _TRISB -> -> 3 `ui `Vuc ]
 "304
-[e = _ADREF -> -> 0 `i `uc ]
+[e =| _ANSELB -> -> 3 `ui `Vuc ]
 "305
-[e = _ADCLK -> -> 31 `i `uc ]
+[e =& _WPUB -> -> ~ -> 3 `ui `uc `Vuc ]
 "306
-[e = _ADACQ -> -> 64 `i `us ]
+[e = _ADPCH -> -> 20 `i `uc ]
 "307
-[e = _ADCON1 -> -> 0 `i `uc ]
+[e = _ADREF -> -> 0 `i `uc ]
 "308
-[e = _ADCON2 -> -> 0 `i `uc ]
+[e = _ADCLK -> -> 31 `i `uc ]
 "309
-[e = _ADCON3 -> -> 0 `i `uc ]
+[e = _ADACQ -> -> 64 `i `us ]
 "310
-[e = _ADCON0 -> -> 132 `i `uc ]
+[e = _ADCON1 -> -> 0 `i `uc ]
 "311
+[e = _ADCON2 -> -> 0 `i `uc ]
+"312
+[e = _ADCON3 -> -> 0 `i `uc ]
+"313
+[e = _ADCON0 -> -> 132 `i `uc ]
+"314
 [e :UE 3346 ]
 }
-"313
+"316
 [v _adc_read_average `(us ~T0 @X0 1 sf1`uc ]
-"314
+"317
 {
 [e :U _adc_read_average ]
-"313
+"316
 [v _channel `uc ~T0 @X0 1 r1 ]
-"314
+"317
 [f ]
-"315
+"318
 [v _sum `ul ~T0 @X0 1 a ]
 [e = _sum -> -> -> 0 `i `l `ul ]
-"316
-[v _index `uc ~T0 @X0 1 a ]
-"318
-[e = _ADPCH _channel ]
 "319
-[e ( __delay (1 -> * -> -> 100 `i `d / -> -> 64000000 `ul `d .4000000.0 `ul ]
-"320
-[e = . . _ADCON0bits 0 0 -> -> 1 `i `uc ]
+[v _index `uc ~T0 @X0 1 a ]
 "321
+[e = _ADPCH _channel ]
+"322
+[e ( __delay (1 -> * -> -> 100 `i `d / -> -> 64000000 `ul `d .4000000.0 `ul ]
+"323
+[e = . . _ADCON0bits 0 0 -> -> 1 `i `uc ]
+"324
 [e $U 3348  ]
 [e :U 3349 ]
 {
@@ -3355,16 +3355,16 @@ Version 4.0 HI-TECH Software Intermediate Code
 [e :U 3348 ]
 [e $ != -> . . _ADCON0bits 0 0 `i -> 0 `i 3349  ]
 [e :U 3350 ]
-"322
+"325
 {
 [e = _index -> -> 0 `i `uc ]
 [e $ < -> _index `ui -> 32 `ui 3351  ]
 [e $U 3352  ]
 [e :U 3351 ]
 {
-"323
+"326
 [e = . . _ADCON0bits 0 0 -> -> 1 `i `uc ]
-"324
+"327
 [e $U 3354  ]
 [e :U 3355 ]
 {
@@ -3372,206 +3372,225 @@ Version 4.0 HI-TECH Software Intermediate Code
 [e :U 3354 ]
 [e $ != -> . . _ADCON0bits 0 0 `i -> 0 `i 3355  ]
 [e :U 3356 ]
-"325
+"328
 [e =+ _sum -> -> & -> _ADRES `ui -> 4095 `ui `us `ul ]
-"326
+"329
 }
 [e =+ _index -> -> 1 `i `uc ]
 [e $ < -> _index `ui -> 32 `ui 3351  ]
 [e :U 3352 ]
 }
-"327
+"330
 [e ) -> / + _sum -> -> 16 `ui `ul -> -> 32 `ui `ul `us ]
 [e $UE 3347  ]
-"328
+"331
 [e :UE 3347 ]
 }
-"330
+"333
 [v _nominal_millivolts `(us ~T0 @X0 1 sf1`us ]
-"331
+"334
 {
 [e :U _nominal_millivolts ]
-"330
+"333
 [v _adc `us ~T0 @X0 1 r1 ]
-"331
+"334
 [f ]
-"332
+"335
 [e ) -> / + * -> _adc `ul -> 5000 `ul -> / -> 4095 `ui -> 2 `ui `ul -> -> 4095 `ui `ul `us ]
 [e $UE 3357  ]
-"333
+"336
 [e :UE 3357 ]
 }
-"335
+"338
 [v _report_voltage `(v ~T0 @X0 1 sf2`*Cuc`us ]
-"336
+"339
 {
 [e :U _report_voltage ]
-"335
+"338
 [v _name `*Cuc ~T0 @X0 1 r1 ]
 [v _adc `us ~T0 @X0 1 r2 ]
-"336
-[f ]
-"337
-[e ( _uart_puts (1 _name ]
-"338
-[e ( _uart_puts (1 :s 24C ]
 "339
-[e ( _uart_put_uint32 (1 -> _adc `ul ]
+[f ]
 "340
-[e ( _uart_puts (1 :s 25C ]
+[e ( _uart_puts (1 _name ]
 "341
-[e ( _uart_put_uint32 (1 -> ( _nominal_millivolts (1 _adc `ul ]
+[e ( _uart_puts (1 :s 24C ]
 "342
-[e ( _uart_puts (1 :s 26C ]
+[e ( _uart_put_uint32 (1 -> _adc `ul ]
 "343
-[e ( _uart_puts (1 -> ? <= -> _adc `ui -> 4 `ui : :s 27C ? >= -> _adc `ui -> 4091 `ui : :s 28C :s 29C `*Cuc ]
+[e ( _uart_puts (1 :s 25C ]
+"344
+[e ( _uart_put_uint32 (1 -> ( _nominal_millivolts (1 _adc `ul ]
 "345
-[e ( _uart_puts (1 :s 30C ]
+[e ( _uart_puts (1 :s 26C ]
 "346
+[e ( _uart_puts (1 -> ? <= -> _adc `ui -> 4 `ui : :s 27C ? >= -> _adc `ui -> 4091 `ui : :s 28C :s 29C `*Cuc ]
+"348
+[e ( _uart_puts (1 :s 30C ]
+"349
 [e :UE 3358 ]
 }
-"351
+"354
 [v _tick_init `(v ~T0 @X0 1 sf ]
-"352
+"355
 {
 [e :U _tick_init ]
 [f ]
-"353
-[e = . . _PMD1bits 0 0 -> -> 0 `i `uc ]
-"354
-[e = _T0CON0 -> -> 0 `i `uc ]
-"355
-[e = _T0CON1 -> -> 72 `i `uc ]
 "356
-[e = _TMR0H -> -> 249 `ui `uc ]
+[e = . . _PMD1bits 0 0 -> -> 0 `i `uc ]
 "357
-[e = _TMR0L -> -> 0 `i `uc ]
+[e = _T0CON0 -> -> 0 `i `uc ]
 "358
-[e = . . _PIR3bits 0 7 -> -> 0 `i `uc ]
+[e = _T0CON1 -> -> 72 `i `uc ]
 "359
-[e = _T0CON0 -> -> 132 `i `uc ]
+[e = _TMR0H -> -> 124 `ui `uc ]
 "360
+[e = _TMR0L -> -> 0 `i `uc ]
+"361
+[e = . . _PIR3bits 0 7 -> -> 0 `i `uc ]
+"362
+[e = _T0CON0 -> -> 132 `i `uc ]
+"363
 [e :UE 3359 ]
 }
 [v $root$_main `(v ~T0 @X0 0 e ]
-"362
+"365
 [v _main `(v ~T0 @X0 1 ef ]
-"363
+"366
 {
 [e :U _main ]
 [f ]
-"364
+"367
 [v _defi_tick `uc ~T0 @X0 1 a ]
 [e = _defi_tick -> -> 0 `i `uc ]
-"365
+"368
 [v _report_cycle `uc ~T0 @X0 1 a ]
 [e = _report_cycle -> -> 0 `i `uc ]
-"366
+[v F22887 `us ~T0 @X0 -> 3 `i s ]
+[i F22887
+:U ..
+"369
+-> -> 0 `i `us
+-> -> 0 `i `us
+-> -> 0 `i `us
+..
+]
+[v _adc `us ~T0 @X0 -> 3 `i a ]
+[e = _adc F22887 ]
+"370
 [v _brake_seq `uc ~T0 @X0 1 a ]
 [e = _brake_seq -> -> 0 `i `uc ]
-"367
+"371
 [v _brake_busy `uc ~T0 @X0 1 a ]
 [e = _brake_busy -> -> 0 `i `uc ]
-"368
+"372
 [v _brake `us ~T0 @X0 1 a ]
 [e = _brake -> -> 0 `i `us ]
-"369
+"373
 [v _brake_sent `uc ~T0 @X0 1 a ]
 [e = _brake_sent -> -> 0 `i `uc ]
-"370
-[e ( _uart_init ..  ]
-"371
-[e ( _adc_init ..  ]
-"372
-[e ( _can_init ..  ]
-"373
-[e ( _tick_init ..  ]
 "374
-[e ( _uart_puts (1 :s 31C ]
+[e ( _uart_init ..  ]
+"375
+[e ( _adc_init ..  ]
 "376
+[e ( _can_init ..  ]
+"377
+[e ( _tick_init ..  ]
+"378
+[e ( _uart_puts (1 :s 31C ]
+"380
 [e :U 3362 ]
 {
-"377
+"381
 [e $U 3364  ]
 [e :U 3365 ]
 [e ( _uart_service ..  ]
 [e :U 3364 ]
 [e $ ! != -> . . _PIR3bits 0 7 `i -> 0 `i 3365  ]
 [e :U 3366 ]
-"378
-[e = . . _PIR3bits 0 7 -> -> 0 `i `uc ]
-"380
-[e = _brake ( _adc_read_average (1 -> -> 21 `ui `uc ]
-"381
-[e = _brake_sent ( _can_send_brake (3 , , _brake _brake_seq _brake_busy ]
 "382
+[e = . . _PIR3bits 0 7 -> -> 0 `i `uc ]
+"384
+[e = _brake ( _adc_read_average (1 -> -> 21 `ui `uc ]
+"385
+[e = _brake_sent ( _can_send_brake (3 , , _brake _brake_seq _brake_busy ]
+"386
 [e $ ! && ! != -> _brake_sent `i -> 0 `i != -> _brake_busy `ui -> 255 `ui 3367  ]
 [e =+ _brake_busy -> -> 1 `i `uc ]
 [e :U 3367 ]
-"383
-[e =+ _brake_seq -> -> 1 `i `uc ]
-"385
-[e $ ! == -> =+ _defi_tick -> -> 1 `i `uc `ui -> 5 `ui 3368  ]
-{
-"386
-[v _adc `us ~T0 @X0 -> 3 `i a ]
 "387
-[v _sent `uc ~T0 @X0 1 a ]
-"388
-[e = _defi_tick -> -> 0 `i `uc ]
-"389
-[e = *U + &U _adc * -> -> -> 0 `i `ui `ux -> -> # *U &U _adc `ui `ux ( _adc_read_average (1 -> -> 20 `i `uc ]
-"390
-[e = *U + &U _adc * -> -> -> 1 `i `ui `ux -> -> # *U &U _adc `ui `ux ( _adc_read_average (1 -> -> 8 `i `uc ]
+[e =+ _brake_seq -> -> 1 `i `uc ]
 "391
-[e = *U + &U _adc * -> -> -> 2 `i `ui `ux -> -> # *U &U _adc `ui `ux ( _adc_read_average (1 -> -> 9 `i `uc ]
+[e $ ! == -> _defi_tick `ui -> 0 `ui 3368  ]
+[e = *U + &U _adc * -> -> -> 0 `i `ui `ux -> -> # *U &U _adc `ui `ux ( _adc_read_average (1 -> -> 20 `i `uc ]
+[e $U 3369  ]
 "392
-[e = _sent ( _can_send_voltages (1 -> &U _adc `*Cus ]
+[e :U 3368 ]
+[e $ ! == -> _defi_tick `ui -> 1 `ui 3370  ]
+[e = *U + &U _adc * -> -> -> 1 `i `ui `ux -> -> # *U &U _adc `ui `ux ( _adc_read_average (1 -> -> 8 `i `uc ]
+[e $U 3371  ]
 "393
-[e $ ! == -> =+ _report_cycle -> -> 1 `i `uc `ui -> 5 `ui 3369  ]
+[e :U 3370 ]
+[e $ ! == -> _defi_tick `ui -> 2 `ui 3372  ]
 {
 "394
-[e = _report_cycle -> -> 0 `i `uc ]
+[v _sent `uc ~T0 @X0 1 a ]
 "395
-[e ( _report_voltage (2 , :s 32C *U + &U _adc * -> -> -> 0 `i `ui `ux -> -> # *U &U _adc `ui `ux ]
+[e = *U + &U _adc * -> -> -> 2 `i `ui `ux -> -> # *U &U _adc `ui `ux ( _adc_read_average (1 -> -> 9 `i `uc ]
 "396
-[e ( _report_voltage (2 , :s 33C *U + &U _adc * -> -> -> 1 `i `ui `ux -> -> # *U &U _adc `ui `ux ]
+[e = _sent ( _can_send_voltages (1 -> &U _adc `*Cus ]
 "397
-[e ( _report_voltage (2 , :s 34C *U + &U _adc * -> -> -> 2 `i `ui `ux -> -> # *U &U _adc `ui `ux ]
+[e $ ! == -> =+ _report_cycle -> -> 1 `i `uc `ui -> 5 `ui 3373  ]
+{
 "398
-[e ( _report_voltage (2 , :s 35C _brake ]
+[e = _report_cycle -> -> 0 `i `uc ]
 "399
-[e ( _uart_puts (1 :s 36C ]
+[e ( _report_voltage (2 , :s 32C *U + &U _adc * -> -> -> 0 `i `ui `ux -> -> # *U &U _adc `ui `ux ]
 "400
-[e ( _uart_puts (1 -> ? != -> _sent `i -> 0 `i : :s 37C :s 38C `*Cuc ]
+[e ( _report_voltage (2 , :s 33C *U + &U _adc * -> -> -> 1 `i `ui `ux -> -> # *U &U _adc `ui `ux ]
 "401
-[e ( _uart_puts (1 :s 39C ]
+[e ( _report_voltage (2 , :s 34C *U + &U _adc * -> -> -> 2 `i `ui `ux -> -> # *U &U _adc `ui `ux ]
 "402
-[e ( _uart_puts (1 -> ? != -> _brake_sent `i -> 0 `i : :s 40C :s 41C `*Cuc ]
+[e ( _report_voltage (2 , :s 35C _brake ]
 "403
-[e ( _uart_puts (1 :s 42C ]
+[e ( _uart_puts (1 :s 36C ]
 "404
-[e ( _uart_put_uint32 (1 -> _brake_busy `ul ]
+[e ( _uart_puts (1 -> ? != -> _sent `i -> 0 `i : :s 37C :s 38C `*Cuc ]
 "405
-[e ( _uart_puts (1 :s 43C ]
+[e ( _uart_puts (1 :s 39C ]
 "406
-[e ( _uart_put_uint32 (1 -> _uart_dropped `ul ]
+[e ( _uart_puts (1 -> ? != -> _brake_sent `i -> 0 `i : :s 40C :s 41C `*Cuc ]
 "407
-[e ( _uart_puts (1 :s 44C ]
+[e ( _uart_puts (1 :s 42C ]
 "408
-[e ( _report_can_diagnostics ..  ]
+[e ( _uart_put_uint32 (1 -> _brake_busy `ul ]
 "409
-}
-[e :U 3369 ]
+[e ( _uart_puts (1 :s 43C ]
 "410
-}
-[e :U 3368 ]
+[e ( _uart_put_uint32 (1 -> _uart_dropped `ul ]
 "411
+[e ( _uart_puts (1 :s 44C ]
+"412
+[e ( _report_can_diagnostics ..  ]
+"413
+}
+[e :U 3373 ]
+"414
+}
+[e :U 3372 ]
+[e :U 3371 ]
+[e :U 3369 ]
+"415
+[e $ ! == -> =+ _defi_tick -> -> 1 `i `uc `ui -> 10 `ui 3374  ]
+[e = _defi_tick -> -> 0 `i `uc ]
+[e :U 3374 ]
+"416
 }
 [e :U 3361 ]
 [e $U 3362  ]
 [e :U 3363 ]
-"412
+"417
 [e :UE 3360 ]
 }
 [a 38C 98 117 115 121 0 ]
@@ -3614,7 +3633,7 @@ Version 4.0 HI-TECH Software Intermediate Code
 [a 36C 86 79 76 84 65 71 69 32 99 97 110 95 48 120 53 56 48 61 0 ]
 [a 34C 84 69 77 80 50 0 ]
 [a 33C 84 69 77 80 49 0 ]
-[a 31C 82 69 65 68 89 32 80 73 67 49 56 70 50 54 81 56 52 32 86 79 76 84 65 71 69 52 32 118 57 32 80 82 69 83 83 95 82 67 52 32 84 69 77 80 49 95 82 66 48 32 84 69 77 80 50 95 82 66 49 32 66 82 65 75 69 95 82 67 53 32 78 79 95 80 85 76 76 85 80 83 32 86 68 68 95 78 79 77 73 78 65 76 95 53 48 48 48 109 86 32 67 65 78 84 88 95 82 66 50 32 67 65 78 82 88 95 82 66 51 32 67 65 78 53 48 48 32 73 68 53 56 48 95 49 48 72 90 32 73 68 53 56 49 95 53 48 72 90 13 10 0 ]
+[a 31C 82 69 65 68 89 32 80 73 67 49 56 70 50 54 81 56 52 32 86 79 76 84 65 71 69 52 32 118 49 48 32 80 82 69 83 83 95 82 67 52 32 84 69 77 80 49 95 82 66 48 32 84 69 77 80 50 95 82 66 49 32 66 82 65 75 69 95 82 67 53 32 78 79 95 80 85 76 76 85 80 83 32 86 68 68 95 78 79 77 73 78 65 76 95 53 48 48 48 109 86 32 67 65 78 84 88 95 82 66 50 32 67 65 78 82 88 95 82 66 51 32 67 65 78 53 48 48 32 73 68 53 56 48 95 49 48 72 90 32 73 68 53 56 49 95 49 48 48 72 90 13 10 0 ]
 [a 23C 13 10 0 ]
 [a 30C 13 10 0 ]
 [a 44C 13 10 0 ]
