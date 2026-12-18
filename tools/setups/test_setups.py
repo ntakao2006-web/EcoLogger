@@ -58,15 +58,19 @@ class FilesTest(unittest.TestCase):
         sig = {s['name']: s for s in setups.load('vehicle', 'ncec')['logger']['signals']}['BrakePress']
         self.assertEqual((sig['channel'], sig['can_id'], sig['byte_offset'], sig['conversion'], sig['unit']), (2, 0x581, 0, 'brake_press', 'bar'))
         bar = lambda adc: adc * sig['scale'] + sig['offset']
-        # AiM 0-2000 psi: 0.5 V = 0, 4.5 V = 2000 psi = 137.9 bar (PIC VDD 5.000 V, 12-bit ADC)
-        self.assertAlmostEqual(bar(0.5 * 4095 / 5), 0, places=6)
-        self.assertAlmostEqual(bar(4.5 * 4095 / 5), 2000 * 0.0689475729, places=6)
+        # AiM 0-2000 psi: 500 psi/V (PIC VDD 5.000 V, 12-bit ADC). Zero measured with the pedal released
+        # on 2026-12-18: ADC 465 (about 0.568 V, not the datasheet's 0.5 V)
+        self.assertAlmostEqual(bar(465), 0, places=6)
+        self.assertAlmostEqual(bar(465 + 4095 / 5), 500 * 0.0689475729, places=6)
 
     def test_ncec_send_and_dash_match_the_tools_and_the_dash(self):
         import dash_model
         import podium_channels_setup
         vehicle, course = setups.load('vehicle', 'ncec'), setups.load('course', 'sugo')
-        self.assertEqual(vehicle['send'], {'room': podium_channels_setup.ROOM, 'channels': podium_channels_setup.PIT})
+        self.assertEqual(vehicle['send']['room'], podium_channels_setup.ROOM)
+        # 本体で実際に送っている22個（2026-12-18）。ピットの画面が使う9項目（PIT）は必ず入っている
+        self.assertTrue(set(podium_channels_setup.PIT) <= set(vehicle['send']['channels']))
+        self.assertEqual(len(vehicle['send']['channels']), 22)
         self.assertEqual(setups.diff_dash(vehicle, course, dash_model.DEFAULTS), [])
 
     def test_sugo_line_is_the_tools_line(self):

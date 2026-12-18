@@ -338,7 +338,7 @@
     "data_type": "uint16",
     "endian": "little",
     "scale": 0.04209253534798535,
-    "offset": -17.236893225,
+    "offset": -19.573028936813188,
     "bit_mask": null,
     "conversion": "brake_press",
     "pullup_ohm": null,
@@ -351,13 +351,26 @@
   "channels": [
    "Lat",
    "Lon",
-   "Speed",
+   "Altitude",
+   "GPSSpeed",
+   "Yaw",
+   "GPSFix",
    "GPSSats",
+   "AccelX",
+   "AccelY",
+   "AccelZ",
+   "GyroX",
+   "GyroY",
+   "GyroZ",
+   "Roll",
+   "Pitch",
+   "Speed",
    "RPM",
+   "Throttle",
    "WaterTemp",
-   "OilTemp",
    "LongAccel",
-   "LatAccel"
+   "LatAccel",
+   "OilTemp"
   ]
  },
  "dash": {
@@ -386,8 +399,8 @@
   ]
  },
  "notes": [
-  "logger：本体が読む信号と換算（EcoCaptureの設定 config.json と同じ形）。車載CAN（channel 1）の12個は EcoCapture-Web/ncec.py、Defiの電圧と温度（channel 2、0x580）の5個は tools/sugo_setup/defi_volt_setup.py・defi_temp_setup.py が元。ブレーキ圧 BrakePress（channel 2、0x581、2026-12-18）は PIC v9 の16番ピン（AiM 0-2000 psi をじかに入力）。換算 brake_press は 0.45 V 未満と 4.6 V 超えを空欄にする。倍率・オフセットは PIC の電源を 5.000 V とした値で、bar ＝ (ADC×5/4095 − 0.5) × 500 × 0.0689475729",
-  "send：LTEでピットへ送る項目と、中継の部屋の名前（tools/sugo_setup/podium_channels_setup.py の9項目）",
+  "logger：本体が読む信号と換算（EcoCaptureの設定 config.json と同じ形）。車載CAN（channel 1）の12個は EcoCapture-Web/ncec.py、Defiの電圧と温度（channel 2、0x580）の5個は tools/sugo_setup/defi_volt_setup.py・defi_temp_setup.py が元。ブレーキ圧 BrakePress（channel 2、0x581、2026-12-18）は PIC v9 の16番ピン（AiM 0-2000 psi をじかに入力）。換算 brake_press は 0.45 V 未満と 4.6 V 超えを空欄にする。倍率は PIC の電源を 5.000 V とした AiM の傾き（500 psi/V）。オフセットは 2026-12-18 にペダルを離して測った零点（ADC 465 ≒ 0.568 V、資料の 0.5 V より約 2.3 bar 高かった）で、bar ＝ (ADC − 465) × 5/4095 × 500 × 0.0689475729",
+  "send：LTEでピットへ送る項目と、中継の部屋の名前。項目は本体で実際に送っている22個（podium.py の既定15個＋Speed・RPM・Throttle・WaterTemp・LongAccel・LatAccel・OilTemp。SUGO・作手もこれで走った）。2026-12-18 に、本体へ入れたことの無かった9項目の案（podium_channels_setup.py の PIT、--slim）から本体に合わせて直した。ピットの画面が使う9項目はこの中に入っている",
   "dash：車載画面の警告としきい値（RaceCapture-UNOQ/dash_model.py の DEFAULTS のうち、車で決まるもの）",
   "analysis：解析が使う車の値（前後のトレッド、m）"
  ]
