@@ -140,7 +140,7 @@
             "type": "prometheus",
             "uid": "ecorun-vm"
           },
-          "expr": "ecorun_OilTemp{room=\"$room\"} < 160",
+          "expr": "ecorun_OilTemp{room=\"$room\"} unless (ecorun_OilTemp{room=\"$room\"} - min_over_time(ecorun_OilTemp{room=\"$room\"}[30s]) > 20)",
           "instant": false,
           "range": true,
           "legendFormat": "油温"

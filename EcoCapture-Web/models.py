@@ -9,10 +9,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 # heard as an oil temperature alarm on 2026-11-06), and a short circuit does the same.
 # No oil or coolant gets near 200 °C (Defi's oil gauge ends at 150 °C), so a real
 # overheat still passes and keeps its warning.
-# Above 160 °C is no engine temperature we measure (the Defi oil and water sensors read to 150 °C), but it is what
-# the Defi thermistor voltage reads for about a second as the ignition goes off and its supply falls (2026-12-18:
-# 173-177 °C logged at every key-off and drawn as spikes on the pit's oil graph). Was 200 °C until then.
-NTC_VALID_C = (-40.0, 160.0)
+# The key-off reading is kept (2026-12-19, user: an engine that really overheats must still be recorded). As the
+# ignition goes off and the Defi supply falls, the thermistor voltage reads high for about a second (173-177 °C on
+# 2026-12-18, 141 and 156 °C on 2026-12-19). A 160 °C limit tried for a morning did not catch those below it and
+# would hide a real one above, so the log keeps every value and the pit's views leave the key-off jump out
+# (tools/home_telemetry/live_bridge.py, the oil graph of build_sugo_dashboard.py).
+NTC_VALID_C = (-40.0, 200.0)
 
 class Signal(BaseModel):
     channel: Literal[1,2] = 1

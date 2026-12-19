@@ -130,14 +130,25 @@ class TimingSheetTest(unittest.TestCase):
             t = t0 + n * every
         return t
 
-    def test_key_off_oil_spike_is_not_a_peak_nor_live(self):
-        # 2026-12-18: the Defi oil read 173-177 °C for a second at every key-off
+    def test_key_off_oil_jump_is_not_a_peak_nor_live(self):
+        # 2026-12-19 at Fuji: 59 -> 156 °C between two rows as the ignition went off (the logger records it)
         p = live_bridge.Pace()
-        t = self.drive(p, 4, hot=77)   # 177 °C in the middle of lap index 1
+        t = self.drive(p, 4, hot=56)   # 156 °C for a second (two rows) in the middle of lap index 1
         passes = [q for q in p.clock()['passes'] if q['k'] == 'control']
         self.assertEqual([q['oil'] for q in passes], [100.0, 100.0, 100.0])
-        p.add(*circuit_row(t, t, t - 400, 4, oil=176.0, lap_time=100, best=100))
+        p.add(*circuit_row(t, t, t - 400, 4, oil=156.0, lap_time=100, best=100))
         self.assertEqual(p.clock()['oil'], 100.0)   # the last real value stays
+
+    def test_oil_that_really_climbs_is_shown(self):
+        # An overheat warms over seconds, not between two rows: 2 °C a row climbs to 140 and stays on the sheet
+        p = live_bridge.Pace()
+        t, oil = 0.0, 100.0
+        for n in range(30):
+            p.add(*circuit_row(t, t, 10 + t, 0, oil=oil)); t += 0.8; oil += 2
+        self.assertAlmostEqual(p.clock()['oil'], oil - 2, places=1)
+        # After a gap (key on again) the first value counts, however far it is from the last one
+        p.add(*circuit_row(t + 60, t + 60, 70 + t, 0, oil=40.0))
+        self.assertEqual(p.clock()['oil'], 40.0)
 
     def test_peaks_go_with_their_lap(self):
         p = live_bridge.Pace()
