@@ -285,12 +285,22 @@ class ServerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         os.environ["ECOCAPTURE_DATA"] = self.temp.name
+        # The temporary folder is on the board's own eMMC. The recorder keeps 1 GiB free by deleting old logs
+        # and videos, and the board runs at about 1 GiB free by design (the dash-cam style video), so with the
+        # real 1 GiB the recorder's own start() deleted the logs these tests had just made (2026-12-18, two
+        # retention tests failed in deploy.sh). The tests set the free space themselves; keep only the reserve.
+        self.keep_free = os.environ.get("ECOCAPTURE_KEEP_FREE_BYTES")
+        os.environ["ECOCAPTURE_KEEP_FREE_BYTES"] = str(256 * 1024 * 1024)
         import server
         self.s = importlib.reload(server)
         self.client = TestClient(self.s.app)
         self.headers = {"X-EcoCapture": "1"}
 
     def tearDown(self):
+        if self.keep_free is None:
+            os.environ.pop("ECOCAPTURE_KEEP_FREE_BYTES", None)
+        else:
+            os.environ["ECOCAPTURE_KEEP_FREE_BYTES"] = self.keep_free
         self.s.runtime.recorder.stop()
         self.client.close()
         self.temp.cleanup()

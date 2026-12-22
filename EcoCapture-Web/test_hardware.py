@@ -122,6 +122,104 @@ class HardwareTests(unittest.TestCase):
   with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='PressVoltState',can_id=0x123)])
   self.assertEqual(signal_columns(self.defi_config()),['PressVolt','PressVoltState','Temp1Volt','Temp1VoltState','Temp2Volt','Temp2VoltState'])
   self.assertEqual(Configuration.model_validate_json(self.defi_config().model_dump_json()),self.defi_config())
+ def press_config(self):
+  # tools/setups/vehicles/ncec.json OilPress: kPa = (ADC - 533.0) * 5/4095 * 250/1.1088, next to the three voltages
+  kpa_per_v=250/(5.544/5)
+  return Configuration(signals=[*self.defi_config().signals,Signal(name='OilPress',unit='kPa',channel=2,can_id=0x580,byte_offset=0,data_type='uint16',scale=5/4095*kpa_per_v,offset=-533.0*5/4095*kpa_per_v,conversion='defi_press')])
+ def press_sample(self,decoder,frames,stamp=2000):
+  batch={'rows':[[1,stamp,'']],'can':[list(f) for f in frames]}
+  state=self.state();state['mcu_ms']=stamp
+  return decoder.decode(state,batch,self.press_config())[0][0]
+ def test_defi_oil_pressure_from_press(self):
+  # key on, engine off 0.651 V = 0 kPa; a hot idle read 1.579 V and 3000 rpm 2.772 V (2026-12-18/19)
+  for volts,kpa in ((0.6508,0),(1.579,209.3),(2.772,478.3)):
+   s=self.press_sample(HardwareDecoder(),[(1990,2,0x580,0,0,self.defi_frame(round(volts*4095/5),2000,2000))])
+   self.assertEqual(s['can_states']['OilPress'],{'code':0,'label':'正常'})
+   self.assertAlmostEqual(s['can_signals']['OilPress'],kpa,delta=0.3)
+   self.assertEqual(s['can_signals']['OilPressState'],0)
+   self.assertAlmostEqual(s['can_signals']['PressVolt'],round(volts*4095/5)*5/4095)  # the voltage is still logged beside it
+ def test_defi_oil_pressure_without_supply_or_at_the_rail_is_empty(self):
+  # the Defi unit is off with the key: 0 V, and on the way down at key-off every voltage in between
+  for adc,code in ((0,1),(4,1),(5,1),(200,1),(368,1),(369,0),(4090,0),(4091,2),(4095,2)):
+   s=self.press_sample(HardwareDecoder(),[(1990,2,0x580,0,0,self.defi_frame(adc,2000,2000))])
+   self.assertEqual(s['can_states']['OilPress']['code'],code,adc);self.assertEqual(s['can_signals']['OilPressState'],code,adc)
+   if code:self.assertIsNone(s['can_signals']['OilPress'],adc)  # never -147 kPa for an unpowered sensor
+   else:self.assertIsNotNone(s['can_signals']['OilPress'],adc)
+   self.assertIsNotNone(s['can_signals']['PressVolt'],adc)  # a voltage near a rail is still a voltage
+ def test_defi_oil_pressure_bad_frames_and_timeout(self):
+  good=self.defi_frame(1500,2000,2000)
+  for payload in (good[:14],self.defi_frame(1500,2000,2000,version=2),self.defi_frame(1500,2000,2000,flags=1),self.defi_frame(1500,4,2000,flags=0)):
+   decoder=HardwareDecoder();self.press_sample(decoder,[(1980,2,0x580,0,0,good)],1985)
+   s=self.press_sample(decoder,[(1990,2,0x580,0,0,payload)])
+   self.assertEqual(s['can_states']['OilPress']['code'],3,payload);self.assertIsNone(s['can_signals']['OilPress'],payload)
+  decoder=HardwareDecoder()
+  s=self.press_sample(decoder,[(1990,2,0x580,0,0,good)],2990);self.assertEqual(s['can_states']['OilPress']['code'],0)
+  s=self.press_sample(decoder,[],2991);self.assertEqual(s['can_states']['OilPress'],{'code':4,'label':'通信途絶'});self.assertIsNone(s['can_signals']['OilPress'])
+ def test_defi_oil_pressure_layout_and_columns(self):
+  from models import signal_columns
+  sig=self.press_config().signals[-1]
+  for bad in ({'channel':1},{'extended':True},{'byte_offset':2},{'data_type':'int16'},{'endian':'big'},{'scale':0},{'bit_mask':1}):
+   with self.assertRaises(ValueError):Signal(**{**sig.model_dump(),**bad})
+  with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='OilPressState',can_id=0x123)])
+  self.assertEqual(signal_columns(self.press_config())[-2:],['OilPress','OilPressState'])
+  self.assertEqual(Configuration.model_validate_json(self.press_config().model_dump_json()),self.press_config())
+ def brake_config(self):
+  # tools/setups/vehicles/ncec.json BrakePress: bar = (ADC*5/4095/1.1088 - 0.5) * 500 * 0.0689475729 (the PIC reads 1.1088 times high)
+  bar_per_v=500*0.0689475729/1.1088
+  return Configuration(signals=[Signal(name='BrakePress',unit='bar',channel=2,can_id=0x581,byte_offset=0,data_type='uint16',scale=5/4095*bar_per_v,offset=-0.5*1.1088*bar_per_v,conversion='brake_press')])
+ def brake_frame(self,adc,flags=None,seq=7,busy=0,version=1,reserved=(0,0)):
+  if flags is None:flags=(adc<=4)|(adc>=4091)<<1
+  return struct.pack('<HBBBBBB',adc,flags,seq,busy,*reserved,version).hex()
+ def brake_sample(self,decoder,frames,stamp=2000):
+  batch={'rows':[[1,stamp,'']],'can':[list(f) for f in frames]}
+  state=self.state();state['mcu_ms']=stamp
+  return decoder.decode(state,batch,self.brake_config())[0][0]
+ def test_brake_pressure_from_the_pic_v9_frame(self):
+  # at the sensor 0.5 V is 0 bar, 4.5 V is 2000 psi = 137.9 bar, 1.5 V is 500 psi = 34.47 bar; the PIC reads them 1.1088 times high
+  for volts,bar in ((0.5,0),(1.5,34.474),(4.5,137.895)):
+   adc=round(volts*1.1088*4095/5)
+   s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
+   self.assertEqual(s['can_states']['BrakePress'],{'code':0,'label':'正常'})
+   self.assertAlmostEqual(s['can_signals']['BrakePress'],bar,delta=0.05)
+   self.assertEqual(s['can_signals']['BrakePressState'],0)
+ def test_brake_pressure_without_supply_or_shorted_high_is_empty(self):
+  per_v=500*0.0689475729/1.1088;top=4086*5/4095*per_v-0.5*1.1088*per_v
+  self.assertAlmostEqual(top,137.9,delta=0.1)  # 2000 psi, the top of the sensor (and of the video gauge)
+  # until 2026-12-19 the top was ADC 3767 (126 bar) and the rail was empty; the sensor's top sits next to the rail
+  for adc,code,bar in ((0,1,None),(368,1,None),(369,0,'v'),(3767,0,'v'),(4086,0,top),(4087,2,top),(4090,2,top),(4091,2,top),(4095,2,top)):
+   s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(adc))])
+   self.assertEqual(s['can_states']['BrakePress']['code'],code,adc)
+   self.assertEqual(s['can_signals']['BrakePressState'],code,adc)
+   if bar is None:self.assertIsNone(s['can_signals']['BrakePress'],adc)  # never -17 bar for an unpowered sensor
+   elif bar=='v':self.assertIsNotNone(s['can_signals']['BrakePress'],adc)
+   else:self.assertAlmostEqual(s['can_signals']['BrakePress'],bar,places=9,msg=adc)  # above the range: held at the top
+ def test_brake_pressure_bad_frames_never_keep_the_previous_value(self):
+  good=self.brake_frame(1000)
+  bad=[good[:14],good+'00',self.brake_frame(1000,version=2),self.brake_frame(1000,version=0),self.brake_frame(1000,flags=1),
+   self.brake_frame(1000,flags=4),self.brake_frame(4,flags=0),self.brake_frame(4095,flags=0),self.brake_frame(1000,reserved=(1,0)),
+   self.brake_frame(1000,reserved=(0,1)),struct.pack('<HBBBBBB',4096,0,0,0,0,0,1).hex()]
+  for payload in bad:
+   decoder=HardwareDecoder();self.brake_sample(decoder,[(1980,2,0x581,0,0,good)],1985)
+   s=self.brake_sample(decoder,[(1990,2,0x581,0,0,payload)])
+   self.assertEqual(s['can_states']['BrakePress']['code'],3,payload);self.assertIsNone(s['can_signals']['BrakePress'],payload)
+  # the sequence and busy bytes are diagnostics: any value is a good frame
+  s=self.brake_sample(HardwareDecoder(),[(1990,2,0x581,0,0,self.brake_frame(1000,seq=255,busy=255))])
+  self.assertEqual(s['can_states']['BrakePress']['code'],0)
+ def test_brake_pressure_ignores_other_ids_and_times_out(self):
+  for frame in ((1990,2,0x580,0,0,self.brake_frame(1000)),(1990,2,0x581,1,0,self.brake_frame(1000)),(1990,1,0x581,0,0,self.brake_frame(1000)),(1990,2,0x581,0,1,'')):
+   s=self.brake_sample(HardwareDecoder(),[frame])
+   self.assertEqual(s['can_states']['BrakePress'],{'code':4,'label':'通信途絶'},frame);self.assertIsNone(s['can_signals']['BrakePress'])
+  decoder=HardwareDecoder()
+  s=self.brake_sample(decoder,[(1990,2,0x581,0,0,self.brake_frame(1000))],2990);self.assertEqual(s['can_states']['BrakePress']['code'],0)
+  s=self.brake_sample(decoder,[],2991);self.assertEqual(s['can_states']['BrakePress']['code'],4);self.assertIsNone(s['can_signals']['BrakePress'])
+ def test_brake_pressure_layout_and_columns(self):
+  from models import signal_columns
+  sig=self.brake_config().signals[0]
+  for bad in ({'channel':1},{'extended':True},{'byte_offset':2},{'data_type':'int16'},{'endian':'big'},{'scale':0},{'bit_mask':1}):
+   with self.assertRaises(ValueError):Signal(**{**sig.model_dump(),**bad})
+  with self.assertRaises(ValueError):Configuration(signals=[sig,Signal(name='BrakePressState',can_id=0x123)])
+  self.assertEqual(signal_columns(self.brake_config()),['BrakePress','BrakePressState'])
+  self.assertEqual(Configuration.model_validate_json(self.brake_config().model_dump_json()),self.brake_config())
  def test_gnss_cadence_does_not_halve_when_status_skips_one_solution(self):
   decoder=HardwareDecoder();state=self.state();nav=bytearray(92);nav[20]=3;nav[21]=1
   for itow,expected in [(1000,None),(1100,10),(1300,10),(1500,10)]:
@@ -242,6 +340,9 @@ class HardwareTests(unittest.TestCase):
   self.assertAlmostEqual(oil.ntc_celsius(1100/11100),85,places=6)    # R = 1.1 kΩ
   self.assertTrue(25<oil.ntc_celsius(.3)<85);self.assertLess(oil.ntc_celsius(.7),25)  # between / colder (extrapolated)
   self.assertIsNone(oil.ntc_celsius(0));self.assertIsNone(oil.ntc_celsius(1))      # shorted / open
+  # 2026-12-19: the key-off jump of the Defi supply (141-177 °C) is recorded; the pit's views leave it out
+  self.assertAlmostEqual(oil.ntc_celsius(.02),150,delta=1)
+  self.assertAlmostEqual(oil.ntc_celsius(.01),185,delta=3)     # kept: a real overheat must reach the log
   frame=bytes([0,0])+int(.5*65535).to_bytes(2,'little')+bytes([7,1])
   batch=self.batch();batch['can']=[[1990,2,0x500,0,0,frame.hex()],[1991,1,0x500,0,0,'00000000']]
   s,_=HardwareDecoder().decode(self.state(),batch,Configuration(signals=[oil]))

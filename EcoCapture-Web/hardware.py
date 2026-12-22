@@ -10,7 +10,29 @@ OILTEMP_STATES = {0:'正常', 1:'オープン', 2:'短絡', 3:'データ異常',
 # PIC v8 voltage inputs: the pull-ups and the pressure curve are not known yet,
 # so a good frame is "uncalibrated", and the rail flags never mean open/short.
 DEFIVOLT_STATES = {0:'未校正', 1:'下限付近', 2:'上限付近', 3:'データ異常', 4:'通信途絶'}
-STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES}
+# PIC v9 brake pressure (CAN2 0x581, 2026-12-18): AiM 0-2000 psi, 0.5 V at 0 psi and 4.5 V at
+# 2000 psi, wired straight to pin 16. Below 0.45 V the sensor has no supply or a broken wire;
+# above 4.6 V the signal is shorted high (2000 psi is far beyond any braking). Either way the
+# reading is not a pressure. ADC codes at the nominal 5.000 V VDD.
+# The PIC measures against its own supply, which is lower than 5 V: it reads a voltage 1.1088 times high (the Defi
+# unit's 5 V reads as 5.544 V, docs/research/defi_sensor_curves_research.md 3-3; the AiM zero 0.5 V read 0.558 V and
+# the Defi pressure zero 0.58 V read 0.651 V). The AiM sensor runs on 12 V and puts out absolute volts, so its top,
+# 4.5 V at 2000 psi, reads 4.99 V = ADC 4086, next to the rail (2026-12-19; was 3767 = 4.6 V read, about 126 bar).
+# Nothing above it is a pressure the sensor can tell, and at the rail a real over-range stamp cannot be told from a
+# short, so everything above it is held at the top with code 2.
+BRAKE_STATES = {0:'正常', 1:'電源なし・断線', 2:'上限超え', 3:'データ異常', 4:'通信途絶'}
+PIC_READS_HIGH = 5.544 / 5
+BRAKE_ADC_LOW = 369    # ADC < 369 is below 0.4505 V read (0.406 V at the sensor, its 0 psi is 0.5 V)
+BRAKE_ADC_HIGH = 4086  # ADC > 4086 is above 4.5 V at the sensor (2000 psi)
+# Defi oil pressure (PDF00703S on PRESS of the PIC frame 0x580, wired 2026-12-18). The sensor is fed by the Defi
+# unit's 5 V, which comes with the ignition: with the key on and the engine stopped it reads 0.651 V (0 kPa, ADC 533),
+# with the key off about 0 V, and for about a second at key-off it falls through every voltage in between. Below
+# 0.45 V is no pressure (no supply or a broken wire), so it stays empty instead of logging -45 to -147 kPa.
+# At the rail (ADC >= 4091) it is not a pressure either (the sensor's range ends near 4.5 V of its own supply).
+DEFIPRESS_STATES = {0:'正常', 1:'電源なし・断線', 2:'上限超え', 3:'データ異常', 4:'通信途絶'}
+DEFI_PRESS_ADC_LOW = 369  # ADC < 369 is below 0.4505 V
+STATE_LABELS = {'sensorhub_oiltemp':OILTEMP_STATES, 'defi_volt':DEFIVOLT_STATES, 'brake_press':BRAKE_STATES,
+                'defi_press':DEFIPRESS_STATES}
 
 def pvt_utc_second(nav, itow):
     """gnss_utc of one NAV-PVT, to the second ('...:SSZ'). Readers add itow%1000 ms for the fraction (podium.py
@@ -83,6 +105,27 @@ def defivolt_packet(raw, byte_offset):
             return None, 3
     adc = adcs[byte_offset // 2]
     return adc, 1 if adc <= 4 else 2 if adc >= 4091 else 0
+
+
+def brake_packet(raw):
+    """PIC v9 0x581: BRAKE ADC uint16 LE at 0, rail flags, sequence, busy count, 0, 0, version 1.
+
+    Byte 2 bit 0 marks ADC <= 4 and bit 1 ADC >= 4091; bytes 3-4 are diagnostics
+    (any value). The whole frame is checked so one corrupt field cannot pass as a pressure.
+    Above the sensor's range (code 2) the ADC is held at BRAKE_ADC_HIGH, so the log and the
+    video gauge stay at the top instead of going blank during the hardest stops (2026-12-18:
+    a full stamp went above the old line for about 3.4 s). The rail (ADC >= 4091) is held there
+    too: the sensor's top already sits next to it, so a hard stamp reaches it (until 2026-12-19
+    it was empty, taken for a short to the supply).
+    """
+    if len(raw) != 8 or raw[7] != 1 or raw[2] & 0xfc or raw[5] or raw[6]:
+        return None, 3
+    adc = struct.unpack_from('<H', raw)[0]
+    if adc > 4095 or bool(raw[2] & 1) != (adc <= 4) or bool(raw[2] >> 1 & 1) != (adc >= 4091):
+        return None, 3
+    if adc < BRAKE_ADC_LOW:return adc, 1
+    if adc > BRAKE_ADC_HIGH:return BRAKE_ADC_HIGH, 2
+    return adc, 0
 
 
 # The battery as the ECU sees it (2026-12-03): the ECU's answer to OBD mode 01 PID 42 (control module voltage),
@@ -243,6 +286,13 @@ class HardwareDecoder:
                 if sig.channel!=channel or sig.can_id!=can_id or sig.extended!=bool(extended):continue
                 if sig.conversion in STATE_LABELS:
                     if sig.conversion == 'sensorhub_oiltemp':value, code = oiltemp_packet(raw)
+                    elif sig.conversion == 'brake_press':
+                        value, code = brake_packet(raw)
+                        if value is not None:value = value*sig.scale+sig.offset
+                    elif sig.conversion == 'defi_press':
+                        value, code = defivolt_packet(raw, 0)
+                        if code == 0 and value < DEFI_PRESS_ADC_LOW:code = 1
+                        value = value*sig.scale+sig.offset if code == 0 else None
                     else:
                         value, code = defivolt_packet(raw, sig.byte_offset)
                         if value is not None:value = value*sig.scale+sig.offset
@@ -272,8 +322,10 @@ class HardwareDecoder:
             code=next((value for at,value in reversed(self.can_states.get(sig.name,())) if (stamp-at)%2**32<=1000),4)
             can_states[sig.name]={'code':code,'label':STATE_LABELS[sig.conversion][code]}
             decoded.setdefault(sig.name,None)
-            # A voltage near a rail is still a measured voltage; an oil temperature is not.
-            if code >= (3 if sig.conversion == 'defi_volt' else 1):decoded[sig.name]=None
+            # A voltage near a rail is still a measured voltage; an oil temperature is not. A brake
+            # pressure above the sensor's range is held at the top (brake_packet) and keeps its value.
+            if code >= (3 if sig.conversion == 'defi_volt' else 1) and not (sig.conversion == 'brake_press' and code == 2):
+                decoded[sig.name]=None
             decoded[sig.name+'State']=code
             if sig.conversion == 'sensorhub_oiltemp':
                 decoded[sig.name+'Open']=int(code==1) if code in (0,1,2) else None

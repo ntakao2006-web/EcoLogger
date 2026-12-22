@@ -1,17 +1,15 @@
-Microchip MPLAB XC8 Compiler V4.00
+Microchip MPLAB XC8 Compiler V3.10
 
 Linker command line:
 
 -W-3 \
-  --edf=C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\dat\20260614213421_en.msgs \
-  -cn \
-  -h+pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.sym \
-  --cmf=pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.cmf \
-  -z -Q18F26Q84 \
-  -oC:\Users\lintaroh\AppData\Local\Temp\xcAs5e0.0\driver_tmp_3.o \
+  --edf=C:\Program Files\Microchip\MPLABX\v6.35\packs\Microchip\PIC18F-Q_DFP\1.30.487\xc8\pic\dat\20260311214434_en.msgs \
+  -cn -h+dist\default\production\pic18f26q84_blink.X.production.sym \
+  --cmf=dist\default\production\pic18f26q84_blink.X.production.cmf -z \
+  -Q18F26Q84 -oC:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o \
   --fixupoverflow=error \
-  -MC:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.map \
-  --md=C:\Users\lintaroh\AppData\Local\Temp\xcAs5e0.0\driver_tmp_0.dat -E1 \
+  -MC:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.map \
+  --md=C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_0.dat -E1 \
   -ver=XC8 Compiler -ACODE=00h-0FFFFh -ACONST=00h-0FFFFh \
   -ASMALLCONST=02E00h-02EFFhx210 -AMEDIUMCONST=02E00h-0FFFFh \
   -ACOMRAM=0501h-055Fh -AABS1=0500h-024FFh -ABIGRAM=0501h-024FFh \
@@ -36,8 +34,8 @@ Linker command line:
   -pfarbss=FARRAM,fardata=FARRAM,nvFARRAM=FARRAM \
   -pintsave_regs=BIGRAM,bigbss=BIGRAM,bigdata=BIGRAM -pbss=RAM \
   -pidata=CODE,irdata=CODE,ibigdata=CODE,ifardata=CODE -prparam=COMRAM \
-  pic18f26q84_blink.X\dist\default\production\startup.o \
-  pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.o 
+  dist\default\production\startup.o \
+  dist\default\production\pic18f26q84_blink.X.production.o 
 
 Object code version is 3.11
 
@@ -46,65 +44,79 @@ Machine type is 18F26Q84
 
 
                 Name                               Link     Load   Length Selector   Space Scale
-pic18f26q84_blink.X\dist\default\production\startup.o
+dist\default\production\startup.o
                 config                           300000   300000        B        0       4
                 init                               FFFC     FFFC        4     7FFE       0
                 reset_vec                             0        0        4        0       0
-pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.o
+dist\default\production\pic18f26q84_blink.X.production.o
                 config                           300000   300000        B        0       4
-                mediumconst                        FE68     FE68      194     7F34       0
-                text14                             F4BE     F4BE       36     7A5F       0
-                text13                             F7DA     F7DA       8C     7BED       0
-                text12                             F660     F660       7A     7B30       0
-                text11                             F6DA     F6DA       7E     7B6D       0
-                text10                             FA98     FA98      13C     7D4C       0
-                text9                              F758     F758       82     7BAC       0
-                text8                              F5FA     F5FA       66     7AFD       0
-                text7                              F866     F866       9C     7C33       0
-                text6                              F490     F490       2E     7A48       0
-                text5                              FBD4     FBD4      294     7DEA       0
-                text4                              F4F4     F4F4       56     7A7A       0
-                text3                              F54A     F54A       56     7AA5       0
-                text2                              F902     F902       B0     7C81       0
-                text1                              F5A0     F5A0       5A     7AD0       0
-                text0                              F9B2     F9B2       E6     7CD9       0
-                cstackCOMRAM                        501      501       3E      501       1
-                cinit                              F486     F486        A     7A43       0
+                mediumconst                        FE22     FE22      1DA     7F11       0
+                text19                             F264     F264       3C     7932       0
+                text18                             F5F8     F5F8       8C     7AFC       0
+                text17                             F4FC     F4FC       7A     7A7E       0
+                text16                             F8FA     F8FA       CA     7C7D       0
+                text15                             F3DE     F3DE       5C     79EF       0
+                text14                             F684     F684       8E     7B42       0
+                text13                             F7AA     F7AA       A0     7BD5       0
+                text12                             F576     F576       82     7ABB       0
+                text11                             F496     F496       66     7A4B       0
+                text10                             F2E0     F2E0       52     7970       0
+                text9                              F712     F712       98     7B89       0
+                text8                              F210     F210       2A     7908       0
+                text7                              FB8E     FB8E      294     7DC7       0
+                text6                              F332     F332       56     7999       0
+                text5                              F388     F388       56     79C4       0
+                text4                              F84A     F84A       B0     7C25       0
+                text3                              F1F6     F1F6       1A     78FB       0
+                text2                              F43A     F43A       5C     7A1D       0
+                text1                              F2A0     F2A0       40     7950       0
+                text0                              F9C4     F9C4      1CA     7CE2       0
+                cstackCOMRAM                        501      501       44      501       1
+                bssBIGRAM                          2100     2100      400     2100       1
+                bssCOMRAM                           545      545        C      501       1
+                cinit                              F23A     F23A       2A     791D       0
 
 TOTAL           Name                               Link     Load   Length     Space
         CLASS   CODE           
                 init                               FFFC     FFFC        4         0
                 reset_vec                             0        0        4         0
-                text14                             F4BE     F4BE       36         0
-                text13                             F7DA     F7DA       8C         0
-                text12                             F660     F660       7A         0
-                text11                             F6DA     F6DA       7E         0
-                text10                             FA98     FA98      13C         0
-                text9                              F758     F758       82         0
-                text8                              F5FA     F5FA       66         0
-                text7                              F866     F866       9C         0
-                text6                              F490     F490       2E         0
-                text5                              FBD4     FBD4      294         0
-                text4                              F4F4     F4F4       56         0
-                text3                              F54A     F54A       56         0
-                text2                              F902     F902       B0         0
-                text1                              F5A0     F5A0       5A         0
-                text0                              F9B2     F9B2       E6         0
-                cinit                              F486     F486        A         0
+                text19                             F264     F264       3C         0
+                text18                             F5F8     F5F8       8C         0
+                text17                             F4FC     F4FC       7A         0
+                text16                             F8FA     F8FA       CA         0
+                text15                             F3DE     F3DE       5C         0
+                text14                             F684     F684       8E         0
+                text13                             F7AA     F7AA       A0         0
+                text12                             F576     F576       82         0
+                text11                             F496     F496       66         0
+                text10                             F2E0     F2E0       52         0
+                text9                              F712     F712       98         0
+                text8                              F210     F210       2A         0
+                text7                              FB8E     FB8E      294         0
+                text6                              F332     F332       56         0
+                text5                              F388     F388       56         0
+                text4                              F84A     F84A       B0         0
+                text3                              F1F6     F1F6       1A         0
+                text2                              F43A     F43A       5C         0
+                text1                              F2A0     F2A0       40         0
+                text0                              F9C4     F9C4      1CA         0
+                cinit                              F23A     F23A       2A         0
 
         CLASS   CONST          
 
         CLASS   SMALLCONST     
 
         CLASS   MEDIUMCONST    
-                mediumconst                        FE68     FE68      194         0
+                mediumconst                        FE22     FE22      1DA         0
 
         CLASS   COMRAM         
-                cstackCOMRAM                        501      501       3E         1
+                cstackCOMRAM                        501      501       44         1
+                bssCOMRAM                           545      545        C         1
 
         CLASS   ABS1           
 
         CLASS   BIGRAM         
+                bssBIGRAM                          2100     2100      400         1
 
         CLASS   RAM            
 
@@ -194,24 +206,30 @@ TOTAL           Name                               Link     Load   Length     Sp
 SEGMENTS        Name                           Load    Length   Top    Selector   Space  Class
 
                 reset_vec                      000000  000004  000004         0       0  CODE    
-                cstackCOMRAM                   000501  00003E  00053F       501       1  COMRAM  
-                cinit                          00F486  00000A  00F490      7A43       0  CODE    
-                text6                          00F490  00002E  00F4BE      7A48       0  CODE    
-                text14                         00F4BE  000036  00F4F4      7A5F       0  CODE    
-                text4                          00F4F4  000056  00F54A      7A7A       0  CODE    
-                text3                          00F54A  000056  00F5A0      7AA5       0  CODE    
-                text1                          00F5A0  00005A  00F5FA      7AD0       0  CODE    
-                text8                          00F5FA  000066  00F660      7AFD       0  CODE    
-                text12                         00F660  00007A  00F6DA      7B30       0  CODE    
-                text11                         00F6DA  00007E  00F758      7B6D       0  CODE    
-                text9                          00F758  000082  00F7DA      7BAC       0  CODE    
-                text13                         00F7DA  00008C  00F866      7BED       0  CODE    
-                text7                          00F866  00009C  00F902      7C33       0  CODE    
-                text2                          00F902  0000B0  00F9B2      7C81       0  CODE    
-                text0                          00F9B2  0000E6  00FA98      7CD9       0  CODE    
-                text10                         00FA98  00013C  00FBD4      7D4C       0  CODE    
-                text5                          00FBD4  000294  00FE68      7DEA       0  CODE    
-                mediumconst                    00FE68  000194  00FFFC      7F34       0  MEDIUMCO
+                cstackCOMRAM                   000501  000050  000551       501       1  COMRAM  
+                bssBIGRAM                      002100  000400  002500      2100       1  BIGRAM  
+                text3                          00F1F6  00001A  00F210      78FB       0  CODE    
+                text8                          00F210  00002A  00F23A      7908       0  CODE    
+                cinit                          00F23A  00002A  00F264      791D       0  CODE    
+                text19                         00F264  00003C  00F2A0      7932       0  CODE    
+                text1                          00F2A0  000040  00F2E0      7950       0  CODE    
+                text10                         00F2E0  000052  00F332      7970       0  CODE    
+                text6                          00F332  000056  00F388      7999       0  CODE    
+                text5                          00F388  000056  00F3DE      79C4       0  CODE    
+                text15                         00F3DE  00005C  00F43A      79EF       0  CODE    
+                text2                          00F43A  00005C  00F496      7A1D       0  CODE    
+                text11                         00F496  000066  00F4FC      7A4B       0  CODE    
+                text17                         00F4FC  00007A  00F576      7A7E       0  CODE    
+                text12                         00F576  000082  00F5F8      7ABB       0  CODE    
+                text18                         00F5F8  00008C  00F684      7AFC       0  CODE    
+                text14                         00F684  00008E  00F712      7B42       0  CODE    
+                text9                          00F712  000098  00F7AA      7B89       0  CODE    
+                text13                         00F7AA  0000A0  00F84A      7BD5       0  CODE    
+                text4                          00F84A  0000B0  00F8FA      7C25       0  CODE    
+                text16                         00F8FA  0000CA  00F9C4      7C7D       0  CODE    
+                text0                          00F9C4  0001CA  00FB8E      7CE2       0  CODE    
+                text7                          00FB8E  000294  00FE22      7DC7       0  CODE    
+                mediumconst                    00FE22  0001DA  00FFFC      7F11       0  MEDIUMCO
                 init                           00FFFC  000004  010000      7FFE       0  CODE    
 
 
@@ -241,29 +259,25 @@ UNUSED ADDRESS RANGES
         BANK30           001E00-001EFF              100
         BANK31           001F00-001FFF              100
         BANK32           002000-0020FF              100
-        BANK33           002100-0021FF              100
-        BANK34           002200-0022FF              100
-        BANK35           002300-0023FF              100
-        BANK36           002400-0024FF              100
         BANK5            000560-0005FF               A0
         BANK6            000600-0006FF              100
         BANK7            000700-0007FF              100
         BANK8            000800-0008FF              100
         BANK9            000900-0009FF              100
-        BIGRAM           00053F-0024FF             1FC1
+        BIGRAM           000551-0020FF             1BAF
         BIGSFR           000000-0004FF              500
                          002500-002DFF              900
-        CODE             000004-00F485             F482
-        COMRAM           00053F-00055F               21
+        CODE             000004-00F1F5             F1F2
+        COMRAM           000551-00055F                F
         CONFIG           30000B-300023               19
-        CONST            000004-00F485             F482
+        CONST            000004-00F1F5             F1F2
         EEDATA           380000-3803FF              400
         IDLOC            200000-20003F               40
-        MEDIUMCONST      002E00-00F485             C686
-        RAM              000560-0024FF              100
+        MEDIUMCONST      002E00-00F1F5             C3F6
+        RAM              000560-0020FF              100
         SFR              000000-0004FF              100
                          002500-002DFF              100
-        SMALLCONST       002E00-00F485              100
+        SMALLCONST       002E00-00F1F5              100
 
                                   Symbol Table
 
@@ -319,6 +333,8 @@ _LATA                           (abs)        0004BE
 _LATB                           (abs)        0004BF
 _LATCbits                       (abs)        0004C0
 _ODCONCbits                     (abs)        000412
+_PIR3bits                       (abs)        0004B1
+_PMD1bits                       (abs)        000061
 _PMD2bits                       (abs)        000062
 _PMD3bits                       (abs)        000063
 _PMD6bits                       (abs)        000066
@@ -329,7 +345,12 @@ _RB0PPS                         (abs)        000209
 _RB1PPS                         (abs)        00020A
 _RB2PPS                         (abs)        00020B
 _RC4PPS                         (abs)        000215
+_RC5PPS                         (abs)        000216
 _RC6PPS                         (abs)        000217
+_T0CON0                         (abs)        00031A
+_T0CON1                         (abs)        00031B
+_TMR0H                          (abs)        000319
+_TMR0L                          (abs)        000318
 _TRISA                          (abs)        0004C6
 _TRISB                          (abs)        0004C7
 _TRISBbits                      (abs)        0004C7
@@ -384,6 +405,8 @@ __Hbigdata                      bigdata      000000
 __Hbigram                       bigram       000000
 __Hbigsfr                       bigsfr       000000
 __Hbss                          bss          000000
+__HbssBIGRAM                    bssBIGRAM    000000
+__HbssCOMRAM                    bssCOMRAM    000000
 __Hcinit                        cinit        000000
 __Hclrtext                      clrtext      000000
 __Hcomram                       comram       000000
@@ -418,7 +441,7 @@ __Hrparam                       rparam       000000
 __Hsfr                          sfr          000000
 __Hsmallconst                   smallconst   000000
 __Hspace_0                      (abs)        010000
-__Hspace_1                      (abs)        00053F
+__Hspace_1                      (abs)        002500
 __Hspace_2                      (abs)        000000
 __Hspace_4                      (abs)        60000B
 __Hstack                        stack        000000
@@ -432,6 +455,11 @@ __Htext11                       text11       000000
 __Htext12                       text12       000000
 __Htext13                       text13       000000
 __Htext14                       text14       000000
+__Htext15                       text15       000000
+__Htext16                       text16       000000
+__Htext17                       text17       000000
+__Htext18                       text18       000000
+__Htext19                       text19       000000
 __Htext2                        text2        000000
 __Htext3                        text3        000000
 __Htext4                        text4        000000
@@ -480,6 +508,8 @@ __Lbigdata                      bigdata      000000
 __Lbigram                       bigram       000000
 __Lbigsfr                       bigsfr       000000
 __Lbss                          bss          000000
+__LbssBIGRAM                    bssBIGRAM    000000
+__LbssCOMRAM                    bssCOMRAM    000000
 __Lcinit                        cinit        000000
 __Lclrtext                      clrtext      000000
 __Lcomram                       comram       000000
@@ -498,7 +528,7 @@ __Lifardata                     ifardata     000000
 __Linit                         init         00FFFC
 __Lintsave_regs                 intsave_regs 000000
 __Lirdata                       irdata       000000
-__Lmediumconst                  mediumconst  00FE68
+__Lmediumconst                  mediumconst  00FE22
 __LnvFARRAM                     nvFARRAM     000000
 __Lnvbit                        nvbit        000000
 __Lnvrram                       nvrram       000000
@@ -528,6 +558,11 @@ __Ltext11                       text11       000000
 __Ltext12                       text12       000000
 __Ltext13                       text13       000000
 __Ltext14                       text14       000000
+__Ltext15                       text15       000000
+__Ltext16                       text16       000000
+__Ltext17                       text17       000000
+__Ltext18                       text18       000000
+__Ltext19                       text19       000000
 __Ltext2                        text2        000000
 __Ltext3                        text3        000000
 __Ltext4                        text4        000000
@@ -537,7 +572,7 @@ __Ltext7                        text7        000000
 __Ltext8                        text8        000000
 __Ltext9                        text9        000000
 __S0                            (abs)        010000
-__S1                            (abs)        00053F
+__S1                            (abs)        002500
 __S4                            (abs)        000000
 __S5                            (abs)        000000
 ___heap_hi                      (abs)        000000
@@ -548,16 +583,16 @@ ___inthi_stack_lo               stack        000000
 ___intlo_sp                     stack        000000
 ___intlo_stack_hi               stack        000000
 ___intlo_stack_lo               stack        000000
-___lldiv                        text9        00F758
+___lldiv                        text12       00F576
 ___lldiv@counter                cstackCOMRAM 000519
 ___lldiv@dividend               cstackCOMRAM 00050D
 ___lldiv@divisor                cstackCOMRAM 000511
 ___lldiv@quotient               cstackCOMRAM 000515
-___llmod                        text8        00F5FA
+___llmod                        text11       00F496
 ___llmod@counter                cstackCOMRAM 000509
 ___llmod@dividend               cstackCOMRAM 000501
 ___llmod@divisor                cstackCOMRAM 000505
-___lmul                         text4        00F4F4
+___lmul                         text6        00F332
 ___lmul@multiplicand            cstackCOMRAM 000505
 ___lmul@multiplier              cstackCOMRAM 000501
 ___lmul@product                 cstackCOMRAM 000509
@@ -568,127 +603,170 @@ ___stack_hi                     stack        000000
 ___stack_lo                     stack        000000
 __accesstop                     (abs)        000560
 __activetblptr                  (abs)        000002
-__end_of___lldiv                text9        00F7DA
-__end_of___llmod                text8        00F660
-__end_of___lmul                 text4        00F54A
-__end_of__initialization        cinit        00F486
-__end_of_adc_init               text14       00F4F4
-__end_of_adc_read_average       text13       00F866
-__end_of_can_init               text12       00F6DA
-__end_of_can_send_voltages      text10       00FBD4
-__end_of_main                   text0        00FA98
-__end_of_nominal_millivolts     text3        00F5A0
-__end_of_rail_flags             text11       00F758
-__end_of_report_can_diagnostics text5        00FE68
-__end_of_report_voltage         text2        00F9B2
-__end_of_uart_init              text1        00F5FA
-__end_of_uart_put_uint32        text7        00F902
-__end_of_uart_puts              text6        00F4BE
-__initialization                cinit        00F486
-__mediumconst                   mediumconst  00FE68
-__pcinit                        cinit        00F486
+__end_of___lldiv                text12       00F5F8
+__end_of___llmod                text11       00F4FC
+__end_of___lmul                 text6        00F388
+__end_of__initialization        cinit        00F25A
+__end_of_adc_init               text19       00F2A0
+__end_of_adc_read_average       text18       00F684
+__end_of_can_init               text17       00F576
+__end_of_can_send_brake         text15       00F43A
+__end_of_can_send_frame         text16       00F9C4
+__end_of_can_send_voltages      text13       00F84A
+__end_of_main                   text0        00FB8E
+__end_of_nominal_millivolts     text5        00F3DE
+__end_of_rail_flags             text14       00F712
+__end_of_report_can_diagnostics text7        00FE22
+__end_of_report_voltage         text4        00F8FA
+__end_of_tick_init              text3        00F210
+__end_of_uart_init              text2        00F496
+__end_of_uart_put_uint32        text9        00F7AA
+__end_of_uart_putc              text10       00F332
+__end_of_uart_puts              text8        00F23A
+__end_of_uart_service           text1        00F2E0
+__initialization                cinit        00F23A
+__mediumconst                   mediumconst  00FE22
+__pbssBIGRAM                    bssBIGRAM    002100
+__pbssCOMRAM                    bssCOMRAM    000545
+__pcinit                        cinit        00F23A
 __pcstackCOMRAM                 cstackCOMRAM 000501
-__pmediumconst                  mediumconst  00FE68
-__ptext0                        text0        00F9B2
-__ptext1                        text1        00F5A0
-__ptext10                       text10       00FA98
-__ptext11                       text11       00F6DA
-__ptext12                       text12       00F660
-__ptext13                       text13       00F7DA
-__ptext14                       text14       00F4BE
-__ptext2                        text2        00F902
-__ptext3                        text3        00F54A
-__ptext4                        text4        00F4F4
-__ptext5                        text5        00FBD4
-__ptext6                        text6        00F490
-__ptext7                        text7        00F866
-__ptext8                        text8        00F5FA
-__ptext9                        text9        00F758
+__pmediumconst                  mediumconst  00FE22
+__ptext0                        text0        00F9C4
+__ptext1                        text1        00F2A0
+__ptext10                       text10       00F2E0
+__ptext11                       text11       00F496
+__ptext12                       text12       00F576
+__ptext13                       text13       00F7AA
+__ptext14                       text14       00F684
+__ptext15                       text15       00F3DE
+__ptext16                       text16       00F8FA
+__ptext17                       text17       00F4FC
+__ptext18                       text18       00F5F8
+__ptext19                       text19       00F264
+__ptext2                        text2        00F43A
+__ptext3                        text3        00F1F6
+__ptext4                        text4        00F84A
+__ptext5                        text5        00F388
+__ptext6                        text6        00F332
+__ptext7                        text7        00FB8E
+__ptext8                        text8        00F210
+__ptext9                        text9        00F712
 __ramtop                        ramtop       002E00
-__smallconst                    mediumconst  00FE68
-_adc_init                       text14       00F4BE
-_adc_read_average               text13       00F7DA
-_can_init                       text12       00F660
-_can_send_voltages              text10       00FA98
-_main                           text0        00F9B2
-_main$778                       cstackCOMRAM 000535
-_nominal_millivolts             text3        00F54A
-_rail_flags                     text11       00F6DA
-_report_can_diagnostics         text5        00FBD4
-_report_voltage                 text2        00F902
-_report_voltage$753             cstackCOMRAM 00052F
-_report_voltage$754             cstackCOMRAM 000531
-_uart_init                      text1        00F5A0
-_uart_put_uint32                text7        00F866
-_uart_puts                      text6        00F490
+__smallconst                    mediumconst  00FE22
+_adc_init                       text19       00F264
+_adc_read_average               text18       00F5F8
+_can_init                       text17       00F4FC
+_can_send_brake                 text15       00F3DE
+_can_send_brake$714             cstackCOMRAM 000516
+_can_send_frame                 text16       00F8FA
+_can_send_voltages              text13       00F7AA
+_main                           text0        00F9C4
+_main$873                       cstackCOMRAM 000533
+_main$878                       cstackCOMRAM 000535
+_nominal_millivolts             text5        00F388
+_rail_flags                     text14       00F684
+_report_can_diagnostics         text7        00FB8E
+_report_voltage                 text4        00F84A
+_report_voltage$821             cstackCOMRAM 00052F
+_report_voltage$822             cstackCOMRAM 000531
+_tick_init                      text3        00F1F6
+_uart_buf                       bssBIGRAM    002100
+_uart_dropped                   bssCOMRAM    00054B
+_uart_head                      bssCOMRAM    00054F
+_uart_init                      text2        00F43A
+_uart_put_uint32                text9        00F712
+_uart_putc                      text10       00F2E0
+_uart_puts                      text8        00F210
+_uart_service                   text1        00F2A0
+_uart_tail                      bssCOMRAM    00054D
 adc_read_average@channel        cstackCOMRAM 000507
 adc_read_average@index          cstackCOMRAM 00050C
 adc_read_average@sum            cstackCOMRAM 000508
-can_send_voltages@adc           cstackCOMRAM 000507
-can_send_voltages@i             cstackCOMRAM 00050D
-can_send_voltages@object        cstackCOMRAM 00050E
-end_of_initialization           cinit        00F486
+can_send_brake@adc              cstackCOMRAM 00050A
+can_send_brake@busy_count       cstackCOMRAM 00050D
+can_send_brake@data             cstackCOMRAM 00050E
+can_send_brake@sequence         cstackCOMRAM 00050C
+can_send_frame@data             cstackCOMRAM 000503
+can_send_frame@i                cstackCOMRAM 000507
+can_send_frame@id               cstackCOMRAM 000501
+can_send_frame@object           cstackCOMRAM 000508
+can_send_voltages@adc           cstackCOMRAM 00050A
+can_send_voltages@data          cstackCOMRAM 000510
+can_send_voltages@i             cstackCOMRAM 000518
+end_of_initialization           cinit        00F25A
 intlevel0                       text         000000
 intlevel1                       text         000000
 intlevel2                       text         000000
 intlevel3                       text         000000
 isa$std                         (abs)        000001
 isa$xinst                       (abs)        000000
-main@adc                        cstackCOMRAM 000539
-main@cycle                      cstackCOMRAM 000538
+main@adc                        cstackCOMRAM 00053C
+main@brake                      cstackCOMRAM 00053A
+main@brake_busy                 cstackCOMRAM 000543
+main@brake_sent                 cstackCOMRAM 000542
+main@brake_seq                  cstackCOMRAM 000539
+main@defi_tick                  cstackCOMRAM 000544
+main@report_cycle               cstackCOMRAM 000538
 main@sent                       cstackCOMRAM 000537
 nominal_millivolts@adc          cstackCOMRAM 00051A
 rail_flags@adc                  cstackCOMRAM 000501
-rail_flags@flags                cstackCOMRAM 000505
-rail_flags@i                    cstackCOMRAM 000506
+rail_flags@flags                cstackCOMRAM 000507
+rail_flags@i                    cstackCOMRAM 000508
 report_voltage@adc              cstackCOMRAM 00052D
 report_voltage@name             cstackCOMRAM 00052B
 stackhi                         (abs)        000000
 stacklo                         (abs)        000000
 start                           init         00FFFC
-start_initialization            cinit        00F486
+start_initialization            cinit        00F23A
 uart_put_uint32@count           cstackCOMRAM 00052A
 uart_put_uint32@digits          cstackCOMRAM 000520
 uart_put_uint32@value           cstackCOMRAM 00051C
-uart_puts@text                  cstackCOMRAM 000501
+uart_putc@c                     cstackCOMRAM 000503
+uart_putc@next                  cstackCOMRAM 000504
+uart_puts@text                  cstackCOMRAM 000506
 
 
 MODULE INFORMATION
 
 Module		Function		Class		Link	Load	Size
-C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\llmod.c
-		___llmod       		CODE           	F5FA	0000	102
+C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\llmod.c
+		___llmod       		CODE           	F496	0000	102
 
-C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\llmod.c estimated size: 102
+C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\llmod.c estimated size: 102
 
-C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\__lldiv.c
-		___lldiv       		CODE           	F758	0000	130
+C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul32.c
+		___lmul        		CODE           	F332	0000	86
 
-C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\__lldiv.c estimated size: 130
+C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul32.c estimated size: 86
 
 shared
-		__initialization		CODE           	F486	0000	1
+		__initialization		CODE           	F23A	0000	32
 
-shared estimated size: 1
+shared estimated size: 32
 
-C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\Umul32.c
-		___lmul        		CODE           	F4F4	0000	86
+C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+		_report_can_diagnostics		CODE           	FB8E	0000	660
+		_tick_init     		CODE           	F1F6	0000	26
+		_can_init      		CODE           	F4FC	0000	122
+		_main          		CODE           	F9C4	0000	458
+		_uart_init     		CODE           	F43A	0000	92
+		_can_send_brake		CODE           	F3DE	0000	92
+		_can_send_frame		CODE           	F8FA	0000	202
+		_can_send_voltages		CODE           	F7AA	0000	160
+		_uart_putc     		CODE           	F2E0	0000	82
+		_uart_puts     		CODE           	F210	0000	42
+		_uart_service  		CODE           	F2A0	0000	64
+		_adc_init      		CODE           	F264	0000	60
+		_nominal_millivolts		CODE           	F388	0000	86
+		_adc_read_average		CODE           	F5F8	0000	140
+		_rail_flags    		CODE           	F684	0000	142
+		_report_voltage		CODE           	F84A	0000	176
+		_uart_put_uint32		CODE           	F712	0000	152
 
-C:\Users\lintaroh\AppData\Local\Microchip\xc8\xc8-v4.00\pic\sources\c99\common\Umul32.c estimated size: 86
+C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c estimated size: 2756
 
-C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c
-		_report_can_diagnostics		CODE           	FBD4	0000	660
-		_can_init      		CODE           	F660	0000	122
-		_main          		CODE           	F9B2	0000	230
-		_uart_init     		CODE           	F5A0	0000	90
-		_can_send_voltages		CODE           	FA98	0000	316
-		_uart_puts     		CODE           	F490	0000	46
-		_adc_init      		CODE           	F4BE	0000	54
-		_nominal_millivolts		CODE           	F54A	0000	86
-		_adc_read_average		CODE           	F7DA	0000	140
-		_rail_flags    		CODE           	F6DA	0000	126
-		_report_voltage		CODE           	F902	0000	176
-		_uart_put_uint32		CODE           	F866	0000	156
+C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c
+		___lldiv       		CODE           	F576	0000	130
 
-C:\Users\lintaroh\Documents\RaceCapture\pic18f26q84_blink.X\main.c estimated size: 2202
+C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c estimated size: 130
 

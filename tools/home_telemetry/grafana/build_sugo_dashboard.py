@@ -19,6 +19,8 @@ the eco-run one is left as it is:
   middle  G-G with this lap's points and the one before (gg.html ?lap=1), the oil and water
           temperatures over the last 30 minutes (polled; 15 s steps keep it small on the
           pit's phone), GNSS satellites and how late the data reaches the server.
+  brake   the brake pressure with the speed over the last 2 minutes (2026-12-18, user: "put the
+          brake pressure on the pit's Grafana too"), every row the logger sends (about 10 a second).
   bottom  collapsed (no queries until opened): speed and revs over time, every channel.
 
 The vehicle list is the NCEC's rooms only (vehicles.py, 2026-11-04): the roadster is its own
@@ -67,7 +69,13 @@ def temperatures(at):
         'interval': '15s',   # one point per 15 s: ~120 per line, small on the pit's phone
         'description': f'点線は油温の注意{OIL[0]}℃・クーリング開始{OIL[1]}℃・ピットイン{OIL[2]}℃'
                        f'（水温はそれぞれ10℃下：{WATER[0]}・{WATER[1]}・{WATER[2]}℃）。問い合わせ方式なので回線が遅いと遅れる',
-        'targets': [target(f'ecorun_OilTemp{{{ROOM}}}', 'A', '油温', instant=False),
+        # The key-off jump of the Defi oil temperature is left out (2026-12-19): as the ignition goes off it reads
+        # high for about a second (115-156 °C at Fuji, 173-177 °C the night before). The logger records it (a real
+        # overheat must reach the log, EcoCapture-Web/models.py NTC_VALID_C); this view drops a point more than
+        # 20 °C above the lowest of the 30 s up to it, which no oil does. 30 s, not one step: after the jump the
+        # values stop (key off), and at this panel's 15 s a shorter window had nothing to compare with. Tried on
+        # 2026-12-19's rows: the five key-off points went, none while driving.
+        'targets': [target(f'{OIL_SHOWN}', 'A', '油温', instant=False),
                     target(f'ecorun_WaterTemp{{{ROOM}}}', 'B', '水温', instant=False)],
         # soft limits: 60-140 at least, wider when the oil is still cold before the start (a hard
         # 60 hid the 5B demo's 54 °C oil, 2026-11-04)
@@ -82,6 +90,43 @@ def temperatures(at):
                             {'matcher': {'id': 'byName', 'options': '水温'},
                              'properties': [{'id': 'color', 'value': {'mode': 'fixed', 'fixedColor': 'blue'}}]}]},
         'options': {'legend': {'displayMode': 'list', 'placement': 'bottom'}, 'tooltip': {'mode': 'multi'}},
+    }
+
+
+OIL_Q = 'ecorun_OilTemp{' + ROOM + '}'
+OIL_SHOWN = f'{OIL_Q} unless ({OIL_Q} - min_over_time({OIL_Q}[30s]) > 20)'
+BRAKE_TOP = 138   # bar: the sensor's top (AiM 0-2000 psi), as the video gauge (tools/video_hud/hud.ini)
+
+
+def brake(at):
+    """Brake pressure and speed over the last 2 minutes, one line each (speed on the right axis).
+    The logger records it at 100 Hz; LTE carries about 10 rows a second, so a short stab can read low."""
+    return {
+        'type': 'timeseries', 'title': 'ブレーキ圧・速度（2分）', 'gridPos': at, 'datasource': VM,
+        'timeFrom': '2m', 'hideTimeOverride': True,
+        'interval': '200ms', 'maxDataPoints': 600,   # ~10 rows a second arrive; 600 points over 2 minutes
+        'description': f'ブレーキ圧（bar、左の目盛り）と速度（km/h、右の目盛り）の直近2分。'
+                       f'ロガーは1秒に100回記録しているが、LTEで届くのは約1秒に10回なので、短く強く踏んだときの最大は低めに出る。'
+                       f'センサーの上限は約{BRAKE_TOP} bar（超えた間は上限に張り付く）。問い合わせ方式なので回線が遅いと遅れる',
+        'targets': [target(f'ecorun_BrakePress{{{ROOM}}}', 'A', 'ブレーキ圧', instant=False),
+                    target(f'ecorun_Speed{{{ROOM}}}', 'B', '速度', instant=False)],
+        # spanNulls 3 s: rows come in bursts every 0.5-1 s, and 1 s broke the speed line into dashes
+        'fieldConfig': {'defaults': {'custom': {'lineWidth': 2, 'showPoints': 'never', 'spanNulls': 3000,
+                                                'fillOpacity': 0}},
+                        'overrides': [
+                            {'matcher': {'id': 'byName', 'options': 'ブレーキ圧'}, 'properties': [
+                                # 'pressurebar' turned a released -0.03 bar into "-30 mbar"
+                                {'id': 'unit', 'value': 'suffix: bar'}, {'id': 'decimals', 'value': 0},
+                                {'id': 'min', 'value': 0}, {'id': 'custom.axisSoftMax', 'value': 40},
+                                {'id': 'custom.fillOpacity', 'value': 25},
+                                {'id': 'color', 'value': {'mode': 'fixed', 'fixedColor': 'red'}}]},
+                            {'matcher': {'id': 'byName', 'options': '速度'}, 'properties': [
+                                {'id': 'unit', 'value': 'velocitykmh'}, {'id': 'decimals', 'value': 0},
+                                {'id': 'min', 'value': 0}, {'id': 'custom.axisPlacement', 'value': 'right'},
+                                {'id': 'custom.lineWidth', 'value': 1},
+                                {'id': 'color', 'value': {'mode': 'fixed', 'fixedColor': 'text'}}]}]},
+        'options': {'legend': {'displayMode': 'list', 'placement': 'bottom', 'calcs': ['lastNotNull', 'max']},
+                    'tooltip': {'mode': 'multi'}},
     }
 
 
@@ -149,9 +194,10 @@ def build(live, course):
              color_mode='background', no_value='受信なし',
              description='ロガーが測った時刻（GNSS）から、そのデータがサーバーに届くまでの秒数。'
                          'この画面の回線の遅れは含まない（そちらはラップタイムの一番下）'),
+        brake(pos(0, 16, 24, 5)),
     ]
     detail = [
-        {'type': 'timeseries', 'title': '速度・回転数（30分）', 'gridPos': pos(0, 17, 24, 7), 'datasource': VM, 'interval': '5s',
+        {'type': 'timeseries', 'title': '速度・回転数（30分）', 'gridPos': pos(0, 22, 24, 7), 'datasource': VM, 'interval': '5s',
          'targets': [target(f'ecorun_Speed{{{ROOM}}}', 'A', '速度', instant=False),
                      target(f'ecorun_RPM{{{ROOM}}}', 'B', '回転数', instant=False)],
          'fieldConfig': {'defaults': {'custom': {'lineWidth': 1, 'showPoints': 'never', 'spanNulls': 60000}},
@@ -160,10 +206,10 @@ def build(live, course):
                              {'matcher': {'id': 'byName', 'options': '速度'}, 'properties': [
                                  {'id': 'unit', 'value': 'velocitykmh'}]}]},
          'options': {'legend': {'displayMode': 'list', 'placement': 'bottom'}, 'tooltip': {'mode': 'multi'}}},
-        dict(table, title='全チャンネル（最新）', gridPos=pos(0, 24, 24, 7)),
+        dict(table, title='全チャンネル（最新）', gridPos=pos(0, 29, 24, 7)),
     ]
     panels.append({'type': 'row', 'title': '詳細（速度・回転数の推移・全チャンネル）　開くと通信量が増えます',
-                   'collapsed': True, 'gridPos': pos(0, 16, 24, 1), 'panels': detail})
+                   'collapsed': True, 'gridPos': pos(0, 21, 24, 1), 'panels': detail})
     for n, p in enumerate(panels + detail, 1):
         p['id'] = n
     return {

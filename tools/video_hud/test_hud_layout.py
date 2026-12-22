@@ -106,9 +106,16 @@ class ParseTest(unittest.TestCase):
         self.assertEqual({it.type for it in a.items} >= {'dial', 'map', 'gball', 'bar', 'value'}, True)
         self.assertIn('calc.Delta', a.refs)
         # 足の動き（2026-11-20）：ブレーキとアクセルペダルは同じ形の棒。ペダルは100で満杯
+        # ブレーキは2026-12-18からブレーキ圧（bar）。棒の上限はセンサーの上限138 bar。棒の下はどちらも単位（同じ大きさ・同じ高さ）
         bars = {it.ref: it for it in a.items if it.type == 'bar'}
-        pedal, brake = bars[a.refs.index('can_signals.Pedal')], bars[a.refs.index('can_signals.Brake')]
-        self.assertEqual((pedal.max, pedal.dir, brake.max, brake.dir), (100, 'up', 1, 'up'))
+        pedal, brake = bars[a.refs.index('can_signals.Pedal')], bars[a.refs.index('can_signals.BrakePress')]
+        self.assertEqual((pedal.max, pedal.dir, brake.max, brake.dir), (100, 'up', 138, 'up'))
+        self.assertNotIn('can_signals.Brake', a.refs)
+        self.assertFalse([it for it in a.items if it.type == 'value' and it.ref == a.refs.index('can_signals.BrakePress')])
+        units = {it.text: it for it in a.items if it.type == 'text' and it.y == pedal.rect[3] + 6}
+        self.assertEqual(sorted(units), ['bar', 'pct'])  # 2026-12-18：「%」は字の表で線が細いので英字の pct
+        self.assertEqual(len({(it.size, it.align, it.color) for it in units.values()}), 1)
+        self.assertEqual((units['bar'].x, units['pct'].x), ((brake.rect[0] + brake.rect[2]) // 2, (pedal.rect[0] + pedal.rect[2]) // 2))
         self.assertEqual((pedal.rect[1], pedal.rect[3]), (brake.rect[1], brake.rect[3]))
         self.assertEqual(hud_layout.estimate(a, FONT)[2], 'ok')
 

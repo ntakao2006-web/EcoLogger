@@ -173,6 +173,14 @@ class Pace:
     # count: with the car's CAN on, LTE carries ~1.25 rows/s (EcoCapture-Web/LTE_PODIUM.md),
     # so the top speed can read a few km/h low.
     PEAKS = {'vmax': 'Speed', 'oil': 'OilTemp', 'water': 'WaterTemp'}
+    # The key-off jump of the Defi oil temperature is left out of the timing sheet (2026-12-19): as the ignition
+    # goes off its thermistor voltage reads high for about a second (59 -> 156 °C between two rows at Fuji,
+    # 173-177 °C the night before), which became a lap's highest oil and the live value. The logger records it
+    # (a real overheat must reach the log, EcoCapture-Web/models.py NTC_VALID_C); only this view drops it.
+    # No oil warms OIL_JUMP_C within OIL_JUMP_MS. Measured from the last value kept, so the second row of the
+    # jump goes too, and a value after a longer gap (key on again, a lost link) starts afresh.
+    OIL_JUMP_C = 20.0
+    OIL_JUMP_MS = 5_000
     # The live temperatures on the timing sheet are dropped this long after their last value
     # (the channel is masked out while the sensor reads nothing).
     LIVE_STALE_MS = 10_000
@@ -197,6 +205,7 @@ class Pace:
         self.peaks = {}    # PEAKS key -> highest value so far in the lap being driven
         self.sectors = {}  # sector number -> its time (s) in the lap being driven (see sector_row)
         self.sector_key = None
+        self.oil_kept = None   # (time, value) of the last oil temperature not left out as a key-off jump
 
     def clock(self):
         """The pit clock (clock.html, 2026-10-24): the start time, not the elapsed time, so the
@@ -364,6 +373,13 @@ class Pace:
         self.peaks, self.sectors, self.sector_key = {}, {}, None
 
     def add(self, ts_ms, fields):
+        oil = fields.get('OilTemp')
+        if oil is not None:
+            kept = self.oil_kept
+            if kept and ts_ms - kept[0] <= self.OIL_JUMP_MS and oil - kept[1] > self.OIL_JUMP_C:
+                fields = {k: v for k, v in fields.items() if k != 'OilTemp'}
+            else:
+                self.oil_kept = (ts_ms, oil)
         speed = fields.get('Speed', fields.get('GPSSpeed'))
         race_min, lap_min = fields.get('RaceTime'), fields.get('ElapsedTime')
         for name in ('TimeLimit', 'Margin', 'CurrentLap', 'LapsLeft', 'LapCount', 'LapTime', 'BestLap',

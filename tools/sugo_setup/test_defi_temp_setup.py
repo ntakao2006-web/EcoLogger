@@ -74,10 +74,12 @@ class DefiTempSetupTests(unittest.TestCase):
         except ImportError as error:  # pydanticが無いPC
             self.skipTest(str(error))
         water, oil = (Signal(**s) for s in defi_temp_setup.temp_signals())
-        for adc in range(0, 290):  # 0〜289カウント＝200℃より上に出る電圧
+        # 0〜291カウント＝200℃より上に出る電圧（2026-12-18に上限を160℃にしたが、12/19に200℃へ戻した：
+        # キーを切った瞬間の跳ね上がりは記録に残し、ピットの画面でだけ外す。本当の過熱を消さないため）
+        for adc in range(0, 292):
             self.assertIsNone(oil.ntc_celsius(adc * oil.scale), adc)
         self.assertAlmostEqual(oil.ntc_celsius(992 * oil.scale), 120, delta=0.2)  # 本物の過熱は通る（警告の120℃）
-        self.assertGreater(oil.ntc_celsius(300 * oil.scale), 195)
+        self.assertGreater(oil.ntc_celsius(292 * oil.scale), 199.5)
 
         def decode(press, temp1, temp2):
             adcs = (press, temp1, temp2)
