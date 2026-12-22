@@ -82,7 +82,7 @@ def main(argv=None):
     sample = api(run, '/api/telemetry').get('sample') or {}
     for t in targets:
         value = (sample.get('can_signals') or {}).get(t['name'])
-        print(f"  {t['name']}: {'—' if value is None else f'{value:.1f}℃'}")
+        print(f"  {t['name']}: {'--' if value is None else f'{value:.1f}℃'}")
     return 0
 
 
