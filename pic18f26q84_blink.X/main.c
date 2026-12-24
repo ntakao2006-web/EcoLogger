@@ -1,7 +1,7 @@
 #include <xc.h>
 #include <stdint.h>
 
-/* PIC18F26Q84, 28-pin package: external voltage inputs only (v10, 2026-12-18).
+/* PIC18F26Q84, 28-pin package: external voltage inputs only (v11, 2026-12-24).
  * PRESS=pin15 RC4/ANC4, TEMP1=pin21 RB0/ANB0, TEMP2=pin22 RB1/ANB1,
  * BRAKE=pin16 RC5/ANC5 (AiM 0-2000 psi brake pressure, 0.5-4.5 V output).
  * No internal pull-ups or assumed external divider/sensor calibration.
@@ -10,12 +10,18 @@
  * CAN 0x581, 100 Hz: BRAKE uint16 LE ADC code, rail flags, sequence, busy count, version=1
  * (v9 sent it at 50 Hz; v10 matches the car's 100 Hz accelerator pedal frame 0x200).
  * Timer0 paces the 10 ms tick; UART output is buffered so it never delays sampling.
- * Each tick reads BRAKE; ticks 0/1/2 of every 10 also read PRESS/TEMP1/TEMP2 (one each,
- * so no tick reads more than two inputs) and tick 2 queues 0x580.
+ * Each tick reads BRAKE; ticks 1/2 of every 10 also read TEMP1/TEMP2 (one each, so no
+ * tick reads more than two inputs) and tick 2 queues 0x580.
+ * PRESS is converted all the time the loop waits for the next tick, and 0x580 carries the
+ * mean since the last 0x580 (about 100 ms). Up to v10 it was one 2.6 ms reading per 100 ms,
+ * which caught the oil pressure ripple at a random phase (+-100 kPa steps at Fuji, 2026-12-19).
  * Legacy thermistor packet 0x600 is deliberately no longer transmitted.
  */
 #define _XTAL_FREQ 64000000UL
 #define INPUT_COUNT 3u
+#define PRESS_ADC_CHANNEL 0x14u /* ANC4, pin 15. */
+#define TEMP1_ADC_CHANNEL 0x08u /* ANB0, pin 21. */
+#define TEMP2_ADC_CHANNEL 0x09u /* ANB1, pin 22. */
 #define BRAKE_ADC_CHANNEL 0x15u /* ANC5, pin 16. */
 #define DEFI_TICKS 10u          /* 0x580 every 10 ticks = 10 Hz. */
 #define REPORT_PERIODS 5u       /* UART report every 5 x 0x580 = 0.5 s. */
@@ -264,8 +270,10 @@ static void uart_put_uint32(uint32_t value)
     while (count != 0u) uart_putc(digits[--count]);
 }
 
-static void report_can_diagnostics(void)
+/* One line, built in three parts so no tick spends long on it. */
+static void report_can_diagnostics(uint8_t part)
 {
+    if (part == 0u) {
     uart_puts("CAN op=");uart_put_uint32(C1CONUbits.OPMOD);
     uart_puts(" txerr=");uart_put_uint32(C1TRECH);
     uart_puts(" rxerr=");uart_put_uint32(C1TRECL);
@@ -273,6 +281,7 @@ static void report_can_diagnostics(void)
     uart_puts(" txq=");uart_put_uint32(C1TXQSTAL);
     uart_puts(" req=");uart_put_uint32(C1TXQCONH);
     uart_puts(" ua=");uart_put_uint32(C1TXQUA);
+    } else if (part == 1u) {
     uart_puts(" conl=");uart_put_uint32(C1CONL);
     uart_puts(" conh=");uart_put_uint32(C1CONH);
     uart_puts(" conu=");uart_put_uint32(C1CONU);
@@ -280,6 +289,7 @@ static void report_can_diagnostics(void)
     uart_puts(" rb3=");uart_put_uint32(PORTBbits.RB3);
     uart_puts(" nmsg=");uart_put_uint32((uint16_t)C1BDIAG1L | ((uint16_t)C1BDIAG1H<<8));
     uart_puts(" qsize=");uart_put_uint32(C1TXQCONT);
+    } else {
     uart_puts(" qcfg=");uart_put_uint32(C1TXQCONU);
     uart_puts(" qenable=");uart_put_uint32(C1TXQCONL);
     uart_puts(" diag1u=");uart_put_uint32(C1BDIAG1U);
@@ -289,6 +299,7 @@ static void report_can_diagnostics(void)
     uart_puts(" tris=");uart_put_uint32(TRISB);
     uart_puts(" ansel=");uart_put_uint32(ANSELB);
     uart_puts("\r\n");
+    }
 }
 
 static void adc_init(void)
@@ -303,7 +314,7 @@ static void adc_init(void)
     TRISB |= 0x03u;
     ANSELB |= 0x03u;
     WPUB &= (uint8_t)~0x03u;
-    ADPCH = 0x14; /* PRESS: ANC4. */
+    ADPCH = PRESS_ADC_CHANNEL;
     ADREF = 0x00;  /* VDD/VSS reference. Absolute voltage needs the actual VDD. */
     ADCLK = 31;    /* FOSC/64 = 1 MHz ADC clock at 64 MHz FOSC. */
     ADACQ = 64;    /* 64 ADC clocks of acquisition time. */
@@ -313,21 +324,52 @@ static void adc_init(void)
     ADCON0 = 0x84; /* ADC on, right justified, FOSC/ADCLK, single conversion. */
 }
 
+static uint16_t adc_convert(void)
+{
+    ADCON0bits.GO = 1;
+    while (ADCON0bits.GO) { }
+    return (uint16_t)(ADRES & 0x0FFFu);
+}
+
+static void adc_select(uint8_t channel)
+{
+    ADPCH = channel;
+    __delay_us(100); /* Allow the new external source to settle after mux switch. */
+    (void)adc_convert(); /* Discard the first conversion after changing channel. */
+}
+
 static uint16_t adc_read_average(uint8_t channel)
 {
     uint32_t sum = 0;
     unsigned char index;
 
-    ADPCH = channel;
-    __delay_us(100); /* Allow the new external source to settle after mux switch. */
-    ADCON0bits.GO = 1; /* Discard the first conversion after changing channel. */
-    while (ADCON0bits.GO) { }
-    for (index = 0; index < 32u; ++index) {
-        ADCON0bits.GO = 1;
-        while (ADCON0bits.GO) { }
-        sum += (uint16_t)(ADRES & 0x0FFFu);
-    }
+    adc_select(channel);
+    for (index = 0; index < 32u; ++index) sum += adc_convert();
     return (uint16_t)((sum + 16u) / 32u);
+}
+
+/* PRESS conversions since the last 0x580. About 1000 per 100 ms, so the sum stays far
+ * below 2^32 (it would take more than a million). */
+static uint32_t press_sum;
+static uint16_t press_count;
+
+/* One PRESS conversion (about 0.08 ms); the PRESS channel must be selected. */
+static void press_sample(void)
+{
+    if (press_count == 0xFFFFu) return;
+    press_sum += adc_convert();
+    ++press_count;
+}
+
+/* Mean PRESS code since the last call. With no conversion at all, read it once. */
+static uint16_t press_take(void)
+{
+    uint16_t mean;
+    if (press_count == 0u) return adc_read_average(PRESS_ADC_CHANNEL);
+    mean = (uint16_t)((press_sum + press_count / 2u) / press_count);
+    press_sum = 0;
+    press_count = 0;
+    return mean;
 }
 
 static uint16_t nominal_millivolts(uint16_t adc)
@@ -365,20 +407,25 @@ static void tick_init(void)
 void main(void)
 {
     uint8_t defi_tick = 0;
-    uint8_t report_cycle = 0;
+    uint8_t report_cycle = 1; /* 0 = report after this 0x580. */
     uint16_t adc[INPUT_COUNT] = {0, 0, 0};
     uint8_t brake_seq = 0;
     uint8_t brake_busy = 0;
     uint16_t brake = 0;
     unsigned char brake_sent = 0;
+    unsigned char sent = 0;
     uart_init();
     adc_init();
     can_init();
     tick_init();
-    uart_puts("READY PIC18F26Q84 VOLTAGE4 v10 PRESS_RC4 TEMP1_RB0 TEMP2_RB1 BRAKE_RC5 "
+    uart_puts("READY PIC18F26Q84 VOLTAGE4 v11 PRESS_RC4 TEMP1_RB0 TEMP2_RB1 BRAKE_RC5 "
               "NO_PULLUPS VDD_NOMINAL_5000mV CANTX_RB2 CANRX_RB3 CAN500 ID580_10HZ ID581_100HZ\r\n");
+    adc_select(PRESS_ADC_CHANNEL);
     while (1) {
-        while (!PIR3bits.TMR0IF) uart_service();
+        while (!PIR3bits.TMR0IF) {
+            uart_service();
+            press_sample();
+        }
         PIR3bits.TMR0IF = 0;
 
         brake = adc_read_average(BRAKE_ADC_CHANNEL); /* BRAKE, pin 16. */
@@ -386,20 +433,22 @@ void main(void)
         if (!brake_sent && brake_busy != 0xFFu) ++brake_busy;
         ++brake_seq;
 
-        /* One Defi input per tick so a tick never reads more than two inputs
-         * (each read is about 2.6 ms; four in one tick would overrun 10 ms). */
-        if (defi_tick == 0u) adc[0] = adc_read_average(0x14);      /* PRESS, pin 15. */
-        else if (defi_tick == 1u) adc[1] = adc_read_average(0x08); /* TEMP1, pin 21. */
+        /* At most one more input per tick (each read is about 2.6 ms); the rest of
+         * the tick goes to PRESS. */
+        if (defi_tick == 1u) adc[1] = adc_read_average(TEMP1_ADC_CHANNEL);
         else if (defi_tick == 2u) {
-            unsigned char sent;
-            adc[2] = adc_read_average(0x09);                       /* TEMP2, pin 22. */
+            adc[2] = adc_read_average(TEMP2_ADC_CHANNEL);
+            adc[0] = press_take();
             sent = can_send_voltages(adc);
-            if (++report_cycle == REPORT_PERIODS) {
-                report_cycle = 0;
+            if (++report_cycle == REPORT_PERIODS) report_cycle = 0;
+        } else if (report_cycle == 0u) {
+            /* The report takes several ms to build, so it is spread over ticks 3 to 7. */
+            if (defi_tick == 3u) {
                 report_voltage("PRESS", adc[0]);
                 report_voltage("TEMP1", adc[1]);
                 report_voltage("TEMP2", adc[2]);
                 report_voltage("BRAKE", brake);
+            } else if (defi_tick == 4u) {
                 uart_puts("VOLTAGE can_0x580=");
                 uart_puts(sent ? "queued" : "busy");
                 uart_puts(" can_0x581=");
@@ -409,9 +458,11 @@ void main(void)
                 uart_puts(" uart_dropped=");
                 uart_put_uint32(uart_dropped);
                 uart_puts("\r\n");
-                report_can_diagnostics();
+            } else if (defi_tick >= 5u && defi_tick <= 7u) {
+                report_can_diagnostics((uint8_t)(defi_tick - 5u));
             }
         }
         if (++defi_tick == DEFI_TICKS) defi_tick = 0;
+        adc_select(PRESS_ADC_CHANNEL);
     }
 }

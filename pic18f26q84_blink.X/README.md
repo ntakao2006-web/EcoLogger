@@ -1,4 +1,35 @@
-# PIC18F26Q84 voltage-input firmware (v10, 2026-12-18; v9 and v8 below)
+# PIC18F26Q84 voltage-input firmware (v11, 2026-12-24, not programmed yet; v10, v9 and v8 below)
+
+## v11: oil pressure averaged over 100 ms (2026-12-24, built and simulated, NOT programmed)
+
+Up to v10, PRESS was one 2.6 ms reading (32 conversions) every 100 ms. One engine
+revolution at 5,000 rpm is 12 ms, so if the pressure pulsates each reading lands on a
+random phase. In the 2026-12-19 Fuji log `OilPress` stepped by about +-100 kPa, more
+with engine speed, on the straights as well (`task_sugo_20261108_breakdown.md` SG-4-3).
+
+- PRESS is now converted all the time the main loop waits for the next tick, and 0x580
+  carries the mean since the last 0x580. Reading it once per 10 ms tick was not enough:
+  at 6,000 rpm a revolution is also 10 ms, so ten readings would share one phase.
+  Calculated share of a 1st-order (once per revolution) sine left in the output, mean /
+  worst over 4,000-7,500 rpm: v10 0.90 / 0.95, once per tick 0.25 / 0.90, v11 0.14 / 0.38.
+  Electrical noise is averaged the same way.
+- Both frames, their rates and the TEMP/BRAKE readings are unchanged; the logger needs no
+  change. PRESS is now the mean of the last 100 ms (about 50 ms older). When the
+  key is turned off, one frame can hold a mean of the pressure and 0 V.
+- The UART report (every 0.5 s, same text) is spread over ticks 3 to 7. Building it takes
+  about 7.7 ms; in one tick with real ADC times it would overrun 10 ms.
+- Banner: `... VOLTAGE4 v11 ...`.
+
+Build: XC8 v3.10, program 3,832 B (5.8 %), data 1,110 B (13.5 %). HEX SHA-256
+`0448AC1D84776CFDBFA25982FA558D61E49F89ADBF5824728A63D0EC239B640F`.
+Simulator (copy without `can_init()`): 62 ticks of 9.98-10.02 ms including the report, no
+UART text dropped; 2.0 / 1.0 / 3.0 / 0.5 V on PRESS / TEMP1 / TEMP2 / BRAKE read 1638 / 819 /
+2457 / 409, and PRESS followed to 3276 at 4.0 V. The simulator converts faster than the chip
+(about 20 us against 78 us), so the time left per tick is calculated: the longest is about
+5.4 ms (BRAKE + one TEMP). Not checked: the real chip, CAN, and whether the ripple shrinks.
+Before programming, read back and compare with v10 (`outputs/sensorhub_20261224_v11_press/`
+has `v10.hex`, `main_v10.c` and `v11.hex`).
+
 
 ## v10: brake pressure at 100 Hz (2026-12-18, programmed the same day)
 

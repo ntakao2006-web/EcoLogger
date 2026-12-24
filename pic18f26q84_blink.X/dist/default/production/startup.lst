@@ -1,7 +1,7 @@
 
 
 Microchip MPLAB XC8 Assembler V3.10 build 20250813170317 
-                                                                                                           Fri Dec 18 20:54:13 2026
+                                                                                                           Thu Dec 24 10:49:54 2026
 
 
      1                           	processor	18F26Q84
@@ -177,7 +177,7 @@ Microchip MPLAB XC8 Assembler V3.10 build 20250813170317
    168                           	psect	init
    169   00FFFC                     start:
    170                           	callstack 0
-   171   00FFFC  EF1D  F079         	goto	start_initialization	;jump to C runtime clear & initialization
+   171   00FFFC  EFD2  F078         	goto	start_initialization	;jump to C runtime clear & initialization
    172                           
    173                           	psect	text
    174   000000                     intlevel0:
@@ -258,12 +258,12 @@ Microchip MPLAB XC8 Assembler V3.10 build 20250813170317
 
 
 Microchip Technology PIC18 Macro Assembler V3.10 build 20250813170317 
-Symbol Table                                                                                               Fri Dec 18 20:54:13 2026
+Symbol Table                                                                                               Thu Dec 24 10:49:54 2026
 
-                __S1 2500                 ___sp 0000                 _main F9C4                 start FFFC  
+                __S1 2500                 ___sp 0000                 _main F97E                 start FFFC  
               __HRAM 0000                __LRAM 0001               isa$std 0001     ___inthi_stack_hi 0000  
    ___inthi_stack_lo 0000               stackhi 0000               stacklo 0000           __accesstop 0560  
          ___inthi_sp 0000           ___intlo_sp 0000           ___stack_hi 0000           ___stack_lo 0000  
-   ___intlo_stack_hi 0000     ___intlo_stack_lo 0000              __ramtop 2E00  start_initialization F23A  
+   ___intlo_stack_hi 0000     ___intlo_stack_lo 0000              __ramtop 2E00  start_initialization F1A4  
           ___heap_hi 0000            ___heap_lo 0000             isa$xinst 0000             intlevel0 0000  
            intlevel1 0000             intlevel2 0000             intlevel3 0000             reset_vec 0000  

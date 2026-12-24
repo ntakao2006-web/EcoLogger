@@ -2471,9 +2471,12 @@ TOSU equ 04FFh ;#
 	debug_source C
 	FNCALL	_main,_adc_init
 	FNCALL	_main,_adc_read_average
+	FNCALL	_main,_adc_select
 	FNCALL	_main,_can_init
 	FNCALL	_main,_can_send_brake
 	FNCALL	_main,_can_send_voltages
+	FNCALL	_main,_press_sample
+	FNCALL	_main,_press_take
 	FNCALL	_main,_report_can_diagnostics
 	FNCALL	_main,_report_voltage
 	FNCALL	_main,_tick_init
@@ -2492,10 +2495,18 @@ TOSU equ 04FFh ;#
 	FNCALL	_uart_put_uint32,___lldiv
 	FNCALL	_uart_put_uint32,___llmod
 	FNCALL	_uart_put_uint32,_uart_putc
+	FNCALL	_press_take,___lldiv
+	FNCALL	_press_take,_adc_read_average
+	FNCALL	_adc_read_average,_adc_convert
+	FNCALL	_adc_read_average,_adc_select
+	FNCALL	_adc_select,_adc_convert
+	FNCALL	_press_sample,_adc_convert
 	FNCALL	_can_send_voltages,_can_send_frame
 	FNCALL	_can_send_voltages,_rail_flags
 	FNCALL	_can_send_brake,_can_send_frame
 	FNROOT	_main
+	global	_press_sum
+	global	_press_count
 	global	_uart_dropped
 	global	_uart_tail
 	global	_uart_head
@@ -2694,7 +2705,7 @@ STR_31:; BSR set to: 3
 	db	32
 	db	118	;'v'
 	db	49	;'1'
-	db	48	;'0'
+	db	49	;'1'
 	db	32
 	db	80	;'P'
 	db	82	;'R'
@@ -3307,7 +3318,7 @@ STR_44	equ	STR_31+150
 	config CFGSCEN = "OFF"
 	config COE = "CONTINUE"
 	config BOOTPOR = "OFF"
-	file	"dist\default\production\pic18f26q84_blink.X.production.s"
+	file	"pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.s"
 	line	#
 psect	cinit,class=CODE,delta=1,reloc=2
 global __pcinit
@@ -3320,8 +3331,12 @@ __initialization:
 psect	bssCOMRAM,class=COMRAM,space=1,noexec,lowdata
 global __pbssCOMRAM
 __pbssCOMRAM:
-main@F22887:
+main@F22896:
        ds      6
+_press_sum:
+       ds      4
+_press_count:
+       ds      2
 _uart_dropped:
        ds      2
 _uart_tail:
@@ -3333,7 +3348,7 @@ global __pbssBIGRAM
 __pbssBIGRAM:
 _uart_buf:
        ds      1024
-	file	"dist\default\production\pic18f26q84_blink.X.production.s"
+	file	"pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.s"
 	line	#
 psect	cinit
 ; Clear objects allocated to BIGRAM (1024 bytes)
@@ -3347,10 +3362,10 @@ movf	fsr1l,w
 bnz	clear_0
 movf	fsr1h,w
 bnz	clear_0
-; Clear objects allocated to COMRAM (12 bytes)
+; Clear objects allocated to COMRAM (18 bytes)
 	global __pbssCOMRAM
 lfsr	0,__pbssCOMRAM
-movlw	12
+movlw	18
 clear_1:
 clrf	postinc0,c
 decf	wreg
@@ -3378,10 +3393,12 @@ __pcstackCOMRAM:
 ?_uart_service:	; 1 bytes @ 0x0
 ?_report_can_diagnostics:	; 1 bytes @ 0x0
 ?_adc_init:	; 1 bytes @ 0x0
+?_adc_select:	; 1 bytes @ 0x0
+?_press_sample:	; 1 bytes @ 0x0
 ?_tick_init:	; 1 bytes @ 0x0
 ?_main:	; 1 bytes @ 0x0
-	global	?_adc_read_average
-?_adc_read_average:	; 2 bytes @ 0x0
+	global	?_adc_convert
+?_adc_convert:	; 2 bytes @ 0x0
 	global	?___llmod
 ?___llmod:	; 4 bytes @ 0x0
 	global	?___lmul
@@ -3403,11 +3420,17 @@ ___llmod@dividend:	; 4 bytes @ 0x0
 	ds   2
 	global	uart_putc@c
 uart_putc@c:	; 1 bytes @ 0x2
+	global	adc_select@channel
+adc_select@channel:	; 1 bytes @ 0x2
 	global	can_send_frame@data
 can_send_frame@data:	; 2 bytes @ 0x2
 ??_rail_flags:	; 1 bytes @ 0x2
-??_adc_read_average:	; 1 bytes @ 0x2
+??_adc_convert:	; 1 bytes @ 0x2
+??_adc_select:	; 1 bytes @ 0x2
+??_press_sample:	; 1 bytes @ 0x2
 	ds   1
+	global	?_adc_read_average
+?_adc_read_average:	; 2 bytes @ 0x3
 	global	uart_putc@next
 uart_putc@next:	; 2 bytes @ 0x3
 	ds   1
@@ -3420,20 +3443,17 @@ ___llmod@divisor:	; 4 bytes @ 0x4
 ?_uart_puts:	; 1 bytes @ 0x5
 	global	uart_puts@text
 uart_puts@text:	; 2 bytes @ 0x5
+??_adc_read_average:	; 1 bytes @ 0x5
 	ds   1
 	global	rail_flags@flags
 rail_flags@flags:	; 1 bytes @ 0x6
 	global	can_send_frame@i
 can_send_frame@i:	; 1 bytes @ 0x6
-	global	adc_read_average@channel
-adc_read_average@channel:	; 1 bytes @ 0x6
 	ds   1
 	global	rail_flags@i
 rail_flags@i:	; 1 bytes @ 0x7
 	global	can_send_frame@object
 can_send_frame@object:	; 2 bytes @ 0x7
-	global	adc_read_average@sum
-adc_read_average@sum:	; 4 bytes @ 0x7
 ??_uart_puts:	; 1 bytes @ 0x7
 	ds   1
 	global	___llmod@counter
@@ -3445,15 +3465,18 @@ ___lmul@product:	; 4 bytes @ 0x8
 	ds   1
 ?_can_send_voltages:	; 1 bytes @ 0x9
 ?_can_send_brake:	; 1 bytes @ 0x9
+	global	adc_read_average@channel
+adc_read_average@channel:	; 1 bytes @ 0x9
 	global	can_send_voltages@adc
 can_send_voltages@adc:	; 2 bytes @ 0x9
 	global	can_send_brake@adc
 can_send_brake@adc:	; 2 bytes @ 0x9
-	ds   2
+	ds   1
+	global	adc_read_average@sum
+adc_read_average@sum:	; 4 bytes @ 0xA
+	ds   1
 	global	can_send_brake@sequence
 can_send_brake@sequence:	; 1 bytes @ 0xB
-	global	adc_read_average@index
-adc_read_average@index:	; 1 bytes @ 0xB
 ??_can_send_voltages:	; 1 bytes @ 0xB
 	ds   1
 	global	?___lldiv
@@ -3466,7 +3489,10 @@ ___lldiv@dividend:	; 4 bytes @ 0xC
 	global	can_send_brake@data
 can_send_brake@data:	; 8 bytes @ 0xD
 ??_can_send_brake:	; 1 bytes @ 0xD
-	ds   2
+	ds   1
+	global	adc_read_average@index
+adc_read_average@index:	; 1 bytes @ 0xE
+	ds   1
 	global	can_send_voltages@data
 can_send_voltages@data:	; 8 bytes @ 0xF
 	ds   1
@@ -3486,6 +3512,8 @@ can_send_voltages@i:	; 1 bytes @ 0x17
 	global	___lldiv@counter
 ___lldiv@counter:	; 1 bytes @ 0x18
 	ds   1
+	global	?_press_take
+?_press_take:	; 2 bytes @ 0x19
 	global	?_nominal_millivolts
 ?_nominal_millivolts:	; 2 bytes @ 0x19
 	global	nominal_millivolts@adc
@@ -3494,8 +3522,12 @@ nominal_millivolts@adc:	; 2 bytes @ 0x19
 ?_uart_put_uint32:	; 1 bytes @ 0x1B
 	global	uart_put_uint32@value
 uart_put_uint32@value:	; 4 bytes @ 0x1B
+??_press_take:	; 1 bytes @ 0x1B
 ??_nominal_millivolts:	; 1 bytes @ 0x1B
-	ds   4
+	ds   2
+	global	press_take@mean
+press_take@mean:	; 2 bytes @ 0x1D
+	ds   2
 	global	uart_put_uint32@digits
 uart_put_uint32@digits:	; 10 bytes @ 0x1F
 ??_uart_put_uint32:	; 1 bytes @ 0x1F
@@ -3508,38 +3540,40 @@ uart_put_uint32@count:	; 1 bytes @ 0x29
 report_voltage@name:	; 2 bytes @ 0x2A
 ??_report_can_diagnostics:	; 1 bytes @ 0x2A
 	ds   2
+	global	report_can_diagnostics@part
+report_can_diagnostics@part:	; 1 bytes @ 0x2C
 	global	report_voltage@adc
 report_voltage@adc:	; 2 bytes @ 0x2C
 	ds   2
-	global	_report_voltage$821
-_report_voltage$821:	; 2 bytes @ 0x2E
+	global	_report_voltage$833
+_report_voltage$833:	; 2 bytes @ 0x2E
 ??_report_voltage:	; 1 bytes @ 0x2E
 	ds   2
-	global	_report_voltage$822
-_report_voltage$822:	; 2 bytes @ 0x30
+	global	_report_voltage$834
+_report_voltage$834:	; 2 bytes @ 0x30
 	ds   2
-	global	_main$873
-_main$873:	; 2 bytes @ 0x32
+	global	_main$886
+_main$886:	; 2 bytes @ 0x32
 ??_main:	; 1 bytes @ 0x32
 	ds   2
-	global	_main$878
-_main$878:	; 2 bytes @ 0x34
+	global	_main$891
+_main$891:	; 2 bytes @ 0x34
 	ds   2
-	global	main@sent
-main@sent:	; 1 bytes @ 0x36
-	ds   1
-	global	main@report_cycle
-main@report_cycle:	; 1 bytes @ 0x37
-	ds   1
 	global	main@brake_seq
-main@brake_seq:	; 1 bytes @ 0x38
+main@brake_seq:	; 1 bytes @ 0x36
+	ds   1
+	global	main@sent
+main@sent:	; 1 bytes @ 0x37
 	ds   1
 	global	main@brake
-main@brake:	; 2 bytes @ 0x39
+main@brake:	; 2 bytes @ 0x38
 	ds   2
 	global	main@adc
-main@adc:	; 6 bytes @ 0x3B
+main@adc:	; 6 bytes @ 0x3A
 	ds   6
+	global	main@report_cycle
+main@report_cycle:	; 1 bytes @ 0x40
+	ds   1
 	global	main@brake_sent
 main@brake_sent:	; 1 bytes @ 0x41
 	ds   1
@@ -3554,13 +3588,13 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;!    Strings     471
 ;!    Constant    0
 ;!    Data        0
-;!    BSS         1036
+;!    BSS         1042
 ;!    Persistent  0
 ;!    Stack       0
 ;!
 ;!Auto Spaces:
 ;!    Space          Size  Autos    Used
-;!    COMRAM           95     68      80
+;!    COMRAM           95     68      86
 ;!    BANK5           160      0       0
 ;!    BANK6           256      0       0
 ;!    BANK7           256      0       0
@@ -3606,19 +3640,19 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;!    can_send_voltages@adc	PTR const unsigned short  size(2) Largest target is 6
 ;!		 -> main@adc(COMRAM[6]), 
 ;!
-;!    main$873	PTR const unsigned char  size(2) Largest target is 7
+;!    main$886	PTR const unsigned char  size(2) Largest target is 7
 ;!		 -> STR_37(CODE[7]), STR_38(CODE[5]), 
 ;!
-;!    main$878	PTR const unsigned char  size(2) Largest target is 7
+;!    main$891	PTR const unsigned char  size(2) Largest target is 7
 ;!		 -> STR_40(CODE[7]), STR_41(CODE[5]), 
 ;!
 ;!    rail_flags@adc	PTR const unsigned short  size(2) Largest target is 6
 ;!		 -> main@adc(COMRAM[6]), 
 ;!
-;!    report_voltage$821	PTR const unsigned char  size(2) Largest target is 12
+;!    report_voltage$833	PTR const unsigned char  size(2) Largest target is 12
 ;!		 -> STR_27(CODE[9]), STR_28(CODE[10]), STR_29(CODE[12]), 
 ;!
-;!    report_voltage$822	PTR const unsigned char  size(2) Largest target is 12
+;!    report_voltage$834	PTR const unsigned char  size(2) Largest target is 12
 ;!		 -> STR_28(CODE[10]), STR_29(CODE[12]), 
 ;!
 ;!    report_voltage@name	PTR const unsigned char  size(2) Largest target is 6
@@ -3648,7 +3682,11 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;!    _report_can_diagnostics->_uart_put_uint32
 ;!    _uart_puts->_uart_putc
 ;!    _uart_put_uint32->_nominal_millivolts
+;!    _press_take->___lldiv
+;!    _adc_read_average->_adc_select
+;!    _adc_select->_adc_convert
 ;!    ___lldiv->___lmul
+;!    _press_sample->_adc_convert
 ;!    _can_send_voltages->_can_send_frame
 ;!    _can_send_brake->_can_send_frame
 ;!
@@ -3790,13 +3828,16 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;! ---------------------------------------------------------------------------------
 ;! (Depth) Function   	        Calls       Base Space   Used Autos Params    Refs
 ;! ---------------------------------------------------------------------------------
-;! (0) _main                                                18    18      0    4993
+;! (0) _main                                                18    18      0    5547
 ;!                                             50 COMRAM    18    18      0
 ;!                           _adc_init
 ;!                   _adc_read_average
+;!                         _adc_select
 ;!                           _can_init
 ;!                     _can_send_brake
 ;!                  _can_send_voltages
+;!                       _press_sample
+;!                         _press_take
 ;!             _report_can_diagnostics
 ;!                     _report_voltage
 ;!                          _tick_init
@@ -3812,13 +3853,13 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;! ---------------------------------------------------------------------------------
 ;! (1) _tick_init                                            0     0      0       0
 ;! ---------------------------------------------------------------------------------
-;! (1) _report_voltage                                       8     4      4    1214
+;! (1) _report_voltage                                       8     4      4    1218
 ;!                                             42 COMRAM     8     4      4
 ;!                 _nominal_millivolts
 ;!                    _uart_put_uint32
 ;!                          _uart_puts
 ;! ---------------------------------------------------------------------------------
-;! (2) _nominal_millivolts                                   2     0      2     283
+;! (2) _nominal_millivolts                                   2     0      2     285
 ;!                                             25 COMRAM     2     0      2
 ;!                            ___lldiv
 ;!                             ___lmul
@@ -3826,8 +3867,8 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;! (3) ___lmul                                              12     4      8      94
 ;!                                              0 COMRAM    12     4      8
 ;! ---------------------------------------------------------------------------------
-;! (1) _report_can_diagnostics                               2     2      0     765
-;!                                             42 COMRAM     2     2      0
+;! (1) _report_can_diagnostics                               3     3      0     825
+;!                                             42 COMRAM     3     3      0
 ;!                    _uart_put_uint32
 ;!                          _uart_puts
 ;! ---------------------------------------------------------------------------------
@@ -3835,7 +3876,7 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;!                                              5 COMRAM     2     0      2
 ;!                          _uart_putc
 ;! ---------------------------------------------------------------------------------
-;! (2) _uart_put_uint32                                     15    11      4     609
+;! (2) _uart_put_uint32                                     15    11      4     611
 ;!                                             27 COMRAM    15    11      4
 ;!                            ___lldiv
 ;!                            ___llmod
@@ -3848,9 +3889,29 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;! (3) ___llmod                                              9     1      8     161
 ;!                                              0 COMRAM     9     1      8
 ;! ---------------------------------------------------------------------------------
-;! (3) ___lldiv                                             13     5      8     166
+;! (1) _press_take                                           6     4      2     319
+;!                                             25 COMRAM     6     4      2
+;!                            ___lldiv
+;!                   _adc_read_average
+;! ---------------------------------------------------------------------------------
+;! (2) _adc_read_average                                    12    10      2     128
+;!                                              3 COMRAM    12    10      2
+;!                        _adc_convert
+;!                         _adc_select
+;! ---------------------------------------------------------------------------------
+;! (3) _adc_select                                           1     1      0      29
+;!                                              2 COMRAM     1     1      0
+;!                        _adc_convert
+;! ---------------------------------------------------------------------------------
+;! (3) ___lldiv                                             13     5      8     168
 ;!                                             12 COMRAM    13     5      8
 ;!                             ___lmul (ARG)
+;! ---------------------------------------------------------------------------------
+;! (1) _press_sample                                         0     0      0       0
+;!                        _adc_convert
+;! ---------------------------------------------------------------------------------
+;! (4) _adc_convert                                          2     0      2       0
+;!                                              0 COMRAM     2     0      2
 ;! ---------------------------------------------------------------------------------
 ;! (1) _can_send_voltages                                   15    13      2     905
 ;!                                              9 COMRAM    15    13      2
@@ -3869,12 +3930,9 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;! ---------------------------------------------------------------------------------
 ;! (1) _can_init                                             0     0      0       0
 ;! ---------------------------------------------------------------------------------
-;! (1) _adc_read_average                                    12    10      2      99
-;!                                              0 COMRAM    12    10      2
-;! ---------------------------------------------------------------------------------
 ;! (1) _adc_init                                             0     0      0       0
 ;! ---------------------------------------------------------------------------------
-;! Estimated maximum stack depth 3
+;! Estimated maximum stack depth 4
 ;! ---------------------------------------------------------------------------------
 ;!
 ;! Call Graph Graphs:
@@ -3882,16 +3940,25 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;! _main (ROOT)
 ;!   _adc_init
 ;!   _adc_read_average
+;!     _adc_convert
+;!     _adc_select
+;!       _adc_convert
+;!   _adc_select
 ;!   _can_init
 ;!   _can_send_brake
 ;!     _can_send_frame
 ;!   _can_send_voltages
 ;!     _can_send_frame
 ;!     _rail_flags
+;!   _press_sample
+;!     _adc_convert
+;!   _press_take
+;!     ___lldiv
+;!       ___lmul (ARG)
+;!     _adc_read_average
 ;!   _report_can_diagnostics
 ;!     _uart_put_uint32
 ;!       ___lldiv
-;!         ___lmul (ARG)
 ;!       ___llmod
 ;!       _nominal_millivolts (ARG)
 ;!         ___lldiv
@@ -3983,27 +4050,27 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;!BITBIGSFRllh       159      0       0      0.0%
 ;!BITBIGSFRlll        97      0       0      0.0%
 ;!BITCOMRAM           95      0       0      0.0%
-;!COMRAM              95     68      80     84.2%
+;!COMRAM              95     68      86     90.5%
 ;!BITBIGSFRlh         82      0       0      0.0%
 ;!STACK                0      0       0      0.0%
-;!DATA                 0      0    1104      0.0%
+;!DATA                 0      0    1110      0.0%
 
 	global	_main
 
 ;; *************** function _main *****************
 ;; Defined at:
-;;		line 365 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 407 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
-;;  sent            1   54[COMRAM] unsigned char 
-;;  adc             6   59[COMRAM] unsigned short [3]
-;;  brake           2   57[COMRAM] unsigned short 
+;;  adc             6   58[COMRAM] unsigned short [3]
+;;  brake           2   56[COMRAM] unsigned short 
 ;;  defi_tick       1   67[COMRAM] unsigned char 
 ;;  brake_busy      1   66[COMRAM] unsigned char 
 ;;  brake_sent      1   65[COMRAM] unsigned char 
-;;  brake_seq       1   56[COMRAM] unsigned char 
-;;  report_cycle    1   55[COMRAM] unsigned char 
+;;  report_cycle    1   64[COMRAM] unsigned char 
+;;  sent            1   55[COMRAM] unsigned char 
+;;  brake_seq       1   54[COMRAM] unsigned char 
 ;; Return value:  Size  Location     Type
 ;;                  1    wreg      void 
 ;; Registers used:
@@ -4022,9 +4089,12 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;; This function calls:
 ;;		_adc_init
 ;;		_adc_read_average
+;;		_adc_select
 ;;		_can_init
 ;;		_can_send_brake
 ;;		_can_send_voltages
+;;		_press_sample
+;;		_press_take
 ;;		_report_can_diagnostics
 ;;		_report_voltage
 ;;		_tick_init
@@ -4038,191 +4108,195 @@ main@defi_tick:	; 1 bytes @ 0x43
 ;;
 psect	text0,class=CODE,space=0,reloc=2,group=0
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	365
+	line	407
 global __ptext0
 __ptext0:
 psect	text0
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	365
+	line	407
 	
 _main:
 ;incstack = 0
 	callstack 124
-	line	367
+	line	409
 	
-l2015:
+l2137:
 	clrf	((c:main@defi_tick))^0500h,c
-	line	368
-	clrf	((c:main@report_cycle))^0500h,c
-	line	369
+	line	410
 	
-l2017:
+l2139:
+	movlw	low(01h)
+	movwf	((c:main@report_cycle))^0500h,c
+	line	411
+	
+l2141:
 	lfsr	2,(main@adc)
 	movlw	6-1
-u861:
+u961:
 	clrf	postinc2
 	decf	wreg
-	bc	u861
-	line	370
+	bc	u961
+	line	412
 	
-l2019:
+l2143:
 	clrf	((c:main@brake_seq))^0500h,c
-	line	371
+	line	413
 	
-l2021:
+l2145:
 	clrf	((c:main@brake_busy))^0500h,c
-	line	372
+	line	414
 	
-l2023:
-	line	373
+l2147:
+	line	415
 	
-l2025:
-	line	374
+l2149:
+	line	416
 	
-l2027:
+l2151:
+	clrf	((c:main@sent))^0500h,c
+	line	417
+	
+l2153:
 	call	_uart_init	;wreg free
-	line	375
+	line	418
 	
-l2029:
+l2155:
 	call	_adc_init	;wreg free
-	line	376
+	line	419
 	
-l2031:
+l2157:
 	call	_can_init	;wreg free
-	line	377
+	line	420
 	
-l2033:
+l2159:
 	call	_tick_init	;wreg free
-	line	378
+	line	421
 	
-l2035:
+l2161:
 		movlw	low(STR_31)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_31)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	goto	l2039
-	line	381
+	line	423
 	
-l2037:
+l2163:
+	movlw	(014h)&0ffh
+	
+	call	_adc_select
+	goto	l2169
+	line	426
+	
+l2165:
 	call	_uart_service	;wreg free
+	line	427
 	
-l2039:
+l2167:
+	call	_press_sample	;wreg free
+	line	425
+	
+l2169:
 	btfss	((c:1201))^0400h,c,7	;volatile
-	goto	u871
-	goto	u870
-u871:
-	goto	l2037
-u870:
+	goto	u971
+	goto	u970
+u971:
+	goto	l2165
+u970:
 	
-l280:
-	line	382
+l299:
+	line	429
 	bcf	((c:1201))^0400h,c,7	;volatile
-	line	384
+	line	431
 	
-l2041:
+l2171:
 	movlw	(015h)&0ffh
 	
 	call	_adc_read_average
 	movff	0+?_adc_read_average,(c:main@brake)
 	movff	1+?_adc_read_average,(c:main@brake+1)
-	line	385
+	line	432
 	
-l2043:
+l2173:
 	movff	(c:main@brake),(c:can_send_brake@adc)
 	movff	(c:main@brake+1),(c:can_send_brake@adc+1)
 	movff	(c:main@brake_seq),(c:can_send_brake@sequence)
 	movff	(c:main@brake_busy),(c:can_send_brake@busy_count)
 	call	_can_send_brake	;wreg free
 	movwf	((c:main@brake_sent))^0500h,c
-	line	386
+	line	433
 	
-l2045:
+l2175:
 	movf	((c:main@brake_sent))^0500h,c,w
 	btfss	status,2
-	goto	u881
-	goto	u880
-u881:
-	goto	l281
-u880:
+	goto	u981
+	goto	u980
+u981:
+	goto	l300
+u980:
 	
-l2047:
+l2177:
 		incf	((c:main@brake_busy))^0500h,c,w
 	btfsc	status,2
-	goto	u891
-	goto	u890
+	goto	u991
+	goto	u990
 
-u891:
-	goto	l281
-u890:
+u991:
+	goto	l300
+u990:
 	
-l2049:
+l2179:
 	incf	((c:main@brake_busy))^0500h,c
 	
-l281:
-	line	387
+l300:
+	line	434
 	incf	((c:main@brake_seq))^0500h,c
-	line	391
+	line	438
 	
-l2051:
-	movf	((c:main@defi_tick))^0500h,c,w
-	btfss	status,2
-	goto	u901
-	goto	u900
-u901:
-	goto	l2055
-u900:
-	
-l2053:
-	movlw	(014h)&0ffh
-	
-	call	_adc_read_average
-	movff	0+?_adc_read_average,(c:main@adc)
-	movff	1+?_adc_read_average,(c:main@adc+1)
-	goto	l2101
-	line	392
-	
-l2055:
+l2181:
 		decf	((c:main@defi_tick))^0500h,c,w
 	btfss	status,2
-	goto	u911
-	goto	u910
+	goto	u1001
+	goto	u1000
 
-u911:
-	goto	l2059
-u910:
+u1001:
+	goto	l2185
+u1000:
 	
-l2057:
+l2183:
 	movlw	(08h)&0ffh
 	
 	call	_adc_read_average
 	movff	0+?_adc_read_average,0+((c:main@adc)+02h)
 	movff	1+?_adc_read_average,1+((c:main@adc)+02h)
-	goto	l2101
-	line	393
+	goto	l2239
+	line	439
 	
-l2059:
+l2185:
 		movlw	2
 	xorwf	((c:main@defi_tick))^0500h,c,w
 	btfss	status,2
-	goto	u921
-	goto	u920
+	goto	u1011
+	goto	u1010
 
-u921:
-	goto	l2101
-u920:
-	line	395
+u1011:
+	goto	l2195
+u1010:
+	line	440
 	
-l2061:
+l2187:
 	movlw	(09h)&0ffh
 	
 	call	_adc_read_average
 	movff	0+?_adc_read_average,0+((c:main@adc)+04h)
 	movff	1+?_adc_read_average,1+((c:main@adc)+04h)
-	line	396
+	line	441
+	call	_press_take	;wreg free
+	movff	0+?_press_take,(c:main@adc)
+	movff	1+?_press_take,(c:main@adc+1)
+	line	442
 	
-l2063:
+l2189:
 		movlw	low(main@adc)
 	movwf	((c:can_send_voltages@adc))^0500h,c
 	movlw	high(main@adc)
@@ -4230,26 +4304,48 @@ l2063:
 
 	call	_can_send_voltages	;wreg free
 	movwf	((c:main@sent))^0500h,c
-	line	397
+	line	443
 	
-l2065:
+l2191:
 	incf	((c:main@report_cycle))^0500h,c
 		movlw	5
 	xorwf	((c:main@report_cycle))^0500h,c,w
 	btfss	status,2
-	goto	u931
-	goto	u930
+	goto	u1021
+	goto	u1020
 
-u931:
-	goto	l2101
-u930:
-	line	398
+u1021:
+	goto	l2239
+u1020:
 	
-l2067:
+l2193:
 	clrf	((c:main@report_cycle))^0500h,c
-	line	399
+	goto	l2239
+	line	444
 	
-l2069:
+l2195:
+	movf	((c:main@report_cycle))^0500h,c,w
+	btfss	status,2
+	goto	u1031
+	goto	u1030
+u1031:
+	goto	l2239
+u1030:
+	line	446
+	
+l2197:
+		movlw	3
+	xorwf	((c:main@defi_tick))^0500h,c,w
+	btfss	status,2
+	goto	u1041
+	goto	u1040
+
+u1041:
+	goto	l2201
+u1040:
+	line	447
+	
+l2199:
 		movlw	low(STR_32)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_32)
@@ -4258,7 +4354,7 @@ l2069:
 	movff	(c:main@adc),(c:report_voltage@adc)
 	movff	(c:main@adc+1),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	400
+	line	448
 		movlw	low(STR_33)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_33)
@@ -4267,7 +4363,7 @@ l2069:
 	movff	0+((c:main@adc)+02h),(c:report_voltage@adc)
 	movff	1+((c:main@adc)+02h),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	401
+	line	449
 		movlw	low(STR_34)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_34)
@@ -4276,7 +4372,7 @@ l2069:
 	movff	0+((c:main@adc)+04h),(c:report_voltage@adc)
 	movff	1+((c:main@adc)+04h),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	402
+	line	450
 		movlw	low(STR_35)
 	movwf	((c:report_voltage@name))^0500h,c
 	movlw	high(STR_35)
@@ -4285,96 +4381,111 @@ l2069:
 	movff	(c:main@brake),(c:report_voltage@adc)
 	movff	(c:main@brake+1),(c:report_voltage@adc+1)
 	call	_report_voltage	;wreg free
-	line	403
+	line	451
+	goto	l2239
+	
+l2201:
+		movlw	4
+	xorwf	((c:main@defi_tick))^0500h,c,w
+	btfss	status,2
+	goto	u1051
+	goto	u1050
+
+u1051:
+	goto	l2233
+u1050:
+	line	452
+	
+l2203:
 		movlw	low(STR_36)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_36)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	404
+	line	453
 	
-l2071:
+l2205:
 	movf	((c:main@sent))^0500h,c,w
 	btfss	status,2
-	goto	u941
-	goto	u940
-u941:
-	goto	l2075
-u940:
+	goto	u1061
+	goto	u1060
+u1061:
+	goto	l2209
+u1060:
 	
-l2073:
+l2207:
 		movlw	low(STR_38)
-	movwf	((c:_main$873))^0500h,c
+	movwf	((c:_main$886))^0500h,c
 	movlw	high(STR_38)
-	movwf	((c:_main$873+1))^0500h,c
+	movwf	((c:_main$886+1))^0500h,c
 
-	goto	l2077
+	goto	l2211
 	
-l2075:
+l2209:
 		movlw	low(STR_37)
-	movwf	((c:_main$873))^0500h,c
+	movwf	((c:_main$886))^0500h,c
 	movlw	high(STR_37)
-	movwf	((c:_main$873+1))^0500h,c
+	movwf	((c:_main$886+1))^0500h,c
 
 	
-l2077:
-		movff	(c:_main$873),(c:uart_puts@text)
-	movff	(c:_main$873+1),(c:uart_puts@text+1)
+l2211:
+		movff	(c:_main$886),(c:uart_puts@text)
+	movff	(c:_main$886+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	405
+	line	454
 	
-l2079:
+l2213:
 		movlw	low(STR_39)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_39)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	406
+	line	455
 	
-l2081:
+l2215:
 	movf	((c:main@brake_sent))^0500h,c,w
 	btfss	status,2
-	goto	u951
-	goto	u950
-u951:
-	goto	l2085
-u950:
+	goto	u1071
+	goto	u1070
+u1071:
+	goto	l2219
+u1070:
 	
-l2083:
+l2217:
 		movlw	low(STR_41)
-	movwf	((c:_main$878))^0500h,c
+	movwf	((c:_main$891))^0500h,c
 	movlw	high(STR_41)
-	movwf	((c:_main$878+1))^0500h,c
+	movwf	((c:_main$891+1))^0500h,c
 
-	goto	l2087
+	goto	l2221
 	
-l2085:
+l2219:
 		movlw	low(STR_40)
-	movwf	((c:_main$878))^0500h,c
+	movwf	((c:_main$891))^0500h,c
 	movlw	high(STR_40)
-	movwf	((c:_main$878+1))^0500h,c
+	movwf	((c:_main$891+1))^0500h,c
 
 	
-l2087:
-		movff	(c:_main$878),(c:uart_puts@text)
-	movff	(c:_main$878+1),(c:uart_puts@text+1)
+l2221:
+		movff	(c:_main$891),(c:uart_puts@text)
+	movff	(c:_main$891+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	407
+	line	456
 	
-l2089:
+l2223:
 		movlw	low(STR_42)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_42)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	408
+	line	457
 	
-l2091:
+l2225:
 	movf	((c:main@brake_busy))^0500h,c,w
 	movwf	((c:uart_put_uint32@value))^0500h,c
 	clrf	((c:uart_put_uint32@value+1))^0500h,c
@@ -4382,57 +4493,88 @@ l2091:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	409
+	line	458
 	
-l2093:
+l2227:
 		movlw	low(STR_43)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_43)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	410
+	line	459
 	
-l2095:
+l2229:
 	movff	(c:_uart_dropped),(c:uart_put_uint32@value)
 	movff	(c:_uart_dropped+1),(c:uart_put_uint32@value+1)
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	411
+	line	460
 	
-l2097:
+l2231:
 		movlw	low(STR_44)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_44)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	412
+	line	461
+	goto	l2239
 	
-l2099:
-	call	_report_can_diagnostics	;wreg free
-	line	415
+l2233:
+		movlw	05h-1
+	cpfsgt	((c:main@defi_tick))^0500h,c
+	goto	u1081
+	goto	u1080
+
+u1081:
+	goto	l2239
+u1080:
 	
-l2101:
+l2235:
+		movlw	08h-0
+	cpfslt	((c:main@defi_tick))^0500h,c
+	goto	u1091
+	goto	u1090
+
+u1091:
+	goto	l2239
+u1090:
+	line	462
+	
+l2237:
+	movf	((c:main@defi_tick))^0500h,c,w
+	addlw	low(0FBh)
+	
+	call	_report_can_diagnostics
+	line	465
+	
+l2239:
 	incf	((c:main@defi_tick))^0500h,c
 		movlw	10
 	xorwf	((c:main@defi_tick))^0500h,c,w
 	btfss	status,2
-	goto	u961
-	goto	u960
+	goto	u1101
+	goto	u1100
 
-u961:
-	goto	l2039
-u960:
+u1101:
+	goto	l2243
+u1100:
 	
-l2103:
+l2241:
 	clrf	((c:main@defi_tick))^0500h,c
-	goto	l2039
+	line	466
+	
+l2243:
+	movlw	(014h)&0ffh
+	
+	call	_adc_select
+	goto	l2169
 	global	start
 	goto	start
 	callstack 0
-	line	417
+	line	468
 GLOBAL	__end_of_main
 	__end_of_main:
 	signat	_main,89
@@ -4440,7 +4582,7 @@ GLOBAL	__end_of_main
 
 ;; *************** function _uart_service *****************
 ;; Defined at:
-;;		line 242 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 248 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -4467,23 +4609,23 @@ GLOBAL	__end_of_main
 ;; This function uses a non-reentrant model
 ;;
 psect	text1,class=CODE,space=0,reloc=2,group=0
-	line	242
+	line	248
 global __ptext1
 __ptext1:
 psect	text1
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	242
+	line	248
 	
 _uart_service:
 ;incstack = 0
 	callstack 126
-	line	244
+	line	250
 	
-l1871:
-	goto	l1877
-	line	245
+l1985:
+	goto	l1991
+	line	251
 	
-l1873:; BSR set to: 2
+l1987:; BSR set to: 2
 
 	movlw	low(_uart_buf)
 	addwf	((c:_uart_tail))^0500h,c,w
@@ -4493,9 +4635,9 @@ l1873:; BSR set to: 2
 	movwf	1+c:fsr2l
 	movf	indf2,w
 	movwf	((675))&0ffh	;volatile
-	line	246
+	line	252
 	
-l1875:; BSR set to: 2
+l1989:; BSR set to: 2
 
 	movlw	01h
 	addwf	((c:_uart_tail))^0500h,c,w
@@ -4509,31 +4651,31 @@ l1875:; BSR set to: 2
 	movlw	03h
 	andwf	(??_uart_service+0+1)^0500h,c,w
 	movwf	1+((c:_uart_tail))^0500h,c
-	line	244
+	line	250
 	
-l1877:
+l1991:
 	movf	((c:_uart_head))^0500h,c,w
 xorwf	((c:_uart_tail))^0500h,c,w
-	bnz	u770
+	bnz	u870
 movf	((c:_uart_head+1))^0500h,c,w
 xorwf	((c:_uart_tail+1))^0500h,c,w
 	btfsc	status,2
-	goto	u771
-	goto	u770
+	goto	u871
+	goto	u870
 
-u771:
+u871:
 	goto	l222
-u770:
+u870:
 	
-l1879:
+l1993:
 	movlb	2	; () banked
 	btfss	((688))&0ffh,4	;volatile
-	goto	u781
-	goto	u780
-u781:
-	goto	l1873
-u780:
-	line	248
+	goto	u881
+	goto	u880
+u881:
+	goto	l1987
+u880:
+	line	254
 	
 l222:
 	return	;funcret
@@ -4545,7 +4687,7 @@ GLOBAL	__end_of_uart_service
 
 ;; *************** function _uart_init *****************
 ;; Defined at:
-;;		line 86 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 92 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -4572,167 +4714,167 @@ GLOBAL	__end_of_uart_service
 ;; This function uses a non-reentrant model
 ;;
 psect	text2,class=CODE,space=0,reloc=2,group=0
-	line	86
+	line	92
 global __ptext2
 __ptext2:
 psect	text2
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	86
+	line	92
 	
 _uart_init:
 ;incstack = 0
 	callstack 126
-	line	88
+	line	94
 	
-l1747:
+l1861:
 	movlb	4	; () banked
 	bcf	(0+(0/8)+(1024))&0ffh,(0)&7	;volatile
-	line	89
+	line	95
 	bcf	(0+(0/8)+(c:1214))^0400h,c,(0)&7	;volatile
-	line	90
+	line	96
 	bcf	(0+(0/8)+(c:1222))^0400h,c,(0)&7	;volatile
-	line	92
+	line	98
 	
-l1749:; BSR set to: 4
+l1863:; BSR set to: 4
 
 	movlb	0	; () banked
 	bcf	((102))&0ffh,3	;volatile
-	line	93
+	line	99
 	
-l1751:; BSR set to: 0
+l1865:; BSR set to: 0
 
 	movlw	(03Fh)&0ffh
 	movlb	4	; () banked
 	andwf	((1040))&0ffh	;volatile
-	line	94
-	
-l1753:; BSR set to: 4
-
-	bsf	((c:1216))^0400h,c,6	;volatile
-	line	95
-	
-l1755:; BSR set to: 4
-
-	bcf	((1042))&0ffh,6	;volatile
-	line	96
-	
-l1757:; BSR set to: 4
-
-	bcf	((c:1224))^0400h,c,6	;volatile
-	line	97
-	
-l1759:; BSR set to: 4
-
-	bsf	((c:1224))^0400h,c,7	;volatile
 	line	100
 	
-l1761:; BSR set to: 4
+l1867:; BSR set to: 4
+
+	bsf	((c:1216))^0400h,c,6	;volatile
+	line	101
+	
+l1869:; BSR set to: 4
+
+	bcf	((1042))&0ffh,6	;volatile
+	line	102
+	
+l1871:; BSR set to: 4
+
+	bcf	((c:1224))^0400h,c,6	;volatile
+	line	103
+	
+l1873:; BSR set to: 4
+
+	bsf	((c:1224))^0400h,c,7	;volatile
+	line	106
+	
+l1875:; BSR set to: 4
 
 	movlw	low(055h)
 	movlb	2	; () banked
 	movwf	((512))&0ffh	;volsfr
-	line	101
+	line	107
 	
-l1763:; BSR set to: 2
+l1877:; BSR set to: 2
 
 	movlw	low(0AAh)
 	movwf	((512))&0ffh	;volsfr
-	line	102
+	line	108
 	
-l1765:; BSR set to: 2
+l1879:; BSR set to: 2
 
 	bcf	((512))&0ffh,0	;volsfr
-	line	103
+	line	109
 	
-l1767:; BSR set to: 2
+l1881:; BSR set to: 2
 
 	movlw	low(020h)
 	movwf	((535))&0ffh	;volatile
-	line	104
+	line	110
 	
-l1769:; BSR set to: 2
+l1883:; BSR set to: 2
 
 	movlw	low(017h)
 	movwf	((626))&0ffh	;volatile
-	line	105
+	line	111
 	
-l1771:; BSR set to: 2
+l1885:; BSR set to: 2
 
 	clrf	((521))&0ffh	;volatile
-	line	106
+	line	112
 	
-l1773:; BSR set to: 2
+l1887:; BSR set to: 2
 
 	clrf	((522))&0ffh	;volatile
-	line	107
+	line	113
 	
-l1775:; BSR set to: 2
+l1889:; BSR set to: 2
 
 	clrf	((533))&0ffh	;volatile
-	line	108
+	line	114
 	
-l1777:; BSR set to: 2
+l1891:; BSR set to: 2
 
 	clrf	((534))&0ffh	;volatile
-	line	109
+	line	115
 	
-l1779:; BSR set to: 2
+l1893:; BSR set to: 2
 
 	movlw	low(046h)
 	movwf	((523))&0ffh	;volatile
-	line	110
+	line	116
 	
-l1781:; BSR set to: 2
+l1895:; BSR set to: 2
 
 	movlw	low(0Bh)
 	movwf	((573))&0ffh	;volatile
-	line	111
+	line	117
 	
-l1783:; BSR set to: 2
+l1897:; BSR set to: 2
 
 	movlw	low(055h)
 	movwf	((512))&0ffh	;volsfr
-	line	112
+	line	118
 	
-l1785:; BSR set to: 2
+l1899:; BSR set to: 2
 
 	movlw	low(0AAh)
 	movwf	((512))&0ffh	;volsfr
-	line	113
+	line	119
 	
-l1787:; BSR set to: 2
+l1901:; BSR set to: 2
 
 	bsf	((512))&0ffh,0	;volsfr
-	line	115
+	line	121
 	
-l1789:; BSR set to: 2
+l1903:; BSR set to: 2
 
 	clrf	((684))&0ffh	;volatile
-	line	116
+	line	122
 	
-l1791:; BSR set to: 2
+l1905:; BSR set to: 2
 
 	movlw	low(0B0h)
 	movwf	((683))&0ffh	;volatile
-	line	117
+	line	123
 	
-l1793:; BSR set to: 2
+l1907:; BSR set to: 2
 
 	movlw	low(080h)
 	movwf	((685))&0ffh	;volatile
-	line	118
+	line	124
 	
-l1795:; BSR set to: 2
+l1909:; BSR set to: 2
 
 	clrf	((686+1))&0ffh	;volatile
 	movlw	low(08Ah)
 	movwf	((686))&0ffh	;volatile
-	line	119
+	line	125
 	
-l1797:; BSR set to: 2
+l1911:; BSR set to: 2
 
 	bsf	((684))&0ffh,7	;volatile
-	line	120
+	line	126
 	
 l163:; BSR set to: 2
 
@@ -4745,7 +4887,7 @@ GLOBAL	__end_of_uart_init
 
 ;; *************** function _tick_init *****************
 ;; Defined at:
-;;		line 354 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 396 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -4772,50 +4914,50 @@ GLOBAL	__end_of_uart_init
 ;; This function uses a non-reentrant model
 ;;
 psect	text3,class=CODE,space=0,reloc=2,group=0
-	line	354
+	line	396
 global __ptext3
 __ptext3:
 psect	text3
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	354
+	line	396
 	
 _tick_init:; BSR set to: 2
 
 ;incstack = 0
 	callstack 126
-	line	356
+	line	398
 	
-l2007:
+l2129:
 	movlb	0	; () banked
 	bcf	((97))&0ffh,0	;volatile
-	line	357
+	line	399
 	movlb	3	; () banked
 	clrf	((794))&0ffh	;volatile
-	line	358
+	line	400
 	
-l2009:; BSR set to: 3
+l2131:; BSR set to: 3
 
 	movlw	low(048h)
 	movwf	((795))&0ffh	;volatile
-	line	359
+	line	401
 	movlw	low(07Ch)
 	movwf	((793))&0ffh	;volatile
-	line	360
+	line	402
 	
-l2011:; BSR set to: 3
+l2133:; BSR set to: 3
 
 	clrf	((792))&0ffh	;volatile
-	line	361
+	line	403
 	
-l2013:; BSR set to: 3
+l2135:; BSR set to: 3
 
 	bcf	((c:1201))^0400h,c,7	;volatile
-	line	362
+	line	404
 	movlw	low(084h)
 	movwf	((794))&0ffh	;volatile
-	line	363
+	line	405
 	
-l270:; BSR set to: 3
+l289:; BSR set to: 3
 
 	return	;funcret
 	callstack 0
@@ -4826,7 +4968,7 @@ GLOBAL	__end_of_tick_init
 
 ;; *************** function _report_voltage *****************
 ;; Defined at:
-;;		line 338 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 380 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  name            2   42[COMRAM] PTR const unsigned char 
 ;;		 -> STR_35(6), STR_34(6), STR_33(6), STR_32(6), 
@@ -4858,49 +5000,49 @@ GLOBAL	__end_of_tick_init
 ;; This function uses a non-reentrant model
 ;;
 psect	text4,class=CODE,space=0,reloc=2,group=0
-	line	338
+	line	380
 global __ptext4
 __ptext4:
 psect	text4
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	338
+	line	380
 	
 _report_voltage:; BSR set to: 3
 
 ;incstack = 0
 	callstack 124
-	line	340
+	line	382
 	
-l1985:
+l2107:
 		movff	(c:report_voltage@name),(c:uart_puts@text)
 	movff	(c:report_voltage@name+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	341
+	line	383
 		movlw	low(STR_24)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_24)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	342
+	line	384
 	
-l1987:
+l2109:
 	movff	(c:report_voltage@adc),(c:uart_put_uint32@value)
 	movff	(c:report_voltage@adc+1),(c:uart_put_uint32@value+1)
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	343
+	line	385
 	
-l1989:
+l2111:
 		movlw	low(STR_25)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_25)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	344
+	line	386
 	movff	(c:report_voltage@adc),(c:nominal_millivolts@adc)
 	movff	(c:report_voltage@adc+1),(c:nominal_millivolts@adc+1)
 	call	_nominal_millivolts	;wreg free
@@ -4909,88 +5051,88 @@ l1989:
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	345
+	line	387
 	
-l1991:
+l2113:
 		movlw	low(STR_26)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_26)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	346
+	line	388
 	
-l1993:
+l2115:
 		movf	((c:report_voltage@adc+1))^0500h,c,w
-	bnz	u840
+	bnz	u940
 	movlw	5
 	subwf	 ((c:report_voltage@adc))^0500h,c,w
 	btfss	status,0
-	goto	u841
-	goto	u840
+	goto	u941
+	goto	u940
 
-u841:
-	goto	l2001
-u840:
+u941:
+	goto	l2123
+u940:
 	
-l1995:
+l2117:
 		movlw	251
 	subwf	 ((c:report_voltage@adc))^0500h,c,w
 	movlw	15
 	subwfb	((c:report_voltage@adc+1))^0500h,c,w
 	btfsc	status,0
-	goto	u851
-	goto	u850
+	goto	u951
+	goto	u950
 
-u851:
-	goto	l1999
-u850:
+u951:
+	goto	l2121
+u950:
 	
-l1997:
+l2119:
 		movlw	low(STR_29)
-	movwf	((c:_report_voltage$822))^0500h,c
+	movwf	((c:_report_voltage$834))^0500h,c
 	movlw	high(STR_29)
-	movwf	((c:_report_voltage$822+1))^0500h,c
+	movwf	((c:_report_voltage$834+1))^0500h,c
 
-	goto	l266
+	goto	l285
 	
-l1999:
+l2121:
 		movlw	low(STR_28)
-	movwf	((c:_report_voltage$822))^0500h,c
+	movwf	((c:_report_voltage$834))^0500h,c
 	movlw	high(STR_28)
-	movwf	((c:_report_voltage$822+1))^0500h,c
+	movwf	((c:_report_voltage$834+1))^0500h,c
 
 	
-l266:
-		movff	(c:_report_voltage$822),(c:_report_voltage$821)
-	movff	(c:_report_voltage$822+1),(c:_report_voltage$821+1)
+l285:
+		movff	(c:_report_voltage$834),(c:_report_voltage$833)
+	movff	(c:_report_voltage$834+1),(c:_report_voltage$833+1)
 
-	goto	l2003
+	goto	l2125
 	
-l2001:
+l2123:
 		movlw	low(STR_27)
-	movwf	((c:_report_voltage$821))^0500h,c
+	movwf	((c:_report_voltage$833))^0500h,c
 	movlw	high(STR_27)
-	movwf	((c:_report_voltage$821+1))^0500h,c
+	movwf	((c:_report_voltage$833+1))^0500h,c
 
 	
-l2003:
-		movff	(c:_report_voltage$821),(c:uart_puts@text)
-	movff	(c:_report_voltage$821+1),(c:uart_puts@text+1)
+l2125:
+		movff	(c:_report_voltage$833),(c:uart_puts@text)
+	movff	(c:_report_voltage$833+1),(c:uart_puts@text+1)
 
 	call	_uart_puts	;wreg free
-	line	348
+	line	390
 	
-l2005:
+l2127:
 		movlw	low(STR_30)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_30)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	349
+	line	391
 	
-l267:
+l286:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_report_voltage
@@ -5000,7 +5142,7 @@ GLOBAL	__end_of_report_voltage
 
 ;; *************** function _nominal_millivolts *****************
 ;; Defined at:
-;;		line 333 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 375 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  adc             2   25[COMRAM] unsigned short 
 ;; Auto vars:     Size  Location     Type
@@ -5029,19 +5171,19 @@ GLOBAL	__end_of_report_voltage
 ;; This function uses a non-reentrant model
 ;;
 psect	text5,class=CODE,space=0,reloc=2,group=0
-	line	333
+	line	375
 global __ptext5
 __ptext5:
 psect	text5
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	333
+	line	375
 	
 _nominal_millivolts:
 ;incstack = 0
 	callstack 124
-	line	335
+	line	377
 	
-l1743:
+l1857:
 	movff	(c:nominal_millivolts@adc),(c:___lmul@multiplier)
 	movff	(c:nominal_millivolts@adc+1),(c:___lmul@multiplier+1)
 	clrf	((c:___lmul@multiplier+2))^0500h,c
@@ -5080,9 +5222,9 @@ l1743:
 	call	___lldiv	;wreg free
 	movff	0+?___lldiv,(c:?_nominal_millivolts)
 	movff	1+?___lldiv,(c:?_nominal_millivolts+1)
-	line	336
+	line	378
 	
-l256:
+l275:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_nominal_millivolts
@@ -5133,7 +5275,7 @@ ___lmul:
 	callstack 124
 	line	119
 	
-l1607:
+l1701:
 	movlw	low(0)
 	movwf	((c:___lmul@product))^0500h,c
 	movlw	high(0)
@@ -5144,17 +5286,17 @@ l1607:
 	movwf	((c:___lmul@product+3))^0500h,c
 	line	121
 	
-l1609:
+l1703:
 	
 	btfss	((c:___lmul@multiplier))^0500h,c,(0)&7
-	goto	u511
-	goto	u510
-u511:
-	goto	l1613
-u510:
+	goto	u591
+	goto	u590
+u591:
+	goto	l1707
+u590:
 	line	122
 	
-l1611:
+l1705:
 	movf	((c:___lmul@multiplicand))^0500h,c,w
 	addwf	((c:___lmul@product))^0500h,c
 	movf	((c:___lmul@multiplicand+1))^0500h,c,w
@@ -5165,7 +5307,7 @@ l1611:
 	addwfc	((c:___lmul@product+3))^0500h,c
 	line	123
 	
-l1613:
+l1707:
 	bcf	status,0
 	rlcf	((c:___lmul@multiplicand))^0500h,c
 	rlcf	((c:___lmul@multiplicand+1))^0500h,c
@@ -5173,7 +5315,7 @@ l1613:
 	rlcf	((c:___lmul@multiplicand+3))^0500h,c
 	line	124
 	
-l1615:
+l1709:
 	bcf	status,0
 	rrcf	((c:___lmul@multiplier+3))^0500h,c
 	rrcf	((c:___lmul@multiplier+2))^0500h,c
@@ -5185,14 +5327,14 @@ iorwf	((c:___lmul@multiplier+1))^0500h,c,w
 iorwf	((c:___lmul@multiplier+2))^0500h,c,w
 iorwf	((c:___lmul@multiplier+3))^0500h,c,w
 	btfss	status,2
-	goto	u521
-	goto	u520
+	goto	u601
+	goto	u600
 
-u521:
-	goto	l1609
-u520:
+u601:
+	goto	l1703
+u600:
 	
-l313:
+l337:
 	line	128
 	movff	(c:___lmul@product),(c:?___lmul)
 	movff	(c:___lmul@product+1),(c:?___lmul+1)
@@ -5200,7 +5342,7 @@ l313:
 	movff	(c:___lmul@product+3),(c:?___lmul+3)
 	line	129
 	
-l314:
+l338:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of___lmul
@@ -5210,11 +5352,11 @@ GLOBAL	__end_of___lmul
 
 ;; *************** function _report_can_diagnostics *****************
 ;; Defined at:
-;;		line 267 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 274 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
-;;		None
+;;  part            1    wreg     unsigned char 
 ;; Auto vars:     Size  Location     Type
-;;		None
+;;  part            1   44[COMRAM] unsigned char 
 ;; Return value:  Size  Location     Type
 ;;                  1    wreg      void 
 ;; Registers used:
@@ -5225,10 +5367,10 @@ GLOBAL	__end_of___lmul
 ;;		Unchanged: 0/0
 ;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
 ;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Locals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
 ;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Totals:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;Total ram usage:        2 bytes
+;;      Totals:         3       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        3 bytes
 ;; Hardware stack levels used: 1
 ;; Hardware stack levels required when called: 2
 ;; This function calls:
@@ -5240,19 +5382,30 @@ GLOBAL	__end_of___lmul
 ;;
 psect	text7,class=CODE,space=0,reloc=2,group=0
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	267
+	line	274
 global __ptext7
 __ptext7:
 psect	text7
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	267
+	line	274
 	
 _report_can_diagnostics:
 ;incstack = 0
 	callstack 124
-	line	269
+	movwf	((c:report_can_diagnostics@part))^0500h,c
+	line	276
 	
-l1881:
+l1995:
+	movf	((c:report_can_diagnostics@part))^0500h,c,w
+	btfss	status,2
+	goto	u891
+	goto	u890
+u891:
+	goto	l2017
+u890:
+	line	277
+	
+l1997:
 		movlw	low(STR_1)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_1)
@@ -5260,7 +5413,7 @@ l1881:
 
 	call	_uart_puts	;wreg free
 	
-l1883:
+l1999:
 	movlb	1	; () banked
 	swapf	((258))&0ffh,w	;volatile
 	rrcf	wreg,f
@@ -5273,9 +5426,9 @@ l1883:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	270
+	line	278
 	
-l1885:
+l2001:
 		movlw	low(STR_2)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_2)
@@ -5290,9 +5443,9 @@ l1885:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	271
+	line	279
 	
-l1887:
+l2003:
 		movlw	low(STR_3)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_3)
@@ -5300,7 +5453,7 @@ l1887:
 
 	call	_uart_puts	;wreg free
 	
-l1889:
+l2005:
 	movlb	1	; () banked
 	movf	((308))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5309,7 +5462,7 @@ l1889:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	272
+	line	280
 		movlw	low(STR_4)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_4)
@@ -5317,7 +5470,7 @@ l1889:
 
 	call	_uart_puts	;wreg free
 	
-l1891:
+l2007:
 	movlb	1	; () banked
 	movf	((310))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5326,9 +5479,9 @@ l1891:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	273
+	line	281
 	
-l1893:
+l2009:
 		movlw	low(STR_5)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_5)
@@ -5343,9 +5496,9 @@ l1893:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	274
+	line	282
 	
-l1895:
+l2011:
 		movlw	low(STR_6)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_6)
@@ -5353,7 +5506,7 @@ l1895:
 
 	call	_uart_puts	;wreg free
 	
-l1897:
+l2013:
 	movlb	1	; () banked
 	movf	((337))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5362,7 +5515,7 @@ l1897:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	275
+	line	283
 		movlw	low(STR_7)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_7)
@@ -5370,21 +5523,35 @@ l1897:
 
 	call	_uart_puts	;wreg free
 	
-l1899:
+l2015:
 	movff	(344),(c:uart_put_uint32@value)	;volatile
 	movff	(344+1),(c:uart_put_uint32@value+1)	;volatile
 	movff	(344+2),(c:uart_put_uint32@value+2)	;volatile
 	movff	(344+3),(c:uart_put_uint32@value+3)	;volatile
 	call	_uart_put_uint32	;wreg free
-	line	276
+	line	284
+	goto	l243
 	
-l1901:
+l2017:
+		decf	((c:report_can_diagnostics@part))^0500h,c,w
+	btfss	status,2
+	goto	u901
+	goto	u900
+
+u901:
+	goto	l2039
+u900:
+	line	285
+	
+l2019:
 		movlw	low(STR_8)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_8)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
+	
+l2021:
 	movlb	1	; () banked
 	movf	((256))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5393,17 +5560,15 @@ l1901:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	277
+	line	286
 	
-l1903:
+l2023:
 		movlw	low(STR_9)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_9)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	
-l1905:
 	movlb	1	; () banked
 	movf	((257))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5412,7 +5577,9 @@ l1905:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	278
+	line	287
+	
+l2025:
 		movlw	low(STR_10)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_10)
@@ -5420,7 +5587,7 @@ l1905:
 
 	call	_uart_puts	;wreg free
 	
-l1907:
+l2027:
 	movlb	1	; () banked
 	movf	((258))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5429,15 +5596,15 @@ l1907:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	279
-	
-l1909:
+	line	288
 		movlw	low(STR_11)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_11)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
+	
+l2029:
 	movlb	1	; () banked
 	movf	((259))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5446,27 +5613,25 @@ l1909:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	280
+	line	289
 	
-l1911:
+l2031:
 		movlw	low(STR_12)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_12)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	
-l1913:
 	btfsc	((c:1231))^0400h,c,3	;volatile
-	goto	u791
-	goto	u790
-u791:
+	goto	u911
+	goto	u910
+u911:
 	clrf	(??_report_can_diagnostics+0)^0500h,c
 	incf	(??_report_can_diagnostics+0)^0500h,c
-	goto	u798
-u790:
+	goto	u918
+u910:
 	clrf	(??_report_can_diagnostics+0)^0500h,c
-u798:
+u918:
 	movf	(??_report_can_diagnostics+0)^0500h,c,w
 	movwf	((c:uart_put_uint32@value))^0500h,c
 	clrf	((c:uart_put_uint32@value+1))^0500h,c
@@ -5474,7 +5639,9 @@ u798:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	281
+	line	290
+	
+l2033:
 		movlw	low(STR_13)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_13)
@@ -5482,7 +5649,7 @@ u798:
 
 	call	_uart_puts	;wreg free
 	
-l1915:
+l2035:
 	movlb	1	; () banked
 	movf	((317))&0ffh,w	;volatile
 	movwf	(??_report_can_diagnostics+0+1)^0500h,c
@@ -5493,15 +5660,15 @@ l1915:
 	clrf	((c:uart_put_uint32@value+2))^0500h,c
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 	call	_uart_put_uint32	;wreg free
-	line	282
-	
-l1917:
+	line	291
 		movlw	low(STR_14)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_14)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
+	
+l2037:
 	movlb	1	; () banked
 	movf	((339))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5510,9 +5677,11 @@ l1917:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	283
+	line	292
+	goto	l243
+	line	293
 	
-l1919:
+l2039:
 		movlw	low(STR_15)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_15)
@@ -5520,7 +5689,7 @@ l1919:
 
 	call	_uart_puts	;wreg free
 	
-l1921:
+l2041:
 	movlb	1	; () banked
 	movf	((338))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5529,15 +5698,15 @@ l1921:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	284
+	line	294
+	
+l2043:
 		movlw	low(STR_16)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_16)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	
-l1923:
 	movlb	1	; () banked
 	movf	((336))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5546,15 +5715,17 @@ l1923:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	285
+	line	295
 	
-l1925:
+l2045:
 		movlw	low(STR_17)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_17)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
+	
+l2047:
 	movlb	1	; () banked
 	movf	((318))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5563,9 +5734,7 @@ l1925:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	286
-	
-l1927:
+	line	296
 		movlw	low(STR_18)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_18)
@@ -5573,7 +5742,7 @@ l1927:
 
 	call	_uart_puts	;wreg free
 	
-l1929:
+l2049:
 	movlb	1	; () banked
 	movf	((319))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5582,15 +5751,15 @@ l1929:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	287
+	line	297
+	
+l2051:
 		movlw	low(STR_19)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_19)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	
-l1931:
 	movlb	2	; () banked
 	movf	((523))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5599,15 +5768,17 @@ l1931:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	288
+	line	298
 	
-l1933:
+l2053:
 		movlw	low(STR_20)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_20)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
+	
+l2055:
 	movlb	2	; () banked
 	movf	((573))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5616,9 +5787,7 @@ l1933:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	289
-	
-l1935:
+	line	299
 		movlw	low(STR_21)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_21)
@@ -5626,7 +5795,7 @@ l1935:
 
 	call	_uart_puts	;wreg free
 	
-l1937:
+l2057:
 	movf	((c:1223))^0400h,c,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
 	clrf	((c:uart_put_uint32@value+1))^0500h,c
@@ -5634,15 +5803,15 @@ l1937:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	290
+	line	300
+	
+l2059:
 		movlw	low(STR_22)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_22)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	
-l1939:
 	movlb	4	; () banked
 	movf	((1032))&0ffh,w	;volatile
 	movwf	((c:uart_put_uint32@value))^0500h,c
@@ -5651,28 +5820,28 @@ l1939:
 	clrf	((c:uart_put_uint32@value+3))^0500h,c
 
 	call	_uart_put_uint32	;wreg free
-	line	291
+	line	301
 	
-l1941:
+l2061:
 		movlw	low(STR_23)
 	movwf	((c:uart_puts@text))^0500h,c
 	movlw	high(STR_23)
 	movwf	((c:uart_puts@text+1))^0500h,c
 
 	call	_uart_puts	;wreg free
-	line	292
+	line	303
 	
-l239:
+l243:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of_report_can_diagnostics
 	__end_of_report_can_diagnostics:
-	signat	_report_can_diagnostics,89
+	signat	_report_can_diagnostics,4217
 	global	_uart_puts
 
 ;; *************** function _uart_puts *****************
 ;; Defined at:
-;;		line 250 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 256 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  text            2    5[COMRAM] PTR const unsigned char 
 ;;		 -> STR_44(3), STR_43(15), STR_42(13), STR_41(5), 
@@ -5712,22 +5881,22 @@ GLOBAL	__end_of_report_can_diagnostics
 ;; This function uses a non-reentrant model
 ;;
 psect	text8,class=CODE,space=0,reloc=2,group=0
-	line	250
+	line	256
 global __ptext8
 __ptext8:
 psect	text8
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	250
+	line	256
 	
 _uart_puts:
 ;incstack = 0
 	callstack 125
-	line	252
+	line	258
 	
-l1721:
-	goto	l1727
+l1815:
+	goto	l1821
 	
-l1723:
+l1817:
 	movff	(c:uart_puts@text),tblptrl
 	movff	(c:uart_puts@text+1),tblptrh
 	if	0	;tblptru may be non-zero
@@ -5744,11 +5913,11 @@ movlw	low highword(__mediumconst)
 	
 	call	_uart_putc
 	
-l1725:
+l1819:
 	infsnz	((c:uart_puts@text))^0500h,c
 	incf	((c:uart_puts@text+1))^0500h,c
 	
-l1727:
+l1821:
 	movff	(c:uart_puts@text),tblptrl
 	movff	(c:uart_puts@text+1),tblptrh
 	if	0	;tblptru may be non-zero
@@ -5764,12 +5933,12 @@ movlw	low highword(__mediumconst)
 	movf	tablat,w
 	iorlw	0
 	btfss	status,2
-	goto	u671
-	goto	u670
-u671:
-	goto	l1723
-u670:
-	line	253
+	goto	u751
+	goto	u750
+u751:
+	goto	l1817
+u750:
+	line	259
 	
 l228:
 	return	;funcret
@@ -5781,7 +5950,7 @@ GLOBAL	__end_of_uart_puts
 
 ;; *************** function _uart_put_uint32 *****************
 ;; Defined at:
-;;		line 255 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 261 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  value           4   27[COMRAM] unsigned long 
 ;; Auto vars:     Size  Location     Type
@@ -5813,23 +5982,23 @@ GLOBAL	__end_of_uart_puts
 ;; This function uses a non-reentrant model
 ;;
 psect	text9,class=CODE,space=0,reloc=2,group=0
-	line	255
+	line	261
 global __ptext9
 __ptext9:
 psect	text9
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	255
+	line	261
 	
 _uart_put_uint32:
 ;incstack = 0
 	callstack 125
-	line	258
+	line	264
 	
-l1729:
+l1823:
 	clrf	((c:uart_put_uint32@count))^0500h,c
-	line	261
+	line	267
 	
-l1731:
+l1825:
 	movlw	low(uart_put_uint32@digits)
 	addwf	((c:uart_put_uint32@count))^0500h,c,w
 	movwf	c:fsr2l
@@ -5854,11 +6023,11 @@ l1731:
 	movwf	indf2,c
 
 	
-l1733:
+l1827:
 	incf	((c:uart_put_uint32@count))^0500h,c
-	line	262
+	line	268
 	
-l1735:
+l1829:
 	movff	(c:uart_put_uint32@value),(c:___lldiv@dividend)
 	movff	(c:uart_put_uint32@value+1),(c:___lldiv@dividend+1)
 	movff	(c:uart_put_uint32@value+2),(c:___lldiv@dividend+2)
@@ -5877,24 +6046,24 @@ l1735:
 	movff	2+?___lldiv,(c:uart_put_uint32@value+2)
 	movff	3+?___lldiv,(c:uart_put_uint32@value+3)
 	
-	line	263
+	line	269
 	
-l1737:
+l1831:
 	movf	((c:uart_put_uint32@value))^0500h,c,w
 iorwf	((c:uart_put_uint32@value+1))^0500h,c,w
 iorwf	((c:uart_put_uint32@value+2))^0500h,c,w
 iorwf	((c:uart_put_uint32@value+3))^0500h,c,w
 	btfss	status,2
-	goto	u681
-	goto	u680
+	goto	u761
+	goto	u760
 
-u681:
-	goto	l1731
-u680:
-	goto	l1741
-	line	264
+u761:
+	goto	l1825
+u760:
+	goto	l1835
+	line	270
 	
-l1739:
+l1833:
 	decf	((c:uart_put_uint32@count))^0500h,c
 	movlw	low(uart_put_uint32@digits)
 	addwf	((c:uart_put_uint32@count))^0500h,c,w
@@ -5906,15 +6075,15 @@ l1739:
 	
 	call	_uart_putc
 	
-l1741:
+l1835:
 	movf	((c:uart_put_uint32@count))^0500h,c,w
 	btfss	status,2
-	goto	u691
-	goto	u690
-u691:
-	goto	l1739
-u690:
-	line	265
+	goto	u771
+	goto	u770
+u771:
+	goto	l1833
+u770:
+	line	271
 	
 l236:
 	return	;funcret
@@ -5926,7 +6095,7 @@ GLOBAL	__end_of_uart_put_uint32
 
 ;; *************** function _uart_putc *****************
 ;; Defined at:
-;;		line 231 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 237 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  c               1    wreg     unsigned char 
 ;; Auto vars:     Size  Location     Type
@@ -5955,20 +6124,20 @@ GLOBAL	__end_of_uart_put_uint32
 ;; This function uses a non-reentrant model
 ;;
 psect	text10,class=CODE,space=0,reloc=2,group=0
-	line	231
+	line	237
 global __ptext10
 __ptext10:
 psect	text10
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	231
+	line	237
 	
 _uart_putc:
 ;incstack = 0
 	callstack 124
 	movwf	((c:uart_putc@c))^0500h,c
-	line	233
+	line	239
 	
-l1595:
+l1683:
 	movlw	01h
 	addwf	((c:_uart_head))^0500h,c,w
 	movwf	(??_uart_putc+0)^0500h,c
@@ -5981,40 +6150,40 @@ l1595:
 	movlw	03h
 	andwf	(??_uart_putc+0+1)^0500h,c,w
 	movwf	1+((c:uart_putc@next))^0500h,c
-	line	234
+	line	240
 	movf	((c:_uart_tail))^0500h,c,w
 xorwf	((c:uart_putc@next))^0500h,c,w
-	bnz	u491
+	bnz	u571
 movf	((c:_uart_tail+1))^0500h,c,w
 xorwf	((c:uart_putc@next+1))^0500h,c,w
 	btfss	status,2
-	goto	u491
-	goto	u490
+	goto	u571
+	goto	u570
 
-u491:
-	goto	l1603
-u490:
-	line	235
+u571:
+	goto	l1691
+u570:
+	line	241
 	
-l1597:
+l1685:
 		incf	((c:_uart_dropped))^0500h,c,w
-	bnz	u500
+	bnz	u580
 	incf	((c:_uart_dropped+1))^0500h,c,w
 	btfsc	status,2
-	goto	u501
-	goto	u500
+	goto	u581
+	goto	u580
 
-u501:
+u581:
 	goto	l214
-u500:
+u580:
 	
-l1599:
+l1687:
 	infsnz	((c:_uart_dropped))^0500h,c
 	incf	((c:_uart_dropped+1))^0500h,c
 	goto	l214
-	line	238
+	line	244
 	
-l1603:
+l1691:
 	movlw	low(_uart_buf)
 	addwf	((c:_uart_head))^0500h,c,w
 	movwf	c:fsr2l
@@ -6023,12 +6192,12 @@ l1603:
 	movwf	1+c:fsr2l
 	movff	(c:uart_putc@c),indf2
 
-	line	239
+	line	245
 	
-l1605:
+l1693:
 	movff	(c:uart_putc@next),(c:_uart_head)
 	movff	(c:uart_putc@next+1),(c:_uart_head+1)
-	line	240
+	line	246
 	
 l214:
 	return	;funcret
@@ -6081,28 +6250,28 @@ ___llmod:
 	callstack 124
 	line	12
 	
-l1639:
+l1733:
 	movf	((c:___llmod@divisor))^0500h,c,w
 iorwf	((c:___llmod@divisor+1))^0500h,c,w
 iorwf	((c:___llmod@divisor+2))^0500h,c,w
 iorwf	((c:___llmod@divisor+3))^0500h,c,w
 	btfsc	status,2
-	goto	u561
-	goto	u560
+	goto	u641
+	goto	u640
 
-u561:
-	goto	l832
-u560:
+u641:
+	goto	l856
+u640:
 	line	13
 	
-l1641:
+l1735:
 	movlw	low(01h)
 	movwf	((c:___llmod@counter))^0500h,c
 	line	14
-	goto	l1645
+	goto	l1739
 	line	15
 	
-l1643:
+l1737:
 	bcf	status,0
 	rlcf	((c:___llmod@divisor))^0500h,c
 	rlcf	((c:___llmod@divisor+1))^0500h,c
@@ -6112,17 +6281,17 @@ l1643:
 	incf	((c:___llmod@counter))^0500h,c
 	line	14
 	
-l1645:
+l1739:
 	
 	btfss	((c:___llmod@divisor+3))^0500h,c,(31)&7
-	goto	u571
-	goto	u570
-u571:
-	goto	l1643
-u570:
+	goto	u651
+	goto	u650
+u651:
+	goto	l1737
+u650:
 	line	19
 	
-l1647:
+l1741:
 		movf	((c:___llmod@divisor))^0500h,c,w
 	subwf	((c:___llmod@dividend))^0500h,c,w
 	movf	((c:___llmod@divisor+1))^0500h,c,w
@@ -6132,15 +6301,15 @@ l1647:
 	movf	((c:___llmod@divisor+3))^0500h,c,w
 	subwfb	((c:___llmod@dividend+3))^0500h,c,w
 	btfss	status,0
-	goto	u581
-	goto	u580
+	goto	u661
+	goto	u660
 
-u581:
-	goto	l1651
-u580:
+u661:
+	goto	l1745
+u660:
 	line	20
 	
-l1649:
+l1743:
 	movf	((c:___llmod@divisor))^0500h,c,w
 	subwf	((c:___llmod@dividend))^0500h,c
 	movf	((c:___llmod@divisor+1))^0500h,c,w
@@ -6151,7 +6320,7 @@ l1649:
 	subwfb	((c:___llmod@dividend+3))^0500h,c
 	line	21
 	
-l1651:
+l1745:
 	bcf	status,0
 	rrcf	((c:___llmod@divisor+3))^0500h,c
 	rrcf	((c:___llmod@divisor+2))^0500h,c
@@ -6159,13 +6328,13 @@ l1651:
 	rrcf	((c:___llmod@divisor))^0500h,c
 	line	22
 	
-l1653:
+l1747:
 	decfsz	((c:___llmod@counter))^0500h,c
 	
-	goto	l1647
+	goto	l1741
 	line	23
 	
-l832:
+l856:
 	line	24
 	movff	(c:___llmod@dividend),(c:?___llmod)
 	movff	(c:___llmod@dividend+1),(c:?___llmod+1)
@@ -6173,12 +6342,339 @@ l832:
 	movff	(c:___llmod@dividend+3),(c:?___llmod+3)
 	line	25
 	
-l839:
+l863:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of___llmod
 	__end_of___llmod:
 	signat	___llmod,8316
+	global	_press_take
+
+;; *************** function _press_take *****************
+;; Defined at:
+;;		line 365 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;  mean            2   29[COMRAM] unsigned short 
+;; Return value:  Size  Location     Type
+;;                  2   25[COMRAM] unsigned short 
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		___lldiv
+;;		_adc_read_average
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text12,class=CODE,space=0,reloc=2,group=0
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	365
+global __ptext12
+__ptext12:
+psect	text12
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	365
+	
+_press_take:
+;incstack = 0
+	callstack 125
+	line	368
+	
+l2091:
+	movf	((c:_press_count))^0500h,c,w
+iorwf	((c:_press_count+1))^0500h,c,w
+	btfss	status,2
+	goto	u931
+	goto	u930
+
+u931:
+	goto	l2097
+u930:
+	
+l2093:
+	movlw	(014h)&0ffh
+	
+	call	_adc_read_average
+	movff	0+?_adc_read_average,(c:?_press_take)
+	movff	1+?_adc_read_average,(c:?_press_take+1)
+	goto	l272
+	line	369
+	
+l2097:
+	bcf	status,0
+	rrcf	((c:_press_count+1))^0500h,c,w
+	movwf	(??_press_take+0+1)^0500h,c
+	rrcf	((c:_press_count))^0500h,c,w
+	movwf	(??_press_take+0)^0500h,c
+	movf	(??_press_take+0)^0500h,c,w
+	addwf	((c:_press_sum))^0500h,c,w
+	movwf	((c:___lldiv@dividend))^0500h,c
+	movf	(??_press_take+0+1)^0500h,c,w
+	addwfc	((c:_press_sum+1))^0500h,c,w
+	movwf	1+((c:___lldiv@dividend))^0500h,c
+	
+	movlw	0
+	addwfc	((c:_press_sum+2))^0500h,c,w
+	movwf	2+((c:___lldiv@dividend))^0500h,c
+	
+	movlw	0
+	addwfc	((c:_press_sum+3))^0500h,c,w
+	movwf	3+((c:___lldiv@dividend))^0500h,c
+	movff	(c:_press_count),(c:___lldiv@divisor)
+	movff	(c:_press_count+1),(c:___lldiv@divisor+1)
+	clrf	((c:___lldiv@divisor+2))^0500h,c
+	clrf	((c:___lldiv@divisor+3))^0500h,c
+	call	___lldiv	;wreg free
+	movff	0+?___lldiv,(c:press_take@mean)
+	movff	1+?___lldiv,(c:press_take@mean+1)
+	line	370
+	
+l2099:
+	movlw	low(0)
+	movwf	((c:_press_sum))^0500h,c
+	movlw	high(0)
+	movwf	((c:_press_sum+1))^0500h,c
+	movlw	low highword(0)
+	movwf	((c:_press_sum+2))^0500h,c
+	movlw	high highword(0)
+	movwf	((c:_press_sum+3))^0500h,c
+	line	371
+	
+l2101:
+	clrf	((c:_press_count+1))^0500h,c
+	movlw	low(0)
+	movwf	((c:_press_count))^0500h,c
+	line	372
+	
+l2103:
+	movff	(c:press_take@mean),(c:?_press_take)
+	movff	(c:press_take@mean+1),(c:?_press_take+1)
+	line	373
+	
+l272:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_press_take
+	__end_of_press_take:
+	signat	_press_take,90
+	global	_adc_read_average
+
+;; *************** function _adc_read_average *****************
+;; Defined at:
+;;		line 341 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;  channel         1    wreg     unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  channel         1    9[COMRAM] unsigned char 
+;;  sum             4   10[COMRAM] unsigned long 
+;;  index           1   14[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  2    3[COMRAM] unsigned short 
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         6       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          4       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:        12       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:       12 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		_adc_convert
+;;		_adc_select
+;; This function is called by:
+;;		_press_take
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text13,class=CODE,space=0,reloc=2,group=0
+	line	341
+global __ptext13
+__ptext13:
+psect	text13
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	341
+	
+_adc_read_average:
+;incstack = 0
+	callstack 125
+	movwf	((c:adc_read_average@channel))^0500h,c
+	line	343
+	
+l1837:
+	movlw	low(0)
+	movwf	((c:adc_read_average@sum))^0500h,c
+	movlw	high(0)
+	movwf	((c:adc_read_average@sum+1))^0500h,c
+	movlw	low highword(0)
+	movwf	((c:adc_read_average@sum+2))^0500h,c
+	movlw	high highword(0)
+	movwf	((c:adc_read_average@sum+3))^0500h,c
+	line	346
+	
+l1839:
+	movf	((c:adc_read_average@channel))^0500h,c,w
+	
+	call	_adc_select
+	line	347
+	
+l1841:
+	clrf	((c:adc_read_average@index))^0500h,c
+	
+l1847:
+	call	_adc_convert	;wreg free
+	movf	(0+?_adc_convert)^0500h,c,w
+	addwf	((c:adc_read_average@sum))^0500h,c
+	movf	(1+?_adc_convert)^0500h,c,w
+	addwfc	((c:adc_read_average@sum+1))^0500h,c
+	movlw	0
+	addwfc	((c:adc_read_average@sum+2))^0500h,c
+	movlw	0
+	addwfc	((c:adc_read_average@sum+3))^0500h,c
+
+	
+l1849:
+	incf	((c:adc_read_average@index))^0500h,c
+	
+l1851:
+		movlw	020h-1
+	cpfsgt	((c:adc_read_average@index))^0500h,c
+	goto	u781
+	goto	u780
+
+u781:
+	goto	l1847
+u780:
+	line	348
+	
+l1853:
+	movlw	010h
+	addwf	((c:adc_read_average@sum))^0500h,c,w
+	movwf	(??_adc_read_average+0)^0500h,c
+	movlw	0
+	addwfc	((c:adc_read_average@sum+1))^0500h,c,w
+	movwf	1+(??_adc_read_average+0)^0500h,c
+	
+	movlw	0
+	addwfc	((c:adc_read_average@sum+2))^0500h,c,w
+	movwf	2+(??_adc_read_average+0)^0500h,c
+	
+	movlw	0
+	addwfc	((c:adc_read_average@sum+3))^0500h,c,w
+	movwf	3+(??_adc_read_average+0)^0500h,c
+	movlw	05h+1
+	goto	u790
+u795:
+	bcf	status,0
+	rrcf	(??_adc_read_average+0+3)^0500h,c
+	rrcf	(??_adc_read_average+0+2)^0500h,c
+	rrcf	(??_adc_read_average+0+1)^0500h,c
+	rrcf	(??_adc_read_average+0)^0500h,c
+u790:
+	decfsz	wreg
+	goto	u795
+	movff	??_adc_read_average+0,(c:?_adc_read_average)
+	movff	??_adc_read_average+0+1,(c:?_adc_read_average+1)
+	line	349
+	
+l260:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_adc_read_average
+	__end_of_adc_read_average:
+	signat	_adc_read_average,4218
+	global	_adc_select
+
+;; *************** function _adc_select *****************
+;; Defined at:
+;;		line 334 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;  channel         1    wreg     unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  channel         1    2[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         1       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        1 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		_adc_convert
+;; This function is called by:
+;;		_adc_read_average
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text14,class=CODE,space=0,reloc=2,group=0
+	line	334
+global __ptext14
+__ptext14:
+psect	text14
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	334
+	
+_adc_select:
+;incstack = 0
+	callstack 124
+	movwf	((c:adc_select@channel))^0500h,c
+	line	336
+	
+l1695:
+	movff	(c:adc_select@channel),(1004)	;volatile
+	line	337
+	
+l1697:
+	asmopt push
+asmopt off
+	movlw	228
+u1117:
+	nop2
+	nop2
+decfsz	wreg,f
+	bra	u1117
+	nop2
+	nop2
+asmopt pop
+
+	line	338
+	
+l1699:
+	call	_adc_convert	;wreg free
+	line	339
+	
+l255:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_adc_select
+	__end_of_adc_select:
+	signat	_adc_select,4217
 	global	___lldiv
 
 ;; *************** function ___lldiv *****************
@@ -6209,15 +6705,16 @@ GLOBAL	__end_of___llmod
 ;;		Nothing
 ;; This function is called by:
 ;;		_uart_put_uint32
+;;		_press_take
 ;;		_nominal_millivolts
 ;; This function uses a non-reentrant model
 ;;
-psect	text12,class=CODE,space=0,reloc=2,group=1
+psect	text15,class=CODE,space=0,reloc=2,group=1
 	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c"
 	line	7
-global __ptext12
-__ptext12:
-psect	text12
+global __ptext15
+__ptext15:
+psect	text15
 	file	"C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c"
 	line	7
 	
@@ -6226,7 +6723,7 @@ ___lldiv:
 	callstack 124
 	line	13
 	
-l1617:
+l1711:
 	movlw	low(0)
 	movwf	((c:___lldiv@quotient))^0500h,c
 	movlw	high(0)
@@ -6237,28 +6734,28 @@ l1617:
 	movwf	((c:___lldiv@quotient+3))^0500h,c
 	line	14
 	
-l1619:
+l1713:
 	movf	((c:___lldiv@divisor))^0500h,c,w
 iorwf	((c:___lldiv@divisor+1))^0500h,c,w
 iorwf	((c:___lldiv@divisor+2))^0500h,c,w
 iorwf	((c:___lldiv@divisor+3))^0500h,c,w
 	btfsc	status,2
-	goto	u531
-	goto	u530
+	goto	u611
+	goto	u610
 
-u531:
-	goto	l329
-u530:
+u611:
+	goto	l353
+u610:
 	line	15
 	
-l1621:
+l1715:
 	movlw	low(01h)
 	movwf	((c:___lldiv@counter))^0500h,c
 	line	16
-	goto	l1625
+	goto	l1719
 	line	17
 	
-l1623:
+l1717:
 	bcf	status,0
 	rlcf	((c:___lldiv@divisor))^0500h,c
 	rlcf	((c:___lldiv@divisor+1))^0500h,c
@@ -6268,17 +6765,17 @@ l1623:
 	incf	((c:___lldiv@counter))^0500h,c
 	line	16
 	
-l1625:
+l1719:
 	
 	btfss	((c:___lldiv@divisor+3))^0500h,c,(31)&7
-	goto	u541
-	goto	u540
-u541:
-	goto	l1623
-u540:
+	goto	u621
+	goto	u620
+u621:
+	goto	l1717
+u620:
 	line	21
 	
-l1627:
+l1721:
 	bcf	status,0
 	rlcf	((c:___lldiv@quotient))^0500h,c
 	rlcf	((c:___lldiv@quotient+1))^0500h,c
@@ -6286,7 +6783,7 @@ l1627:
 	rlcf	((c:___lldiv@quotient+3))^0500h,c
 	line	22
 	
-l1629:
+l1723:
 		movf	((c:___lldiv@divisor))^0500h,c,w
 	subwf	((c:___lldiv@dividend))^0500h,c,w
 	movf	((c:___lldiv@divisor+1))^0500h,c,w
@@ -6296,15 +6793,15 @@ l1629:
 	movf	((c:___lldiv@divisor+3))^0500h,c,w
 	subwfb	((c:___lldiv@dividend+3))^0500h,c,w
 	btfss	status,0
-	goto	u551
-	goto	u550
+	goto	u631
+	goto	u630
 
-u551:
-	goto	l1635
-u550:
+u631:
+	goto	l1729
+u630:
 	line	23
 	
-l1631:
+l1725:
 	movf	((c:___lldiv@divisor))^0500h,c,w
 	subwf	((c:___lldiv@dividend))^0500h,c
 	movf	((c:___lldiv@divisor+1))^0500h,c,w
@@ -6315,11 +6812,11 @@ l1631:
 	subwfb	((c:___lldiv@dividend+3))^0500h,c
 	line	24
 	
-l1633:
+l1727:
 	bsf	(0+(0/8)+(c:___lldiv@quotient))^0500h,c,(0)&7
 	line	26
 	
-l1635:
+l1729:
 	bcf	status,0
 	rrcf	((c:___lldiv@divisor+3))^0500h,c
 	rrcf	((c:___lldiv@divisor+2))^0500h,c
@@ -6327,13 +6824,13 @@ l1635:
 	rrcf	((c:___lldiv@divisor))^0500h,c
 	line	27
 	
-l1637:
+l1731:
 	decfsz	((c:___lldiv@counter))^0500h,c
 	
-	goto	l1627
+	goto	l1721
 	line	28
 	
-l329:
+l353:
 	line	29
 	movff	(c:___lldiv@quotient),(c:?___lldiv)
 	movff	(c:___lldiv@quotient+1),(c:?___lldiv+1)
@@ -6341,17 +6838,177 @@ l329:
 	movff	(c:___lldiv@quotient+3),(c:?___lldiv+3)
 	line	30
 	
-l336:
+l360:
 	return	;funcret
 	callstack 0
 GLOBAL	__end_of___lldiv
 	__end_of___lldiv:
 	signat	___lldiv,8316
+	global	_press_sample
+
+;; *************** function _press_sample *****************
+;; Defined at:
+;;		line 357 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        0 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_adc_convert
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+psect	text16,class=CODE,space=0,reloc=2,group=0
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	357
+global __ptext16
+__ptext16:
+psect	text16
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	357
+	
+_press_sample:
+;incstack = 0
+	callstack 125
+	line	359
+	
+l2083:
+		incf	((c:_press_count))^0500h,c,w
+	bnz	u921
+	incf	((c:_press_count+1))^0500h,c,w
+	btfss	status,2
+	goto	u921
+	goto	u920
+
+u921:
+	goto	l2087
+u920:
+	goto	l268
+	line	360
+	
+l2087:
+	call	_adc_convert	;wreg free
+	movf	(0+?_adc_convert)^0500h,c,w
+	addwf	((c:_press_sum))^0500h,c
+	movf	(1+?_adc_convert)^0500h,c,w
+	addwfc	((c:_press_sum+1))^0500h,c
+	movlw	0
+	addwfc	((c:_press_sum+2))^0500h,c
+	movlw	0
+	addwfc	((c:_press_sum+3))^0500h,c
+
+	line	361
+	
+l2089:
+	infsnz	((c:_press_count))^0500h,c
+	incf	((c:_press_count+1))^0500h,c
+	line	362
+	
+l268:
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_press_sample
+	__end_of_press_sample:
+	signat	_press_sample,89
+	global	_adc_convert
+
+;; *************** function _adc_convert *****************
+;; Defined at:
+;;		line 327 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  2    0[COMRAM] unsigned short 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 0/0
+;;		On exit  : 0/0
+;;		Unchanged: 0/0
+;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
+;;      Params:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_adc_select
+;;		_adc_read_average
+;;		_press_sample
+;; This function uses a non-reentrant model
+;;
+psect	text17,class=CODE,space=0,reloc=2,group=0
+	line	327
+global __ptext17
+__ptext17:
+psect	text17
+	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+	line	327
+	
+_adc_convert:
+;incstack = 0
+	callstack 123
+	line	329
+	
+l1677:
+	movlb	3	; () banked
+	bsf	((1011))&0ffh,0	;volatile
+	line	330
+	
+l249:; BSR set to: 3
+
+	btfsc	((1011))&0ffh,0	;volatile
+	goto	u561
+	goto	u560
+u561:
+	goto	l249
+u560:
+	line	331
+	
+l1679:; BSR set to: 3
+
+	movlw	0FFh
+	andwf	((1002))&0ffh,w	;volatile
+	movwf	((c:?_adc_convert))^0500h,c
+	movlw	0Fh
+	andwf	((1002+1))&0ffh,w	;volatile
+	movwf	1+((c:?_adc_convert))^0500h,c
+	line	332
+	
+l252:; BSR set to: 3
+
+	return	;funcret
+	callstack 0
+GLOBAL	__end_of_adc_convert
+	__end_of_adc_convert:
+	signat	_adc_convert,90
 	global	_can_send_voltages
 
 ;; *************** function _can_send_voltages *****************
 ;; Defined at:
-;;		line 192 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 198 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  adc             2    9[COMRAM] PTR const unsigned short
 ;;		 -> main@adc(6), 
@@ -6381,25 +7038,25 @@ GLOBAL	__end_of___lldiv
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text13,class=CODE,space=0,reloc=2,group=0
+psect	text18,class=CODE,space=0,reloc=2,group=0
+	line	198
+global __ptext18
+__ptext18:
+psect	text18
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	192
-global __ptext13
-__ptext13:
-psect	text13
-	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	192
+	line	198
 	
-_can_send_voltages:
+_can_send_voltages:; BSR set to: 3
+
 ;incstack = 0
 	callstack 125
-	line	196
+	line	202
 	
-l1825:
+l1939:
 	clrf	((c:can_send_voltages@i))^0500h,c
-	line	197
+	line	203
 	
-l1831:
+l1945:
 	movf	((c:can_send_voltages@i))^0500h,c,w
 	mullw	02h
 	movff	prodl,??_can_send_voltages+0
@@ -6419,7 +7076,7 @@ l1831:
 	addwfc	prod+1,w
 	movwf	1+c:fsr1l
 	movff	indf2,indf1
-	line	198
+	line	204
 	movf	((c:can_send_voltages@i))^0500h,c,w
 	mullw	02h
 	movlw	01h
@@ -6449,36 +7106,36 @@ l1831:
 	movf	(??_can_send_voltages+2)^0500h,c,w
 	movwf	indf2,c
 
-	line	199
+	line	205
 	
-l1833:
+l1947:
 	incf	((c:can_send_voltages@i))^0500h,c
 	
-l1835:
+l1949:
 		movlw	03h-1
 	cpfsgt	((c:can_send_voltages@i))^0500h,c
-	goto	u731
-	goto	u730
+	goto	u831
+	goto	u830
 
-u731:
-	goto	l1831
-u730:
-	line	200
+u831:
+	goto	l1945
+u830:
+	line	206
 	
-l1837:
+l1951:
 		movff	(c:can_send_voltages@adc),(c:rail_flags@adc)
 	movff	(c:can_send_voltages@adc+1),(c:rail_flags@adc+1)
 
 	call	_rail_flags	;wreg free
 	movwf	(0+((c:can_send_voltages@data)+06h))^0500h,c
-	line	201
+	line	207
 	
-l1839:
+l1953:
 	movlw	low(01h)
 	movwf	(0+((c:can_send_voltages@data)+07h))^0500h,c
-	line	202
+	line	208
 	
-l1841:
+l1955:
 	movlw	high(0580h)
 	movwf	((c:can_send_frame@id+1))^0500h,c
 	movlw	low(0580h)
@@ -6489,7 +7146,7 @@ l1841:
 	movwf	((c:can_send_frame@data+1))^0500h,c
 
 	call	_can_send_frame	;wreg free
-	line	203
+	line	209
 	
 l194:
 	return	;funcret
@@ -6501,7 +7158,7 @@ GLOBAL	__end_of_can_send_voltages
 
 ;; *************** function _rail_flags *****************
 ;; Defined at:
-;;		line 160 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 166 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  adc             2    0[COMRAM] PTR const unsigned short
 ;;		 -> main@adc(6), 
@@ -6529,26 +7186,26 @@ GLOBAL	__end_of_can_send_voltages
 ;;		_can_send_voltages
 ;; This function uses a non-reentrant model
 ;;
-psect	text14,class=CODE,space=0,reloc=2,group=0
-	line	160
-global __ptext14
-__ptext14:
-psect	text14
+psect	text19,class=CODE,space=0,reloc=2,group=0
+	line	166
+global __ptext19
+__ptext19:
+psect	text19
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	160
+	line	166
 	
 _rail_flags:
 ;incstack = 0
 	callstack 125
-	line	162
+	line	168
 	
-l1655:
+l1749:
 	clrf	((c:rail_flags@flags))^0500h,c
-	line	164
+	line	170
 	clrf	((c:rail_flags@i))^0500h,c
-	line	165
+	line	171
 	
-l1661:
+l1755:
 	movf	((c:rail_flags@i))^0500h,c,w
 	mullw	02h
 	movff	prodl,??_rail_flags+0
@@ -6561,34 +7218,34 @@ l1661:
 	movwf	1+c:fsr2l
 		movlw	1
 	movf	plusw2,w
-	bnz	u591
+	bnz	u671
 	movlw	5
 	subwf	 postinc2,w
 	btfsc	status,0
-	goto	u591
-	goto	u590
+	goto	u671
+	goto	u670
 
-u591:
-	goto	l1665
-u590:
+u671:
+	goto	l1759
+u670:
 	
-l1663:
+l1757:
 	movff	(c:rail_flags@i),??_rail_flags+0
 	movlw	(01h)&0ffh
 	movwf	(??_rail_flags+1)^0500h,c
 	incf	(??_rail_flags+0)^0500h,c
-	goto	u604
-u605:
+	goto	u684
+u685:
 	bcf	status,0
 	rlcf	((??_rail_flags+1))^0500h,c
-u604:
+u684:
 	decfsz	(??_rail_flags+0)^0500h,c
-	goto	u605
+	goto	u685
 	movf	((??_rail_flags+1))^0500h,c,w
 	iorwf	((c:rail_flags@flags))^0500h,c
-	line	166
+	line	172
 	
-l1665:
+l1759:
 	movf	((c:rail_flags@i))^0500h,c,w
 	mullw	02h
 	movff	prodl,??_rail_flags+0
@@ -6604,48 +7261,48 @@ l1665:
 	movlw	15
 	subwfb	postinc2,w
 	btfss	status,0
-	goto	u611
-	goto	u610
+	goto	u691
+	goto	u690
 
-u611:
-	goto	l1669
-u610:
+u691:
+	goto	l1763
+u690:
 	
-l1667:
+l1761:
 	movff	(c:rail_flags@i),??_rail_flags+0
 	movlw	03h
 	addwf	(??_rail_flags+0)^0500h,c
 	movlw	(01h)&0ffh
 	movwf	(??_rail_flags+1)^0500h,c
 	incf	(??_rail_flags+0)^0500h,c
-	goto	u624
-u625:
+	goto	u704
+u705:
 	bcf	status,0
 	rlcf	((??_rail_flags+1))^0500h,c
-u624:
+u704:
 	decfsz	(??_rail_flags+0)^0500h,c
-	goto	u625
+	goto	u705
 	movf	((??_rail_flags+1))^0500h,c,w
 	iorwf	((c:rail_flags@flags))^0500h,c
-	line	167
+	line	173
 	
-l1669:
+l1763:
 	incf	((c:rail_flags@i))^0500h,c
 	
-l1671:
+l1765:
 		movlw	03h-1
 	cpfsgt	((c:rail_flags@i))^0500h,c
-	goto	u631
-	goto	u630
+	goto	u711
+	goto	u710
 
-u631:
-	goto	l1661
-u630:
-	line	168
+u711:
+	goto	l1755
+u710:
+	line	174
 	
-l1673:
+l1767:
 	movf	((c:rail_flags@flags))^0500h,c,w
-	line	169
+	line	175
 	
 l182:
 	return	;funcret
@@ -6657,7 +7314,7 @@ GLOBAL	__end_of_rail_flags
 
 ;; *************** function _can_send_brake *****************
 ;; Defined at:
-;;		line 208 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 214 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  adc             2    9[COMRAM] unsigned short 
 ;;  sequence        1   11[COMRAM] unsigned char 
@@ -6686,93 +7343,93 @@ GLOBAL	__end_of_rail_flags
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text15,class=CODE,space=0,reloc=2,group=0
-	line	208
-global __ptext15
-__ptext15:
-psect	text15
+psect	text20,class=CODE,space=0,reloc=2,group=0
+	line	214
+global __ptext20
+__ptext20:
+psect	text20
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	208
+	line	214
 	
 _can_send_brake:
 ;incstack = 0
 	callstack 125
-	line	211
+	line	217
 	
-l1845:
+l1959:
 	movff	(c:can_send_brake@adc),(c:can_send_brake@data)
-	line	212
+	line	218
 	
-l1847:
+l1961:
 	movf	((c:can_send_brake@adc+1))^0500h,c,w
 	movwf	(0+((c:can_send_brake@data)+01h))^0500h,c
-	line	213
+	line	219
 	
-l1849:
+l1963:
 		movlw	251
 	subwf	 ((c:can_send_brake@adc))^0500h,c,w
 	movlw	15
 	subwfb	((c:can_send_brake@adc+1))^0500h,c,w
 	btfsc	status,0
-	goto	u741
-	goto	u740
+	goto	u841
+	goto	u840
 
-u741:
-	goto	l1853
-u740:
+u841:
+	goto	l1967
+u840:
 	
-l1851:
+l1965:
 	clrf	((c:_can_send_brake$714+1))^0500h,c
 	movlw	low(0)
 	movwf	((c:_can_send_brake$714))^0500h,c
-	goto	l1855
+	goto	l1969
 	
-l1853:
+l1967:
 	clrf	((c:_can_send_brake$714+1))^0500h,c
 	movlw	low(02h)
 	movwf	((c:_can_send_brake$714))^0500h,c
 	
-l1855:
+l1969:
 		movf	((c:can_send_brake@adc+1))^0500h,c,w
-	bnz	u750
+	bnz	u850
 	movlw	5
 	subwf	 ((c:can_send_brake@adc))^0500h,c,w
 	btfss	status,0
-	goto	u751
-	goto	u750
+	goto	u851
+	goto	u850
 
-u751:
+u851:
 	movlw	1
-	goto	u760
-u750:
+	goto	u860
+u850:
 	movlw	0
-u760:
+u860:
 	iorwf	((c:_can_send_brake$714))^0500h,c,w
 	movwf	(0+((c:can_send_brake@data)+02h))^0500h,c
-	line	215
+	line	221
 	
-l1857:
+l1971:
 	movff	(c:can_send_brake@sequence),0+((c:can_send_brake@data)+03h)
-	line	216
+	line	222
 	
-l1859:
+l1973:
 	movff	(c:can_send_brake@busy_count),0+((c:can_send_brake@data)+04h)
-	line	217
+	line	223
 	
-l1861:
+l1975:
 	clrf	(0+((c:can_send_brake@data)+05h))^0500h,c
-	line	218
+	line	224
 	
-l1863:
+l1977:
 	clrf	(0+((c:can_send_brake@data)+06h))^0500h,c
-	line	219
+	line	225
 	
-l1865:
+l1979:
 	movlw	low(01h)
 	movwf	(0+((c:can_send_brake@data)+07h))^0500h,c
-	line	220
+	line	226
 	
-l1867:
+l1981:
 	movlw	high(0581h)
 	movwf	((c:can_send_frame@id+1))^0500h,c
 	movlw	low(0581h)
@@ -6783,7 +7440,7 @@ l1867:
 	movwf	((c:can_send_frame@data+1))^0500h,c
 
 	call	_can_send_frame	;wreg free
-	line	221
+	line	227
 	
 l201:
 	return	;funcret
@@ -6795,7 +7452,7 @@ GLOBAL	__end_of_can_send_brake
 
 ;; *************** function _can_send_frame *****************
 ;; Defined at:
-;;		line 172 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 178 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;  id              2    0[COMRAM] unsigned short 
 ;;  data            2    2[COMRAM] PTR const unsigned char 
@@ -6826,61 +7483,61 @@ GLOBAL	__end_of_can_send_brake
 ;;		_can_send_brake
 ;; This function uses a non-reentrant model
 ;;
-psect	text16,class=CODE,space=0,reloc=2,group=0
-	line	172
-global __ptext16
-__ptext16:
-psect	text16
+psect	text21,class=CODE,space=0,reloc=2,group=0
+	line	178
+global __ptext21
+__ptext21:
+psect	text21
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	172
+	line	178
 	
 _can_send_frame:
 ;incstack = 0
 	callstack 125
-	line	176
+	line	182
 	
-l1677:
+l1771:
 	movlb	1	; () banked
 	btfsc	((340))&0ffh,0	;volatile
-	goto	u641
-	goto	u640
-u641:
-	goto	l1683
-u640:
+	goto	u721
+	goto	u720
+u721:
+	goto	l1777
+u720:
 	
-l1679:; BSR set to: 1
+l1773:; BSR set to: 1
 
 	movlw	(0)&0ffh
 	goto	l186
-	line	177
+	line	183
 	
-l1683:; BSR set to: 1
+l1777:; BSR set to: 1
 
 		movff	(344),(c:can_send_frame@object)	;volatile
 	movff	(344+1),(c:can_send_frame@object+1)	;volatile
 
-	line	178
+	line	184
 	movf	((c:can_send_frame@object))^0500h,c,w
 iorwf	((c:can_send_frame@object+1))^0500h,c,w
 	btfss	status,2
-	goto	u651
-	goto	u650
+	goto	u731
+	goto	u730
 
-u651:
-	goto	l1689
-u650:
-	goto	l1679
-	line	179
+u731:
+	goto	l1783
+u730:
+	goto	l1773
+	line	185
 	
-l1689:; BSR set to: 1
+l1783:; BSR set to: 1
 
 	movff	(c:can_send_frame@object),fsr2l
 	movff	(c:can_send_frame@object+1),fsr2h
 	movff	(c:can_send_frame@id),indf2
 
-	line	180
+	line	186
 	
-l1691:; BSR set to: 1
+l1785:; BSR set to: 1
 
 	lfsr	2,01h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6891,9 +7548,9 @@ l1691:; BSR set to: 1
 	andlw	low(07h)
 	movwf	indf2,c
 
-	line	181
+	line	187
 	
-l1693:; BSR set to: 1
+l1787:; BSR set to: 1
 
 	lfsr	2,02h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6901,9 +7558,9 @@ l1693:; BSR set to: 1
 	movf	((c:can_send_frame@object+1))^0500h,c,w
 	addwfc	fsr2h
 	clrf	indf2
-	line	182
+	line	188
 	
-l1695:; BSR set to: 1
+l1789:; BSR set to: 1
 
 	lfsr	2,03h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6911,9 +7568,9 @@ l1695:; BSR set to: 1
 	movf	((c:can_send_frame@object+1))^0500h,c,w
 	addwfc	fsr2h
 	clrf	indf2
-	line	183
+	line	189
 	
-l1697:; BSR set to: 1
+l1791:; BSR set to: 1
 
 	lfsr	2,04h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6922,9 +7579,9 @@ l1697:; BSR set to: 1
 	addwfc	fsr2h
 	movlw	low(08h)
 	movwf	indf2
-	line	184
+	line	190
 	
-l1699:; BSR set to: 1
+l1793:; BSR set to: 1
 
 	lfsr	2,05h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6932,9 +7589,9 @@ l1699:; BSR set to: 1
 	movf	((c:can_send_frame@object+1))^0500h,c,w
 	addwfc	fsr2h
 	clrf	indf2
-	line	185
+	line	191
 	
-l1701:; BSR set to: 1
+l1795:; BSR set to: 1
 
 	lfsr	2,06h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6942,9 +7599,9 @@ l1701:; BSR set to: 1
 	movf	((c:can_send_frame@object+1))^0500h,c,w
 	addwfc	fsr2h
 	clrf	indf2
-	line	186
+	line	192
 	
-l1703:; BSR set to: 1
+l1797:; BSR set to: 1
 
 	lfsr	2,07h
 	movf	((c:can_send_frame@object))^0500h,c,w
@@ -6952,13 +7609,13 @@ l1703:; BSR set to: 1
 	movf	((c:can_send_frame@object+1))^0500h,c,w
 	addwfc	fsr2h
 	clrf	indf2
-	line	187
+	line	193
 	
-l1705:; BSR set to: 1
+l1799:; BSR set to: 1
 
 	clrf	((c:can_send_frame@i))^0500h,c
 	
-l1709:
+l1803:
 	movf	((c:can_send_frame@i))^0500h,c,w
 	addwf	((c:can_send_frame@data))^0500h,c,w
 	movwf	c:fsr2l
@@ -6979,30 +7636,30 @@ l1709:
 	movwf	1+c:fsr1l
 	movff	indf2,indf1
 	
-l1711:
+l1805:
 	incf	((c:can_send_frame@i))^0500h,c
 	
-l1713:
+l1807:
 		movlw	08h-1
 	cpfsgt	((c:can_send_frame@i))^0500h,c
-	goto	u661
-	goto	u660
+	goto	u741
+	goto	u740
 
-u661:
-	goto	l1709
-u660:
-	line	188
+u741:
+	goto	l1803
+u740:
+	line	194
 	
-l1715:
+l1809:
 	movlw	low(03h)
 	movlb	1	; () banked
 	movwf	((337))&0ffh	;volatile
-	line	189
+	line	195
 	
-l1717:; BSR set to: 1
+l1811:; BSR set to: 1
 
 	movlw	(01h)&0ffh
-	line	190
+	line	196
 	
 l186:; BSR set to: 1
 
@@ -7015,7 +7672,7 @@ GLOBAL	__end_of_can_send_frame
 
 ;; *************** function _can_init *****************
 ;; Defined at:
-;;		line 122 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 128 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -7041,161 +7698,161 @@ GLOBAL	__end_of_can_send_frame
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text17,class=CODE,space=0,reloc=2,group=0
-	line	122
-global __ptext17
-__ptext17:
-psect	text17
+psect	text22,class=CODE,space=0,reloc=2,group=0
+	line	128
+global __ptext22
+__ptext22:
+psect	text22
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	122
+	line	128
 	
 _can_init:; BSR set to: 1
 
 ;incstack = 0
 	callstack 126
-	line	124
+	line	130
 	
-l1799:
+l1913:
 	movlb	0	; () banked
 	bcf	((98))&0ffh,7	;volatile
-	line	125
+	line	131
 	
-l1801:; BSR set to: 0
+l1915:; BSR set to: 0
 
 	movlw	(0F3h)&0ffh
 	movlb	4	; () banked
 	andwf	((1032))&0ffh	;volatile
-	line	126
+	line	132
 	
-l1803:; BSR set to: 4
+l1917:; BSR set to: 4
 
 	bsf	(0+(2/8)+(c:1215))^0400h,c,(2)&7	;volatile
-	line	127
+	line	133
 	
-l1805:; BSR set to: 4
+l1919:; BSR set to: 4
 
 	bcf	(0+(2/8)+(c:1223))^0400h,c,(2)&7	;volatile
-	line	128
+	line	134
 	
-l1807:; BSR set to: 4
+l1921:; BSR set to: 4
 
 	bsf	((c:1223))^0400h,c,3	;volatile
-	line	130
+	line	136
 	
-l1809:; BSR set to: 4
+l1923:; BSR set to: 4
 
 	movlb	1	; () banked
 	bsf	((257))&0ffh,7	;volatile
-	line	131
+	line	137
 	
-l1811:; BSR set to: 1
+l1925:; BSR set to: 1
 
 	movlw	low(04h)
 	movwf	((259))&0ffh	;volatile
-	line	132
+	line	138
 	
-l1813:; BSR set to: 1
+l1927:; BSR set to: 1
 
 	movlw	low(090h)
 	movwf	((258))&0ffh	;volatile
-	line	133
+	line	139
 	
-l1815:; BSR set to: 1
+l1929:; BSR set to: 1
 
 	movf	((259))&0ffh,w	;volatile
 	andlw	not (((1<<3)-1)<<0)
 	iorlw	(04h & ((1<<3)-1))<<0
 	movwf	((259))&0ffh	;volatile
-	line	134
+	line	140
 	
-l1817:; BSR set to: 1
+l1931:; BSR set to: 1
 
 	swapf	((258))&0ffh,w	;volatile
 	rrcf	wreg,f
 	andlw	(1<<3)-1
 	xorlw	04h
 	btfss	status,2
-	goto	u701
-	goto	u700
-u701:
-	goto	l1817
-u700:
+	goto	u801
+	goto	u800
+u801:
+	goto	l1931
+u800:
 	
 l168:; BSR set to: 1
 
-	line	136
+	line	142
 	clrf	((332))&0ffh	;volatile
-	line	137
+	line	143
 	
-l1819:; BSR set to: 1
+l1933:; BSR set to: 1
 
 	movlw	low(026h)
 	movwf	((333))&0ffh	;volatile
-	line	138
+	line	144
 	movlw	low(087h)
 	movwf	((257))&0ffh	;volatile
-	line	139
+	line	145
 	movlw	low(060h)
 	movwf	((256))&0ffh	;volatile
-	line	140
+	line	146
 	movlw	low(010h)
 	movwf	((258))&0ffh	;volatile
-	line	143
+	line	149
 	movlw	low(01Ah)
 	movwf	((260))&0ffh	;volatile
-	line	144
+	line	150
 	movlw	low(01Ah)
 	movwf	((261))&0ffh	;volatile
-	line	145
+	line	151
 	movlw	low(063h)
 	movwf	((262))&0ffh	;volatile
-	line	146
+	line	152
 	
-l1821:; BSR set to: 1
+l1935:; BSR set to: 1
 
 	clrf	((263))&0ffh	;volatile
-	line	148
+	line	154
 	movlw	low(080h)
 	movwf	((336))&0ffh	;volatile
-	line	149
+	line	155
 	movlw	low(04h)
 	movwf	((337))&0ffh	;volatile
-	line	150
+	line	156
 	movlw	low(060h)
 	movwf	((338))&0ffh	;volatile
-	line	151
+	line	157
 	movlw	low(03h)
 	movwf	((339))&0ffh	;volatile
-	line	155
+	line	161
 	movf	((259))&0ffh,w	;volatile
 	andlw	not (((1<<3)-1)<<0)
 	iorlw	(06h & ((1<<3)-1))<<0
 	movwf	((259))&0ffh	;volatile
-	line	156
+	line	162
 	
-l1823:; BSR set to: 1
+l1937:; BSR set to: 1
 
 	swapf	((258))&0ffh,w	;volatile
 	rrcf	wreg,f
 	andlw	(1<<3)-1
 	xorlw	06h
 	btfss	status,2
-	goto	u711
-	goto	u710
-u711:
-	goto	l1823
-u710:
-	line	157
+	goto	u811
+	goto	u810
+u811:
+	goto	l1937
+u810:
+	line	163
 	
 l172:; BSR set to: 1
 
 	btfsc	((337))&0ffh,2	;volatile
-	goto	u721
-	goto	u720
-u721:
+	goto	u821
+	goto	u820
+u821:
 	goto	l172
-u720:
-	line	158
+u820:
+	line	164
 	
 l175:; BSR set to: 1
 
@@ -7204,196 +7861,11 @@ l175:; BSR set to: 1
 GLOBAL	__end_of_can_init
 	__end_of_can_init:
 	signat	_can_init,89
-	global	_adc_read_average
-
-;; *************** function _adc_read_average *****************
-;; Defined at:
-;;		line 316 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-;; Parameters:    Size  Location     Type
-;;  channel         1    wreg     unsigned char 
-;; Auto vars:     Size  Location     Type
-;;  channel         1    6[COMRAM] unsigned char 
-;;  sum             4    7[COMRAM] unsigned long 
-;;  index           1   11[COMRAM] unsigned char 
-;; Return value:  Size  Location     Type
-;;                  2    0[COMRAM] unsigned short 
-;; Registers used:
-;;		wreg, status,2, status,0
-;; Tracked objects:
-;;		On entry : 0/0
-;;		On exit  : 0/0
-;;		Unchanged: 0/0
-;; Data sizes:     COMRAM   BANK5   BANK6   BANK7   BANK8   BANK9  BANK10  BANK11  BANK12  BANK13  BANK14  BANK15  BANK16  BANK17  BANK18  BANK19  BANK20  BANK21  BANK22  BANK23  BANK24  BANK25  BANK26  BANK27  BANK28  BANK29  BANK30  BANK31  BANK32  BANK33  BANK34  BANK35  BANK36
-;;      Params:         2       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Locals:         6       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Temps:          4       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;      Totals:        12       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
-;;Total ram usage:       12 bytes
-;; Hardware stack levels used: 1
-;; This function calls:
-;;		Nothing
-;; This function is called by:
-;;		_main
-;; This function uses a non-reentrant model
-;;
-psect	text18,class=CODE,space=0,reloc=2,group=0
-	line	316
-global __ptext18
-__ptext18:
-psect	text18
-	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	316
-	
-_adc_read_average:; BSR set to: 1
-
-;incstack = 0
-	callstack 126
-	movwf	((c:adc_read_average@channel))^0500h,c
-	line	318
-	
-l1963:
-	movlw	low(0)
-	movwf	((c:adc_read_average@sum))^0500h,c
-	movlw	high(0)
-	movwf	((c:adc_read_average@sum+1))^0500h,c
-	movlw	low highword(0)
-	movwf	((c:adc_read_average@sum+2))^0500h,c
-	movlw	high highword(0)
-	movwf	((c:adc_read_average@sum+3))^0500h,c
-	line	321
-	
-l1965:
-	movff	(c:adc_read_average@channel),(1004)	;volatile
-	line	322
-	
-l1967:
-	asmopt push
-asmopt off
-	movlw	228
-u977:
-	nop2
-	nop2
-decfsz	wreg,f
-	bra	u977
-	nop2
-	nop2
-asmopt pop
-
-	line	323
-	
-l1969:
-	movlb	3	; () banked
-	bsf	((1011))&0ffh,0	;volatile
-	line	324
-	
-l245:; BSR set to: 3
-
-	btfsc	((1011))&0ffh,0	;volatile
-	goto	u801
-	goto	u800
-u801:
-	goto	l245
-u800:
-	
-l247:; BSR set to: 3
-
-	line	325
-	clrf	((c:adc_read_average@index))^0500h,c
-	
-l248:; BSR set to: 3
-
-	line	326
-	bsf	((1011))&0ffh,0	;volatile
-	line	327
-	
-l250:; BSR set to: 3
-
-	btfsc	((1011))&0ffh,0	;volatile
-	goto	u811
-	goto	u810
-u811:
-	goto	l250
-u810:
-	line	328
-	
-l1975:; BSR set to: 3
-
-	movlw	0FFh
-	andwf	((1002))&0ffh,w	;volatile
-	movwf	(??_adc_read_average+0)^0500h,c
-	movlw	0Fh
-	andwf	((1002+1))&0ffh,w	;volatile
-	movwf	1+(??_adc_read_average+0)^0500h,c
-	movf	(??_adc_read_average+0)^0500h,c,w
-	addwf	((c:adc_read_average@sum))^0500h,c
-	movf	(??_adc_read_average+0+1)^0500h,c,w
-	addwfc	((c:adc_read_average@sum+1))^0500h,c
-	movlw	0
-	addwfc	((c:adc_read_average@sum+2))^0500h,c
-	movlw	0
-	addwfc	((c:adc_read_average@sum+3))^0500h,c
-
-	line	329
-	
-l1977:; BSR set to: 3
-
-	incf	((c:adc_read_average@index))^0500h,c
-	
-l1979:; BSR set to: 3
-
-		movlw	020h-1
-	cpfsgt	((c:adc_read_average@index))^0500h,c
-	goto	u821
-	goto	u820
-
-u821:
-	goto	l248
-u820:
-	line	330
-	
-l1981:; BSR set to: 3
-
-	movlw	010h
-	addwf	((c:adc_read_average@sum))^0500h,c,w
-	movwf	(??_adc_read_average+0)^0500h,c
-	movlw	0
-	addwfc	((c:adc_read_average@sum+1))^0500h,c,w
-	movwf	1+(??_adc_read_average+0)^0500h,c
-	
-	movlw	0
-	addwfc	((c:adc_read_average@sum+2))^0500h,c,w
-	movwf	2+(??_adc_read_average+0)^0500h,c
-	
-	movlw	0
-	addwfc	((c:adc_read_average@sum+3))^0500h,c,w
-	movwf	3+(??_adc_read_average+0)^0500h,c
-	movlw	05h+1
-	goto	u830
-u835:
-	bcf	status,0
-	rrcf	(??_adc_read_average+0+3)^0500h,c
-	rrcf	(??_adc_read_average+0+2)^0500h,c
-	rrcf	(??_adc_read_average+0+1)^0500h,c
-	rrcf	(??_adc_read_average+0)^0500h,c
-u830:
-	decfsz	wreg
-	goto	u835
-	movff	??_adc_read_average+0,(c:?_adc_read_average)
-	movff	??_adc_read_average+0+1,(c:?_adc_read_average+1)
-	line	331
-	
-l253:; BSR set to: 3
-
-	return	;funcret
-	callstack 0
-GLOBAL	__end_of_adc_read_average
-	__end_of_adc_read_average:
-	signat	_adc_read_average,4218
 	global	_adc_init
 
 ;; *************** function _adc_init *****************
 ;; Defined at:
-;;		line 294 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
+;;		line 305 in file "C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
 ;; Parameters:    Size  Location     Type
 ;;		None
 ;; Auto vars:     Size  Location     Type
@@ -7419,97 +7891,97 @@ GLOBAL	__end_of_adc_read_average
 ;;		_main
 ;; This function uses a non-reentrant model
 ;;
-psect	text19,class=CODE,space=0,reloc=2,group=0
-	line	294
-global __ptext19
-__ptext19:
-psect	text19
+psect	text23,class=CODE,space=0,reloc=2,group=0
+	line	305
+global __ptext23
+__ptext23:
+psect	text23
 	file	"C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c"
-	line	294
+	line	305
 	
-_adc_init:; BSR set to: 3
+_adc_init:; BSR set to: 1
 
 ;incstack = 0
 	callstack 126
-	line	296
+	line	307
 	
-l1943:
+l2063:
 	movlb	0	; () banked
 	bcf	((99))&0ffh,5	;volatile
-	line	297
+	line	308
 	bsf	((c:1224))^0400h,c,4	;volatile
-	line	298
+	line	309
 	movlb	4	; () banked
 	bsf	((1040))&0ffh,4	;volatile
-	line	299
+	line	310
 	bcf	((1041))&0ffh,4	;volatile
-	line	300
+	line	311
 	bsf	((c:1224))^0400h,c,5	;volatile
-	line	301
+	line	312
 	bsf	((1040))&0ffh,5	;volatile
-	line	302
+	line	313
 	bcf	((1041))&0ffh,5	;volatile
-	line	303
+	line	314
 	
-l1945:; BSR set to: 4
+l2065:; BSR set to: 4
 
 	movlw	(03h)&0ffh
 	iorwf	((c:1223))^0400h,c	;volatile
-	line	304
+	line	315
 	movlw	(03h)&0ffh
 	iorwf	((1032))&0ffh	;volatile
-	line	305
+	line	316
 	movlw	(0FCh)&0ffh
 	andwf	((1033))&0ffh	;volatile
-	line	306
+	line	317
 	
-l1947:; BSR set to: 4
+l2067:; BSR set to: 4
 
 	movlw	low(014h)
 	movlb	3	; () banked
 	movwf	((1004))&0ffh	;volatile
-	line	307
+	line	318
 	
-l1949:; BSR set to: 3
+l2069:; BSR set to: 3
 
 	clrf	((1016))&0ffh	;volatile
-	line	308
+	line	319
 	
-l1951:; BSR set to: 3
+l2071:; BSR set to: 3
 
 	movlw	low(01Fh)
 	movwf	((1018))&0ffh	;volatile
-	line	309
+	line	320
 	
-l1953:; BSR set to: 3
+l2073:; BSR set to: 3
 
 	clrf	((1006+1))&0ffh	;volatile
 	movlw	low(040h)
 	movwf	((1006))&0ffh	;volatile
-	line	310
+	line	321
 	
-l1955:; BSR set to: 3
+l2075:; BSR set to: 3
 
 	clrf	((1012))&0ffh	;volatile
-	line	311
+	line	322
 	
-l1957:; BSR set to: 3
+l2077:; BSR set to: 3
 
 	clrf	((1013))&0ffh	;volatile
-	line	312
+	line	323
 	
-l1959:; BSR set to: 3
+l2079:; BSR set to: 3
 
 	clrf	((1014))&0ffh	;volatile
-	line	313
+	line	324
 	
-l1961:; BSR set to: 3
+l2081:; BSR set to: 3
 
 	movlw	low(084h)
 	movwf	((1011))&0ffh	;volatile
-	line	314
+	line	325
 	
-l242:; BSR set to: 3
+l246:; BSR set to: 3
 
 	return	;funcret
 	callstack 0

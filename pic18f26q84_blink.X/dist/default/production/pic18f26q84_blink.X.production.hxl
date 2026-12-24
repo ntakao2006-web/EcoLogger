@@ -1,33 +1,48 @@
 ### HEXMate logfile and output summary ###
 
 ### Command-line arguments ###
- C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o
- -Odist\default\production\pic18f26q84_blink.X.production.hex
- -logfile=dist\default\production\pic18f26q84_blink.X.production.hxl
+ C:\Users\ntaka\AppData\Local\Temp\xcAsjxo.0\driver_tmp_3.o
+ -Opic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.hex
+ -logfile=pic18f26q84_blink.X\dist\default\production\pic18f26q84_blink.X.production.hxl
  -addressing=1
  -break=300000
 
 ### Memory Usage ###
  Input file ranges:
-  0h - 3h		(C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o)
-  F1F6h - FFFAh		(C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o)
-  FFFCh - FFFFh		(C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o)
-  300000h - 30000Ah		(C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o)
+  0h - 3h		(C:\Users\ntaka\AppData\Local\Temp\xcAsjxo.0\driver_tmp_3.o)
+  F10Ch - FFFAh		(C:\Users\ntaka\AppData\Local\Temp\xcAsjxo.0\driver_tmp_3.o)
+  FFFCh - FFFFh		(C:\Users\ntaka\AppData\Local\Temp\xcAsjxo.0\driver_tmp_3.o)
+  300000h - 30000Ah		(C:\Users\ntaka\AppData\Local\Temp\xcAsjxo.0\driver_tmp_3.o)
  Unused ranges:
-  4h - F1F5h
+  4h - F10Bh
   FFFBh - FFFBh
   10000h - 2FFFFFh
 
 ### Hex Memory Map ###
  Legend:
   -- = Unused memory
-  H1 = Input file             (C:\Users\ntaka\AppData\Local\Temp\xcAsdzk.0\driver_tmp_3.o)
+  H1 = Input file             (C:\Users\ntaka\AppData\Local\Temp\xcAsjxo.0\driver_tmp_3.o)
 ----------------------------------------------------------
          | 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
 ----------------------------------------------------------
 00000000 | H1 H1 H1 H1 -- -- -- -- -- -- -- -- -- -- -- --
 ----------------------------------------------------------
-0000F1F0 | -- -- -- -- -- -- H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F100 | -- -- -- -- -- -- -- -- -- -- -- -- H1 H1 H1 H1
+0000F110 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F120 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F130 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F140 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F150 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F160 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F170 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F180 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F190 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F1A0 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F1B0 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F1C0 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F1D0 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F1E0 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
+0000F1F0 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
 0000F200 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
 0000F210 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1
 0000F220 | H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1 H1

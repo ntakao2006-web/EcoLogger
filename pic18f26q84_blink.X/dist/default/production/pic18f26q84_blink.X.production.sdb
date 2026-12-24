@@ -63,39 +63,47 @@
 [v ___lmul __lmul `(ul  1 e 4 0 ]
 "91 C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul64.c
 [v ___omul __omul `(uo  1 e 8 0 ]
-"86 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+"92 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
 [v _uart_init uart_init `(v  1 s 1 uart_init ]
-"122
+"128
 [v _can_init can_init `(v  1 s 1 can_init ]
-"160
+"166
 [v _rail_flags rail_flags `(uc  1 s 1 rail_flags ]
-"172
+"178
 [v _can_send_frame can_send_frame `(uc  1 s 1 can_send_frame ]
-"192
+"198
 [v _can_send_voltages can_send_voltages `(uc  1 s 1 can_send_voltages ]
-"208
+"214
 [v _can_send_brake can_send_brake `(uc  1 s 1 can_send_brake ]
-"231
+"237
 [v _uart_putc uart_putc `(v  1 s 1 uart_putc ]
-"242
+"248
 [v _uart_service uart_service `(v  1 s 1 uart_service ]
-"250
+"256
 [v _uart_puts uart_puts `(v  1 s 1 uart_puts ]
-"255
+"261
 [v _uart_put_uint32 uart_put_uint32 `(v  1 s 1 uart_put_uint32 ]
-"267
+"274
 [v _report_can_diagnostics report_can_diagnostics `(v  1 s 1 report_can_diagnostics ]
-"294
+"305
 [v _adc_init adc_init `(v  1 s 1 adc_init ]
-"316
+"327
+[v _adc_convert adc_convert `(us  1 s 2 adc_convert ]
+"334
+[v _adc_select adc_select `(v  1 s 1 adc_select ]
+"341
 [v _adc_read_average adc_read_average `(us  1 s 2 adc_read_average ]
-"333
-[v _nominal_millivolts nominal_millivolts `(us  1 s 2 nominal_millivolts ]
-"338
-[v _report_voltage report_voltage `(v  1 s 1 report_voltage ]
-"354
-[v _tick_init tick_init `(v  1 s 1 tick_init ]
+"357
+[v _press_sample press_sample `(v  1 s 1 press_sample ]
 "365
+[v _press_take press_take `(us  1 s 2 press_take ]
+"375
+[v _nominal_millivolts nominal_millivolts `(us  1 s 2 nominal_millivolts ]
+"380
+[v _report_voltage report_voltage `(v  1 s 1 report_voltage ]
+"396
+[v _tick_init tick_init `(v  1 s 1 tick_init ]
+"407
 [v _main main `(v  1 e 1 0 ]
 [s S565 . 1 `uc 1 TMR0MD 1 0 :1:0 
 `uc 1 TMR1MD 1 0 :1:1 
@@ -349,7 +357,7 @@
 [v _ADACQ ADACQ `VEus  1 e 2 @1006 ]
 "58042
 [v _ADCON0 ADCON0 `VEuc  1 e 1 @1011 ]
-[s S505 . 1 `uc 1 GO 1 0 :1:0 
+[s S499 . 1 `uc 1 GO 1 0 :1:0 
 `uc 1 . 1 0 :1:1 
 `uc 1 FM 1 0 :2:2 
 `uc 1 CS 1 0 :1:4 
@@ -358,7 +366,7 @@
 `uc 1 ON 1 0 :1:7 
 ]
 "58080
-[s S513 . 1 `uc 1 ADGO 1 0 :1:0 
+[s S507 . 1 `uc 1 ADGO 1 0 :1:0 
 `uc 1 . 1 0 :1:1 
 `uc 1 ADFM 1 0 :2:2 
 `uc 1 ADCS 1 0 :1:4 
@@ -367,23 +375,23 @@
 `uc 1 ADON 1 0 :1:7 
 ]
 "58080
-[s S521 . 1 `uc 1 DONE 1 0 :1:0 
+[s S515 . 1 `uc 1 DONE 1 0 :1:0 
 `uc 1 . 1 0 :1:1 
 `uc 1 FM0 1 0 :1:2 
 ]
 "58080
-[s S525 . 1 `uc 1 GO_NOT_DONE 1 0 :1:0 
+[s S519 . 1 `uc 1 GO_NOT_DONE 1 0 :1:0 
 ]
 "58080
-[s S527 . 1 `uc 1 GO_nDONE 1 0 :1:0 
+[s S521 . 1 `uc 1 GO_nDONE 1 0 :1:0 
 `uc 1 . 1 0 :1:1 
 `uc 1 ADFM0 1 0 :1:2 
 ]
 "58080
-[u S531 . 1 `S505 1 . 1 0 `S513 1 . 1 0 `S521 1 . 1 0 `S525 1 . 1 0 `S527 1 . 1 0 ]
+[u S525 . 1 `S499 1 . 1 0 `S507 1 . 1 0 `S515 1 . 1 0 `S519 1 . 1 0 `S521 1 . 1 0 ]
 "58080
 "58080
-[v _ADCON0bits ADCON0bits `VES531  1 e 1 @1011 ]
+[v _ADCON0bits ADCON0bits `VES525  1 e 1 @1011 ]
 "58170
 [v _ADCON1 ADCON1 `VEuc  1 e 1 @1012 ]
 "58236
@@ -522,62 +530,66 @@
 "68506
 "68506
 [v _PORTBbits PORTBbits `VES413  1 e 1 @1231 ]
-"226 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+"232 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
 [v _uart_buf uart_buf `[1024]uc  1 s 1024 uart_buf ]
-"227
+"233
 [v _uart_head uart_head `us  1 s 2 uart_head ]
-"228
+"234
 [v _uart_tail uart_tail `us  1 s 2 uart_tail ]
-"229
+"235
 [v _uart_dropped uart_dropped `us  1 s 2 uart_dropped ]
-"365
+"353
+[v _press_sum press_sum `ul  1 s 4 press_sum ]
+"354
+[v _press_count press_count `us  1 s 2 press_count ]
+"407
 [v _main main `(v  1 e 1 0 ]
 {
-"394
-[v main@sent sent `uc  1 a 1 54 ]
-"369
-[v main@adc adc `[3]us  1 a 6 59 ]
-"372
-[v main@brake brake `us  1 a 2 57 ]
-"367
+"411
+[v main@adc adc `[3]us  1 a 6 58 ]
+"414
+[v main@brake brake `us  1 a 2 56 ]
+"409
 [v main@defi_tick defi_tick `uc  1 a 1 67 ]
-"371
+"413
 [v main@brake_busy brake_busy `uc  1 a 1 66 ]
-"373
+"415
 [v main@brake_sent brake_sent `uc  1 a 1 65 ]
-"370
-[v main@brake_seq brake_seq `uc  1 a 1 56 ]
-"368
-[v main@report_cycle report_cycle `uc  1 a 1 55 ]
-"417
+"410
+[v main@report_cycle report_cycle `uc  1 a 1 64 ]
+"416
+[v main@sent sent `uc  1 a 1 55 ]
+"412
+[v main@brake_seq brake_seq `uc  1 a 1 54 ]
+"468
 } 0
-"242
+"248
 [v _uart_service uart_service `(v  1 s 1 uart_service ]
 {
-"248
+"254
 } 0
-"86
+"92
 [v _uart_init uart_init `(v  1 s 1 uart_init ]
 {
-"120
+"126
 } 0
-"354
+"396
 [v _tick_init tick_init `(v  1 s 1 tick_init ]
 {
-"363
+"405
 } 0
-"338
+"380
 [v _report_voltage report_voltage `(v  1 s 1 report_voltage ]
 {
 [v report_voltage@name name `*.32Cuc  1 p 2 42 ]
 [v report_voltage@adc adc `us  1 p 2 44 ]
-"349
+"391
 } 0
-"333
+"375
 [v _nominal_millivolts nominal_millivolts `(us  1 s 2 nominal_millivolts ]
 {
 [v nominal_millivolts@adc adc `us  1 p 2 25 ]
-"336
+"378
 } 0
 "15 C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul32.c
 [v ___lmul __lmul `(ul  1 e 4 0 ]
@@ -589,39 +601,43 @@
 [v ___lmul@multiplicand multiplicand `ul  1 p 4 4 ]
 "129
 } 0
-"267 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+"274 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
 [v _report_can_diagnostics report_can_diagnostics `(v  1 s 1 report_can_diagnostics ]
 {
-"292
-} 0
-"250
+[v report_can_diagnostics@part part `uc  1 p 1 wreg ]
+[v report_can_diagnostics@part part `uc  1 p 1 wreg ]
+"276
+[v report_can_diagnostics@part part `uc  1 p 1 44 ]
+"303
+} 1
+"256
 [v _uart_puts uart_puts `(v  1 s 1 uart_puts ]
 {
 [v uart_puts@text text `*.32Cuc  1 p 2 5 ]
-"253
+"259
 } 0
-"255
+"261
 [v _uart_put_uint32 uart_put_uint32 `(v  1 s 1 uart_put_uint32 ]
 {
-"257
+"263
 [v uart_put_uint32@digits digits `[10]uc  1 a 10 31 ]
-"258
+"264
 [v uart_put_uint32@count count `uc  1 a 1 41 ]
-"255
+"261
 [v uart_put_uint32@value value `ul  1 p 4 27 ]
-"265
+"271
 } 0
-"231
+"237
 [v _uart_putc uart_putc `(v  1 s 1 uart_putc ]
 {
 [v uart_putc@c c `uc  1 p 1 wreg ]
-"233
+"239
 [v uart_putc@next next `us  1 a 2 3 ]
-"231
+"237
 [v uart_putc@c c `uc  1 p 1 wreg ]
-"233
+"239
 [v uart_putc@c c `uc  1 p 1 2 ]
-"240
+"246
 } 1
 "7 C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\llmod.c
 [v ___llmod __llmod `(ul  1 e 4 0 ]
@@ -633,6 +649,36 @@
 [v ___llmod@divisor divisor `ul  1 p 4 4 ]
 "25
 } 0
+"365 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+[v _press_take press_take `(us  1 s 2 press_take ]
+{
+"367
+[v press_take@mean mean `us  1 a 2 29 ]
+"373
+} 0
+"341
+[v _adc_read_average adc_read_average `(us  1 s 2 adc_read_average ]
+{
+[v adc_read_average@channel channel `uc  1 p 1 wreg ]
+"343
+[v adc_read_average@sum sum `ul  1 a 4 10 ]
+"344
+[v adc_read_average@index index `uc  1 a 1 14 ]
+"341
+[v adc_read_average@channel channel `uc  1 p 1 wreg ]
+"343
+[v adc_read_average@channel channel `uc  1 p 1 9 ]
+"349
+} 1
+"334
+[v _adc_select adc_select `(v  1 s 1 adc_select ]
+{
+[v adc_select@channel channel `uc  1 p 1 wreg ]
+[v adc_select@channel channel `uc  1 p 1 wreg ]
+"336
+[v adc_select@channel channel `uc  1 p 1 2 ]
+"339
+} 1
 "7 C:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\__lldiv.c
 [v ___lldiv __lldiv `(ul  1 e 4 0 ]
 {
@@ -645,72 +691,68 @@
 [v ___lldiv@divisor divisor `ul  1 p 4 16 ]
 "30
 } 0
-"192 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+"357 C:\Users\ntaka\Documents\ClaudeCode\EcoLogger\pic18f26q84_blink.X\main.c
+[v _press_sample press_sample `(v  1 s 1 press_sample ]
+{
+"362
+} 0
+"327
+[v _adc_convert adc_convert `(us  1 s 2 adc_convert ]
+{
+"332
+} 0
+"198
 [v _can_send_voltages can_send_voltages `(uc  1 s 1 can_send_voltages ]
 {
-"194
+"200
 [v can_send_voltages@data data `[8]uc  1 a 8 15 ]
-"195
+"201
 [v can_send_voltages@i i `uc  1 a 1 23 ]
-"192
+"198
 [v can_send_voltages@adc adc `*.39Cus  1 p 2 9 ]
-"203
+"209
 } 0
-"160
+"166
 [v _rail_flags rail_flags `(uc  1 s 1 rail_flags ]
 {
-"163
-[v rail_flags@i i `uc  1 a 1 7 ]
-"162
-[v rail_flags@flags flags `uc  1 a 1 6 ]
-"160
-[v rail_flags@adc adc `*.39Cus  1 p 2 0 ]
 "169
+[v rail_flags@i i `uc  1 a 1 7 ]
+"168
+[v rail_flags@flags flags `uc  1 a 1 6 ]
+"166
+[v rail_flags@adc adc `*.39Cus  1 p 2 0 ]
+"175
 } 0
-"208
+"214
 [v _can_send_brake can_send_brake `(uc  1 s 1 can_send_brake ]
 {
-"210
+"216
 [v can_send_brake@data data `[8]uc  1 a 8 13 ]
-"208
+"214
 [v can_send_brake@adc adc `us  1 p 2 9 ]
 [v can_send_brake@sequence sequence `uc  1 p 1 11 ]
 [v can_send_brake@busy_count busy_count `uc  1 p 1 12 ]
-"221
+"227
 } 0
-"172
+"178
 [v _can_send_frame can_send_frame `(uc  1 s 1 can_send_frame ]
 {
-"174
+"180
 [v can_send_frame@object object `*.39VEuc  1 a 2 7 ]
-"175
+"181
 [v can_send_frame@i i `uc  1 a 1 6 ]
-"172
+"178
 [v can_send_frame@id id `us  1 p 2 0 ]
 [v can_send_frame@data data `*.39Cuc  1 p 2 2 ]
-"190
+"196
 } 0
-"122
+"128
 [v _can_init can_init `(v  1 s 1 can_init ]
 {
-"158
+"164
 } 0
-"316
-[v _adc_read_average adc_read_average `(us  1 s 2 adc_read_average ]
-{
-[v adc_read_average@channel channel `uc  1 p 1 wreg ]
-"318
-[v adc_read_average@sum sum `ul  1 a 4 7 ]
-"319
-[v adc_read_average@index index `uc  1 a 1 11 ]
-"316
-[v adc_read_average@channel channel `uc  1 p 1 wreg ]
-"318
-[v adc_read_average@channel channel `uc  1 p 1 6 ]
-"331
-} 1
-"294
+"305
 [v _adc_init adc_init `(v  1 s 1 adc_init ]
 {
-"314
+"325
 } 0
