@@ -11,7 +11,9 @@
            `python -m unittest <名前>` で回す（多くの試験が自分のフォルダーを sys.path に入れて読み合うため、
            1本ずつ別のプロセスにする）。本体・自宅のサーバー（Linux）で動くフォルダー（LINUX_DIRS）の試験は、
            WSL の /root/ecocap-venv（fastapi・msgpack・pydantic 入り。本体の Docker と同じく EcoCapture-Web/vendor を
-           PYTHONPATH に入れる）で回す。WSL かその環境が無ければ Windows の Python で回す
+           PYTHONPATH に入れる）で回す。WSL かその環境が無ければ Windows の Python で回す。
+           2026-12-24に websockets==15.0.1（5Bと同じ版。test_live_bridge）と setuptools<81（pkg_resources が
+           入っている版。test_hardware のSDの試験）を足した。環境を作り直すときはこれも pip で入れる
   cpp      firmware/ecologger_v2/tests/test_*.cpp を WSL の g++ で組んで回す（各ファイルの頭の書き方と同じ）
   node     EcoCapture-Web/test_map.cjs
   replay   firmware/ecologger_v2/tests/host/test_replay.py（WSLのg++とSUGOのSD drive_logs/ が要る。数分かかる）
