@@ -1,0 +1,47 @@
+{
+ "format": 1,
+ "id": "motegi-eco",
+ "name": "もてぎ オーバル（エコマイレッジ全国大会）",
+ "line": {
+  "enabled": true,
+  "lat": 36.5337042,
+  "lon": 140.2255918,
+  "bearing": 154.2,
+  "width_m": 30.0,
+  "min_lap_s": 10.0,
+  "max_lap_s": 3600.0,
+  "start": {
+   "lat": 36.5314816,
+   "lon": 140.2274018,
+   "bearing": 151.5,
+   "width_m": 30.0
+  },
+  "goal": {
+   "lat": 36.5337973,
+   "lon": 140.2258906,
+   "bearing": 151.0,
+   "width_m": 30.0
+  },
+  "total_laps": 7,
+  "time_limit_s": 2360.11,
+  "margin_s": 30.0,
+  "pit_offset_m": null,
+  "pit_max_kmh": null,
+  "sectors": []
+ },
+ "dash": {
+  "pit_speed_limit_kmh": null,
+  "pit_speed_warn_kmh": null,
+  "pit_lane_max_kmh": null
+ },
+ "confirm": {
+  "racing_speed_kmh": 20
+ },
+ "notes": [
+  "line：2026-10-24・25の全国大会でmajesta（Ver.2のロガー）が使った線（ER-8-12）。10/24 7:42に本体へ入れた設定の控えから作った（緯度・経度は小数7けた＝約1 cmに丸めた）。コントロールで周を数え、スタートの線で計測が始まり、ゴールの線で終わる",
+  "line.total_laps・time_limit_s・margin_s：CNグループⅢ（7周・39分20.11秒）と、当日の余裕30秒。3周のクラス（二輪・2人乗り）で使うときは3周・16分27.36秒（987.36）に変える",
+  "line.min_lap_s・max_lap_s：当日の値のまま（10秒・3600秒）。pit_offset_m・pit_max_kmh：ピットは見分けない",
+  "コースの設定「motegi」（ロードコース）とは別の線で、進む向きも違う（こちらのコントロールは南南東向き）",
+  "dash：ピットの制限速度は使わない。confirm.racing_speed_kmh：エコランの車は平均25 km/hほどなので、走っている間は確認が増えるよう20 km/h"
+ ]
+}

@@ -49,6 +49,14 @@ object PodiumEncoder {
         Channel("Accuracy", "GPSAcc", "m", 0.0, 1000.0, 1),
         Channel("TimeLimit", "TimeLimit", "Sec", 0.0, 86400.0, 2),
         Channel("Margin", "Margin", "Sec", 0.0, 3600.0, 1),
+        // The lines this phone counts with, one per row and only now and then ([LineTeller], ER-8-12):
+        // the pit's map draws them. They are past the 32nd channel, so every row carries a second
+        // presence mask (",0" on the rows without a line, 2 bytes).
+        Channel("LineNo", "LineNo", "", 0.0, 3.0, 0),
+        Channel("LineLat", "LineLat", "deg", -90.0, 90.0, 7),
+        Channel("LineLon", "LineLon", "deg", -180.0, 180.0, 7),
+        Channel("LineBearing", "LineBearing", "deg", 0.0, 360.0, 1),
+        Channel("LineWidth", "LineWidth", "m", 0.0, 200.0, 1),
     )
 
     fun hello(clientId: String): String =

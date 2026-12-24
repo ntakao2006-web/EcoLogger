@@ -106,9 +106,9 @@ function showBodyLine(info) {
   const line = info && info.line;
   if (!line) return;
   const when = info.at ? new Date(info.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-  const head = `本体の線${info.course ? '（' + info.course + '）' : ''}`;
+  const head = `${info.by === 'dash' ? '車載のスマホの線' : '本体の線'}${info.course ? '（' + info.course + '）' : ''}`;
   const control = gateOf(line.control || line);
-  drawGate(control, '#ffffff', `${head}：コントロールライン（${when}に${info.by === 'phone' ? 'スマホ' : 'PC'}で確かめた線）`);
+  drawGate(control, '#ffffff', `${head}：コントロールライン（${when}に${info.by === 'dash' ? '車載のスマホが知らせた' : info.by === 'phone' ? 'スマホで確かめた' : 'PCで確かめた'}線）`);
   drawGate(gateOf(line.start), '#3ddc84', `${head}：スタートの線`);
   drawGate(gateOf(line.goal), '#f2495c', `${head}：ゴールの線`);
   if (Array.isArray(line.sectors)) line.sectors.forEach((s, i) => drawGate(gateOf(s), '#5ac8fa', `${head}：区間${i + 1}`));

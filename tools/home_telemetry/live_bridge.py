@@ -41,7 +41,8 @@ and the positions join the same viewer list as the browsers'.
 It is also the one place the course lines are kept (2026-12-03, SP-14-6; SPEC.md 7-7/7-8):
   - the saved course settings (tools/setups/courses/<id>.json, whole) that the PC app
     (EcoLogger) and the phone's cover page keep in step with, and
-  - per room, the line the logger has in it now, as the PC or the phone last read or put it,
+  - per room, the line the logger has in it now, as the PC or the phone last read or put it
+    (or, for a car with only a phone, the lines that phone counts with: PhoneLines, ER-8-12),
 which the map and the timing sheet draw. Anyone may read them (GET /courses, /line?room=);
 writing goes over the WebSocket (?kind=store) and is signed with a key made from the logger's
 secret (store_key below), so the server never holds the secret that can command the logger.
@@ -670,6 +671,53 @@ class CourseStore:
         return {'ok': True}
 
 
+def same_gates(a, b):
+    """Whether two lines have the control, start and goal at the same places (within ~10 cm). Either may
+    be the short form (valid_line); headings and widths are left out, a phone may still be learning them."""
+    def places(line):
+        for g in (line.get('control') or line, line.get('start'), line.get('goal')):
+            yield None if not g else (g[0], g[1]) if isinstance(g, list) else (g['lat'], g['lon'])
+    return all((p is None) == (q is None) and (p is None or max(abs(p[0] - q[0]), abs(p[1] - q[1])) < 1e-6)
+               for p, q in zip(places(a), places(b)))
+
+
+class PhoneLines:
+    """The lines a phone counts with, out of its telemetry (ER-8-12): the eco-run screen of EcoLogger
+    DASH (LineTeller.kt) puts LineNo 1 (control), 2 (start), 3 (goal) into three rows in a row, once a
+    minute and when a line changes. A line that is not set comes as its number alone. The channels are
+    taken out of the rows, so they are neither stored as history nor sent to the pages."""
+    NAMES = ('LineLat', 'LineLon', 'LineBearing', 'LineWidth')
+
+    def __init__(self):
+        self.gates = []    # the set being received
+        self.told = None   # the last whole set
+
+    def take(self, fields):
+        """Removes the line channels from one row; the line (as the store keeps it) when this row
+        completes a set that differs from the one before, else None."""
+        no = fields.pop('LineNo', None)
+        lat, lon, bearing, width = (fields.pop(n, None) for n in self.NAMES)
+        if no is None:
+            return None
+        if no == 1:
+            self.gates = []
+        elif no != len(self.gates) + 1:   # a row of the set was lost: wait for the next set
+            self.gates = []
+            return None
+        self.gates.append(None if lat is None or lon is None else
+                          {'lat': lat, 'lon': lon, 'bearing': bearing, 'width_m': 30.0 if width is None else width})
+        if len(self.gates) < 3:
+            return None
+        (control, start, goal), self.gates = self.gates, []
+        if control is None:
+            return None
+        line = {**control, 'start': start, 'goal': goal, 'sectors': []}
+        if line == self.told:
+            return None
+        self.told = line
+        return line
+
+
 class AppUsers:
     """OwnTracks phones: one random token per person, issued by the setup page."""
 
@@ -732,6 +780,7 @@ class Bridge:
         self.playouts = {}
         self.paces = {}   # room -> Pace
         self.newest = {}  # room -> newest row time taken (only_new)
+        self.phone_lines = {}  # room -> PhoneLines
         self.arrived = {}  # room -> when its newest rows got here (server time, ms; see feed_msg)
         self.clients = {}  # websocket -> room
         self.client_opts = {}  # websocket -> {kind, fields} (see client)
@@ -755,6 +804,23 @@ class Bridge:
         self.newest[room] = newest
         return kept
 
+    def take_lines(self, room, points):
+        """Takes a phone's lines out of the rows into the store (by "dash"); True when the room's line
+        changed. Only a line that differs from the phone's last one is written, so the once-a-minute
+        repeats do not undo a line the PC tells after it. Re-reading the files after a restart does
+        not either: the store refuses what is older than it has."""
+        lines, changed = self.phone_lines.setdefault(room, PhoneLines()), False
+        for ts, fields in points:
+            line = lines.take(fields)
+            if line:
+                known = self.store.line(room)
+                if known and known['by'] != 'dash' and same_gates(known['line'], line):
+                    continue   # the logger's own line, with its course name and sectors, says more
+                reply = self.store.put_line(room, {'line': line, 'at': ts, 'via': 'LTE'}, 'dash')
+                print(f'line from the phone in {room!r}: {reply}', flush=True)
+                changed = changed or bool(reply.get('ok'))
+        return changed
+
     def rebuild(self):
         """Rebuild each room's laps from the files written in the last REBUILD_S (2026-10-25):
         a bridge restarted mid-race used to pick up the files at their end, so the line passes
@@ -771,6 +837,7 @@ class Bridge:
                 points = self.only_new(f.room, f.poll())
             except OSError:
                 continue
+            self.take_lines(f.room, points)
             pace = self.paces.setdefault(f.room, Pace(self.args.lap_split))
             for ts, fields in points:
                 pace.add(ts, fields)
@@ -799,6 +866,9 @@ class Bridge:
                     continue
                 if points:
                     self.arrived[f.room] = round(time.time() * 1000)
+                    if self.take_lines(f.room, points):
+                        await self.send_line(f.room)
+                    points = [(ts, fl) for ts, fl in points if fl]
                     pace = self.paces.setdefault(f.room, Pace(self.args.lap_split))
                     points = [(ts, pace.add(ts, fl)) for ts, fl in points]
                     # Line passes as ecorun_lap_at{room,lap,kind,race,seconds,avg} = pass time (ms), one
@@ -1001,13 +1071,16 @@ class Bridge:
             reply = self.store_write(room, msg)
             await ws.send(json.dumps({'store': {**reply, 'ref': msg.get('ref')}}, ensure_ascii=False))
             if reply.get('ok') and msg.get('kind') == 'line':   # the map and the timing sheet draw it at once
-                text = json.dumps({'line': self.store.line(room)}, ensure_ascii=False)
-                for other, r in list(self.clients.items()):
-                    if r == room and self.client_opts.get(other, {}).get('kind') in (None, 'laps'):
-                        try:
-                            await other.send(text)
-                        except Exception:
-                            self.clients.pop(other, None)
+                await self.send_line(room)
+
+    async def send_line(self, room):
+        text = json.dumps({'line': self.store.line(room)}, ensure_ascii=False)
+        for ws, r in list(self.clients.items()):
+            if r == room and self.client_opts.get(ws, {}).get('kind') in (None, 'laps'):
+                try:
+                    await ws.send(text)
+                except Exception:
+                    self.clients.pop(ws, None)
 
     def store_write(self, room, msg):
         """A signed write to the course store: {type: store, kind: course|line, t (ms), body (JSON text),

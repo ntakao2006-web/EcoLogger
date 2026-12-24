@@ -31,6 +31,7 @@ class SensorHub(context: Context, private val handler: Handler) : SensorEventLis
     private var gyroN = 0
     private var rows = 0L
     private var sentLimits: Pair<Double?, Double>? = null
+    private val lines = LineTeller()
 
     private val gnss = object : GnssStatus.Callback() {
         override fun onSatelliteStatusChanged(status: GnssStatus) {
@@ -123,6 +124,7 @@ class SensorHub(context: Context, private val handler: Handler) : SensorEventLis
             out["TimeLimit"] = c.timeLimitS; out["Margin"] = c.marginS
             sentLimits = limits
         }
+        out.putAll(lines.next(c))
         out
     }
 }

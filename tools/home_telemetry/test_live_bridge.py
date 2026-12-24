@@ -619,6 +619,67 @@ class CourseStoreTest(unittest.TestCase):
         bad = {'setting': dict(self.setting, line=short), 'updated': 9}
         self.assertEqual(self.b.store_write('ncec', self.msg('course', bad))['error'], 'bad course')   # a saved course needs the whole line
 
+    # --- the lines of a car with only a phone (ER-8-12; the rows of LineTeller.kt)
+    def rows(self, t, control=(36.5337042, 140.2255918, 154.2, 30.0), start=(36.5314816, 140.2274018, None, 25.0), goal=None):
+        out = []
+        for no, g in enumerate((control, start, goal), 1):
+            fields = {'Speed': 25.0, 'LineNo': float(no)}
+            if g:
+                fields.update({k: v for k, v in zip(live_bridge.PhoneLines.NAMES, g) if v is not None})
+            out.append((t + no * 100, fields))
+        return out
+
+    def test_the_phones_lines_reach_the_map(self):
+        rows = self.rows(1000)
+        self.assertTrue(self.b.take_lines('cub', rows))
+        self.assertEqual([f for _, f in rows], [{'Speed': 25.0}] * 3)      # not stored as history nor sent to the pages
+        got = self.get('/line?room=cub')['line']
+        self.assertEqual((got['by'], got['at'], got['course']), ('dash', 1300, None))
+        self.assertEqual(got['line'], {'lat': 36.5337042, 'lon': 140.2255918, 'bearing': 154.2, 'width_m': 30.0, 'goal': None, 'sectors': [],
+                                       'start': {'lat': 36.5314816, 'lon': 140.2274018, 'bearing': None, 'width_m': 25.0}})
+        self.assertFalse(self.b.take_lines('cub', self.rows(61000)))       # the repeat a minute later
+        self.assertEqual(self.get('/line?room=cub')['line']['at'], 1300)
+        self.assertTrue(self.b.take_lines('cub', self.rows(70000, goal=(36.5337973, 140.2258906, 151.0, 30.0))))
+        self.assertEqual(self.get('/line?room=cub')['line']['line']['goal']['bearing'], 151.0)
+
+    def test_a_lost_row_waits_for_the_next_set(self):
+        a, b, c = self.rows(1000)
+        self.assertFalse(self.b.take_lines('cub', [a, c]))
+        self.assertFalse(self.b.take_lines('cub', self.rows(2000)[1:]))
+        self.assertFalse(self.b.take_lines('cub', self.rows(3000, control=None)))
+        self.assertEqual(self.get('/line?room=cub'), {'line': None})
+        self.assertTrue(self.b.take_lines('cub', self.rows(4000)[:2]) or self.b.take_lines('cub', self.rows(4000)[2:]))
+
+    def test_the_repeats_do_not_undo_a_line_told_later(self):
+        self.b.take_lines('cub', self.rows(1000))
+        self.assertTrue(self.b.store_write('cub', self.msg('line', {'line': self.setting['line'], 'at': 5000, 'via': 'USB'}))['ok'])
+        self.b.take_lines('cub', self.rows(61000))
+        self.assertEqual(self.get('/line?room=cub')['line']['by'], 'pc')
+        self.b.phone_lines.clear()                                         # restarted: the files are read again
+        self.assertFalse(self.b.take_lines('cub', self.rows(1000)))
+        self.assertFalse(self.b.take_lines('cub', self.rows(62000)))
+        self.assertEqual(self.get('/line?room=cub')['line']['by'], 'pc')
+
+    def test_the_loggers_same_line_is_kept(self):
+        """A car with both: the phone copies the logger's lines, and the PC told them with the course and the sectors."""
+        full = {'lat': 36.53370417, 'lon': 140.22559181, 'bearing': 154.2, 'width_m': 30.0, 'goal': None, 'sectors': [{}],
+                'start': {'lat': 36.53148155, 'lon': 140.22740179, 'bearing': 151.5, 'width_m': 30.0}}
+        short = {'control': [36.5337042, 140.2255918, 154.2, 30.0], 'start': [36.5314816, 140.2274018, 151.5, 30.0], 'goal': None, 'sectors': 1}
+        for n, line in enumerate((full, short)):
+            room = f'car{n}'
+            self.assertTrue(self.b.store_write(room, self.msg('line', {'line': line, 'course': 'motegi-eco', 'at': 1, 'via': 'USB'}))['ok'])
+            self.assertFalse(self.b.take_lines(room, self.rows(1000)))
+            self.assertEqual(self.get(f'/line?room={room}')['line']['course'], 'motegi-eco')
+            self.assertTrue(self.b.take_lines(room, self.rows(2000, start=None)))   # a line changed on the phone does show
+
+    def test_the_phones_packed_row(self):
+        """The row as PodiumEncoder.kt packs it (LineTellerTest.theRowsAsSent): the lines are channels 30 to 34."""
+        names = [f'c{i}' for i in range(29)] + ['LineNo', *live_bridge.PhoneLines.NAMES]
+        mask = (1 << 29) | (1 << 30) | (1 << 31)
+        self.assertEqual(live_bridge.decode_row(names, [1, 36.5337042, 140.2255918, 154.2, 30, mask, 3]),
+                         {'LineNo': 1, 'LineLat': 36.5337042, 'LineLon': 140.2255918, 'LineBearing': 154.2, 'LineWidth': 30})
+        self.assertEqual(live_bridge.decode_row(names, [25, 1, 0]), {'c0': 25})   # a row without a line
+
     def test_a_store_socket_gets_no_rows(self):
         """?kind=store only writes: no history, shapes or clock is sent to it."""
         import asyncio

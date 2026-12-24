@@ -253,6 +253,22 @@ Gradleは見本のJSONを試験の入力として見ていないので、**JSON�
 | PC `course_sync.py`と5B `live_bridge.py` | `tools/video_collect/test_course_sync.py`の`test_key_and_signature_match_the_server`（`live_bridge.py`はwebsocketsが要るので、`store_key`・`store_sig`の定義だけを抜き出して動かす） | `cd tools/video_collect && python -m unittest test_course_sync` |
 | スマホのページ `home.html`（`hmacHex`、ブラウザのWebCrypto） | `tools/home_telemetry/test_store_key.cjs`（Nodeの同じWebCryptoで動かす） | `node tools/home_telemetry/test_store_key.cjs` |
 
+## 惰性の計算（ER-11-21・ER-8-11、2026-12-24）
+
+四輪の「やめる速度・再加速する速度」と平均速度の計算が、ピット（`tools/home_telemetry/glide.py`）とアプリ（`Glide.kt`）にある。わざと違う所は無い。
+
+| ファイル | 中身 |
+|---|---|
+| `glide.json` | 見本（速度ごとの表、1往復10場面、再加速の速度9場面。表の外・答えの無い組も入れた） |
+| `make_glide.py` | 見本を作る。答えは`glide.py`が出す（`glide.py`の答えは`test_glide.py`が手で計算できる表で別に確かめる）。`--check`で同じかを見る |
+
+| 実装 | 試験 | 回し方 |
+|---|---|---|
+| ピット `glide.py` | `tools/home_telemetry/test_glide.py`の`ParityTest` | `cd tools/home_telemetry && python -m unittest test_glide` |
+| アプリ `Glide.kt` | `GlideParityTest.kt` | `python tools/dev/run_tests.py --only android` |
+
+表を作り直したら、`glide.py`の`MAJESTA`と`Glide.kt`の`MAJESTA`を両方直し、見本を書き直す。
+
 ## 本体の更新で回る試験に足すとき（2026-12-13）
 
 `EcoCapture-Web/deploy.sh`（本体の更新）と`tools/sugo_setup`は、Pythonの試験ファイルだけを本体へ写して回す。そこには`tools/dev/parity/`が無いので、見本を読む試験クラスには`@unittest.skipUnless((REPO / 'ARCHITECTURE.md').is_file(), ...)`を付けて、リポジトリの外では飛ばす（`test_lap.py`・`test_dash_model.py`のとおり）。リポジトリの中で見本が無いときは飛ばさず落とす。

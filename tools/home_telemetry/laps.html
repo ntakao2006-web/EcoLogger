@@ -336,7 +336,7 @@ function showBodyLine(info) {
   if (!info || !info.line) { el.textContent = ''; return; }
   const when = info.at ? new Date(info.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const l = info.line, n = Array.isArray(l.sectors) ? l.sectors.length : (l.sectors || 0);
-  el.textContent = `本体の線：${info.course || '設定に無い線'}${l.start || l.goal ? '・スタート/ゴール別' : ''}${n ? '・区間' + n : ''}（${when}）`;
+  el.textContent = `${info.by === 'dash' ? '車載のスマホの線' : '本体の線：' + (info.course || '設定に無い線')}${l.start || l.goal ? '・スタート/ゴール別' : ''}${n ? '・区間' + n : ''}（${when}）`;
 }
 async function loadBodyLine() {
   try {

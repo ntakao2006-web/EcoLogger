@@ -9,12 +9,12 @@ class PodiumEncoderTest {
     fun rowSkipsMissingValuesAndSetsMask() {
         val row = PodiumEncoder.row(mapOf("Interval" to 100.0, "Lat" to 35.12345678, "GPSSats" to 9.4))
         // Interval is bit 0, Lat bit 2, GPSSats bit 9.
-        assertEquals("[100,35.123457,9,${1 or (1 shl 2) or (1 shl 9)}]", row)
+        assertEquals("[100,35.123457,9,${1 or (1 shl 2) or (1 shl 9)},0]", row)
     }
 
     @Test
     fun nonFiniteValuesAreDropped() {
-        assertEquals("[0]", PodiumEncoder.row(mapOf("AccelX" to Double.NaN)))
+        assertEquals("[0,0]", PodiumEncoder.row(mapOf("AccelX" to Double.NaN)))
     }
 
     @Test
@@ -39,9 +39,8 @@ class PodiumEncoderTest {
         assertTrue(meta.contains("""{"nm":"GPSAcc","ut":"m","""))
         assertTrue(meta.contains("""{"nm":"TimeLimit","ut":"Sec","""))
         assertTrue(meta.contains("""{"nm":"Margin","ut":"Sec","""))
-        assertTrue(PodiumEncoder.CHANNELS.size <= 32)   // still one presence mask
         val i = PodiumEncoder.CHANNELS.indexOfFirst { it.key == "TimeLimit" }
-        assertEquals("[987.36,${1L shl i}]", PodiumEncoder.row(mapOf("TimeLimit" to 987.36)))
+        assertEquals("[987.36,${1L shl i},0]", PodiumEncoder.row(mapOf("TimeLimit" to 987.36)))
     }
 
     @Test
