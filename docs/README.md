@@ -97,5 +97,6 @@
 - `docs/research/lap_detection_survey_20261014.md`：ラップ判定の比べ（RaceCapture・RaceChrono・Ver.2の`lap.py`、ER-2-4）。RaceCaptureのファームはGPLv3なので考え方だけ取り込んだ
 - `docs/research/podium_connect_notes.md`：Podium・Podium Connectで分かっていること・未確認のこと（Ver.2で使う検討用）
 - `docs/research/ecorun_final_plan_20261023.md`：エコラン大会の出発前〜当日のロガーの計画（優先順位：記録＞ピット＞ラップ＞音声＞油温）
+- `docs/research/tesla_reality_view_study_20261225.md`：テスラの新しい画面「Reality View」と有志の公開コードを、ロードスターのEcoLoggerで使う価値があるかの調べ（2026-12-25）。結論は、走行中の車載画面としては見送り。使うなら走ったあとの動画だけ
 - `docs/research/test_drive_20261024_night.md`：10/24夜の試験走行（ピット画面の修正ER-8-10の確かめ。ER-11-21でアプリを変えたときも同じ手順）
 - `docs/research/ecorun_race_20261025_supercub_timeout.md`：大会2日目のスーパーカブの規定時間オーバーの振り返りと対策案（ER-13、読み取りだけで調べた）
