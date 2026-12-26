@@ -71,11 +71,14 @@ static bool cardWrite(uint32_t lba,const uint8_t*b){
 static bool partitionWrite(uint32_t lba,const uint8_t*b){
  return lba>=partStart&&lba-partStart<partSize&&cardWrite(lba,b);
 }
+// 0xffffffff: the FAT could not be read. Never the end of a chain (0x0ffffff8-0x0fffffff): callers must stop there, not write
+// (2026-12-26: newSDLog took it for the directory's end and cut off or renumbered the files after it). Read twice before giving up,
+// so one bad answer does not end the SD log.
 static uint32_t fatGet(uint32_t c){
  uint32_t sec=c/128;
  if(sec>=fatSize)return 0xffffffff;
  if(fatCached!=sec){
-  if(!cardRead(fatBase+sec,fatBuf))return 0xffffffff;
+  if(!cardRead(fatBase+sec,fatBuf)&&!cardRead(fatBase+sec,fatBuf))return 0xffffffff;
   fatCached=sec;
  }
  return u32(fatBuf+(c%128)*4)&0x0fffffff;
@@ -185,7 +188,7 @@ scan:
      }
     }
    }
-  }lastRoot=c;c=fatGet(c);if(c>=0x0ffffff8)break;
+  }lastRoot=c;c=fatGet(c);if(c==0xffffffff)return false;if(c>=0x0ffffff8)break;
  }
  // A part must hold the oldest when it is about to go, or else a free slot or the chain's end (where it grows)
  if(part&&(sdFull?minIndex!=dirMin:!freeSec&&c<0x0ffffff8)){part=false;goto scan;}
@@ -227,6 +230,7 @@ scan:
   freeCursor=c;sdFull=true;
     for(uint32_t k=0;k<clusters&&c>=2&&c<clusters+2;k++){
    uint32_t next=fatGet(c);
+   if(next==0xffffffff)return false;
    if(!fatSet(c,0))return false;
    if(next>=0x0ffffff8)break;
    c=next;
@@ -238,7 +242,10 @@ scan:
   uint32_t extra=0;
   for(uint32_t n=0,i=freeCursor;n<clusters;n++,i++){
    if(i>=clusters+2)i=2;
-   if((i<first||i>=first+count)&&fatGet(i)==0){
+   if(i>=first&&i<first+count)continue;
+   uint32_t v=fatGet(i);
+   if(v==0xffffffff)return false;
+   if(v==0){
     extra=i;
     break;
    }
@@ -370,6 +377,10 @@ static void sdFiles(unsigned skip=0){
    }
   }
   c=fatGet(c);
+  if(c==0xffffffff){
+   result="SD_READ_ERROR";
+   return;
+  }
   if(c>=0x0ffffff8)break;
  }
  result+="]";
