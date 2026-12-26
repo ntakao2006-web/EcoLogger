@@ -23,8 +23,10 @@ static uint32_t millis() { return fakeMs; }
 static std::vector<uint8_t> card;
 static std::set<uint32_t> fatSectorsRead;
 static uint32_t fatFirst = 0, fatLast = 0, dirFirst = 0, dirLast = 0, dirReads = 0;  // dirReads: reads in [dirFirst, dirLast)
+static uint32_t fatReads = 0, failAt = 0, failCount = 0;  // the failAt-th FAT read (from 1) and the failCount-1 after it do not answer
 static bool cardRead(uint32_t lba, uint8_t* b) {
   if ((lba + 1) * 512ULL > card.size()) return false;
+  if (lba >= fatFirst && lba < fatLast) { fatReads++; if (failAt && fatReads >= failAt && fatReads < failAt + failCount) return false; }
   if (lba >= fatFirst && lba < fatLast) fatSectorsRead.insert(lba);
   if (lba >= dirFirst && lba < dirLast) dirReads++;
   memcpy(b, &card[lba * 512ULL], 512); return true;
@@ -310,11 +312,86 @@ static void testFirstFileAfterMountLooksAfterTheNewest() {
   puts("PASS: the first file after mount looks for room after the newest file");
 }
 
+// 2026-12-26: a FAT sector that could not be read (fatGet's 0xffffffff) was taken for the end of the directory's chain. With no
+// free slot up to there, the link to the rest was overwritten by a new cluster: every later file left the listing. With one, the
+// newest files were not seen and their numbers were used again. Here each FAT read of a new file fails in turn, once and twice.
+struct Listing { std::vector<uint32_t> root; std::vector<std::string> names; };
+static Listing listing() { Listing l{rootClusters(), {}}; for (auto& e : entries()) l.names.push_back(e.name); return l; }
+static void testFatReadErrors(const char* what, void (*prepare)(), bool full) {
+  prepare(); std::vector<uint8_t> image = card;
+  struct { uint32_t cursor, from, min, index; bool known, full; } was{freeCursor, dirFrom, dirMin, logIndex, dirKnown, sdFull};
+  auto restore = [&] { card = image; freeCursor = was.cursor; dirFrom = was.from; dirMin = was.min; logIndex = was.index; dirKnown = was.known; sdFull = was.full;
+                       sdLogging = false; fatCached = 0xffffffff; fatReads = failAt = 0; };
+  const Listing before = listing(); const std::vector<Entry> old = entries();
+  std::string oldest; for (auto& e : old) if (e.name.compare(0, 2, "EL") == 0 && (oldest.empty() || e.name < oldest)) oldest = e.name;
+  fatReads = 0; assert(newSDLog()); const uint32_t reads = fatReads, made = logIndex;
+  unsigned cut = 0, lost = 0, twice = 0, bad = 0, stopped[3] = {0, 0, 0};
+  for (uint32_t n = 1; n <= 2; n++) for (uint32_t at = 1; at <= reads; at++) {
+    if (reads > 400 && at > 100 && at + 100 < reads && at % 101) continue;  // 512-byte clusters: freeing a file is 2,048 times the same two reads
+    restore(); failAt = at; failCount = n;
+    bool ok = newSDLog(); failAt = 0;
+    if (!ok) stopped[n]++;
+    Listing after = listing();
+    bool isCut = after.root.size() < before.root.size() || !std::equal(before.root.begin(), before.root.end(), after.root.begin());
+    std::multiset<std::string> names(after.names.begin(), after.names.end());
+    unsigned gone = 0, again = 0; for (auto& x : before.names) if (!names.count(x) && !(full && x == oldest)) gone++;
+    for (auto& x : names) if (names.count(x) > 1) again++;
+    cut += isCut; lost += gone > 0; twice += again > 0;
+    // No cluster belongs to two files or to a file and the directory (clusters nobody owns are allowed: space, not data)
+    std::vector<char> used(CL + 2); bool cross = false; for (uint32_t c : after.root) used[c] = 1;
+    for (auto& e : entries()) for (uint32_t c = e.first; c >= 2 && c < CL + 2; c = fatAt(c)) { if (used[c]) { cross = true; break; } used[c] = 1; }
+    bad += cross || memcmp(sec(PART + RES), sec(PART + RES + FATSZ), FATSZ * 512) || (ok && logIndex != made);
+    if (isCut || gone || again || cross) continue;
+    // sdWorker tries once more when the first file after power-on could not be made: it is made, with the number it should have had
+    if (!ok) { assert(newSDLog()); assert(logIndex == made); assert(std::equal(before.root.begin(), before.root.end(), rootClusters().begin())); }
+    // Power off and on: the next file is made, with the next number
+    sdLogging = false; sdFull = false; freeCursor = 2; assert(mountCard()); assert(newSDLog()); assert(logIndex == made + 1);
+  }
+  printf("  %s: %u FAT reads; directory cut %u, files lost from the listing %u, a number used twice %u, other damage %u; SD logging stopped by one failure at %u places, by two in a row at %u\n",
+         what, reads, cut, lost, twice, bad, stopped[1], stopped[2]);
+  if (cut || lost || twice || bad) { fflush(stdout); assert(!"a FAT read error damaged the listing"); }
+  restore(); sdFull = false;
+}
+static void powerOn() { freeCursor = 2; sdFull = false; assert(mountCard()); }
+// A directory of 3 clusters whose links are in different FAT sectors, as on a card in use: the first two are full of other (empty)
+// files, the EL files are in the last. `fill` takes the free slots left there, `hole` frees one in the first cluster.
+static void cardWithFiles(int files, bool fill, bool hole = false) {
+  makeCard(); const uint32_t dir[3] = {2, 130, SPC == 1 ? 260 : CL + 1};
+  for (uint32_t f = 0; f < 2; f++) for (int i = 0; i < 3; i++) p32(sec(PART + RES + f * FATSZ) + dir[i] * 4, i < 2 ? dir[i + 1] : 0x0fffffff);
+  auto others = [&](uint32_t c) { for (uint32_t i = 0; i < SLOTS; i++) { uint8_t* p = sec(dataLba(c) + i / 16) + i % 16 * 32;
+    if (p[0]) continue; char n[12]; snprintf(n, sizeof(n), "O%07uTXT", (unsigned)(c * SLOTS + i)); memcpy(p, n, 11); p[11] = 0x20; } };
+  others(dir[0]); others(dir[1]); freeCursor = 2; assert(mountCard());
+  for (int i = 0; i < files; i++) assert(logOneFile());
+  if (fill) others(dir[2]);
+  if (hole) sec(dataLba(2))[64] = 0xe5;
+}
+static void testFatReadErrorsNeverHideFiles() {
+  testFatReadErrors("power-on, room at the end of the directory", [] { cardWithFiles(3, false); powerOn(); }, false);
+  testFatReadErrors("power-on, a free slot near the start", [] { cardWithFiles(3, false, true); powerOn(); }, false);
+  testFatReadErrors("power-on, the directory is full and grows", [] { cardWithFiles(3, true); powerOn(); }, false);
+  testFatReadErrors("recording, next file", [] { cardWithFiles(3, false); }, false);
+  testFatReadErrors("recording, the directory is full and grows", [] { cardWithFiles(3, true); }, false);
+  testFatReadErrors("power-on, the card is full", [] { cardWithFiles(9, false); powerOn(); }, true);
+  testFatReadErrors("recording, the card is full", [] { cardWithFiles(9, false); }, true);
+  puts("PASS: a FAT sector that cannot be read never hides files, reuses a number or mixes clusters");
+}
+
+// FILES (the listing sent to Linux) said "that is all" when the chain could not be read
+static void testListingSaysWhenItCouldNotReadAll() {
+  cardWithFiles(3, false);
+  sdFiles(); assert(result.find("\"index\":3,") != std::string::npos && result.back() == ']');
+  fatCached = 0xffffffff; fatReads = 0; failAt = 1; failCount = 2; sdFiles(); failAt = 0;
+  assert(result == "SD_READ_ERROR");
+  puts("PASS: FILES answers SD_READ_ERROR, not a short list, when the directory chain cannot be read");
+}
+
 int main(int argc, char** argv) {
   static uint8_t sectors[3][512];  // allocateBuffers() in logger_impl.h gives these on the board (FW-3, 案-FW-A5)
   fatBuf = sectors[0]; sectorBuf = sectors[1]; logBuf = sectors[2];
   testNewFileReadsOnlyPartOfALongDirectory();
   testHolesInTheDirectory();
+  testFatReadErrorsNeverHideFiles();
+  testListingSaysWhenItCouldNotReadAll();
   if (TEST_SPC != 1) return 0;
   testFirstFileAfterMountLooksAfterTheNewest();
   testFillsAndKeepsTheNewest();

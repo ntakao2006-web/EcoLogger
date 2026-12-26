@@ -78,7 +78,10 @@ void setup(){
  can1Init(500000);
  can2Init(500000);
  sdMounted=mountCard();
- if(sdMounted&&(!sdQueue||!newSDLog()))sdFailure();
+ // A first file that could not be made is tried once more by sdWorker, which then counts the error. Counted here (until 2026-12-26),
+ // the worker made the file, stopped at the old error and the status stayed at "recording" with nothing written.
+ if(sdMounted&&!sdQueue)sdFailure();
+ else if(sdMounted)newSDLog();
  startSDWorker();
  k_thread_create(&can1Thread,can1Stack,CAN1_STACK_BYTES,can1Capture,nullptr,nullptr,nullptr,2,0,K_NO_WAIT);
  imuAt=imuLook=millis();
