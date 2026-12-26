@@ -82,6 +82,8 @@
 
 ## `docs/research/` — 調査
 
+- `docs/research/sarta_delta_competitor_20261225.md`：SARTA DELTA（KRAJのカート・初心者向けロガー＋AIコーチング）の競合・コスト面の調査（2026-12-25）。本体価格・月額は未公表。重なるのはラップ＋G＋比較＋助言の入門層で、CAN・油温油圧・映像・ライブ表示は公表なし。コストの勝負どころはスマホ流用とシリーズ共有・月額課金の構造
+
 - `docs/research/analysis_export_formats_20261113.md`：解析ソフトへ走行記録を書き出す形式の調査（MoTeC i2の`.ld`、RaceLogicの`.vbo`ほか。SP-5-5、2026-11-13。まだ何も作っていない。形式を決めるのはユーザー）
 - `docs/research/analysis_software_survey_20261114.md`：自作ロガーのデータを使用許諾の問題なく開ける既存の解析ソフトの比べ（2026-11-14。TrackDataAnalysis・Circuit Tools・WinDarab Free・RaceChrono Proほか、動画の同期の道具）。どのソフトもこちらのデータで開く確かめはしていない。この報告のあと解析は自前のアプリ（SP-10）にした。元のメモは`docs/research/analysis_software_survey_20261114_notes/`
 - `docs/research/tsukude_course_20261119.md`：オートランド作手のコースの形とコントロールラインの候補（2026-11-19、TS-3-1）。OpenStreetMap・公式のコース図・国土地理院の航空写真から。時計回り、公式の全長700m。線の位置は推定で、公式の計測の位置かは確かめていない
